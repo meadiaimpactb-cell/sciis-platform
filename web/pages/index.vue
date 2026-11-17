@@ -3,10 +3,12 @@
  * Home — design v4: the meeting point of the two audiences (investors · the photo · project owners), the headline,
  * the nine-stage strip; below the first screen (HomeBelowFold): where to start, what impact means, the two paths, how
  * the platform works, membership benefits and the call to join, the latest news.
- * The centre is a photograph of Riyadh in the emblem's leaf frame, with two round portraits of the audiences; the
- * photos uploaded in admin → content (home → meta.hero_images, max 3) replace it and cross-fade.
+ * The centre is a slideshow of photographs in the emblem's leaf frame (Riyadh, a partnership, an entrepreneur), with
+ * two round portraits of the audiences; the photos uploaded in admin → content (home → meta.hero_images, max 3) replace
+ * the defaults.
  */
 import type { ContentItem, HeroImage } from '~/types/api'
+import type { SitePhotoName } from '~/utils/sitePhotos'
 
 definePageMeta({ layout: 'default' })
 const { t } = useI18n()
@@ -20,23 +22,28 @@ const api = useApi()
 const { page: homePage, text, list, items } = await usePageContent('home')
 const { data: latestNews } = await useAsyncData('home-news', () => api.get<{ data: ContentItem[] }>('/public/news').then((r) => r.data[0] ?? null).catch(() => null))
 
-// BRD-03 — admin photos (max 3). The first one is server-rendered as the hero image; the others join after the first
-// paint (client, idle) and cross-fade, so they never delay the page.
+// BRD-03 — admin photos (max 3), or the default three. The first slide is server-rendered as the hero image; the others
+// join after the first paint (client, idle) and cross-fade every 6 s, so they never delay the page.
+const DEFAULT_SLIDES: SitePhotoName[] = ['riyadh-golden', 'partnership', 'entrepreneur-woman']
+type Slide = { key: string; name?: SitePhotoName; image?: HeroImage }
 const heroImages = computed<HeroImage[]>(() => ((homePage.value?.meta?.hero_images ?? []) as HeroImage[]).filter((i) => !!i?.url).slice(0, 3))
+const slideList = computed<Slide[]>(() => (heroImages.value.length
+  ? heroImages.value.map((image) => ({ key: image.url, image }))
+  : DEFAULT_SLIDES.map((name) => ({ key: name, name }))))
 const allSlides = ref(false)
-const slides = computed(() => (allSlides.value ? heroImages.value : heroImages.value.slice(0, 1)))
+const slides = computed(() => (allSlides.value ? slideList.value : slideList.value.slice(0, 1)))
 const slide = ref(0)
 const paused = ref(false)
 let timer: ReturnType<typeof setInterval> | undefined
 const stopSlides = () => { clearInterval(timer); timer = undefined }
 const startSlides = () => {
   stopSlides()
-  if (paused.value || heroImages.value.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  timer = setInterval(() => { slide.value = (slide.value + 1) % heroImages.value.length }, 6000)
+  if (paused.value || slideList.value.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  timer = setInterval(() => { slide.value = (slide.value + 1) % slideList.value.length }, 6000)
 }
 const togglePause = () => { paused.value = !paused.value; if (paused.value) stopSlides(); else startSlides() }
 onMounted(() => {
-  if (heroImages.value.length < 2) return
+  if (slideList.value.length < 2) return
   const more = () => { allSlides.value = true; startSlides() }
   if ('requestIdleCallback' in window) requestIdleCallback(more, { timeout: 2500 })
   else setTimeout(more, 1500)
@@ -73,19 +80,16 @@ onBeforeUnmount(stopSlides)
               <path d="M499 361A262 262 0 0 1 701 361" fill="none" stroke="var(--accent-hi)" stroke-width="3" stroke-linecap="round" opacity=".85" />
               <circle cx="701" cy="361" r="6" fill="var(--sand)" />
             </svg>
-            <div class="hero__frame" role="group" :aria-roledescription="heroImages.length > 1 ? 'carousel' : undefined" :aria-label="heroImages.length > 1 ? $t('home.heroGalleryLabel') : undefined">
-              <SitePhoto v-if="!slides.length" name="riyadh-golden" priority sizes="(min-width: 641px) 340px, 260px" />
-              <template v-else>
-                <SitePhoto
-                  v-for="(img, i) in slides" :key="img.url" :image="img" :priority="i === 0" sizes="(min-width: 641px) 340px, 260px"
-                  class="hero__slide" :class="i === slide && 'hero__slide--on'" :aria-hidden="i === slide ? undefined : 'true'"
-                />
-              </template>
+            <div class="hero__frame" role="group" aria-roledescription="carousel" :aria-label="$t('home.heroGalleryLabel')">
+              <SitePhoto
+                v-for="(s, i) in slides" :key="s.key" :name="s.name" :image="s.image" :priority="i === 0" sizes="(min-width: 641px) 340px, 260px"
+                class="hero__slide" :class="i === slide && 'hero__slide--on'" :aria-hidden="i === slide ? undefined : 'true'"
+              />
             </div>
-            <span class="hero__bubble hero__bubble--a" aria-hidden="true"><SitePhoto name="partnership" alt="" sizes="96px" /></span>
+            <span class="hero__bubble hero__bubble--a" aria-hidden="true"><SitePhoto name="impact-education" alt="" sizes="96px" /></span>
             <span class="hero__bubble hero__bubble--b" aria-hidden="true"><SitePhoto name="entrepreneur" alt="" sizes="96px" /></span>
             <span class="hero__badge" aria-hidden="true"><BrandMark :width="20" :framed="false" /></span>
-            <button v-if="heroImages.length > 1" type="button" class="site-icon-btn hero__pause kbd-focus" :aria-pressed="paused" :aria-label="$t('platform.a11y.pauseSlides')" @click="togglePause">
+            <button v-if="slideList.length > 1" type="button" class="site-icon-btn hero__pause kbd-focus" :aria-pressed="paused" :aria-label="$t('platform.a11y.pauseSlides')" @click="togglePause">
               <svg v-if="paused" width="14" height="14" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6 4l10 6-10 6V4z" /></svg>
               <svg v-else width="14" height="14" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6 4h3v12H6zM11 4h3v12h-3z" /></svg>
             </button>
