@@ -247,6 +247,24 @@ const consentDone: Pair = [{ label: 'المستثمر', done: true }, { label: '
       </div>
     </SectionCard>
 
+    <!-- v4 — photos, tooltips, plain-language help -->
+    <SectionCard id="sg-v4" class="scroll-mt-24" title="مكوّنات v4: الصور والشرح المبسّط" sub="SitePhoto · Term · HelpTip · FormField tip-key · لون الرمل (sand) · التلميح المشترك لكل أيقونة.">
+      <div class="grid gap-5 lg:grid-cols-2">
+        <div class="aspect-[16/10] overflow-hidden rounded-2xl [border-start-start-radius:120px] [border-end-end-radius:120px]"><SitePhoto name="riyadh-golden" sizes="560px" /></div>
+        <div class="space-y-4 text-desc text-ink">
+          <p>نقيس التقدّم من <Term k="baseline" /> إلى <Term k="target" />، ونتابع <Term k="currentReading" /> كل ربع سنة.</p>
+          <FormField name="sg_tip" :model-value="''" label="مصدر البيانات" tip-key="dataSource" placeholder="مثال: سجلات التوظيف" />
+          <p class="flex items-center gap-2 text-sm text-t2">عمود في جدول<HelpTip text="شرح حر لأي حقل ليس في دليل المصطلحات." title="شرح مخصّص" /></p>
+          <div class="flex flex-wrap gap-2">
+            <span class="rounded-full bg-sand/15 px-3 py-1 text-sm font-semibold text-sand-text">sand / sand-text</span>
+            <button type="button" class="site-icon-btn" aria-label="زر بأيقونة فقط — يظهر اسمه عند المرور أو التركيز">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </SectionCard>
+
     <!-- v3 components -->
     <SectionCard id="sg-v3" class="scroll-mt-24" title="مكوّنات v3 الجديدة" sub="SectionLabel · OrbitBackdrop · ImpactMeter · IndicatorCard · StageTrack · DualConsent.">
       <div class="grid gap-5 lg:grid-cols-2">
