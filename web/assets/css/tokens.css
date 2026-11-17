@@ -85,6 +85,22 @@
   --badge-text-pct: 45%;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.25), 0 8px 24px -12px rgb(0 0 0 / 0.45);
   --shadow-pop: 0 24px 56px -20px rgb(0 0 0 / 0.7);
+
+  /* v4 — warm sand accent (the desert light in the photos): highlights, step numbers, the third path. Text 8.4:1. */
+  --sand: #e8c07d;
+  --sand-rgb: 232, 192, 125;
+  --sand-text: #efcf98;
+  --c-sand: 232 192 125;
+  --c-sand-text: 239 207 152;
+  /* tooltip: the inverted surface (light on the dark palette) */
+  --tip-bg: #f4f6fa;
+  --tip-fg: #0e1330;
+  /* mesh behind heroes: teal (start), navy glow (centre), sand (end) */
+  --mesh:
+    radial-gradient(900px 520px at 85% 0%, rgba(88, 176, 168, 0.22), transparent 60%),
+    radial-gradient(800px 600px at 10% 100%, rgba(232, 192, 125, 0.14), transparent 60%),
+    radial-gradient(1100px 700px at 50% 40%, #2c4290 0%, #203068 55%, #182455 100%);
+  --photo-veil: linear-gradient(180deg, rgba(14, 19, 48, 0) 40%, rgba(14, 19, 48, 0.78) 100%);
 }
 
 [data-theme='light'] {
@@ -156,6 +172,20 @@
   --badge-text-pct: 60%;
   --shadow-card: 0 1px 2px rgba(18, 26, 63, 0.05), 0 4px 16px -8px rgba(18, 26, 63, 0.08);
   --shadow-pop: 0 20px 48px -16px rgba(18, 26, 63, 0.3);
+
+  /* sand text on white 7.2:1 */
+  --sand: #d9a55b;
+  --sand-rgb: 217, 165, 91;
+  --sand-text: #8f5f17;
+  --c-sand: 217 165 91;
+  --c-sand-text: 143 95 23;
+  --tip-bg: #0e1330;
+  --tip-fg: #fff;
+  --mesh:
+    radial-gradient(900px 520px at 85% 0%, rgba(88, 176, 168, 0.2), transparent 60%),
+    radial-gradient(800px 600px at 10% 100%, rgba(217, 165, 91, 0.16), transparent 60%),
+    radial-gradient(1100px 700px at 50% 40%, #e3ebf7 0%, #f4f6fa 60%, #f4f6fa 100%);
+  --photo-veil: linear-gradient(180deg, rgba(14, 19, 48, 0) 40%, rgba(14, 19, 48, 0.72) 100%);
 }
 
 /* Colour values read by plain CSS (charts, rings, toasts). Declared on every theme root so a nested
@@ -270,6 +300,8 @@
     --c-warn: 180 83 9;
     --c-bad: 178 52 52;
     --c-on-status: 255 255 255;
+    --c-sand-text: 143 95 23;
+    --sand-text: #8f5f17;
     --badge-ink: #000;
     --badge-tint: #fff;
     --badge-text-pct: 60%;

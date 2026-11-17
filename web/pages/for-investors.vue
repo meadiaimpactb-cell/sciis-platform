@@ -2,7 +2,7 @@
 definePageMeta({ layout: 'default' })
 const { t } = useI18n()
 // CMS copy (`for-investors` page → meta.sections; membership benefits come from the `home` page) with i18n fallback.
-const { text, list, items } = await usePageContent('for-investors')
+const { text, list, items, photo } = await usePageContent('for-investors')
 const home = await usePageContent('home')
 const lead = text('lead', 'forInvestors.lead')
 useSeo({ title: t('forInvestors.metaTitle'), description: lead, jsonLd: { '@type': 'WebPage', name: text('title', 'forInvestors.title'), description: lead, isPartOf: { '@id': `${useSiteUrl()}/#website` } } })
@@ -14,7 +14,7 @@ const benefits = computed(() => home.list('benefits', 'home.benefits'))
 
 <template>
   <div>
-    <PageHero :title="text('title', 'forInvestors.title')" :lead="text('lead', 'forInvestors.lead')">
+    <PageHero :title="text('title', 'forInvestors.title')" :lead="text('lead', 'forInvestors.lead')" :kicker="$t('nav.forInvestors')" :image="PAGE_PHOTOS['for-investors']" :photo="photo">
       <AppButton to="/auth/register?type=investor_individual" variant="accent" size="lg">{{ $t('forInvestors.cta') }}</AppButton>
       <template #bottom><Disclaimer variant="dark" /></template>
     </PageHero>

@@ -21,6 +21,8 @@ const isPast = (e: ContentItem) => {
 }
 const upcoming = computed(() => items.value.filter((e) => !isPast(e)))
 const past = computed(() => items.value.filter(isPast).sort((a, b) => new Date(b.starts_at ?? 0).getTime() - new Date(a.starts_at ?? 0).getTime()))
+// UX v4 — events without a cover show one of the platform photos (stable per event) instead of a placeholder.
+const fallbackPhoto = (id: number) => (['events-venue', 'riyadh-night', 'riyadh-faisaliah'] as const)[id % 3]
 const alt = (c: ContentItem) => (locale.value === 'en' && c.meta?.cover?.alt_en ? c.meta.cover.alt_en : c.meta?.cover?.alt_ar) || c.title || c.title_ar
 
 useSeo({ title: t('events.metaTitle'), description: header.text('lead', 'events.lead'), image: upcoming.value[0]?.meta?.cover?.url ?? undefined })
@@ -28,7 +30,7 @@ useSeo({ title: t('events.metaTitle'), description: header.text('lead', 'events.
 
 <template>
   <div>
-    <PageHero :kicker="header.text('kicker', 'nav.events')" :title="header.text('title', 'events.title')" :lead="header.text('lead', 'events.lead')" />
+    <PageHero :kicker="header.text('kicker', 'nav.events')" :title="header.text('title', 'events.title')" :lead="header.text('lead', 'events.lead')" :image="PAGE_PHOTOS['events']" :photo="header.photo.value" />
 
     <section class="container-x section-y">
       <div v-if="pending && !items.length" class="text-muted">{{ $t('common.loading') }}</div>
@@ -41,7 +43,7 @@ useSeo({ title: t('events.metaTitle'), description: header.text('lead', 'events.
               <article v-for="e in group.list" :key="e.id" class="card card-hover flex flex-col overflow-hidden" :class="group.key === 'past' && 'opacity-80'">
                 <NuxtLink :to="localePath(`/events/${e.slug}`)" class="block">
                   <img v-if="e.meta?.cover?.url" :src="e.meta.cover.url" :alt="alt(e)" :width="e.meta.cover.width ?? 1200" :height="e.meta.cover.height ?? 675" loading="lazy" decoding="async" class="aspect-video w-full object-cover bg-surface">
-                  <PlaceholderImage v-else class="aspect-video w-full" :variant="2" />
+                  <div v-else class="aspect-video w-full overflow-hidden bg-surface"><SitePhoto :name="fallbackPhoto(e.id)" :alt="alt(e)" sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" /></div>
                 </NuxtLink>
                 <div class="card-pad flex flex-col flex-1">
                   <div class="flex items-start gap-3">

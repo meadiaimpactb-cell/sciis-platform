@@ -78,6 +78,8 @@ export default <Partial<Config>>{
           hover: tok('link'),
           soft: tok('navy-100'),
         },
+        // v4 warm accent (tokens.css --sand): highlights and step numbers; `text-sand-text` for readable text
+        sand: { DEFAULT: tok('sand'), text: tok('sand-text') },
         success: tok('ok'),
         warning: tok('warn'),
         danger: tok('bad'),

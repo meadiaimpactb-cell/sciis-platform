@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
- * Home page below the first screen (design v3): what impact means (+ indicator card), the two paths, how the platform
- * works (stepper), membership benefits and the call to join, the latest news. Rendered as
+ * Home page below the first screen (design v4): where to start (three photo cards — investor, project owner, learn
+ * the terms first), what impact means (+ the plain-language indicator card), the two paths, how the platform works
+ * (stepper), membership benefits and the call to join, the latest news. Rendered as
  * `<LazyHomeBelowFold hydrate-on-visible>` — server-rendered, hydrated when it scrolls into view.
  */
 import type { ContentItem } from '~/types/api'
@@ -17,9 +18,19 @@ const pad = (n: number) => String(n).padStart(2, '0')
 const criteria = computed(() => list('impact_criteria', 'landing.impact.criteria'))
 const benefits = computed(() => list('benefits_list', 'landing.benefits.items'))
 const steps = computed(() => props.content.items<{ title?: string; text?: string; meta?: string }>('how_steps_list', 'landing.how.steps'))
+// UX v4 — the three ways in, in a fixed order; copy from the CMS (home → start_cards) with landing.start.cards as fallback
+const START = [
+  { to: '/for-investors', photo: 'partnership', tone: 'teal' },
+  { to: '/for-entrepreneurs', photo: 'entrepreneur-woman', tone: 'sand' },
+  { to: '/glossary', photo: 'planning', tone: 'navy' },
+] as const
+const startCards = computed(() => {
+  const copy = props.content.items<{ title?: string; text?: string; cta?: string }>('start_cards', 'landing.start.cards')
+  return START.map((c, i) => ({ ...c, title: copy[i]?.title ?? '', text: copy[i]?.text ?? '', cta: copy[i]?.cta ?? '' }))
+})
 const paths = computed(() => [
-  { key: 'investor', cta: '/auth/register?type=investor_individual', tool: '/tools/investor-readiness', primary: true },
-  { key: 'project', cta: '/auth/register?type=entrepreneur_entity', tool: '/tools/project-readiness', primary: false },
+  { key: 'investor', cta: '/auth/register?type=investor_individual', tool: '/tools/investor-readiness', primary: true, photo: 'agreement' as const },
+  { key: 'project', cta: '/auth/register?type=entrepreneur_entity', tool: '/tools/project-readiness', primary: false, photo: 'entrepreneur' as const },
 ].map((p) => ({
   ...p,
   title: text(`path_${p.key}_title`, `landing.paths.${p.key}.title`),
@@ -32,6 +43,29 @@ const paths = computed(() => [
 
 <template>
   <div>
+    <!-- Where do I start? -->
+    <section class="start site-deferred" aria-labelledby="home-start">
+      <div class="site-wrap start__inner">
+        <div class="start__head">
+          <span class="site-label">{{ text('start_label', 'landing.start.label') }}</span>
+          <h2 id="home-start" class="section-heading">{{ text('start_heading', 'landing.start.title') }}</h2>
+        </div>
+        <ul class="start__grid">
+          <li v-for="(c, i) in startCards" :key="c.to" class="start__card" :class="`start__card--${c.tone}`">
+            <NuxtLink :to="localePath(c.to)" class="start__link kbd-focus">
+              <span class="start__photo"><SitePhoto :name="c.photo" alt="" sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" /></span>
+              <span class="start__body">
+                <span class="start__num num">{{ pad(i + 1) }}</span>
+                <h3 class="start__title">{{ c.title }}</h3>
+                <span class="start__text">{{ c.text }}</span>
+                <span class="start__cta">{{ c.cta }} <span class="inline-block rtl:rotate-180" aria-hidden="true">→</span></span>
+              </span>
+            </NuxtLink>
+          </li>
+        </ul>
+      </div>
+    </section>
+
     <!-- What we mean by impact -->
     <section class="impact site-deferred" aria-labelledby="home-impact">
       <div class="site-wrap impact__inner">
@@ -52,6 +86,7 @@ const paths = computed(() => [
       <div class="paths__grid">
         <div class="paths__badge" aria-hidden="true"><BrandMark :width="20" :framed="false" /></div>
         <article v-for="(p, i) in paths" :key="p.key" class="paths__half" :class="`paths__half--${p.key}`">
+          <div class="paths__photo"><SitePhoto :name="p.photo" alt="" sizes="(min-width: 1024px) 560px, 100vw" /></div>
           <span class="paths__num">{{ pad(i + 1) }}</span>
           <h3 class="paths__title">{{ p.title }}</h3>
           <p class="paths__text">{{ p.text }}</p>
@@ -83,6 +118,7 @@ const paths = computed(() => [
 
     <!-- Membership benefits + call to join -->
     <section id="join" class="join site-deferred" aria-labelledby="home-benefits">
+      <div class="join__photo" aria-hidden="true"><SitePhoto name="riyadh-night" alt="" sizes="100vw" /></div>
       <div class="site-stars join__stars" aria-hidden="true" />
       <svg class="join__rings" viewBox="0 0 1400 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
         <defs>
@@ -136,6 +172,58 @@ const paths = computed(() => [
 
 <style scoped>
 .section-heading { font: 800 var(--fs-title)/1.4 var(--fd); }
+
+/* ------------------------------------------------------------------------------------------- where to start */
+.start { background: var(--bg0); }
+.start__inner { padding-block: 112px 24px; display: flex; flex-direction: column; gap: 48px; }
+.start__head { display: flex; flex-direction: column; gap: 14px; max-width: 760px; }
+.start__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 20px;
+}
+.start__card { --tone: var(--accent-text); --tone-rgb: var(--accent-rgb); min-width: 0; }
+.start__card--sand { --tone: var(--sand-text); --tone-rgb: var(--sand-rgb); }
+.start__card--navy { --tone: var(--fg); --tone-rgb: var(--fg-rgb); }
+.start__link {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--bg1);
+  border: 1px solid rgba(var(--fg-rgb), 0.1);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.start__link:hover { transform: translateY(-4px); box-shadow: var(--shadow-pop); border-color: rgba(var(--tone-rgb), 0.5); }
+.start__photo { display: block; aspect-ratio: 16 / 10; overflow: hidden; border-end-start-radius: 72px; }
+.start__photo :deep(img) { transition: transform 0.6s ease; }
+.start__link:hover .start__photo :deep(img) { transform: scale(1.04); }
+.start__body { display: flex; flex-direction: column; gap: 10px; padding: 22px 24px 26px; flex: 1; }
+.start__num {
+  align-self: flex-start;
+  min-width: 40px;
+  height: 28px;
+  padding-inline: 10px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(var(--tone-rgb), 0.14);
+  color: var(--tone);
+  font: 800 13px var(--fd);
+}
+.start__title { font: 800 var(--fs-card)/1.5 var(--fd); color: var(--fg); }
+.start__text { font: 400 var(--fs-body)/1.8 var(--fb); color: var(--t2); flex: 1; }
+.start__cta { margin-top: 6px; font: 600 var(--fs-body) var(--fb); color: var(--tone); }
+@media (prefers-reduced-motion: reduce) {
+  .start__link, .start__photo :deep(img) { transition: none; }
+  .start__link:hover { transform: none; }
+}
 
 /* ------------------------------------------------------------------------------------------------ impact */
 .impact { position: relative; overflow: hidden; background: var(--bg0); }
@@ -200,8 +288,18 @@ const paths = computed(() => [
 }
 .paths__half--investor { background: linear-gradient(180deg, rgba(var(--scii-teal-rgb), 0.14), transparent 60%) var(--bg1); }
 .paths__half--project { background: linear-gradient(180deg, var(--tint2), transparent 60%) var(--bg1); }
+.paths__photo {
+  aspect-ratio: 16 / 7;
+  overflow: hidden;
+  border-start-start-radius: 96px;
+  border-end-end-radius: 96px;
+  border-start-end-radius: 18px;
+  border-end-start-radius: 18px;
+  margin-bottom: 8px;
+  box-shadow: 0 30px 60px -36px rgba(var(--shadow-rgb), 0.7);
+}
 .paths__num { font: 800 var(--fs-body) var(--fd); color: var(--accent-text); }
-.paths__half--project .paths__num { color: var(--t2); }
+.paths__half--project .paths__num { color: var(--sand-text); }
 .paths__title { font: 800 var(--fs-subtitle)/1.4 var(--fd); }
 .paths__text { margin: 0; max-width: 520px; font: 400 var(--fs-desc)/1.85 var(--fb); color: var(--t2); }
 .paths__points { margin-top: 8px; }
@@ -224,6 +322,14 @@ const paths = computed(() => [
   background: radial-gradient(900px 600px at 50% 110%, var(--glow) 0%, var(--bg1) 55%, var(--bg0) 100%);
   border-top: 1px solid rgba(var(--fg-rgb), 0.08);
 }
+.join__photo {
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 45%, #000 70%, transparent 100%);
+  pointer-events: none;
+}
+[data-theme='light'] .join__photo { opacity: 0.12; }
 .join__stars {
   background-image:
     radial-gradient(1.5px 1.5px at 8% 30%, rgba(var(--fg-rgb), 0.8), transparent 60%),
@@ -290,6 +396,9 @@ const paths = computed(() => [
 .news__title:hover { color: var(--accent-text); }
 
 @media (max-width: 640px) {
+  .start__inner { padding-block: 72px 8px; }
+  .start__photo { border-end-start-radius: 56px; }
+  .paths__photo { border-start-start-radius: 64px; border-end-end-radius: 64px; }
   .impact__inner { padding-block: 80px; }
   .paths__half { padding-block: 88px 72px; }
   .how-section__inner { padding-block: 80px; }

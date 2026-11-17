@@ -21,7 +21,9 @@ const tabs = computed(() => cats.map((c) => ({ key: c, label: c === 'all' ? t('c
 
 <template>
   <div>
-    <PageHero :title="header.text('title', 'faq.title')" :lead="header.text('lead', 'faq.lead')" />
+    <PageHero :title="header.text('title', 'faq.title')" :lead="header.text('lead', 'faq.lead')" :image="PAGE_PHOTOS['faq']" :photo="header.photo.value">
+      <AppButton to="/glossary" variant="outline" size="lg">{{ $t('glossary.kicker') }}</AppButton>
+    </PageHero>
     <section class="container-x section-y max-w-3xl">
       <label class="sr-only" for="faq-q">{{ $t('common.search') }}</label>
       <input id="faq-q" v-model="q" type="search" class="input mb-4" :placeholder="$t('faq.searchPlaceholder')" />

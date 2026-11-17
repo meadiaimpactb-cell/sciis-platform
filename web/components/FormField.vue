@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ZOD_FORM_KEY } from '~/composables/useZodForm'
+import type { GlossaryKey } from '~/utils/glossary'
 /**
  * Form field wrapper with label, help, error, and a11y wiring. Supports input/textarea/select/checkbox/chips via `type`.
  * Works with v-model. Options: {value,label}[]
@@ -23,6 +24,9 @@ const props = withDefaults(
     min?: number
     max?: number
     step?: number
+    /** UX — plain-language "?" beside the label: a glossary key, or free text */
+    tipKey?: GlossaryKey
+    tip?: string
   }>(),
   { type: 'text', required: false, disabled: false, rows: 4 },
 )
@@ -85,12 +89,16 @@ const charCount = computed(() => (typeof props.modelValue === 'string' ? props.m
     </label>
 
     <template v-else>
-      <label v-if="label" :for="type === 'chips' || type === 'radio-cards' ? undefined : id" :id="type === 'chips' || type === 'radio-cards' ? `${id}-label` : undefined" class="label">
-        {{ label }}
-        <span v-if="required" class="text-danger ms-0.5" aria-hidden="true">*</span>
-        <span v-else-if="!required && type !== 'chips'" class="text-xs text-muted font-normal ms-1">({{ $t('common.optional') }})</span>
-        <span v-if="required && (type === 'chips' || type === 'radio-cards')" class="sr-only">({{ $t('common.required') }})</span>
-      </label>
+      <!-- the "?" sits beside the label, not inside it, so it never becomes part of the field's accessible name -->
+      <div v-if="label" class="flex items-center mb-1.5">
+        <label :for="type === 'chips' || type === 'radio-cards' ? undefined : id" :id="type === 'chips' || type === 'radio-cards' ? `${id}-label` : undefined" class="label !mb-0">
+          {{ label }}
+          <span v-if="required" class="text-danger ms-0.5" aria-hidden="true">*</span>
+          <span v-else-if="!required && type !== 'chips'" class="text-xs text-muted font-normal ms-1">({{ $t('common.optional') }})</span>
+          <span v-if="required && (type === 'chips' || type === 'radio-cards')" class="sr-only">({{ $t('common.required') }})</span>
+        </label>
+        <HelpTip v-if="tipKey || tip" :k="tipKey" :text="tip" :title="tip ? label : undefined" />
+      </div>
 
       <!-- textarea -->
       <textarea v-if="type === 'textarea'" :id="id" :name="name" :value="(modelValue as string) ?? ''" :placeholder="placeholder" :rows="rows" :maxlength="maxlength" :disabled="disabled" :required="required" :aria-invalid="!!error" :aria-describedby="describedBy" class="input resize-y" :class="[error && 'input-error']" @input="onInput" @blur="onBlur" />

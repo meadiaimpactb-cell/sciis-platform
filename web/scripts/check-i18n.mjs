@@ -2,8 +2,10 @@
 // components/pages/layouts/composables exists in ar.json. Run: npm run i18n:check
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const root = new URL('..', import.meta.url).pathname
+// fileURLToPath, not URL#pathname: the latter yields "/c:/…" on Windows
+const root = fileURLToPath(new URL('..', import.meta.url))
 const ar = JSON.parse(readFileSync(join(root, 'locales/ar.json'), 'utf8'))
 const en = JSON.parse(readFileSync(join(root, 'locales/en.json'), 'utf8'))
 const flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' && !Array.isArray(v) ? flat(v, p + k + '.') : [p + k]))

@@ -28,7 +28,7 @@ useSeo({
 
 <template>
   <div>
-    <PageHero :kicker="header.text('kicker', 'stories.eyebrow')" :title="header.text('title', 'stories.title')" :lead="header.text('lead', 'stories.lead')" />
+    <PageHero :kicker="header.text('kicker', 'stories.eyebrow')" :title="header.text('title', 'stories.title')" :lead="header.text('lead', 'stories.lead')" :image="PAGE_PHOTOS['stories']" :photo="header.photo.value" />
 
     <section class="container-x section-y">
       <div v-if="stories.length" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">

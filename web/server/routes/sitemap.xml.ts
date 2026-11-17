@@ -3,7 +3,7 @@
  * stories / resources list pages only once they have published items (they are noindex while empty).
  * Cached for 10 minutes. Portal/auth routes are intentionally excluded (see public/robots.txt).
  */
-const STATIC = ['/', '/about', '/impact-investing', '/for-investors', '/for-entrepreneurs', '/tools', '/tools/investor-readiness', '/tools/project-readiness', '/faq', '/contact', '/news', '/events', '/legal/privacy', '/legal/terms', '/legal/disclaimer']
+const STATIC = ['/', '/about', '/impact-investing', '/for-investors', '/for-entrepreneurs', '/tools', '/tools/investor-readiness', '/tools/project-readiness', '/faq', '/glossary', '/contact', '/news', '/events', '/legal/privacy', '/legal/terms', '/legal/disclaimer']
 /** List pages that are listed only when the API returns at least one published item. */
 const LISTS = [{ path: '/stories', api: 'stories' }, { path: '/resources', api: 'resources' }] as const
 

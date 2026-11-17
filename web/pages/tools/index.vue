@@ -33,7 +33,7 @@ useSeo({
 
 <template>
   <div>
-    <PageHero :kicker="header.text('kicker', 'tools.eyebrow')" :title="header.text('title', 'tools.title')" :lead="header.text('lead', 'tools.lead')" />
+    <PageHero :kicker="header.text('kicker', 'tools.eyebrow')" :title="header.text('title', 'tools.title')" :lead="header.text('lead', 'tools.lead')" :image="PAGE_PHOTOS['tools']" :photo="header.photo.value" />
 
     <section class="container-x section-y">
       <ul class="grid md:grid-cols-2 gap-5" role="list">

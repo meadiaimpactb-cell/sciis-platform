@@ -32,7 +32,7 @@ export interface PublicPageDef {
 
 export type PublicPageSlug =
   | 'home' | 'about' | 'impact-investing' | 'for-investors' | 'for-entrepreneurs'
-  | 'news' | 'events' | 'stories' | 'resources' | 'tools' | 'faq' | 'contact'
+  | 'news' | 'events' | 'stories' | 'resources' | 'tools' | 'faq' | 'contact' | 'glossary'
 
 export type SectionScalar = string | boolean | number | null
 export type SectionItem = Record<string, SectionScalar>
@@ -67,6 +67,10 @@ export const PUBLIC_PAGE_SECTIONS: PublicPageDef[] = [
       { group: 'عمود أصحاب المشاريع', key: 'projects_cta', label: 'نص الزر', type: 'text', i18nKey: 'landing.hero.bCta' },
       { group: 'شريط المراحل', key: 'stages_label', label: 'التسمية', type: 'text', i18nKey: 'landing.stages.label' },
       { group: 'شريط المراحل', key: 'stages_list', label: 'المراحل', type: 'list', i18nKey: 'landing.stages.items' },
+      // UX v4 — "where do I start?": three cards in a fixed order (investor · project owner · learn first)
+      { group: 'من أين أبدأ', key: 'start_label', label: 'التسمية', type: 'text', i18nKey: 'landing.start.label' },
+      { group: 'من أين أبدأ', key: 'start_heading', label: 'العنوان', type: 'text', i18nKey: 'landing.start.title' },
+      { group: 'من أين أبدأ', key: 'start_cards', label: 'البطاقات (بالترتيب: مستثمر، صاحب مشروع، تعلّم أولًا)', type: 'items', i18nKey: 'landing.start.cards', fields: [...TITLE_TEXT, { key: 'cta', label: 'نص الرابط', type: 'text' }] },
       { group: 'تعريف الأثر', key: 'impact_label', label: 'التسمية', type: 'text', i18nKey: 'landing.impact.label' },
       { group: 'تعريف الأثر', key: 'impact_heading', label: 'العنوان', type: 'textarea', i18nKey: 'landing.impact.title' },
       { group: 'تعريف الأثر', key: 'impact_body', label: 'النص', type: 'textarea', i18nKey: 'landing.impact.text' },
@@ -174,6 +178,7 @@ PUBLIC_PAGE_SECTIONS.push(
   header('tools', 'أدوات التقييم الذاتي', '/tools', 'tools', 'tools.eyebrow'),
   header('faq', 'الأسئلة الشائعة', '/faq', 'faq'),
   header('contact', 'تواصل معنا', '/contact', 'contact'),
+  header('glossary', 'دليل المصطلحات', '/glossary', 'glossary', 'glossary.kicker'),
 )
 
 export const publicPageDef = (slug: string) => PUBLIC_PAGE_SECTIONS.find((p) => p.slug === slug)

@@ -120,7 +120,7 @@ web/
 
 ### مكتبة المكونات
 
-`AppButton`, `AppBadge` (حالة → لون/تسمية), `OpportunityCard`, `StatusStrip` (9 مراحل + موقعك الحالي), `FilterSidebar` (مرشّحات بعدّادات، قابلة للطي على الجوال), `Stepper`, `DataTable`, `Pagination`, `Tabs` (أسهم/Home/End), `Modal` (Escape + حبس التركيز), `FormField` (input/textarea/select/checkbox/chips/radio-cards + a11y), `FileUpload`, `CompletionRing`, `EmptyState`, `Disclaimer`, `InlineAlert`, `LangSwitch`, `DemoBanner`, `PlaceholderImage` («صورة توضيحية» مع وصف المقصد), `BarChart` (أعمدة/قمع بدون مكتبة), `StatCard`, `SectionCard`, `PageHeader`, `KeyValue`, `Timeline`, `MeetingList`, `LegalPage`, `OpportunityForm` (نموذج المشروع متعدد الخطوات مع حفظ تلقائي وقائمة تحقق), `ToastHost`.
+`AppButton`, `AppBadge` (حالة → لون/تسمية), `OpportunityCard`, `StatusStrip` (9 مراحل + موقعك الحالي), `FilterSidebar` (مرشّحات بعدّادات، قابلة للطي على الجوال), `Stepper`, `DataTable`, `Pagination`, `Tabs` (أسهم/Home/End), `Modal` (Escape + حبس التركيز), `FormField` (input/textarea/select/checkbox/chips/radio-cards + a11y), `FileUpload`, `CompletionRing`, `EmptyState`, `Disclaimer`, `InlineAlert`, `LangSwitch`, `DemoBanner`, `SitePhoto` (صور المنصة الافتراضية أو صورة من لوحة المحتوى)، `PageHero` (رأس الصفحة بالصورة)، `Term` و`HelpTip` (شرح المصطلحات بلغة بسيطة), `BarChart` (أعمدة/قمع بدون مكتبة), `StatCard`, `SectionCard`, `PageHeader`, `KeyValue`, `Timeline`, `MeetingList`, `LegalPage`, `OpportunityForm` (نموذج المشروع متعدد الخطوات مع حفظ تلقائي وقائمة تحقق), `ToastHost`.
 
 ### خريطة المسارات
 

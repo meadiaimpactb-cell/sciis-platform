@@ -245,6 +245,7 @@
     "phase2": "Phase 2"
   },
   "nav": {
+    "glossary": "Glossary",
     "home": "Home",
     "about": "About",
     "impactInvesting": "Impact investing",
@@ -993,7 +994,72 @@
       "basics": { "name": "Project name", "short": "Short description", "shortHelp": "Shown on the opportunity card — max 280 characters.", "sector": "Sector", "stage": "Stage", "regions": "Regions served", "investmentTypes": "Investment types sought", "website": "Website", "social": "Social links", "englishTitle": "English version (optional)", "englishHelp": "Shown to investors browsing in English; the Arabic text is used when left empty.", "nameEn": "Project name in English", "shortEn": "Short description in English" },
       "organization": { "name": "Organisation name", "legalForm": "Legal form", "cr": "CR number", "unified": "Unified number", "license": "Licence number", "founded": "Founded on", "employees": "Employees", "city": "City", "region": "Region", "skipNote": "This step applies to registered entities." },
       "project": { "problem": "Problem addressed", "solution": "Solution", "expectedChange": "Expected change", "beneficiariesDesc": "Beneficiaries", "beneficiaryGroups": "Beneficiary groups", "beneficiariesCurrent": "Current beneficiaries", "beneficiariesTarget": "Target beneficiaries", "revenueModelType": "Revenue model type", "revenueModelDesc": "Revenue model description", "revenueState": "Revenue state", "sdgs": "Related SDGs" },
-      "impact": { "title": "Impact indicators", "help": "Add at least one indicator and mark the primary one. Disclosed indicators are shown to investors.", "indicator": "Indicator", "definition": "Definition", "unit": "Unit", "baseline": "Baseline", "target": "Target", "source": "Data source", "frequency": "Frequency", "verification": "Verification method", "primary": "Primary", "disclosed": "Disclosed", "addRow": "Add indicator", "removeRow": "Remove indicator", "empty": "No indicators yet", "irisCode": "IRIS+ code", "irisHelp": "Optional — the indicator's code in the IRIS+ catalogue, e.g. PI1234 or OI4060" },
+      "impact": {
+        "guide": {
+          "title": "How to write a good indicator — three steps",
+          "steps": [
+            "Pick one thing that changes because of your project and write it as a short sentence.",
+            "Write its value today (the baseline) and the value you want to reach (the target).",
+            "Say where the number will come from and how often you will update it."
+          ],
+          "templatesTitle": "Or start from a ready example and edit it:",
+          "templates": {
+            "employment": {
+              "name": "Share of trainees who found a job",
+              "unit": "%",
+              "source": "Employment records"
+            },
+            "beneficiaries": {
+              "name": "Number of direct beneficiaries",
+              "unit": "beneficiaries",
+              "source": "Project records"
+            },
+            "income": {
+              "name": "Average income increase of beneficiary families",
+              "unit": "%",
+              "source": "Beneficiary survey"
+            },
+            "students": {
+              "name": "Number of students who completed the programme",
+              "unit": "students",
+              "source": "Attendance and test records"
+            },
+            "energy": {
+              "name": "Clean energy generated",
+              "unit": "MWh",
+              "source": "Plant meters"
+            },
+            "health": {
+              "name": "Number of patients served",
+              "unit": "patients",
+              "source": "Clinic records"
+            }
+          },
+          "added": "Example added — edit the numbers to fit your project."
+        },
+        "tips": {
+          "primary": "The primary indicator is the most important one for your project and is shown first to investors and evaluators. Pick one.",
+          "unit": "What is the number counted in? e.g. %, beneficiaries, SAR or tonnes.",
+          "disclosed": "When on, investors see the indicator in the teaser; when off, it stays for the internal review only."
+        },
+        "title": "Impact indicators",
+        "help": "Add at least one indicator and mark the primary one. Disclosed indicators are shown to investors.",
+        "indicator": "Indicator",
+        "definition": "Definition",
+        "unit": "Unit",
+        "baseline": "Baseline",
+        "target": "Target",
+        "source": "Data source",
+        "frequency": "Frequency",
+        "verification": "Verification method",
+        "primary": "Primary",
+        "disclosed": "Disclosed",
+        "addRow": "Add indicator",
+        "removeRow": "Remove indicator",
+        "empty": "No indicators yet",
+        "irisCode": "IRIS+ code",
+        "irisHelp": "Optional — the indicator's code in the IRIS+ catalogue, e.g. PI1234 or OI4060"
+      },
       "financials": { "fundingAmount": "Funding required (SAR)", "fundingHelp": "Confidential — shown to investors as a band or exact per platform policy.", "useOfFunds": "Use of funds", "useItem": "Item", "usePercent": "%", "addUse": "Add item", "lastYearRevenue": "Last year revenue (band)", "priorFunding": "The project received prior funding", "priorFundingDesc": "Prior funding details" },
       "documents": { "title": "Documents", "help": "Max {size} MB — PDF, PNG, JPG, DOCX, XLSX, PPTX.", "kind": "Document kind", "file": "File", "choose": "Choose file", "dragHint": "or drag it here", "uploaded": "Uploaded", "replace": "Replace", "scanPending": "Virus scan pending" },
       "disclosures": { "legalDisputes": "There are ongoing legal disputes", "legalDisputesDesc": "Dispute details", "licenseRequired": "The activity requires a licence", "licenseStatus": "Licence status", "operationalRisks": "Main operational risks", "councilRelationship": "There is a relationship with Council members or staff", "councilRelationshipDesc": "Nature of relationship", "dataAccuracy": "I declare all data provided is accurate", "teaserConsent": "I agree to publish an executive summary (public data only) to approved members", "fullFileNote": "Your full file is never shared with any investor without your explicit approval of each request." },
@@ -1301,7 +1367,7 @@
       "selected": "Selected for nomination",
       "weightedHint": "Weighted fit: criteria weights, impact fit and the investor’s past behaviour"
     },
-    "content": { "metaTitle": "Content", "title": "Content management", "sub": "Pages, FAQs, news and events.", "tabs": { "pages": "Pages", "faqs": "FAQs", "news": "News", "events": "Events", "home": "Home page", "publicPages": "Public pages content", "stories": "Impact stories", "partners": "Partners", "resources": "Guides & resources" }, "growth": {"summaryAr": "Summary (Arabic)", "summaryEn": "Summary (English)", "nameAr": "Name (Arabic)", "nameEn": "Name (English)", "linkUrl": "Link (optional)", "linkHelp": "External https:// link — opens in a new tab.", "sort": "Order", "sectorAr": "Sector (Arabic)", "sectorEn": "Sector (English)", "beneficiaries": "Beneficiaries", "impactMetricAr": "Impact metric (Arabic)", "impactMetricEn": "Impact metric (English)", "impactMetricHelp": "e.g. Employment up 40% within a year.", "demoHint": "Publish verified stories only. Demo stories are labelled “(demo)” and must be unpublished before launch.", "approved": "Official approval to display this organisation’s name and logo was obtained", "approvedHelp": "Required to publish: no partner is shown without documented approval, and never a logo without a name.", "approvalRequired": "The partner cannot be published before the display approval is confirmed.", "approvedBadge": "Display approved", "notApprovedBadge": "Awaiting display approval", "audience": "Audience", "logoLegend": "Logo", "logoUpload": "Upload logo (PNG/JPG/WebP up to 5 MB — converted to WebP)", "fileLegend": "File", "fileUpload": "Upload a file (PDF / Word / Excel / PowerPoint up to 10 MB)", "removeFile": "Remove file", "deleteConfirm": "Delete “{title}” permanently? This cannot be undone.", "deleted": "Deleted"}, "published": "Published", "draft": "Draft", "addItem": "Add", "titleAr": "Title (Arabic)", "titleEn": "Title (English)", "bodyAr": "Body (Arabic)", "bodyEn": "Body (English)", "slug": "Slug", "publish": "Publish", "unpublish": "Unpublish", "contactMessages": "Contact messages",
+    "content": { "metaTitle": "Content", "title": "Content management", "sub": "Pages, FAQs, news and events.", "tabs": { "pages": "Pages", "faqs": "FAQs", "news": "News", "events": "Events", "home": "Page photos", "publicPages": "Public pages content", "stories": "Impact stories", "partners": "Partners", "resources": "Guides & resources" }, "growth": {"summaryAr": "Summary (Arabic)", "summaryEn": "Summary (English)", "nameAr": "Name (Arabic)", "nameEn": "Name (English)", "linkUrl": "Link (optional)", "linkHelp": "External https:// link — opens in a new tab.", "sort": "Order", "sectorAr": "Sector (Arabic)", "sectorEn": "Sector (English)", "beneficiaries": "Beneficiaries", "impactMetricAr": "Impact metric (Arabic)", "impactMetricEn": "Impact metric (English)", "impactMetricHelp": "e.g. Employment up 40% within a year.", "demoHint": "Publish verified stories only. Demo stories are labelled “(demo)” and must be unpublished before launch.", "approved": "Official approval to display this organisation’s name and logo was obtained", "approvedHelp": "Required to publish: no partner is shown without documented approval, and never a logo without a name.", "approvalRequired": "The partner cannot be published before the display approval is confirmed.", "approvedBadge": "Display approved", "notApprovedBadge": "Awaiting display approval", "audience": "Audience", "logoLegend": "Logo", "logoUpload": "Upload logo (PNG/JPG/WebP up to 5 MB — converted to WebP)", "fileLegend": "File", "fileUpload": "Upload a file (PDF / Word / Excel / PowerPoint up to 10 MB)", "removeFile": "Remove file", "deleteConfirm": "Delete “{title}” permanently? This cannot be undone.", "deleted": "Deleted"}, "published": "Published", "draft": "Draft", "addItem": "Add", "titleAr": "Title (Arabic)", "titleEn": "Title (English)", "bodyAr": "Body (Arabic)", "bodyEn": "Body (English)", "slug": "Slug", "publish": "Publish", "unpublish": "Unpublish", "contactMessages": "Contact messages",
       "assignedTo": "Assigned to",
       "slugHelp": "Optional — generated from the English title when left empty.",
       "bodyHelp": "Supports light Markdown: # heading, - list, > quote, **bold**.",
@@ -1312,16 +1378,19 @@
       "pendingSave": "“{name}” removed — press Save to apply the change",
       "sections": {"title": "Public pages content", "sub": "Copy of the home, About, Impact investing, For investors and For entrepreneurs pages. Empty fields show the default text.", "page": "Page", "preview": "Preview", "ar": "Arabic", "en": "English", "addItem": "Add item", "reset": "Restore default text", "fromDefault": "Default text", "noPage": "This page has not been created yet — it will be created on save.", "maxItems": "Maximum {n} items.", "resetTitle": "Restore default text", "resetText": "Restore the default text of “{name}”? Your current edits in this section will be replaced.", "resetDone": "Default text of “{name}” restored — press Save to apply it"},
       "hero": {
-        "title": "Home page / hero images",
+        "page": "Page",
+        "subPage": "One photo shown in the page header instead of the default photo. Converted to WebP (max width 1920px).",
+        "maxN": "Maximum {n} image(s) for this page.",
+        "title": "Page photos",
         "sub": "Up to 3 images rotating every 5 seconds in the hero side panel. Images are converted to WebP (max width 1920px).",
-        "noPage": "The “home” page does not exist yet — it will be created on save.",
+        "noPage": "This page does not exist yet — it will be created on save.",
         "altAr": "Alt text (Arabic)",
         "altEn": "Alt text (English)",
         "altHelp": "Short description of the image for screen readers and search engines.",
         "upload": "Upload image (JPG/PNG/WebP up to 5 MB)",
         "max": "Maximum 3 images.",
         "empty": "No images yet",
-        "emptyText": "Without images the hero shows the default emblem composition.",
+        "emptyText": "Nothing uploaded yet — the page shows the default photo shown here. Upload one to replace it.",
         "moveUp": "Move up",
         "moveDown": "Move down",
         "image": "Hero image"
@@ -2224,6 +2293,27 @@
   },
   "phoneField": {"verified": "Mobile verified ✓", "unverified": "Not verified", "verifyNow": "Verify now"},
   "landing": {
+    "start": {
+      "label": "Where do I start?",
+      "title": "Pick what fits you — we guide you step by step",
+      "cards": [
+        {
+          "title": "I want to invest in impact",
+          "text": "See how to join, which opportunities you will see, and how to follow your money's impact in numbers.",
+          "cta": "The investor path"
+        },
+        {
+          "title": "I have an impact project",
+          "text": "Submit your project through one form with an example and an explanation for every field — we stay with you until you meet the right investor.",
+          "cta": "The project owner path"
+        },
+        {
+          "title": "I want to understand first",
+          "text": "A plain-language guide to every term — impact, indicator, baseline and more — with real-life examples.",
+          "cta": "The glossary"
+        }
+      ]
+    },
     "themeToggle": "Toggle theme",
     "hero": {
       "eyebrow": "Saudi Arabia's national impact-investing platform",
@@ -2264,6 +2354,10 @@
         "4": "Balance between financial and social return"
       },
       "card": {
+        "goal": "Goal",
+        "start": "Start",
+        "progress": "{pct} of the way to the target",
+        "story": "We started at {baseline}, we aim for {target}, and today we are at {current}.",
         "badge": "Indicator card",
         "sample": "Sample data",
         "name": "Graduates employed after training",
@@ -2364,5 +2458,183 @@
       "top": "Back to top",
       "disclaimer": "The platform does not conduct financial transactions or provide investment advice."
     }
+  },
+  "glossary": {
+    "metaTitle": "Plain-language glossary",
+    "kicker": "Glossary",
+    "title": "Every term, in plain words",
+    "lead": "No background in strategic planning or investment needed. Here we explain every word you meet on the platform in one clear sentence and a real-life example.",
+    "search": "Search for a term",
+    "searchPlaceholder": "e.g. baseline",
+    "noResults": "No matching term. Try another word.",
+    "example": "Example",
+    "count": "{n} terms",
+    "groups": {
+      "basics": "Impact basics",
+      "measure": "Measuring impact",
+      "investor": "For investors",
+      "project": "For project owners"
+    },
+    "tipHint": "Wherever you see a word with a dotted underline on the platform, hover over it or tap it to see what it means.",
+    "needHelp": "Didn't find what you need?",
+    "contact": "Ask us directly",
+    "terms": {
+      "impact": {
+        "term": "Social impact",
+        "def": "The real, positive change a project makes in people's lives or the environment — measured in numbers, not impressions.",
+        "example": "More young people getting a job after a training programme."
+      },
+      "impactInvesting": {
+        "term": "Impact investing",
+        "def": "Putting your money into a project that earns a financial return and, at the same time, solves a problem for society or the environment — and measuring that impact.",
+        "example": "Funding a clinic that offers affordable care in an underserved neighbourhood: it earns and it serves."
+      },
+      "patientCapital": {
+        "term": "Patient capital",
+        "def": "Funding that does not rush for profits and accepts waiting years for a project to mature and deliver its impact.",
+        "example": "An investor who accepts getting the money back after seven years instead of two."
+      },
+      "beneficiaries": {
+        "term": "Beneficiaries",
+        "def": "The people or groups whose situation improves directly because of the project.",
+        "example": "Low-income families, village students or smallholder farmers."
+      },
+      "sdgs": {
+        "term": "Sustainable Development Goals",
+        "def": "Seventeen global goals adopted by the United Nations — such as quality education and clean energy — used to classify the kind of impact in a shared language.",
+        "example": "A vocational training project falls under Goal 8: decent work and economic growth."
+      },
+      "indicator": {
+        "term": "Indicator",
+        "def": "One clear number we follow to know whether the impact is happening.",
+        "example": "\"Share of trainees who found a job within six months.\""
+      },
+      "baseline": {
+        "term": "Baseline",
+        "def": "The indicator's value before the project starts — the starting point progress is measured from.",
+        "example": "The employment rate was 12% before the training."
+      },
+      "target": {
+        "term": "Target",
+        "def": "The value the project aims to reach by the end of a set period.",
+        "example": "An employment rate of 45% within two years."
+      },
+      "currentReading": {
+        "term": "Current reading",
+        "def": "The latest recorded value of the indicator: where the project stands now between the start and the goal.",
+        "example": "The rate has reached 31% today."
+      },
+      "dataSource": {
+        "term": "Data source",
+        "def": "Where the number comes from, so it is trustworthy and can be checked.",
+        "example": "Employment records, a beneficiary survey or a government report."
+      },
+      "updateFrequency": {
+        "term": "Update frequency",
+        "def": "How often the indicator's number is updated and reported.",
+        "example": "Every quarter, i.e. every three months."
+      },
+      "outputsOutcomes": {
+        "term": "Outputs and outcomes",
+        "def": "Outputs are what the project produces directly; outcomes are the change that happened because of them. Impact is measured by outcomes.",
+        "example": "Output: 20 training courses. Outcome: 150 trainees found work."
+      },
+      "iris": {
+        "term": "IRIS+ code",
+        "def": "An optional code from a recognised global catalogue of indicators that helps investors compare your indicator with similar projects worldwide. You can leave it empty.",
+        "example": "Two letters and four digits, e.g. PI1234."
+      },
+      "membership": {
+        "term": "Membership",
+        "def": "The Council's approval of you as an investor after reviewing your file; it lets you browse opportunities and express interest.",
+        "example": "You apply, the membership team reviews, then you are notified of the approval."
+      },
+      "riskAppetite": {
+        "term": "Risk appetite",
+        "def": "How ready you are to accept the chance of a loss in exchange for a bigger return or impact.",
+        "example": "Low: you prefer safety. High: you accept riskier early-stage projects."
+      },
+      "investmentTypes": {
+        "term": "Investment types",
+        "def": "The way funding is provided to the project.",
+        "example": "A grant (not repaid), a loan (repaid), a share of ownership, or a mix."
+      },
+      "blendedFinance": {
+        "term": "Blended finance",
+        "def": "Combining donor money and investment money in one project, so the grant lowers the investor's risk.",
+        "example": "A grant covers start-up costs and a loan funds the expansion."
+      },
+      "teaser": {
+        "term": "Teaser summary",
+        "def": "A short page about the project that investors see first — no contact details or sensitive information — approved by the owner before it is shown.",
+        "example": "Sector, problem, solution, expected impact and funding sought."
+      },
+      "nda": {
+        "term": "Confidentiality undertaking",
+        "def": "An electronic undertaking by the investor not to share the project's information, required before seeing its full file.",
+        "example": "You accept it with one click; its text and date are kept on the platform."
+      },
+      "dualConsent": {
+        "term": "Dual consent",
+        "def": "An investor and a project owner are connected only after both explicitly agree.",
+        "example": "The investor expresses interest, then the owner agrees to share the file."
+      },
+      "dueDiligence": {
+        "term": "Due diligence",
+        "def": "The careful check an investor makes before deciding: documents, numbers and the team.",
+        "example": "Reviewing the financial statements and licences before signing."
+      },
+      "projectStage": {
+        "term": "Project stage",
+        "def": "Where your project is now on its journey from idea to scale.",
+        "example": "Idea, then prototype, then launch, then growth, then expansion."
+      },
+      "traction": {
+        "term": "Traction",
+        "def": "Evidence that people actually want your project.",
+        "example": "Number of customers or users, pre-orders, or signed partnerships."
+      },
+      "revenueModel": {
+        "term": "Revenue model",
+        "def": "How the project earns money so it can last without relying on donations forever.",
+        "example": "Monthly subscriptions, product sales or government contracts."
+      },
+      "scalability": {
+        "term": "Scalability",
+        "def": "The project's ability to serve many more people or regions without its costs growing at the same rate.",
+        "example": "A learning app that serves a thousand or a hundred thousand students with roughly the same team."
+      },
+      "evaluation": {
+        "term": "Evaluation",
+        "def": "A review of your project by two independent evaluators against published criteria, to see if it is ready to be shown to investors.",
+        "example": "Each evaluator scores every criterion, then one decision is issued with notes."
+      },
+      "milestone": {
+        "term": "Milestone",
+        "def": "A dated achievement in the project plan, followed up after the investment to check progress.",
+        "example": "Opening the second branch by the end of the third quarter."
+      }
+    }
+  },
+  "help": {
+    "whatIs": "What does \"{term}\" mean?",
+    "explain": "Plain-language explanation"
+  },
+  "photos": {
+    "impactHealth": "A smiling doctor in a clinic",
+    "riyadhGolden": "Kingdom Centre in Riyadh at sunset",
+    "riyadhDusk": "Riyadh skyline and Kingdom Centre at dusk",
+    "riyadhAerial": "Aerial view of Riyadh",
+    "riyadhFaisaliah": "Al Faisaliah Tower and a plaza in Riyadh",
+    "riyadhNight": "Riyadh lights at night",
+    "partnership": "An investor and a project owner shake hands after a meeting",
+    "agreement": "Reviewing an agreement before signing",
+    "entrepreneur": "A young entrepreneur working on a laptop in a workspace",
+    "entrepreneurWoman": "A woman entrepreneur working on her tablet",
+    "planning": "Planning a project with a phone, laptop and papers",
+    "impactSolar": "Solar panels under a sunset sky",
+    "impactEducation": "Students learning together outdoors",
+    "impactLivelihood": "An artisan working in her small business",
+    "eventsVenue": "A modern event venue lit at night"
   }
 }

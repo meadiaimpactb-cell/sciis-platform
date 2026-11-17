@@ -13,7 +13,7 @@ const { data: resources } = usePublicResources()
 const { data: stories } = usePublicStories()
 
 const footerGroups = computed(() => [
-  { key: 'footer.groups.about', links: [{ to: '/about', key: 'nav.aboutUs' }, { to: '/impact-investing', key: 'nav.impactInvesting' }, { to: '/faq', key: 'nav.faq' }] },
+  { key: 'footer.groups.about', links: [{ to: '/about', key: 'nav.aboutUs' }, { to: '/impact-investing', key: 'nav.impactInvesting' }, { to: '/faq', key: 'nav.faq' }, { to: '/glossary', key: 'nav.glossary' }] },
   { key: 'footer.groups.investors', links: [{ to: '/for-investors', key: 'nav.forInvestors' }, { to: '/tools/investor-readiness', key: 'tools.investor.title' }, { to: '/auth/register?type=investor_individual', key: 'nav.joinInvestor' }] },
   { key: 'footer.groups.entrepreneurs', links: [{ to: '/for-entrepreneurs', key: 'nav.forEntrepreneurs' }, { to: '/tools/project-readiness', key: 'tools.project.title' }, { to: '/auth/register?type=entrepreneur_entity', key: 'nav.submitProject' }] },
   {

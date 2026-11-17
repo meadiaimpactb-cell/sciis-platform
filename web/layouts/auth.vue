@@ -3,8 +3,8 @@ const localePath = useLocalePath()
 </script>
 
 <!--
-  Auth layout (design v3, template B): the brand side is a hero panel (glow + orbits, the logo, the section label, the
-  tagline and the membership points) that stays in view while the form side scrolls; the form side sits on the page
+  Auth layout (design v4, template B): the brand side is a hero panel (glow + orbits, the logo, the section label, the
+  tagline, the membership points and a photo on tall screens) that stays in view while the form side scrolls; the form side sits on the page
   colour with a top bar (logo on phones, language, theme). Below 1024 px only the form side is shown.
 -->
 <template>
@@ -22,6 +22,10 @@ const localePath = useLocalePath()
             <span>{{ $rt(p) }}</span>
           </li>
         </ul>
+        <!-- UX v4 — a photo in the emblem's leaf frame, on screens tall enough to keep the panel in one view -->
+        <div class="mt-10 hidden aspect-[16/9] overflow-hidden rounded-3xl shadow-pop [border-end-end-radius:120px] [border-start-start-radius:120px] [@media(min-height:880px)]:block">
+          <SitePhoto name="partnership" alt="" sizes="480px" />
+        </div>
       </div>
       <Disclaimer variant="dark" class="relative" />
     </aside>

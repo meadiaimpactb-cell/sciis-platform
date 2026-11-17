@@ -177,15 +177,10 @@
   .kbd-focus {
     @apply focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2;
   }
+  /* brand gradient swatch (styleguide) */
   .placeholder-img {
-    @apply relative overflow-hidden text-white;
+    @apply relative overflow-hidden text-white rounded-xl;
     background: var(--gradient-brand);
-  }
-  .placeholder-img:not(.rounded-none) {
-    @apply rounded-xl;
-  }
-  .placeholder-img:not(.border-0) {
-    @apply border border-dashed border-border;
   }
   /* Hero / call-to-action band (v3): the glow behind the emblem fading into the page colour */
   .surface-hero {
@@ -235,6 +230,77 @@
     direction: ltr;
   }
 }
+
+/* UX — the shared tooltip (plugins/tooltips.client.ts): inverted surface, 13–14 px, an arrow towards the target. */
+.ui-tip {
+  position: fixed;
+  z-index: 100000;
+  max-width: min(300px, calc(100vw - 16px));
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--tip-bg);
+  color: var(--tip-fg);
+  font: 400 13px/1.7 var(--fb);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+.ui-tip[data-side='bottom'] { transform: translateY(-4px); }
+.ui-tip--on { opacity: 1; transform: none !important; }
+.ui-tip strong { display: block; margin-bottom: 2px; font-weight: 700; font-size: 14px; }
+.ui-tip::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--arrow-x, 50%) - 5px);
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+.ui-tip[data-side='top']::after { bottom: -4px; }
+.ui-tip[data-side='bottom']::after { top: -4px; }
+@media (prefers-reduced-motion: reduce) {
+  .ui-tip { transition: none; }
+}
+
+/* A specialised word explained in plain language (Term.vue): dotted underline, help cursor. */
+.term {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: help;
+  text-decoration: underline dotted rgb(var(--c-teal-700) / 0.8);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+  border-radius: 3px;
+}
+.term:hover { color: rgb(var(--c-teal-700)); }
+/* The "?" help button next to a label (HelpTip.vue). */
+.help-tip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-inline-start: 6px;
+  vertical-align: -3px;
+  border-radius: 50%;
+  border: 1px solid rgb(var(--c-teal-700) / 0.55);
+  color: rgb(var(--c-teal-700));
+  background: rgb(var(--c-teal-700) / 0.08);
+  cursor: help;
+  transition: background-color 0.15s ease;
+}
+.help-tip:hover { background: rgb(var(--c-teal-700) / 0.18); }
+/* the hit area grows to 32 px without moving the label (WCAG 2.5.8) */
+.help-tip { position: relative; }
+.help-tip::before { content: ''; position: absolute; inset: -7px; }
 
 /* Page transitions kept subtle for a calm platform feel */
 .page-enter-active,

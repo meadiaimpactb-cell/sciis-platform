@@ -13,7 +13,7 @@ const nav = [
   { to: '/about', key: 'nav.about', match: /\/(about|impact-investing|faq)(\/|$)/ },
   { to: '/for-investors', key: 'nav.forInvestors' },
   { to: '/for-entrepreneurs', key: 'nav.forEntrepreneurs' },
-  { to: '/tools', key: 'nav.tools', match: /\/(tools|resources)(\/|$)/ },
+  { to: '/tools', key: 'nav.tools', match: /\/(tools|resources|glossary)(\/|$)/ },
   { to: '/news', key: 'nav.media', match: /\/(news|events|stories)(\/|$)/ },
 ]
 const isActive = (item: (typeof nav)[number]) => (item.match ? item.match.test(route.path) : route.path === localePath(item.to))

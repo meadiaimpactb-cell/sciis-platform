@@ -25,9 +25,9 @@ const history = computed(() => [...props.indicator.values].sort((a, b) => b.peri
     </header>
 
     <dl class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
-      <div class="rounded-xl border border-border bg-glass p-3"><dt class="text-xs text-muted">{{ $t('followUp.impact.baseline') }}</dt><dd class="mt-0.5 num font-display text-lg font-extrabold text-ink">{{ number(indicator.baseline) }}{{ indicator.baseline != null ? unit : '' }}</dd></div>
-      <div class="rounded-xl border border-border bg-glass p-3"><dt class="text-xs text-muted">{{ $t('followUp.impact.target') }}</dt><dd class="mt-0.5 num font-display text-lg font-extrabold text-ink">{{ number(indicator.target) }}{{ indicator.target != null ? unit : '' }}</dd></div>
-      <div class="rounded-xl border border-border bg-glass p-3"><dt class="text-xs text-muted">{{ $t('followUp.impact.latest') }}</dt><dd class="mt-0.5 num font-display text-lg font-extrabold text-ink">{{ indicator.latest_verified ? `${number(indicator.latest_verified.value)}${unit}` : '—' }}</dd></div>
+      <div class="rounded-xl border border-border bg-glass p-3"><dt class="text-xs text-muted"><Term k="baseline">{{ $t('followUp.impact.baseline') }}</Term></dt><dd class="mt-0.5 num font-display text-lg font-extrabold text-ink">{{ number(indicator.baseline) }}{{ indicator.baseline != null ? unit : '' }}</dd></div>
+      <div class="rounded-xl border border-border bg-glass p-3"><dt class="text-xs text-muted"><Term k="target">{{ $t('followUp.impact.target') }}</Term></dt><dd class="mt-0.5 num font-display text-lg font-extrabold text-ink">{{ number(indicator.target) }}{{ indicator.target != null ? unit : '' }}</dd></div>
+      <div class="rounded-xl border border-border bg-glass p-3"><dt class="text-xs text-muted"><Term k="currentReading">{{ $t('followUp.impact.latest') }}</Term></dt><dd class="mt-0.5 num font-display text-lg font-extrabold text-ink">{{ indicator.latest_verified ? `${number(indicator.latest_verified.value)}${unit}` : '—' }}</dd></div>
       <div class="rounded-xl border border-border bg-glass p-3"><dt class="text-xs text-muted">{{ $t('followUp.impact.progress') }}</dt><dd class="mt-0.5 num font-display text-lg font-extrabold text-ink">{{ percent(indicator.progress_percent) }}</dd></div>
     </dl>
     <div class="mt-4 h-2.5 rounded-full bg-ink/10 overflow-hidden" role="progressbar" :aria-valuenow="bar" aria-valuemin="0" aria-valuemax="100" :aria-label="$t('followUp.impact.progress')">

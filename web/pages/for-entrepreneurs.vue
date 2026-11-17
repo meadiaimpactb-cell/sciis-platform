@@ -3,7 +3,7 @@ import type { PublicFaq } from '~/types/api'
 definePageMeta({ layout: 'default' })
 const { t } = useI18n()
 // CMS copy (`for-entrepreneurs` page → meta.sections) with the i18n texts as fallback.
-const { text, list, items } = await usePageContent('for-entrepreneurs')
+const { text, list, items, photo } = await usePageContent('for-entrepreneurs')
 const lead = text('lead', 'forEntrepreneurs.lead')
 useSeo({ title: t('forEntrepreneurs.metaTitle'), description: lead, jsonLd: { '@type': 'WebPage', name: text('title', 'forEntrepreneurs.title'), description: lead, isPartOf: { '@id': `${useSiteUrl()}/#website` } } })
 const api = useApi()
@@ -16,7 +16,7 @@ const openFaq = ref<number | null>(null)
 
 <template>
   <div>
-    <PageHero :title="text('title', 'forEntrepreneurs.title')" :lead="text('lead', 'forEntrepreneurs.lead')">
+    <PageHero :title="text('title', 'forEntrepreneurs.title')" :lead="text('lead', 'forEntrepreneurs.lead')" :kicker="$t('nav.forEntrepreneurs')" :image="PAGE_PHOTOS['for-entrepreneurs']" :photo="photo">
       <AppButton to="/auth/register?type=entrepreneur_entity" variant="accent" size="lg">{{ $t('forEntrepreneurs.cta') }}</AppButton>
     </PageHero>
     <section class="section-y">

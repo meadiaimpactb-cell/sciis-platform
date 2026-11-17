@@ -531,7 +531,19 @@ const next = async () => {
 }
 const prev = () => (step.value = Math.max(0, step.value - 1))
 
-const addIndicator = () => (form.indicators as FormIndicator[]).push({ id: -Date.now(), _new: true, name: '', definition: '', unit: '', baseline: null, target: null, data_source: '', frequency: 'quarterly', verification_method: '', iris_code: '', sdg_id: null, is_primary: (form.indicators as FormIndicator[]).length === 0, is_disclosed: true })
+const addIndicator = (preset?: { name: string; unit: string; data_source: string }) => (form.indicators as FormIndicator[]).push({ id: -Date.now(), _new: true, name: preset?.name ?? '', definition: '', unit: preset?.unit ?? '', baseline: null, target: null, data_source: preset?.data_source ?? '', frequency: 'quarterly', verification_method: '', iris_code: '', sdg_id: null, is_primary: (form.indicators as FormIndicator[]).length === 0, is_disclosed: true })
+// UX v4 — ready examples for people new to impact measurement: name, unit and data source filled in; the owner adds
+// the baseline and the target. An empty first row is reused instead of adding a second one.
+const INDICATOR_TEMPLATES = ['employment', 'beneficiaries', 'income', 'students', 'energy', 'health'] as const
+const addTemplate = (key: (typeof INDICATOR_TEMPLATES)[number]) => {
+  const base = `entrepreneur.form.impact.guide.templates.${key}`
+  const preset = { name: t(`${base}.name`), unit: t(`${base}.unit`), data_source: t(`${base}.source`) }
+  const rows = form.indicators as FormIndicator[]
+  const blank = rows.find((r) => !r.name && !r.unit && !r.data_source && r.baseline == null && r.target == null)
+  if (blank) Object.assign(blank, preset)
+  else addIndicator(preset)
+  toastSuccess(t('entrepreneur.form.impact.guide.added'))
+}
 /** A named row is already persisted by autosave → confirm with its name; a blank row is removed without asking. */
 const removeIndicator = async (i: number) => {
   const name = String((form.indicators as FormIndicator[])[i]?.name ?? '').trim()
@@ -664,10 +676,10 @@ const documents = computed(() => (opp.value?.documents ?? []) as DocumentResourc
             </fieldset>
             <div class="grid sm:grid-cols-2 gap-4">
               <FormField v-model="form.sector_id" name="sector_id" type="select" :label="$t('entrepreneur.form.basics.sector')" :options="sectorOpts" :error="fieldError('sector_id')" required :disabled="fieldLocked('sector_id')" />
-              <FormField v-model="form.stage" name="stage" type="select" :label="$t('entrepreneur.form.basics.stage')" :options="stageOpts" :error="fieldError('stage')" required :disabled="fieldLocked('stage')" />
+              <FormField v-model="form.stage" name="stage" type="select" tip-key="projectStage" :label="$t('entrepreneur.form.basics.stage')" :options="stageOpts" :error="fieldError('stage')" required :disabled="fieldLocked('stage')" />
             </div>
             <FormField v-model="form.region_ids" name="region_ids" type="chips" :label="$t('entrepreneur.form.basics.regions')" :options="regionOpts" :error="fieldError('region_ids')" required :disabled="fieldLocked('region_ids')" />
-            <FormField v-model="form.investment_type_keys" name="investment_type_keys" type="chips" :label="$t('entrepreneur.form.basics.investmentTypes')" :options="typeOpts" :error="fieldError('investment_type_keys')" required :disabled="fieldLocked('investment_type_keys')" />
+            <FormField v-model="form.investment_type_keys" name="investment_type_keys" type="chips" tip-key="investmentTypes" :label="$t('entrepreneur.form.basics.investmentTypes')" :options="typeOpts" :error="fieldError('investment_type_keys')" required :disabled="fieldLocked('investment_type_keys')" />
             <FormField v-model="form.website" name="website" type="url" :label="$t('entrepreneur.form.basics.website')" :error="fieldError('website')" :maxlength="RULES.urlMax" placeholder="https://" ltr :disabled="fieldLocked('website')" />
           </template>
           <!-- ORGANIZATION -->
@@ -727,24 +739,40 @@ const documents = computed(() => (opp.value?.documents ?? []) as DocumentResourc
             <FormField v-model="form.problem_statement" name="problem_statement" type="textarea" :label="$t('entrepreneur.form.project.problem')" :rows="4" :error="fieldError('problem_statement')" required :disabled="fieldLocked('problem_statement')" />
             <FormField v-model="form.solution" name="solution" type="textarea" :label="$t('entrepreneur.form.project.solution')" :rows="4" :error="fieldError('solution')" required :disabled="fieldLocked('solution')" />
             <FormField v-model="form.expected_change" name="expected_change" type="textarea" :label="$t('entrepreneur.form.project.expectedChange')" :rows="3" :error="fieldError('expected_change')" required :disabled="fieldLocked('expected_change')" />
-            <FormField v-model="form.beneficiaries_desc" name="beneficiaries_desc" type="textarea" :label="$t('entrepreneur.form.project.beneficiariesDesc')" :rows="3" :error="fieldError('beneficiaries_desc')" required :disabled="fieldLocked('beneficiaries_desc')" />
+            <FormField v-model="form.beneficiaries_desc" name="beneficiaries_desc" type="textarea" tip-key="beneficiaries" :label="$t('entrepreneur.form.project.beneficiariesDesc')" :rows="3" :error="fieldError('beneficiaries_desc')" required :disabled="fieldLocked('beneficiaries_desc')" />
             <FormField v-model="form.beneficiary_group_ids" name="beneficiary_group_ids" type="chips" :label="$t('entrepreneur.form.project.beneficiaryGroups')" :options="benOpts" :disabled="fieldLocked('beneficiary_group_ids')" />
             <div class="grid sm:grid-cols-2 gap-4">
               <FormField v-model="form.beneficiaries_current" name="beneficiaries_current" type="number" :label="$t('entrepreneur.form.project.beneficiariesCurrent')" :error="fieldError('beneficiaries_current')" :min="0" :disabled="fieldLocked('beneficiaries_current')" />
               <FormField v-model="form.beneficiaries_target" name="beneficiaries_target" type="number" :label="$t('entrepreneur.form.project.beneficiariesTarget')" :error="fieldError('beneficiaries_target')" :min="0" required :disabled="fieldLocked('beneficiaries_target')" />
-              <FormField v-model="form.revenue_model_type" name="revenue_model_type" :label="$t('entrepreneur.form.project.revenueModelType')" :error="fieldError('revenue_model_type')" :maxlength="RULES.revenueModelTypeMax" :disabled="fieldLocked('revenue_model_type')" />
+              <FormField v-model="form.revenue_model_type" name="revenue_model_type" tip-key="revenueModel" :label="$t('entrepreneur.form.project.revenueModelType')" :error="fieldError('revenue_model_type')" :maxlength="RULES.revenueModelTypeMax" :disabled="fieldLocked('revenue_model_type')" />
               <FormField v-model="form.revenue_state" name="revenue_state" type="select" :label="$t('entrepreneur.form.project.revenueState')" :options="revOpts" :error="fieldError('revenue_state')" required :disabled="fieldLocked('revenue_state')" />
             </div>
             <FormField v-model="form.revenue_model_desc" name="revenue_model_desc" type="textarea" :label="$t('entrepreneur.form.project.revenueModelDesc')" :rows="2" :error="fieldError('revenue_model_desc')" :disabled="fieldLocked('revenue_model_desc')" />
-            <FormField v-model="form.sdg_ids" name="sdg_ids" type="chips" :label="$t('entrepreneur.form.project.sdgs')" :options="sdgOpts" :disabled="fieldLocked('sdg_ids')" />
+            <FormField v-model="form.sdg_ids" name="sdg_ids" type="chips" tip-key="sdgs" :label="$t('entrepreneur.form.project.sdgs')" :options="sdgOpts" :disabled="fieldLocked('sdg_ids')" />
           </template>
           <!-- IMPACT -->
           <template v-else-if="stepKey === 'impact'">
-            <div><h3 class="card-title">{{ $t('entrepreneur.form.impact.title') }}</h3><p class="text-sm text-muted">{{ $t('entrepreneur.form.impact.help') }}</p></div>
+            <div><h3 class="card-title">{{ $t('entrepreneur.form.impact.title') }} <HelpTip k="indicator" /></h3><p class="text-sm text-muted">{{ $t('entrepreneur.form.impact.help') }}</p></div>
+            <!-- UX v4 — the three steps of a good indicator, and ready examples to start from -->
+            <div class="rounded-2xl border border-sand/40 bg-sand/[0.08] p-5">
+              <p class="font-display font-bold text-ink">{{ $t('entrepreneur.form.impact.guide.title') }}</p>
+              <ol class="mt-3 grid gap-2.5 md:grid-cols-3">
+                <li v-for="(step, n) in ($tm('entrepreneur.form.impact.guide.steps') as string[])" :key="n" class="flex gap-3 text-sm leading-6 text-ink">
+                  <span class="num flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sand/25 text-xs font-bold text-sand-text">{{ n + 1 }}</span>
+                  <span>{{ $rt(step) }}</span>
+                </li>
+              </ol>
+              <template v-if="!fieldLocked('indicators')">
+                <p class="mt-4 text-sm font-medium text-ink">{{ $t('entrepreneur.form.impact.guide.templatesTitle') }}</p>
+                <div class="mt-2 flex flex-wrap gap-2">
+                  <button v-for="k in INDICATOR_TEMPLATES" :key="k" type="button" class="chip" @click="addTemplate(k)">+ {{ $t(`entrepreneur.form.impact.guide.templates.${k}.name`) }}</button>
+                </div>
+              </template>
+            </div>
             <fieldset :disabled="fieldLocked('indicators')" class="space-y-3 min-w-0">
               <div class="card overflow-x-auto scrollbar-thin">
                 <table class="table-base min-w-[1080px]">
-                  <thead><tr><th>{{ $t('entrepreneur.form.impact.primary') }}</th><th>{{ $t('entrepreneur.form.impact.indicator') }}</th><th>{{ $t('entrepreneur.form.impact.unit') }}</th><th>{{ $t('entrepreneur.form.impact.baseline') }}</th><th>{{ $t('entrepreneur.form.impact.target') }}</th><th>{{ $t('entrepreneur.form.impact.source') }}</th><th>{{ $t('entrepreneur.form.impact.frequency') }}</th><th><abbr :title="$t('entrepreneur.form.impact.irisHelp')">{{ $t('entrepreneur.form.impact.irisCode') }}</abbr></th><th>{{ $t('entrepreneur.form.impact.disclosed') }}</th><th></th></tr></thead>
+                  <thead><tr><th>{{ $t('entrepreneur.form.impact.primary') }}<HelpTip :text="$t('entrepreneur.form.impact.tips.primary')" :title="$t('entrepreneur.form.impact.primary')" /></th><th>{{ $t('entrepreneur.form.impact.indicator') }}<HelpTip k="indicator" /></th><th>{{ $t('entrepreneur.form.impact.unit') }}<HelpTip :text="$t('entrepreneur.form.impact.tips.unit')" :title="$t('entrepreneur.form.impact.unit')" /></th><th>{{ $t('entrepreneur.form.impact.baseline') }}<HelpTip k="baseline" /></th><th>{{ $t('entrepreneur.form.impact.target') }}<HelpTip k="target" /></th><th>{{ $t('entrepreneur.form.impact.source') }}<HelpTip k="dataSource" /></th><th>{{ $t('entrepreneur.form.impact.frequency') }}<HelpTip k="updateFrequency" /></th><th>{{ $t('entrepreneur.form.impact.irisCode') }}<HelpTip k="iris" /></th><th>{{ $t('entrepreneur.form.impact.disclosed') }}<HelpTip :text="$t('entrepreneur.form.impact.tips.disclosed')" :title="$t('entrepreneur.form.impact.disclosed')" /></th><th></th></tr></thead>
                   <tbody>
                     <tr v-for="(ind, i) in (form.indicators as FormIndicator[])" :key="ind.id ?? i" class="align-top">
                       <td><input type="radio" name="primary" :checked="ind.is_primary" :aria-label="$t('entrepreneur.form.impact.primary')" class="h-4 w-4 accent-accent" @change="setPrimary(i)" /></td>
@@ -763,7 +791,7 @@ const documents = computed(() => (opp.value?.documents ?? []) as DocumentResourc
                   </tbody>
                 </table>
               </div>
-              <AppButton variant="outline" size="sm" @click="addIndicator">+ {{ $t('entrepreneur.form.impact.addRow') }}</AppButton>
+              <AppButton variant="outline" size="sm" @click="addIndicator()">+ {{ $t('entrepreneur.form.impact.addRow') }}</AppButton>
             </fieldset>
           </template>
           <!-- MARKET & PRODUCT -->
@@ -779,8 +807,8 @@ const documents = computed(() => (opp.value?.documents ?? []) as DocumentResourc
               <FormField v-model="form.competitors" name="competitors" type="textarea" :label="$t('entrepreneur.form.market.competitors')" :help="$t('entrepreneur.form.market.competitorsHelp')" :rows="3" :error="fieldError('competitors')" :maxlength="RULES.descMax" :disabled="fieldLocked('competitors')" />
               <FormField v-model="form.go_to_market" name="go_to_market" type="textarea" :label="$t('entrepreneur.form.market.goToMarket')" :help="$t('entrepreneur.form.market.goToMarketHelp')" :rows="3" :error="fieldError('go_to_market')" :maxlength="RULES.descMax" :disabled="fieldLocked('go_to_market')" />
               <FormField v-model="form.technology_desc" name="technology_desc" type="textarea" :label="$t('entrepreneur.form.market.technology')" :help="$t('entrepreneur.form.market.technologyHelp')" :rows="3" :error="fieldError('technology_desc')" :maxlength="RULES.descMax" :disabled="fieldLocked('technology_desc')" />
-              <FormField v-model="form.traction_desc" name="traction_desc" type="textarea" :label="$t('entrepreneur.form.market.traction')" :help="publicHelp('entrepreneur.form.market.tractionHelp')" :rows="3" :error="fieldError('traction_desc')" :maxlength="RULES.descMax" :disabled="fieldLocked('traction_desc')" />
-              <FormField v-model="form.scalability_desc" name="scalability_desc" type="textarea" :label="$t('entrepreneur.form.market.scalability')" :help="$t('entrepreneur.form.market.scalabilityHelp')" :rows="3" :error="fieldError('scalability_desc')" :maxlength="RULES.descMax" :disabled="fieldLocked('scalability_desc')" />
+              <FormField v-model="form.traction_desc" name="traction_desc" type="textarea" tip-key="traction" :label="$t('entrepreneur.form.market.traction')" :help="publicHelp('entrepreneur.form.market.tractionHelp')" :rows="3" :error="fieldError('traction_desc')" :maxlength="RULES.descMax" :disabled="fieldLocked('traction_desc')" />
+              <FormField v-model="form.scalability_desc" name="scalability_desc" type="textarea" tip-key="scalability" :label="$t('entrepreneur.form.market.scalability')" :help="$t('entrepreneur.form.market.scalabilityHelp')" :rows="3" :error="fieldError('scalability_desc')" :maxlength="RULES.descMax" :disabled="fieldLocked('scalability_desc')" />
             </div>
           </template>
           <!-- FINANCIALS -->

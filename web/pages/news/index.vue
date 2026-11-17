@@ -21,6 +21,8 @@ const { data, pending } = await useAsyncData<NewsResponse>(
 )
 const items = computed(() => data.value?.data ?? [])
 const meta = computed(() => data.value?.meta)
+// UX v4 — news without a cover show one of the platform photos (stable per article) instead of a placeholder.
+const fallbackPhoto = (id: number) => (['riyadh-aerial', 'partnership', 'riyadh-dusk', 'riyadh-faisaliah'] as const)[id % 4]
 const alt = (c: ContentItem) => (locale.value === 'en' && c.meta?.cover?.alt_en ? c.meta.cover.alt_en : c.meta?.cover?.alt_ar) || c.title || c.title_ar
 const goPage = (p: number) => router.push({ query: { ...route.query, page: p > 1 ? String(p) : undefined } })
 
@@ -29,7 +31,7 @@ useSeo({ title: t('news.metaTitle'), description: header.text('lead', 'news.lead
 
 <template>
   <div>
-    <PageHero :kicker="header.text('kicker', 'nav.news')" :title="header.text('title', 'news.title')" :lead="header.text('lead', 'news.lead')" />
+    <PageHero :kicker="header.text('kicker', 'nav.news')" :title="header.text('title', 'news.title')" :lead="header.text('lead', 'news.lead')" :image="PAGE_PHOTOS['news']" :photo="header.photo.value" />
 
     <section class="container-x section-y">
       <div v-if="pending && !items.length" class="text-muted">{{ $t('common.loading') }}</div>
@@ -39,7 +41,7 @@ useSeo({ title: t('news.metaTitle'), description: header.text('lead', 'news.lead
           <article v-for="n in items" :key="n.id" class="card card-hover flex flex-col overflow-hidden">
             <NuxtLink :to="localePath(`/news/${n.slug}`)" class="block">
               <img v-if="n.meta?.cover?.url" :src="n.meta.cover.url" :alt="alt(n)" :width="n.meta.cover.width ?? 1200" :height="n.meta.cover.height ?? 675" loading="lazy" decoding="async" class="aspect-video w-full object-cover bg-surface">
-              <PlaceholderImage v-else class="aspect-video w-full" />
+              <div v-else class="aspect-video w-full overflow-hidden bg-surface"><SitePhoto :name="fallbackPhoto(n.id)" :alt="alt(n)" sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" /></div>
             </NuxtLink>
             <div class="card-pad flex flex-col flex-1">
               <p class="text-xs font-medium text-teal-text num">{{ date(n.published_at) }}<template v-if="n.author?.name"> · {{ n.author.name }}</template></p>

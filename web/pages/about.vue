@@ -3,7 +3,7 @@ import type { PublicPage } from '~/types/api'
 definePageMeta({ layout: 'default' })
 const { t } = useI18n()
 // CMS copy (`about` page → meta.sections) with the i18n texts as fallback.
-const { text, list } = await usePageContent('about')
+const { text, list, photo } = await usePageContent('about')
 const goals = computed(() => list('goals', 'about.goalsList'))
 useSeo({
   title: t('about.metaTitle'),
@@ -28,7 +28,7 @@ const cmsGovernanceText = computed(() => cmsExcerpt(governance.value?.body ?? go
 
 <template>
   <div>
-    <PageHero :title="text('title', 'about.title')" :lead="text('lead', 'about.lead')" />
+    <PageHero :title="text('title', 'about.title')" :lead="text('lead', 'about.lead')" :kicker="$t('nav.aboutUs')" :image="PAGE_PHOTOS['about']" :photo="photo" />
     <section class="section-y">
       <div class="container-x grid gap-5 lg:grid-cols-3">
         <GlassCard as="article">

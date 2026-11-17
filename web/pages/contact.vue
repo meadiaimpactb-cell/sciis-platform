@@ -29,7 +29,7 @@ const again = () => { reference.value = null; form.reset() }
 
 <template>
   <div>
-    <PageHero :title="header.text('title', 'contact.title')" :lead="header.text('lead', 'contact.lead')" />
+    <PageHero :title="header.text('title', 'contact.title')" :lead="header.text('lead', 'contact.lead')" :image="PAGE_PHOTOS['contact']" :photo="header.photo.value" />
     <section class="container-x section-y grid lg:grid-cols-[1.3fr_1fr] gap-8">
       <div class="card card-pad">
         <div v-if="reference" class="text-center py-8">

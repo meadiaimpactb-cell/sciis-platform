@@ -39,7 +39,7 @@ useSeo({
 
 <template>
   <div>
-    <PageHero :kicker="header.text('kicker', 'tools.eyebrow')" :title="header.text('title', 'resources.title')" :lead="header.text('lead', 'resources.lead')" />
+    <PageHero :kicker="header.text('kicker', 'tools.eyebrow')" :title="header.text('title', 'resources.title')" :lead="header.text('lead', 'resources.lead')" :image="PAGE_PHOTOS['resources']" :photo="header.photo.value" />
 
     <section class="container-x section-y">
       <template v-if="resources.length">

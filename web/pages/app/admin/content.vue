@@ -8,6 +8,7 @@
  */
 import { z, type ZodType } from 'zod'
 import type { ContentItem, ContactMessage, ContactMessageStatus, ContentFile, ContentImage, HeroImage, Paginated } from '~/types/api'
+import type { PublicPageSlug } from '~/utils/pageSections'
 import { endsAfter, imageFileError, optionalNumber, optionalSlugField, optionalText, optionalUrl, parseApiError, RULES, vmsg } from '~/utils/validation'
 import { confirmDialog, toastApiError, toastError, toastInfo, toastSuccess } from '~/utils/notify'
 definePageMeta({ layout: 'portal', middleware: ['role'], roles: [] })
@@ -33,12 +34,16 @@ const ENTITY: Record<string, string> = { pages: 'page', faqs: 'faq', news: 'news
 const entity = computed(() => t(`notify.entities.${ENTITY[contentKind.value] ?? 'page'}`))
 const itemName = (c: ContentItem) => c.title_ar ?? c.title ?? c.slug ?? ''
 const items = ref<ContentItem[]>([]); const messages = ref<ContactMessage[]>([]); const loading = ref(false)
-const homePage = ref<ContentItem | null>(null)
+// BRD-03 / UX v4 — page photos: the home hero (up to 3, rotating) and the hero photo of every other public page (1)
+const heroSlug = ref<PublicPageSlug>('home')
+const heroPage = ref<ContentItem | null>(null)
+const heroMax = computed(() => (heroSlug.value === 'home' ? RULES.heroImagesMax : 1))
+const heroPageOptions = PUBLIC_PAGE_SECTIONS.map((p) => ({ value: p.slug, label: p.label }))
 
 // ---------------------------------------------------------------- home hero images form (BRD-03)
 const altFields = { alt_ar: optionalText(RULES.titleMax), alt_en: optionalText(RULES.titleMax) }
 const heroAliases = Object.fromEntries(Array.from({ length: RULES.heroImagesMax }, (_, i) => [[`meta.hero_images.${i}.alt_ar`, `hero_images.${i}.alt_ar`], [`meta.hero_images.${i}.alt_en`, `hero_images.${i}.alt_en`]]).flat())
-const heroSchema = z.object({ hero_images: z.array(z.looseObject({ url: z.string(), ...altFields })).refine((a) => a.length <= RULES.heroImagesMax, { error: () => t('admin.content.hero.max') }) })
+const heroSchema = z.object({ hero_images: z.array(z.looseObject({ url: z.string(), ...altFields })).refine((a) => a.length <= heroMax.value, { error: () => t('admin.content.hero.maxN', { n: heroMax.value }) }) })
 // typed by the API shape (HeroImage), validated by the schema
 const heroForm = useZodForm(
   heroSchema as unknown as ZodType<{ hero_images: HeroImage[] }>,
@@ -53,13 +58,16 @@ const load = async () => {
   try {
     if (kind.value === 'messages') messages.value = (await api.get<Paginated<ContactMessage>>('/admin/contact-messages')).data
     else if (kind.value === 'home') {
-      const list = (await api.get<{ data: ContentItem[] }>('/admin/content/pages', { slug: 'home' })).data
-      homePage.value = list.find((p) => p.slug === 'home') ?? null
-      heroForm.reset({ hero_images: (homePage.value?.meta?.hero_images ?? []).map((i) => ({ ...i })) })
+      const slug = heroSlug.value
+      const list = (await api.get<{ data: ContentItem[] }>('/admin/content/pages', { slug })).data
+      heroPage.value = list.find((p) => p.slug === slug) ?? null
+      heroForm.reset({ hero_images: (heroPage.value?.meta?.hero_images ?? []).map((i) => ({ ...i })) })
     } else items.value = (await api.get<{ data: ContentItem[] }>(`/admin/content/${kind.value}`)).data
   } catch (e) { toastApiError(e) } finally { loading.value = false }
 }
 onMounted(load); watch(kind, load)
+// the select's empty option would clear the page: fall back to the home page
+watch(heroSlug, (v) => { if (!v) heroSlug.value = 'home'; else void load() })
 
 // ---------------------------------------------------------------- item form (CmsContentRequest)
 const open = ref(false); const editing = ref<ContentItem | null>(null)
@@ -234,7 +242,7 @@ const audiences = computed(() => (['all', 'investor', 'entrepreneur'] as const).
 const heroAlt = (img: HeroImage) => (locale.value === 'en' && img.alt_en ? img.alt_en : img.alt_ar) || ''
 const heroName = (img: HeroImage, i: number) => heroAlt(img) || `${t('admin.content.hero.image')} ${i + 1}`
 const onHeroFile = async (f: File) => {
-  if (heroImages.value.length >= RULES.heroImagesMax) return toastError(t('admin.content.hero.max'))
+  if (heroImages.value.length >= heroMax.value) return toastError(t('admin.content.hero.maxN', { n: heroMax.value }))
   const img = await upload(f)
   if (!img) return
   heroForm.values.hero_images.push({ ...img, alt_ar: '', alt_en: '' })
@@ -249,9 +257,9 @@ const removeHero = async (i: number) => {
   toastInfo(t('admin.content.pendingSave', { name }))
 }
 const saveHero = () => heroForm.submit(async (v) => {
-  const meta = { ...(homePage.value?.meta ?? {}), hero_images: v.hero_images.map((i) => ({ url: i.url, path: i.path ?? null, alt_ar: nullable(i.alt_ar), alt_en: nullable(i.alt_en), width: i.width ?? null, height: i.height ?? null })) }
-  if (homePage.value) await api.patch(`/admin/content/pages/${homePage.value.id}`, { meta })
-  else await api.post('/admin/content/pages', { slug: 'home', title_ar: t('admin.content.tabs.home'), title_en: 'Home', is_published: true, meta })
+  const meta = { ...(heroPage.value?.meta ?? {}), hero_images: v.hero_images.map((i) => ({ url: i.url, path: i.path ?? null, alt_ar: nullable(i.alt_ar), alt_en: nullable(i.alt_en), width: i.width ?? null, height: i.height ?? null })) }
+  if (heroPage.value) await api.patch(`/admin/content/pages/${heroPage.value.id}`, { meta })
+  else await api.post('/admin/content/pages', { slug: heroSlug.value, title_ar: publicPageDef(heroSlug.value)?.label ?? heroSlug.value, title_en: heroSlug.value, is_published: true, meta })
   toastSuccess(t('notify.updated', { item: t('notify.entities.heroImages') }))
   await load()
 })
@@ -289,9 +297,10 @@ const statusTone = (s: ContactMessage['status']) => (s === 'closed' ? 'approved'
 
     <!-- Home hero images (BRD-03) -->
     <div v-else-if="kind === 'home'" class="space-y-5">
-      <SectionCard :title="$t('admin.content.hero.title')" :sub="$t('admin.content.hero.sub')">
+      <SectionCard :title="$t('admin.content.hero.title')" :sub="heroSlug === 'home' ? $t('admin.content.hero.sub') : $t('admin.content.hero.subPage')">
         <form novalidate @submit.prevent="saveHero">
-          <InlineAlert v-if="!homePage" tone="info" class="mb-4">{{ $t('admin.content.hero.noPage') }}</InlineAlert>
+          <FormField v-model="heroSlug" name="hero_page" type="select" :label="$t('admin.content.hero.page')" :options="heroPageOptions" :placeholder="$t('admin.content.hero.page')" class="mb-5 max-w-sm" />
+          <InlineAlert v-if="!heroPage" tone="info" class="mb-4">{{ $t('admin.content.hero.noPage') }}</InlineAlert>
           <ul v-if="heroImages.length" class="space-y-4">
             <li v-for="(img, i) in heroImages" :key="img.url" class="grid sm:grid-cols-[12rem_1fr_auto] gap-4 items-start rounded-xl border border-border bg-ink/[0.03] p-3">
               <img :src="img.url" :alt="heroAlt(img)" :width="img.width ?? 400" :height="img.height ?? 300" loading="lazy" decoding="async" class="aspect-[4/3] w-full rounded-xl object-cover bg-surface">
@@ -307,10 +316,14 @@ const statusTone = (s: ContactMessage['status']) => (s === 'closed' ? 'approved'
               </div>
             </li>
           </ul>
-          <EmptyState v-else compact :title="$t('admin.content.hero.empty')" :text="$t('admin.content.hero.emptyText')" />
+          <!-- nothing uploaded: the page shows its default photo -->
+          <div v-else class="grid sm:grid-cols-[12rem_1fr] gap-4 items-center rounded-xl border border-dashed border-border p-3">
+            <div class="aspect-[4/3] overflow-hidden rounded-xl bg-surface"><SitePhoto :name="PAGE_PHOTOS[heroSlug]" sizes="192px" /></div>
+            <div><p class="font-display font-bold text-ink">{{ $t('admin.content.hero.empty') }}</p><p class="mt-1 text-sm text-muted">{{ $t('admin.content.hero.emptyText') }}</p></div>
+          </div>
           <p v-if="heroForm.errors.value.hero_images" class="error-text mt-2" role="alert">{{ heroForm.errors.value.hero_images }}</p>
-          <FileUpload v-if="heroImages.length < RULES.heroImagesMax" class="mt-4" :label="$t('admin.content.hero.upload')" accept=".jpg,.jpeg,.png,.webp,.gif" :max-mb="RULES.cmsImageMaxMb" :disabled="uploading" @file="onHeroFile" @error="toastError($event)" />
-          <p v-else class="mt-4 text-xs text-muted">{{ $t('admin.content.hero.max') }}</p>
+          <FileUpload v-if="heroImages.length < heroMax" class="mt-4" :label="$t('admin.content.hero.upload')" accept=".jpg,.jpeg,.png,.webp,.gif" :max-mb="RULES.cmsImageMaxMb" :disabled="uploading" @file="onHeroFile" @error="toastError($event)" />
+          <p v-else class="mt-4 text-xs text-muted">{{ $t('admin.content.hero.maxN', { n: heroMax }) }}</p>
           <FormAlert :message="heroForm.formError.value" class="mt-4" /><div class="mt-5 flex justify-end"><AppButton type="submit" :loading="heroForm.submitting.value" :disabled="uploading">{{ $t('common.save') }}</AppButton></div>
         </form>
       </SectionCard>

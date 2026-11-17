@@ -50,6 +50,19 @@ light palette.
 
 Not themed: email templates and PDFs (always light).
 
+## Tooltips and plain-language help (UX v4)
+
+- One shared tooltip (`web/plugins/tooltips.client.ts`, element `#ui-tip`, `role="tooltip"`) explains every icon-only
+  button or link (its `aria-label`) and every `data-tip` element. It opens on hover (350 ms), on keyboard focus
+  (`:focus-visible` only), and on a long press on touch screens; Escape, scrolling, a click elsewhere or a route change
+  close it. Native `title` tooltips are suppressed while ours is shown, so the two never stack.
+- `Term` (a word with a dotted underline) and `HelpTip` (the "?" beside a label or column heading) are real buttons:
+  tap or click toggles the explanation, and while it is open the button is `aria-describedby="ui-tip"`. `HelpTip` sits
+  beside the `<label>`, not inside it, so it never becomes part of the field's accessible name.
+- Texts come from the glossary (`glossary.terms.*`, both languages); the full list is the public `/glossary` page.
+- Photos (`SitePhoto`) carry a described alt text (`photos.*`); purely decorative ones (the round portraits beside the
+  home photo, card images whose title is the link text) have `alt=""`.
+
 ## Remaining / to verify
 
 - Lighthouse 13.5 accessibility, 2026-10-27, local build, default (dark) theme, mobile: `/`, `/about`,

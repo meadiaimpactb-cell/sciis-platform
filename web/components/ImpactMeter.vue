@@ -20,9 +20,9 @@ const at = (v: number) => `${Math.min(100, Math.max(0, Math.round((v / (props.ta
       <div v-if="baseline != null" class="absolute -inset-y-1 w-0.5 rounded-full bg-ink/60" :style="{ insetInlineStart: at(baseline) }" />
     </div>
     <div class="flex justify-between gap-3 text-xs text-t3">
-      <span v-if="baseline != null">{{ $t('landing.impact.card.baseline') }} <span class="num">{{ fmt(baseline) }}</span></span>
+      <span v-if="baseline != null"><Term k="baseline">{{ $t('landing.impact.card.baseline') }}</Term> <span class="num">{{ fmt(baseline) }}</span></span>
       <span v-else-if="hint">{{ hint }}</span>
-      <span>{{ $t('landing.impact.card.target') }} <span class="num">{{ fmt(target) }}</span></span>
+      <span><Term k="target">{{ $t('landing.impact.card.target') }}</Term> <span class="num">{{ fmt(target) }}</span></span>
     </div>
   </div>
 </template>

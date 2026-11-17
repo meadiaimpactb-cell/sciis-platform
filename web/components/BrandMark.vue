@@ -2,7 +2,6 @@
 /**
  * The SCII emblem drawn inline (design v3) so it follows the theme: the top arc is the teal gradient, the bottom
  * arc and the frame use --mark-2 (white in dark, navy in light). `framed` adds the rectangle of the full mark.
- * (The large hero emblem is an image instead — utils/heroEmblem.ts.)
  */
 withDefaults(defineProps<{ width?: number; framed?: boolean }>(), { width: 44, framed: true })
 const id = `scii-mark-${useId()}`

@@ -4,8 +4,9 @@
  *
  *   const { text, list, items } = await usePageContent('about')
  *   text('lead', 'about.lead') · list('goals', 'about.goalsList') · items<{ title: string; text: string }>('why', 'forInvestors.why')
+ *   photo — the page photo from the CMS (or null)
  */
-import type { PublicPage } from '~/types/api'
+import type { ContentImage, PublicPage } from '~/types/api'
 import type { PageSections, SectionItem, SectionValue } from '~/utils/pageSections'
 
 const isFilled = (v: unknown) => typeof v === 'string' ? v.trim() !== '' : Array.isArray(v) ? v.length > 0 : v != null
@@ -66,5 +67,11 @@ export async function usePageContent(slug: string) {
     })
   }
 
-  return { page, sections, text, list, items }
+  /** BRD-03 — the page photo uploaded in admin → content (meta.hero_images[0]); null → the page's default photo. */
+  const photo = computed<ContentImage | null>(() => {
+    const first = page.value?.meta?.hero_images?.[0]
+    return first?.url ? first : null
+  })
+
+  return { page, sections, text, list, items, photo }
 }

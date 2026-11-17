@@ -323,14 +323,14 @@ const reviewRows = computed(() => {
       <!-- STEP: interests (investor) -->
       <template v-else-if="stepKey === 'interests'">
         <FormField v-model="interests.values.sectors" name="sectors" type="chips" :label="$t('auth.register.sectors')" :options="sectorOpts" :error="interests.errors.value.sectors" required />
-        <FormField v-model="interests.values.stages" name="stages" type="chips" :label="$t('auth.register.stages')" :options="stageOpts" :error="interests.errors.value.stages" required />
-        <FormField v-model="interests.values.investment_types" name="investment_types" type="chips" :label="$t('auth.register.investmentTypes')" :options="typeOpts" :error="interests.errors.value.investment_types" required />
+        <FormField v-model="interests.values.stages" name="stages" type="chips" tip-key="projectStage" :label="$t('auth.register.stages')" :options="stageOpts" :error="interests.errors.value.stages" required />
+        <FormField v-model="interests.values.investment_types" name="investment_types" type="chips" tip-key="investmentTypes" :label="$t('auth.register.investmentTypes')" :options="typeOpts" :error="interests.errors.value.investment_types" required />
         <FormField v-model="interests.values.regions" name="regions" type="chips" :label="$t('auth.register.regions')" :options="regionOpts" :error="interests.errors.value.regions" />
         <FormField v-model="interests.values.causes" name="causes" type="chips" :label="$t('auth.register.causes')" :options="causeOpts" :error="interests.errors.value.causes" />
         <div class="grid sm:grid-cols-2 gap-4">
           <FormField v-model="interests.values.investment_range_id" name="investment_range_id" type="select" :label="$t('auth.register.investmentRange')" :options="rangeOpts" :help="$t('auth.register.investmentRangeHelp')" :error="interests.errors.value.investment_range_id" required />
           <FormField v-model="interests.values.annual_investment_band_id" name="annual_investment_band_id" type="select" :label="$t('auth.register.annualBand')" :options="bandOpts" :help="$t('auth.register.annualBandHelp')" :error="interests.errors.value.annual_investment_band_id" />
-          <FormField v-model="interests.values.risk_appetite" name="risk_appetite" type="select" :label="$t('auth.register.riskAppetite')" :options="riskOpts" :error="interests.errors.value.risk_appetite" required />
+          <FormField v-model="interests.values.risk_appetite" name="risk_appetite" type="select" tip-key="riskAppetite" :label="$t('auth.register.riskAppetite')" :options="riskOpts" :error="interests.errors.value.risk_appetite" required />
         </div>
       </template>
 

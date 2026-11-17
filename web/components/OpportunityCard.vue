@@ -29,16 +29,21 @@ const summary = computed(() => props.opportunity.teaser_summary || props.opportu
 const types = computed(() => (props.opportunity.investment_type_keys?.length ? props.opportunity.investment_type_keys : props.opportunity.investment_types) ?? [])
 const typesText = computed(() => types.value.map((k) => label('investmentType', k)).join('، '))
 const link = computed(() => (props.to === null ? null : (props.to ?? `/app/opportunities/${props.opportunity.uuid}`)))
-const variant = computed(() => ((props.opportunity.uuid.length % 3) + 1) as 1 | 2 | 3)
+// UX v4 — the card shows a photo of its sector (utils/sitePhotos.ts) instead of a labelled placeholder
+const photo = computed(() => sectorPhoto(props.opportunity.sector?.key))
 </script>
 
 <template>
   <article class="card card-hover flex flex-col overflow-hidden h-full group" :aria-label="opportunity.name">
     <div class="relative">
-      <PlaceholderImage :variant="variant" ratio="aspect-[16/9]" compact :intent="term(opportunity.sector)" />
+      <div class="relative aspect-[16/9] overflow-hidden bg-surface">
+        <SitePhoto :name="photo" alt="" sizes="(min-width: 1280px) 400px, (min-width: 768px) 50vw, 100vw" class="transition duration-500 group-hover:scale-[1.03]" />
+        <!-- a navy veil keeps the white chips readable on any photo -->
+        <span class="absolute inset-0 bg-gradient-to-b from-navy-950/55 via-navy-950/10 to-transparent" aria-hidden="true" />
+      </div>
       <div class="absolute top-3 inset-x-3 flex items-start justify-between gap-2">
         <div class="flex flex-wrap gap-1.5">
-          <!-- on the fixed brand gradient (PlaceholderImage): frosted chips with white text, as the placeholder's own label -->
+          <!-- on the photo under its navy veil: frosted chips with white text -->
           <span v-if="opportunity.sector" class="rounded-full border border-white/25 bg-white/15 backdrop-blur text-white text-xs px-2.5 py-1 font-medium">{{ term(opportunity.sector) }}</span>
           <AppBadge v-if="showStatus && opportunity.status !== 'eligible'" kind="opportunity" :value="opportunity.status" :soft="false" />
         </div>

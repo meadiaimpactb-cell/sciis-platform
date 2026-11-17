@@ -43,6 +43,7 @@ const logout = async () => {
   router.push(localePath('/'))
 }
 const siteUrl = computed(() => localePath('/'))
+const glossaryUrl = computed(() => localePath('/glossary'))
 // UX-05 — follows the calendar preference (Gregorian / Hijri / both), Latin digits.
 const today = computed(() => date(new Date().toISOString(), { weekday: 'long', day: 'numeric', month: 'long' }))
 </script>
@@ -101,6 +102,10 @@ const today = computed(() => date(new Date().toISOString(), { weekday: 'long', d
 
         <!-- theme + language (design v3: one theme for the site and the portals); in the user menu on phones -->
         <div class="hidden sm:flex items-center gap-2">
+          <!-- UX v4 — the plain-language glossary, one click away from any portal page -->
+          <a :href="glossaryUrl" target="_blank" rel="noopener" class="site-icon-btn kbd-focus" :aria-label="$t('nav.glossary')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.2 9.3a2.9 2.9 0 1 1 4.2 2.6c-.9.5-1.4 1.1-1.4 2.1v.4" /><circle cx="12" cy="17.2" r=".6" fill="currentColor" stroke="none" /></svg>
+          </a>
           <SiteThemeToggle />
           <LangSwitch pill />
         </div>
