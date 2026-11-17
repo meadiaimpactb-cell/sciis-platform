@@ -22,7 +22,11 @@ use App\Services\MatchingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** INV-03 — investor dashboard: completion, counters, open requests, rule-based suggestions, updates, next meeting. */
+/**
+ * INV-03 — investor dashboard: completion, counters, open requests, rule-based suggestions, updates, next meeting.
+ * Open to registered investors (doc 2.0 §6.6: complete the profile and track the membership request): until the
+ * membership is approved it returns the membership status, completion and updates only — no opportunities or requests.
+ */
 class InvestorDashboardController extends Controller
 {
     /** notification `type` prefix → portal page */
@@ -41,6 +45,23 @@ class InvestorDashboardController extends Controller
     public function __invoke(Request $request): JsonResponse
     {
         $user = $request->user();
+        abort_unless($user->isInvestor(), 403);
+
+        if (! $user->isApprovedMember()) {
+            return $this->ok([
+                'counters' => ['saved' => 0, 'interests' => 0, 'info_requests' => 0, 'meetings' => 0, 'nominations_pending' => 0],
+                'membership_status' => $user->membership?->status->value,
+                'completion_percent' => $user->investorProfile?->completion_percent ?? 0,
+                'completion' => $this->completion($user),
+                'requests' => [],
+                'suggested' => [],
+                'updates' => $this->updates($user),
+                'next_meeting' => null,
+                'access_policy' => setting('opportunity.access_policy', 'nomination_only'),
+                'has_connected' => false,
+                'tasks' => [],
+            ]);
+        }
 
         $counters = [
             'saved' => $user->savedOpportunities()->count(),
@@ -68,19 +89,7 @@ class InvestorDashboardController extends Controller
             ->values()
             ->all();
 
-        $updates = $user->notifications()->latest()->limit(10)->get()->map(function ($n): array {
-            $data = (array) $n->data;
-            $prefix = explode('.', (string) ($data['type'] ?? ''), 2)[0];
-
-            return [
-                'id' => $n->id,
-                'title' => (string) ($data['title'] ?? ''),
-                'body' => (string) ($data['body'] ?? ''),
-                'href' => self::UPDATE_LINKS[$prefix] ?? null,
-                'read_at' => $n->read_at?->toIso8601String(),
-                'created_at' => $n->created_at?->toIso8601String(),
-            ] + $data;
-        })->all();
+        $updates = $this->updates($user);
 
         $nextMeeting = Meeting::query()
             ->with(['opportunity', 'participants.user', 'organizer', 'actions'])
@@ -94,10 +103,7 @@ class InvestorDashboardController extends Controller
             'counters' => $counters,
             'membership_status' => $user->membership?->status->value,
             'completion_percent' => $user->investorProfile?->completion_percent ?? 0,
-            'completion' => [
-                'percent' => $user->investorProfile?->completion_percent ?? 0,
-                'missing_items' => $user->investorProfile ? InvestorProfileService::missingItems($user->investorProfile) : [],
-            ],
+            'completion' => $this->completion($user),
             'requests' => $this->requests($user),
             'suggested' => $suggested,
             'updates' => $updates,
@@ -108,6 +114,33 @@ class InvestorDashboardController extends Controller
             'tasks' => MeetingAction::query()->with(['owner', 'meeting.opportunity'])->where('owner_user_id', $user->id)->whereNull('done_at')->orderBy('due_at')->limit(20)->get()
                 ->map(fn (MeetingAction $a): array => MeetingActionController::payload($a, $user->id))->values()->all(),
         ]);
+    }
+
+    /** @return array{percent: int, missing_items: list<string>} */
+    private function completion($user): array
+    {
+        return [
+            'percent' => $user->investorProfile?->completion_percent ?? 0,
+            'missing_items' => $user->investorProfile ? InvestorProfileService::missingItems($user->investorProfile) : [],
+        ];
+    }
+
+    /** @return list<array<string, mixed>> the latest 10 notifications, linked to their portal page */
+    private function updates($user): array
+    {
+        return $user->notifications()->latest()->limit(10)->get()->map(function ($n): array {
+            $data = (array) $n->data;
+            $prefix = explode('.', (string) ($data['type'] ?? ''), 2)[0];
+
+            return [
+                'id' => $n->id,
+                'title' => (string) ($data['title'] ?? ''),
+                'body' => (string) ($data['body'] ?? ''),
+                'href' => self::UPDATE_LINKS[$prefix] ?? null,
+                'read_at' => $n->read_at?->toIso8601String(),
+                'created_at' => $n->created_at?->toIso8601String(),
+            ] + $data;
+        })->all();
     }
 
     /**

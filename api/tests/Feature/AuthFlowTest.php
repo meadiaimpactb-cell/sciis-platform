@@ -135,6 +135,20 @@ it('prefers a cookie session over a token for stateful SPA logins', function ():
     expect($user->tokens()->count())->toBe(0);
 });
 
+it('gives a registered (not yet approved) investor a membership-only dashboard', function (): void {
+    // Regression (QA 2026-10-27): the dashboard was members-only, so a new investor saw an empty page without the
+    // «submit membership» action. Before approval it now returns the status and completion, never opportunities.
+    Opportunity::factory()->create(['status' => OpportunityStatus::Eligible]);
+    $this->actingAs($this->registeredInvestor(), 'api');
+
+    $this->getJson('/api/v1/investor/dashboard')->assertOk()
+        ->assertJsonPath('data.membership_status', 'registered')
+        ->assertJsonPath('data.suggested', [])
+        ->assertJsonPath('data.requests', [])
+        ->assertJsonStructure(['data' => ['completion' => ['percent', 'missing_items'], 'updates', 'counters']]);
+    $this->getJson('/api/v1/investor/saved')->assertForbidden()->assertJsonPath('code', 'membership_required');
+});
+
 it('returns the investor dashboard contract', function (): void {
     $this->actingAs($this->approvedInvestor(), 'api');
 

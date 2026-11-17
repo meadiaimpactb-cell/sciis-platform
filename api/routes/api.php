@@ -202,12 +202,13 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
             Route::post('profile/documents', [InvestorDocumentController::class, 'store'])->middleware('throttle:uploads')->name('profile.documents.store');
             Route::post('membership/submit', [InvestorProfileController::class, 'submitMembership'])->name('membership.submit');
             Route::get('membership', [InvestorProfileController::class, 'membership'])->name('membership.show');
+            // Registered level too: before approval it carries only the membership status, completion and updates.
+            Route::get('dashboard', InvestorDashboardController::class)->name('dashboard');
         });
 
         // Approved members only
         Route::middleware('member.approved')->group(function (): void {
             Route::prefix('investor')->name('investor.')->group(function (): void {
-                Route::get('dashboard', InvestorDashboardController::class)->name('dashboard');
                 Route::get('saved', [OpportunityBrowseController::class, 'saved'])->name('saved');
                 Route::get('interests', [InterestController::class, 'index'])->name('interests.index');
                 Route::get('interests/{interest}', [InterestController::class, 'show'])->name('interests.show');

@@ -46,11 +46,15 @@ const loadError = ref(false)
 const load = async (): Promise<Full | null> => {
   coiGate.value = null
   loadError.value = false
+  // Only what the role may read is requested: the evaluation panel (API: evaluations.approve / assign, or the assigned
+  // evaluator), candidates and interests (nominations.manage).
+  const evaluating = auth.canAny('evaluations.approve', 'evaluations.assign', 'evaluations.score')
+  const matching = auth.canAny('nominations.manage')
   const [fullRes, ev, cand, ints, reviewers, evaluators] = await Promise.all([
     api.get<{ data: Raw }>(`/admin/opportunities/${uuid}`).then((r) => ({ ok: true as const, data: r.data }), (e: unknown) => ({ ok: false as const, error: e })),
-    optional(api.get<{ data: EvaluationPanel }>(`/admin/opportunities/${uuid}/evaluation`).then((r) => r.data)),
-    optional(api.get<{ data: CandidatesResponse | Candidate[] }>(`/admin/opportunities/${uuid}/candidates`).then((r) => r.data)),
-    optional(api.get<Paginated<Interest>>('/admin/interests', { 'filter[opportunity]': uuid, per_page: 100 }).then((r) => r.data)),
+    evaluating ? optional(api.get<{ data: EvaluationPanel }>(`/admin/opportunities/${uuid}/evaluation`).then((r) => r.data)) : null,
+    matching ? optional(api.get<{ data: CandidatesResponse | Candidate[] }>(`/admin/opportunities/${uuid}/candidates`).then((r) => r.data)) : null,
+    matching ? optional(api.get<Paginated<Interest>>('/admin/interests', { 'filter[opportunity]': uuid, per_page: 100 }).then((r) => r.data)) : null,
     optional(api.get<Paginated<UserPick>>('/admin/users', { role: 'reviewer,super_admin', per_page: 100 }).then((r) => r.data)),
     optional(api.get<Paginated<UserPick>>('/admin/users', { role: 'evaluator', per_page: 100 }).then((r) => r.data)),
   ])
@@ -453,7 +457,8 @@ const isMine = (evaluatorId: number) => !!auth.me && (auth.me as { id?: number }
           <SectionCard :title="$t('admin.opportunity.tabs.completion')">
             <ul class="space-y-3"><li v-for="c in o.completion_requests" :key="c.id" class="rounded-xl border border-border bg-ink/[0.03] p-3 text-sm"><div class="flex justify-between gap-2"><span class="text-xs text-muted">{{ c.requested_by?.name ?? '' }} · {{ date(c.created_at) }}</span><AppBadge kind="generic" :value="c.resolved_at ? 'approved' : 'pending'" :label="c.resolved_at ? $t('common.success') : `${$t('common.dueAt')}: ${date(c.due_at)}`" /></div><ul class="mt-2 space-y-1"><li v-for="(it, i) in c.items" :key="i" class="flex gap-2"><span :class="it.done ? 'text-success' : 'text-warning'">●</span><span><strong>{{ it.document_kind ? label('documentKind', it.document_kind) : it.field }}</strong> — {{ it.note }}</span></li></ul></li><li v-if="!o.completion_requests.length" class="text-sm text-muted">{{ $t('common.noData') }}</li></ul>
           </SectionCard>
-          <SectionCard v-if="canDecide" :title="$t('admin.opportunity.completionBuilder')">
+          <!-- requesting completion is a transition right (API: OpportunityPolicy::transition), so the reviewer has it too (doc 2.0 §11.3) -->
+          <SectionCard v-if="canTransition" :title="$t('admin.opportunity.completionBuilder')">
             <form class="space-y-3" novalidate @submit.prevent="sendCompletion">
               <div v-for="(it, i) in completionForm.values.cr_items" :key="i" class="grid grid-cols-[110px_1fr_auto] gap-2 items-start">
                 <select v-model="it.kind" class="input" :aria-label="$t('admin.opportunity.completionItem')" @change="it.key = it.kind === 'document' ? 'pitch_deck' : ''"><option value="document">{{ $t('entrepreneur.form.documents.title') }}</option><option value="field">{{ $t('common.name') }}</option></select>
