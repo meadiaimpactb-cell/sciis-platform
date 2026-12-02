@@ -67,12 +67,12 @@ const addGroup = () => (footer.value.length >= NAV_LIMITS.groups
   ? toastError(t('admin.content.menus.maxGroups', { n: NAV_LIMITS.groups }))
   : footer.value.push({ uid: ++seq, key: null, title_ar: '', title_en: '', visible: true, links: [blankLink()] }))
 const removeAt = async <T,>(arr: T[], i: number, name: string) => {
-  if (!(await confirmDialog(t('notify.removeTitle'), t('notify.removeText', { name }), t('notify.removeConfirm')))) return
+  if (!(await confirmDialog(t('notify.removeTitle'), t('notify.removeText', { name }), t('notify.removeConfirm'), 'danger'))) return
   arr.splice(i, 1)
   toastInfo(t('admin.content.pendingSave', { name }))
 }
 const restoreDefaults = async () => {
-  if (!(await confirmDialog(t('admin.content.menus.resetTitle'), t('admin.content.menus.resetText'), t('admin.content.menus.reset')))) return
+  if (!(await confirmDialog(t('admin.content.menus.resetTitle'), t('admin.content.menus.resetText'), t('admin.content.menus.reset'), 'warning'))) return
   fill(DEFAULT_HEADER, DEFAULT_FOOTER)
   toastInfo(t('admin.content.menus.resetDone'))
 }

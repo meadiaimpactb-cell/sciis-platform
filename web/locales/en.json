@@ -742,7 +742,7 @@
     "investor": "Investor portal",
     "entrepreneur": "Project owner portal",
     "admin": "Admin portal",
-    "navGroups": {"content": "Website content", "operations": "Operations", "platform": "Platform"},
+    "navGroups": {"content": "Website content", "operations": "Operations", "platform": "Platform", "projects": "My projects", "engagement": "Engagement", "discover": "Discover", "investments": "My investments"},
     "nav": { "dashboard": "Dashboard", "opportunities": "Opportunities", "interests": "My interests", "nominations": "Nominations", "infoRequests": "Info requests", "meetings": "Meetings", "saved": "Saved", "profile": "Profile", "myOpportunities": "My projects", "followUp": "Follow-up & impact", "myFollowUp": "Execution follow-up", "portfolio": "My linked projects", "newOpportunity": "New project", "accessRequests": "Access requests", "memberships": "Memberships", "users": "Users", "settings": "Settings", "criteria": "Evaluation criteria", "reports": "Reports", "audit": "Audit log", "content": "Content", "contentAll": "All content sections", "backToSite": "Back to site", "security": "Security & 2FA", "messages": "Messages", "team": "Organisation team", "events": "Event registration" },
     "membershipGate": { "title": "Opportunities are available to approved members", "text": "Your membership status: {status}. Complete your profile and wait for approval to access opportunities.", "cta": "Complete profile" },
     "roleGate": { "title": "Access denied", "text": "This page is available to specific Council roles." }
@@ -1105,6 +1105,7 @@
       "today": "Today",
       "counters": { "new": "New submissions", "overdue": "Overdue (SLA)", "pending_memberships": "Memberships pending", "interest_rate": "Interest rate" },
       "pipeline": "Opportunities by stage",
+      "pipelineSub": "Every stage of the opportunity journey and how many are in it — click a stage to see its opportunities.",
       "membershipRequests": "Membership requests",
       "queue": "Work queue",
       "queueTabs": { "all": "All", "new": "New", "under_review": "Under review", "needs_completion": "Needs completion", "eligible": "Eligible", "overdue": "Overdue" },
@@ -1524,6 +1525,7 @@
     "backHome": "Back home"
   },
   "components": {
+    "results": {"searching": "Searching…", "found": "{n} results found", "for": "for “{q}”", "none": "No matching results — try another word or clear the search and filters.", "clear": "Clear search and filters"},
     "consent": { "done": "Agreed", "waiting": "Awaiting consent" },
     "table": { "empty": "No rows", "rowsPerPage": "Rows per page", "sortAsc": "Sort ascending", "sortDesc": "Sort descending" },
     "modal": { "close": "Close dialog" },
@@ -2079,6 +2081,7 @@
     }
   },
   "notify": {
+    "ok": "OK",
     "close": "Close",
     "sessionExpired": "Your session has expired — please sign in again",
     "idleSoon": "You will be signed out in one minute because of inactivity. Move the pointer or press any key to stay.",

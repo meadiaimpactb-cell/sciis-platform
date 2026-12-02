@@ -28,7 +28,7 @@ const declineForm = useZodForm(z.object({ reason: optionalText(RULES.noteMax) })
 const openDecline = (i: Interest) => { declineForm.reset(); declining.value = i }
 const decline = () => declineForm.submit(async (v) => {
   const i = declining.value
-  if (!i || !(await confirmDialog(t('notify.declineTitle'), t('notify.declineText', { name: investorName(i) }), t('notify.declineConfirm')))) return
+  if (!i || !(await confirmDialog(t('notify.declineTitle'), t('notify.declineText', { name: investorName(i) }), t('notify.declineConfirm'), 'danger'))) return
   await api.post(`/entrepreneur/access-requests/${i.id}/decide`, { decision: 'decline', reason: v.reason?.trim() || undefined })
   declining.value = null
   toastInfo(t('notify.rejectedNotified', { item: t('notify.entities.accessRequest') }))
@@ -42,7 +42,7 @@ const revokeForm = useZodForm(z.object({ revoke_reason: optionalText(RULES.noteM
 const openRevoke = (i: Interest) => { revokeForm.reset(); revoking.value = i }
 const revoke = () => revokeForm.submit(async (v) => {
   const i = revoking.value
-  if (!i || !(await confirmDialog(t('entrepreneur.accessRequests.revokeTitle'), t('entrepreneur.accessRequests.revokeText', { name: investorName(i) }), t('entrepreneur.accessRequests.revokeConfirm')))) return
+  if (!i || !(await confirmDialog(t('entrepreneur.accessRequests.revokeTitle'), t('entrepreneur.accessRequests.revokeText', { name: investorName(i) }), t('entrepreneur.accessRequests.revokeConfirm'), 'danger'))) return
   await api.post(`/entrepreneur/access-requests/${i.id}/revoke`, { reason: v.revoke_reason?.trim() || undefined })
   revoking.value = null
   toastSuccess(t('notify.revoked', { item: t('notify.entities.fileAccess') }))

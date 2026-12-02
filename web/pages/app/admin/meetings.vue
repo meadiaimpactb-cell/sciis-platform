@@ -104,7 +104,7 @@ const saveMinutes = () => minutesForm.submit(async (v) => {
 // ---------------------------------------------------------------- cancel (PATCH {status: cancelled})
 const cancelling = ref<number | null>(null)
 const cancelMeeting = async (m: Meeting) => {
-  if (!(await confirmDialog(t('notify.cancelTitle'), t('notify.cancelText', { name: m.title }), t('notify.cancelConfirm')))) return
+  if (!(await confirmDialog(t('notify.cancelTitle'), t('notify.cancelText', { name: m.title }), t('notify.cancelConfirm'), 'warning'))) return
   cancelling.value = m.id
   try {
     await api.patch(`/admin/meetings/${m.id}`, { status: 'cancelled' })

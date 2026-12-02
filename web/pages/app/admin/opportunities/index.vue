@@ -58,6 +58,7 @@ const columns = [{ key: 'reference_no', label: t('admin.opportunities.columns.re
       <select v-model="assignee" class="input" :aria-label="$t('admin.opportunities.filters.assignee')"><option value="">{{ $t('admin.opportunities.filters.assignee') }}: {{ $t('common.all') }}</option><option value="none">{{ $t('admin.listFilters.unassigned') }}</option><option v-for="r in reviewers" :key="r.id" :value="String(r.id)">{{ r.name }}</option></select>
       <label class="inline-flex items-center gap-2 text-sm text-ink cursor-pointer"><input v-model="overdue" type="checkbox" class="h-4 w-4 rounded border-border accent-accent" />{{ $t('admin.opportunities.filters.overdue') }}</label>
     </div>
+    <ResultsBar :total="meta.total" :loading="loading" :query="search" :filtered="!!(status || sector || overdue || assignee)" @clear="search = ''; status = ''; sector = ''; overdue = false; assignee = ''" />
     <DataTable :columns="columns" :rows="rows" row-key="uuid" :loading="loading">
       <template #cell-reference_no="{ value }"><span class="num text-muted">{{ value ?? '—' }}</span></template>
       <template #cell-name="{ row }"><NuxtLink :to="$localePath(`/app/admin/opportunities/${row.uuid}`)" class="font-medium hover:text-blue">{{ row.name }}</NuxtLink><span class="block text-xs text-muted">{{ sectorName(row.sector) }}</span></template>

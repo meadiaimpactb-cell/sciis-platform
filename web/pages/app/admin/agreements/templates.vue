@@ -87,7 +87,7 @@ const busy = ref<number | null>(null)
 const setActive = async (id: number, title: string, version: number, active: boolean) => {
   const ok = active
     ? await confirmDialog(t('agreements.templates.activateTitle'), t('agreements.templates.activateText', { name: title, version }), t('agreements.templates.activate'))
-    : await confirmDialog(t('agreements.templates.deactivateTitle'), t('agreements.templates.deactivateText', { name: title, version }), t('agreements.templates.deactivate'))
+    : await confirmDialog(t('agreements.templates.deactivateTitle'), t('agreements.templates.deactivateText', { name: title, version }), t('agreements.templates.deactivate'), 'danger')
   if (!ok) return
   busy.value = id
   try {

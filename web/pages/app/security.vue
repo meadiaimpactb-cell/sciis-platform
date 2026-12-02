@@ -52,7 +52,7 @@ const cancelEnrol = () => { enrol.value = null; confirmForm.reset() }
 const disableOpen = ref(false)
 const disableForm = useZodForm(z.object({ current_password: currentPasswordField, disable_code: twoFactorCodeField }), { current_password: '', disable_code: '' }, { aliases: { password: 'current_password', code: 'disable_code' } })
 const askDisable = async () => {
-  if (!(await confirmDialog(t('notify.twoFactorDisableTitle'), t('notify.twoFactorDisableText'), t('notify.twoFactorDisableConfirm')))) return
+  if (!(await confirmDialog(t('notify.twoFactorDisableTitle'), t('notify.twoFactorDisableText'), t('notify.twoFactorDisableConfirm'), 'danger'))) return
   disableForm.reset()
   disableOpen.value = true
 }

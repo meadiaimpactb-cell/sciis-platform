@@ -63,7 +63,7 @@ const onAvatar = async (ev: Event) => {
 }
 const removeAvatar = async () => {
   const name = t('notify.entities.avatar')
-  if (!(await confirmDialog(t('notify.deleteTitle'), t('notify.deleteText', { name }), t('notify.deleteConfirm')))) return
+  if (!(await confirmDialog(t('notify.deleteTitle'), t('notify.deleteText', { name }), t('notify.deleteConfirm'), 'danger'))) return
   avatarBusy.value = true
   try {
     await api.del('/me/avatar')

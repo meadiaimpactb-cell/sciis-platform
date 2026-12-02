@@ -113,7 +113,7 @@ const saveOverride = () => overrideForm.submit(async (v) => {
   toastSuccess(t('notify.updated', { item: `${ent('status')} «${name.value}»` }))
 })
 const clearOverride = async () => {
-  if (!(await confirmDialog(t('followUp.override.clearConfirmTitle'), t('followUp.override.clearConfirmText', { name: name.value }), t('followUp.override.clear')))) return
+  if (!(await confirmDialog(t('followUp.override.clearConfirmTitle'), t('followUp.override.clearConfirmText', { name: name.value }), t('followUp.override.clear'), 'warning'))) return
   await act('clear', '/status', { status: null }, t('followUp.toast.overrideCleared', { item: ent('status') }), 'put')
 }
 const statusOptions = computed(() => EXECUTION_STATUSES.map((s) => ({ value: s, label: label('executionStatus', s) })))

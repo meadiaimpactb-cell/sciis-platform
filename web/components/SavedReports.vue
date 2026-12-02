@@ -25,7 +25,7 @@ onMounted(load)
 defineExpose({ load })
 
 const remove = async (r: SavedReport) => {
-  if (!(await confirmDialog(t('notify.deleteTitle'), t('notify.deleteText', { name: r.name }), t('notify.deleteConfirm')))) return
+  if (!(await confirmDialog(t('notify.deleteTitle'), t('notify.deleteText', { name: r.name }), t('notify.deleteConfirm'), 'danger'))) return
   try { await api.del(`/admin/saved-reports/${r.uuid}`); toastSuccess(t('notify.deleted', { name: r.name })); await load() }
   catch (e) { toastApiError(e) }
 }

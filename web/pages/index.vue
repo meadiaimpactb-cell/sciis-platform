@@ -253,6 +253,16 @@ onBeforeUnmount(stopSlides)
   padding-bottom: 72px;
 }
 .hero__title { max-width: 980px; font: 800 var(--fs-display)/1.35 var(--fd); text-wrap: balance; }
+/* v5 — the headline in the brand gradient (navy → teal on light, white → teal on dark); readable at ≥ 3:1 end to end */
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .hero__title {
+    background: linear-gradient(90deg, var(--accent-text) 0%, var(--fg) 55%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-bottom: 0.08em;
+  }
+}
 .hero__lead { max-width: 720px; margin: 0; font: 400 var(--fs-lead)/1.8 var(--fb); color: var(--t2); }
 .hero__disclaimer { margin: 6px 0 0; font: 400 var(--fs-body)/1.6 var(--fb); color: var(--t3); }
 

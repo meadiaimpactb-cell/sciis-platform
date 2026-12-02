@@ -126,7 +126,7 @@ const patchRow = async (r: EventRegistration, body: { attended?: boolean; status
 const toggleAttended = (r: EventRegistration) => patchRow(r, { attended: !r.attended }, t(r.attended ? 'collab.adminEvents.unmarked' : 'collab.adminEvents.marked', { name: r.name }))
 const toggleCancelled = async (r: EventRegistration) => {
   const cancel = r.status === 'registered'
-  if (cancel && !(await confirmDialog(t('notify.cancelTitle'), t('notify.cancelText', { name: r.name }), t('notify.cancelConfirm')))) return
+  if (cancel && !(await confirmDialog(t('notify.cancelTitle'), t('notify.cancelText', { name: r.name }), t('notify.cancelConfirm'), 'warning'))) return
   await patchRow(r, { status: cancel ? 'cancelled' : 'registered' }, t(cancel ? 'collab.adminEvents.cancelledRow' : 'collab.adminEvents.restoredRow', { name: r.name }))
 }
 const exportXlsx = () => {

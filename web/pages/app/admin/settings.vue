@@ -68,7 +68,7 @@ const termName = (x: TaxonomyTerm) => x.label_ar || x.key
 const toggleTerm = async (x: TaxonomyTerm, ev: Event) => {
   const box = ev.target as HTMLInputElement
   const deactivate = x.is_active
-  if (deactivate && !(await confirmDialog(t('notify.deactivateTitle'), t('notify.deactivateText', { name: termName(x) }), t('notify.deactivateConfirm')))) {
+  if (deactivate && !(await confirmDialog(t('notify.deactivateTitle'), t('notify.deactivateText', { name: termName(x) }), t('notify.deactivateConfirm'), 'danger'))) {
     box.checked = x.is_active
     return
   }

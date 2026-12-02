@@ -47,18 +47,10 @@ export default defineNuxtConfig({
   modules: ['@nuxtjs/tailwindcss', '@nuxtjs/i18n', '@pinia/nuxt', '@vueuse/nuxt'],
 
   css: [
-    // Two weights only, like falak.sa (Almarai 400/700): the browser maps font-medium → 400 and font-semibold → 700,
-    // which saves two Arabic + two Latin font files (~130 KB) per visit.
-    '@fontsource/ibm-plex-sans-arabic/400.css',
-    '@fontsource/ibm-plex-sans-arabic/700.css',
-    // Public identity v3 (header, footer, home): Plex 500/600 for labels and buttons, Almarai for Arabic display
-    // headings, Sora for English ones. A face downloads only when a page uses it (and only the subsets it needs).
-    '@fontsource/ibm-plex-sans-arabic/500.css',
-    '@fontsource/ibm-plex-sans-arabic/600.css',
-    '@fontsource/almarai/700.css',
-    '@fontsource/almarai/800.css',
-    '@fontsource/sora/600.css',
-    '@fontsource/sora/700.css',
+    // Design v5 — one variable face for the whole platform (Arabic + Latin, weights 160–700): Readex Pro, chosen for
+    // reading clarity (large x-height, open counters). One ~23 KB Arabic and one ~31 KB Latin file replace the eight
+    // Plex / Almarai / Sora weights of v3; a subset downloads only when a page uses it.
+    '@fontsource-variable/readex-pro/wght.css',
     '~/assets/css/tokens.css',
     '~/assets/css/main.css',
     '~/assets/css/theme-site.css',
@@ -69,7 +61,7 @@ export default defineNuxtConfig({
       htmlAttrs: { lang: 'ar', dir: 'rtl' },
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'theme-color', content: '#182455' },
+        { name: 'theme-color', content: '#24306C' },
         { property: 'og:site_name', content: 'SCII' },
         { name: 'twitter:card', content: 'summary_large_image' },
         { name: 'format-detection', content: 'telephone=no' },
@@ -80,11 +72,11 @@ export default defineNuxtConfig({
         { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
         { rel: 'manifest', href: '/site.webmanifest' },
       ],
-      // Theme (design v3, site and portals): the saved choice is applied before the first paint, so a reload never
-      // flashes the default dark palette. No attribute = dark (tokens.css); 'system' follows the device.
+      // Theme (site and portals): the saved choice is applied before the first paint, so a reload never flashes the
+      // default palette. No attribute = light (design v5, tokens.css); 'system' follows the device.
       script: [
         {
-          innerHTML: "try{var t=localStorage.getItem('scii-theme');if(t==='system')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}",
+          innerHTML: "try{var t=localStorage.getItem('scii-theme');if(t==='system')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}",
           tagPosition: 'head',
         },
       ],

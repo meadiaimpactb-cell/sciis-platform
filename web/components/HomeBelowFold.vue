@@ -117,7 +117,8 @@ const paths = computed(() => [
     </section>
 
     <!-- Membership benefits + call to join -->
-    <section id="join" class="join site-deferred" aria-labelledby="home-benefits">
+    <!-- v5 — the join band is a navy brand band in both themes (a dark island) -->
+    <section id="join" data-theme="dark" class="join site-deferred" aria-labelledby="home-benefits">
       <div class="join__photo" aria-hidden="true"><SitePhoto name="riyadh-night" alt="" sizes="100vw" /></div>
       <div class="site-stars join__stars" aria-hidden="true" />
       <svg class="join__rings" viewBox="0 0 1400 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -329,7 +330,6 @@ const paths = computed(() => [
   mask-image: linear-gradient(to bottom, transparent 0%, #000 45%, #000 70%, transparent 100%);
   pointer-events: none;
 }
-[data-theme='light'] .join__photo { opacity: 0.12; }
 .join__stars {
   background-image:
     radial-gradient(1.5px 1.5px at 8% 30%, rgba(var(--fg-rgb), 0.8), transparent 60%),

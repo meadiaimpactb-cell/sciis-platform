@@ -1,7 +1,7 @@
 /*
- * SCII design tokens (identity v3) — the single source of colour for the public site and the portals.
+ * SCII design tokens (identity v5 "vivid") — the single source of colour for the public site and the portals.
  *
- * Dark is the default; [data-theme="light"] switches the palette. The theme sits on <html> (the visitor's choice is
+ * Light is the default (v5); [data-theme="dark"] switches the palette. The theme sits on <html> (the visitor's choice is
  * kept in localStorage 'scii-theme' and applied by an inline script before the first paint, see nuxt.config), and the
  * same attribute on any element makes that subtree follow the other palette (print pages, QR codes, previews).
  *
@@ -10,182 +10,199 @@
  *  - RGB channels (--c-*) read by Tailwind (`rgb(var(--c-x) / <alpha-value>)`, tailwind.config.ts), so every utility
  *    (bg-surface, text-ink, border-border …) and its opacity modifiers follow the theme.
  *
- * AA contrast (WCAG 2.1, text ≥ 4.5:1, controls ≥ 3:1), dark on the card colour #203068 / light on white:
- *  ink 12.5 / 18.2 · text 8.0 / 9.1 · muted 5.5 / 5.9 · accent text 7.2 / 4.9 · success 7.2 / 5.2 · warning 6.4 / 5.0 ·
- *  danger 4.8 / 6.1 · on-accent #07102A on #58B0A8 7.3 · input outline 3.6 / 3.2.
+ * AA contrast (WCAG 2.1, text ≥ 4.5:1, controls ≥ 3:1), light on white / dark on the card colour #17214F:
+ *  ink 17.6 / 15.4 · text 11.2 / 11.6 · muted 5.7 / 7.0 · accent text 5.3 / 9.3 · success 5.4 / 8.9 · warning 5.0 / 9.5 ·
+ *  danger 5.6 / 6.6 · on-accent #07102A on #58B4A8 7.4 · input outline 3.0 / 3.6.
+ *
+ * Brand surfaces that stay navy in both themes (portal sidebar, page banners, footer, CTA bands) are dark islands:
+ * `data-theme="dark"` on the element plus a `--grad-*` background below, so every token inside reads the dark set.
  */
+/* ------------------------------------------------------------------ light — the default palette (design v5) */
 :root,
-[data-theme='dark'] {
-  color-scheme: dark;
-
-  --bg0: #182455;
-  --bg0-rgb: 24, 36, 85;
-  --bg1: #203068;
-  --bg1-rgb: 32, 48, 104;
-  --bg-footer: #131c4a;
-  --glow: #2c4290;
-  --fg: #fff;
-  --fg-rgb: 255, 255, 255;
-  --t2: rgba(255, 255, 255, 0.78);
-  --t3: rgba(255, 255, 255, 0.62);
-  --accent-text: #7fd3c9;
-  --accent-hi: #7fd3c9;
-  --accent-rgb: 127, 211, 201;
-  --btn2-bg: #fff;
-  --btn2-fg: #182455;
-  --btn2-hover: #e6f3f1;
-  --mark-2: #fff;
-  --shadow-rgb: 0, 0, 0;
-  --tint2: rgba(44, 66, 144, 0.55);
-  --stars: 1;
-  --show-dark: block;
-  --show-light: none;
-
-  --c-bg: 24 36 85;            /* bg0 — page */
-  --c-surface: 32 48 104;      /* bg1 — cards, panels */
-  --c-deep: 19 28 74;          /* footer, portal sidebar */
-  --c-field: 26 39 92;         /* form controls (inset on a card) */
-  --c-ink: 255 255 255;        /* fg — headings, strong text */
-  --c-text: 204 207 218;       /* t2 — body text */
-  --c-muted: 167 172 190;      /* t3 — secondary text */
-  --c-border: 57 71 122;       /* line */
-  --c-navy-50: 38 56 116;      /* raised rows, table heads */
-  --c-navy-100: 41 60 128;     /* soft tint */
-  --c-teal-50: 36 58 109;
-  --c-teal-100: 39 63 112;
-  --c-teal-700: 127 211 201;   /* accent text */
-  --c-accent-hi: 127 211 201;
-  --c-input-border: 128 138 170;
-  --c-link: 127 211 201;       /* text-navy / text-blue: brand emphasis on the dark palette */
-  --c-ok: 134 214 172;
-  --c-warn: 224 179 90;
-  --c-bad: 224 138 138;
-  --c-on-status: 7 16 42;      /* text on a solid success / warning / danger fill */
-  --c-overlay: 6 10 32;
-
-  /* status hues (badges, timeline dots, pipeline bars) */
-  --hue-slate: #aeb8c9;
-  --hue-amber: #e0b35a;
-  --hue-orange: #efa64a;
-  --hue-green: #86d6ac;
-  --hue-emerald: #6fc9a0;
-  --hue-teal: #7fd3c9;
-  --hue-teal-deep: #7fd3c9;
-  --hue-blue: #9db4ff;
-  --hue-navy: #b9c4f0;
-  --hue-indigo: #a9b4e8;
-  --hue-violet: #c3a6f5;
-  --hue-red: #e08a8a;
-  --hue-gray: #a7acbe;
-  --hue-charcoal: #c9ceda;
-  --hue-neutral: #a7acbe;
-
-  --badge-ink: #fff;
-  --badge-tint: rgb(32 48 104);
-  --badge-text-pct: 45%;
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.25), 0 8px 24px -12px rgb(0 0 0 / 0.45);
-  --shadow-pop: 0 24px 56px -20px rgb(0 0 0 / 0.7);
-
-  /* v4 — warm sand accent (the desert light in the photos): highlights, step numbers, the third path. Text 8.4:1. */
-  --sand: #e8c07d;
-  --sand-rgb: 232, 192, 125;
-  --sand-text: #efcf98;
-  --c-sand: 232 192 125;
-  --c-sand-text: 239 207 152;
-  /* tooltip: the inverted surface (light on the dark palette) */
-  --tip-bg: #f4f6fa;
-  --tip-fg: #0e1330;
-  /* mesh behind heroes: teal (start), navy glow (centre), sand (end) */
-  --mesh:
-    radial-gradient(900px 520px at 85% 0%, rgba(88, 176, 168, 0.22), transparent 60%),
-    radial-gradient(800px 600px at 10% 100%, rgba(232, 192, 125, 0.14), transparent 60%),
-    radial-gradient(1100px 700px at 50% 40%, #2c4290 0%, #203068 55%, #182455 100%);
-  --photo-veil: linear-gradient(180deg, rgba(14, 19, 48, 0) 40%, rgba(14, 19, 48, 0.78) 100%);
-}
-
 [data-theme='light'] {
   color-scheme: light;
 
-  --bg0: #f4f6fa;
-  --bg0-rgb: 244, 246, 250;
+  --bg0: #f1f4fb;
+  --bg0-rgb: 241, 244, 251;
   --bg1: #fff;
   --bg1-rgb: 255, 255, 255;
-  --bg-footer: #e9edf5;
-  --glow: #dce6f5;
-  --fg: #0e1330;
-  --fg-rgb: 32, 48, 104;
-  --t2: #3d4670;
-  --t3: #5b6286;
-  --accent-text: #2f7d74;
-  --accent-hi: #4a9e96;
-  --accent-rgb: 88, 176, 168;
-  --btn2-bg: #203068;
+  --bg-footer: #e8edf7;
+  --glow: #d6e2fa;
+  --fg: #101a45;
+  --fg-rgb: 16, 26, 69;
+  --t2: #2d3766;
+  --t3: #5b6591;
+  --accent-text: #1e7b70;
+  --accent-hi: #3fa597;
+  --accent-rgb: 88, 180, 168;
+  --btn2-bg: #24306c;
   --btn2-fg: #fff;
-  --btn2-hover: #182455;
-  --mark-2: #203068;
-  --shadow-rgb: 32, 48, 104;
-  --tint2: rgba(32, 48, 104, 0.1);
+  --btn2-hover: #1b2555;
+  --mark-2: #24306c;
+  --shadow-rgb: 16, 26, 69;
+  --tint2: rgba(36, 48, 108, 0.1);
   --stars: 0.35;
   --show-dark: none;
   --show-light: block;
 
-  --c-bg: 244 246 250;
+  --c-bg: 241 244 251;
   --c-surface: 255 255 255;
-  --c-deep: 233 237 245;
+  --c-deep: 232 237 247;
   --c-field: 255 255 255;
-  --c-ink: 14 19 48;
-  --c-text: 61 70 112;
-  --c-muted: 91 98 134;
-  --c-border: 227 231 240;
-  --c-navy-50: 242 244 250;
-  --c-navy-100: 231 234 245;
-  --c-teal-50: 241 249 248;
-  --c-teal-100: 227 243 240;
-  --c-teal-700: 47 125 116;
-  --c-accent-hi: 74 158 150;
-  --c-input-border: 133 142 171;
+  --c-ink: 16 26 69;
+  --c-text: 45 55 102;
+  --c-muted: 91 101 145;
+  --c-border: 218 225 239;
+  --c-navy-50: 243 246 252;
+  --c-navy-100: 230 235 247;
+  --c-teal-50: 235 247 245;
+  --c-teal-100: 213 239 235;
+  --c-teal-700: 30 123 112;
+  --c-accent-hi: 63 165 151;
+  --c-input-border: 140 150 184;
   --c-link: 36 48 108;
-  --c-ok: 31 122 92;
+  --c-ok: 11 122 84;
   --c-warn: 180 83 9;
-  --c-bad: 178 52 52;
+  --c-bad: 196 43 43;
   --c-on-status: 255 255 255;
   --c-overlay: 14 19 48;
+  /* v5 — extra hues for icon tiles and charts (text ≥ 4.5:1 on white) */
+  --c-violet: 104 72 204;
+  --c-sky: 22 113 189;
+  --c-rose: 190 52 98;
+  --c-indigo: 61 85 181;
 
   --hue-slate: #94a3b8;
   --hue-amber: #b45309;
   --hue-orange: #d97706;
   --hue-green: #047857;
-  --hue-emerald: #065f46;
+  --hue-emerald: #0b7a54;
   --hue-teal: #0f766e;
-  --hue-teal-deep: #2f7d74;
-  --hue-blue: #1f5bff;
+  --hue-teal-deep: #1e7b70;
+  --hue-blue: #2f55d4;
   --hue-navy: #24306c;
-  --hue-indigo: #33428a;
+  --hue-indigo: #3d55b5;
   --hue-violet: #6d28d9;
-  --hue-red: #b91c1c;
+  --hue-red: #c42b2b;
   --hue-gray: #6b7280;
   --hue-charcoal: #374151;
   --hue-neutral: #5b6478;
 
   --badge-ink: #000;
   --badge-tint: #fff;
-  --badge-text-pct: 60%;
-  --shadow-card: 0 1px 2px rgba(18, 26, 63, 0.05), 0 4px 16px -8px rgba(18, 26, 63, 0.08);
-  --shadow-pop: 0 20px 48px -16px rgba(18, 26, 63, 0.3);
+  --badge-text-pct: 62%;
+  --shadow-card: 0 1px 2px rgba(16, 26, 69, 0.06), 0 10px 28px -14px rgba(16, 26, 69, 0.16);
+  --shadow-pop: 0 26px 52px -18px rgba(16, 26, 69, 0.32);
+  --shadow-lift: 0 22px 44px -20px rgba(36, 48, 108, 0.38);
 
-  /* sand text on white 7.2:1 */
-  --sand: #d9a55b;
-  --sand-rgb: 217, 165, 91;
-  --sand-text: #8f5f17;
-  --c-sand: 217 165 91;
-  --c-sand-text: 143 95 23;
-  --tip-bg: #0e1330;
+  /* warm sand accent: highlights, step numbers (text 7.4:1 on white) */
+  --sand: #e2a84b;
+  --sand-rgb: 226, 168, 75;
+  --sand-text: #8a5a12;
+  --c-sand: 226 168 75;
+  --c-sand-text: 138 90 18;
+  --tip-bg: #101a45;
   --tip-fg: #fff;
+  /* mesh behind heroes: teal (start), sand (end), a soft navy light in the middle */
   --mesh:
-    radial-gradient(900px 520px at 85% 0%, rgba(88, 176, 168, 0.2), transparent 60%),
-    radial-gradient(800px 600px at 10% 100%, rgba(217, 165, 91, 0.16), transparent 60%),
-    radial-gradient(1100px 700px at 50% 40%, #e3ebf7 0%, #f4f6fa 60%, #f4f6fa 100%);
+    radial-gradient(900px 520px at 85% 0%, rgba(88, 180, 168, 0.32), transparent 60%),
+    radial-gradient(800px 600px at 10% 100%, rgba(226, 168, 75, 0.2), transparent 60%),
+    radial-gradient(1100px 700px at 50% 40%, #d9e3fa 0%, #eef2fb 60%, #f1f4fb 100%);
   --photo-veil: linear-gradient(180deg, rgba(14, 19, 48, 0) 40%, rgba(14, 19, 48, 0.72) 100%);
+}
+
+/* ------------------------------------------------------------------- dark — on request (design v5: deeper base,
+   brighter cards and text, so the layers read apart) */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg0: #0d1433;
+  --bg0-rgb: 13, 20, 51;
+  --bg1: #17214f;
+  --bg1-rgb: 23, 33, 79;
+  --bg-footer: #0a1029;
+  --glow: #2b3f8c;
+  --fg: #fff;
+  --fg-rgb: 255, 255, 255;
+  --t2: rgba(255, 255, 255, 0.86);
+  --t3: rgba(255, 255, 255, 0.68);
+  --accent-text: #74dacb;
+  --accent-hi: #74dacb;
+  --accent-rgb: 116, 218, 203;
+  --btn2-bg: #fff;
+  --btn2-fg: #17214f;
+  --btn2-hover: #e3f4f1;
+  --mark-2: #fff;
+  --shadow-rgb: 0, 0, 0;
+  --tint2: rgba(61, 85, 181, 0.35);
+  --stars: 1;
+  --show-dark: block;
+  --show-light: none;
+
+  --c-bg: 13 20 51;            /* bg0 — page */
+  --c-surface: 23 33 79;       /* bg1 — cards, panels */
+  --c-deep: 10 16 41;          /* footer */
+  --c-field: 18 27 69;         /* form controls (inset on a card) */
+  --c-ink: 255 255 255;        /* fg — headings, strong text */
+  --c-text: 216 221 238;       /* t2 — body text */
+  --c-muted: 165 174 206;      /* t3 — secondary text */
+  --c-border: 47 60 115;       /* line */
+  --c-navy-50: 30 42 94;       /* raised rows, table heads */
+  --c-navy-100: 37 51 110;     /* soft tint */
+  --c-teal-50: 20 50 76;
+  --c-teal-100: 25 62 88;
+  --c-teal-700: 116 218 203;   /* accent text */
+  --c-accent-hi: 116 218 203;
+  --c-input-border: 112 124 172;
+  --c-link: 116 218 203;       /* text-navy / text-blue: brand emphasis on the dark palette */
+  --c-ok: 94 217 160;
+  --c-warn: 245 190 90;
+  --c-bad: 255 133 133;
+  --c-on-status: 7 16 42;      /* text on a solid success / warning / danger fill */
+  --c-overlay: 4 8 26;
+  --c-violet: 186 160 255;
+  --c-sky: 125 196 255;
+  --c-rose: 255 145 180;
+  --c-indigo: 150 170 255;
+
+  /* status hues (badges, timeline dots, pipeline bars) */
+  --hue-slate: #b4bfd2;
+  --hue-amber: #f5be5a;
+  --hue-orange: #ffad55;
+  --hue-green: #5ed9a0;
+  --hue-emerald: #4fd19a;
+  --hue-teal: #74dacb;
+  --hue-teal-deep: #74dacb;
+  --hue-blue: #8fb0ff;
+  --hue-navy: #b4c2ff;
+  --hue-indigo: #a3b2ff;
+  --hue-violet: #c6a8ff;
+  --hue-red: #ff8585;
+  --hue-gray: #aab1c8;
+  --hue-charcoal: #cfd4e2;
+  --hue-neutral: #aab1c8;
+
+  --badge-ink: #fff;
+  --badge-tint: rgb(23 33 79);
+  --badge-text-pct: 40%;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 28px -14px rgb(0 0 0 / 0.6);
+  --shadow-pop: 0 26px 56px -20px rgb(0 0 0 / 0.75);
+  --shadow-lift: 0 22px 44px -20px rgb(0 0 0 / 0.7);
+
+  /* warm sand accent (the desert light in the photos). Text 8.6:1. */
+  --sand: #f0c070;
+  --sand-rgb: 240, 192, 112;
+  --sand-text: #f5d394;
+  --c-sand: 240 192 112;
+  --c-sand-text: 245 211 148;
+  /* tooltip: the inverted surface (light on the dark palette) */
+  --tip-bg: #f4f6fa;
+  --tip-fg: #0e1330;
+  --mesh:
+    radial-gradient(900px 520px at 85% 0%, rgba(88, 180, 168, 0.3), transparent 60%),
+    radial-gradient(800px 600px at 10% 100%, rgba(240, 192, 112, 0.16), transparent 60%),
+    radial-gradient(1100px 700px at 50% 40%, #2b3f8c 0%, #17214f 55%, #0d1433 100%);
+  --photo-veil: linear-gradient(180deg, rgba(14, 19, 48, 0) 40%, rgba(14, 19, 48, 0.78) 100%);
 }
 
 /* Colour values read by plain CSS (charts, rings, toasts). Declared on every theme root so a nested
@@ -231,8 +248,8 @@
   --teal-600: #3f9a8f;
 
   /* v3 accent: fills (primary buttons, active states) with dark ink on top */
-  --scii-teal: #58b0a8;
-  --scii-teal-rgb: 88, 176, 168;
+  --scii-teal: #58b4a8;
+  --scii-teal-rgb: 88, 180, 168;
   --scii-teal-ink: #07102a;
   --mark-1: #7fd3c9;          /* light end of the emblem's teal arc */
 
@@ -241,15 +258,23 @@
   --badge-on-solid: #fff;
 
   --gradient-brand: linear-gradient(135deg, #58b4a8 0%, #3c6e8e 45%, #24306c 100%);
+  /* v5 brand surfaces (dark islands): sidebar, page banners, footer, call-to-action bands */
+  --grad-navy: linear-gradient(135deg, #1b2555 0%, #24306c 48%, #34479e 100%);
+  --grad-side: linear-gradient(180deg, #1b2555 0%, #202c64 55%, #24306c 100%);
+  --grad-banner:
+    radial-gradient(600px 260px at 12% 0%, rgba(88, 180, 168, 0.42), transparent 62%),
+    radial-gradient(520px 260px at 100% 110%, rgba(226, 168, 75, 0.2), transparent 60%),
+    linear-gradient(120deg, #1b2555 0%, #24306c 50%, #33469c 100%);
+  --grad-teal: linear-gradient(135deg, #63c3b6 0%, #4aa99c 100%);
+  --grad-teal-hover: linear-gradient(135deg, #74d0c3 0%, #55b5a8 100%);
 
+  /* type (v5): one face for body and headings, Arabic and Latin — Readex Pro, variable 160–700 */
+  --font-sans: 'Readex Pro Variable', 'Segoe UI', Tahoma, Arial, sans-serif;
+  --fb: 'Readex Pro Variable', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --fd: 'Readex Pro Variable', 'Segoe UI', Tahoma, system-ui, sans-serif;
 
-  /* type: body (Plex) and display (Almarai in Arabic, Sora in English) */
-  --font-sans: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
-  --fb: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
-  --fd: 'Almarai', 'IBM Plex Sans Arabic', sans-serif;
-
-  /* Type scale — falak.sa's proportions (measured): nothing above 50 px, reading text never below 14 px.
-     display 50 · title 40 · subtitle 30 · heading 25 · card 20 · lead 18 · description 16 · body 14 · small 13 */
+  /* Type scale — falak.sa's proportions, with a 15 px body in v5 for clarity: nothing above 50 px.
+     display 50 · title 40 · subtitle 30 · heading 25 · card 20 · lead 18 · description 16 · body 15 · small 13 */
   --fs-display: clamp(30px, 4.2vw, 50px);
   --fs-title: clamp(28px, 3.2vw, 40px);
   --fs-subtitle: clamp(24px, 2.4vw, 30px);
@@ -257,15 +282,12 @@
   --fs-card: 20px;
   --fs-lead: 18px;
   --fs-desc: 16px;
-  --fs-body: 14px;
+  --fs-body: 15px;
   --fs-small: 13px;
 
   --radius-xl: 0.875rem;
   --radius-2xl: 1.25rem;
   --shadow-glow: 0 0 0 1px rgba(var(--scii-teal-rgb), 0.4), 0 18px 40px -16px rgba(var(--scii-teal-rgb), 0.7);
-}
-[dir='ltr'] {
-  --fd: 'Sora', 'IBM Plex Sans Arabic', system-ui, sans-serif;
 }
 
 /* Printing is always on the light palette. */

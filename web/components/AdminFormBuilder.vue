@@ -56,7 +56,7 @@ onMounted(load)
 let reverting = false
 watch(key, async (_next, prev) => {
   if (reverting) { reverting = false; return }
-  if (dirty.value && !(await confirmDialog(t('platform.builder.discardTitle'), t('platform.builder.discardText'), t('platform.builder.discardConfirm')))) {
+  if (dirty.value && !(await confirmDialog(t('platform.builder.discardTitle'), t('platform.builder.discardText'), t('platform.builder.discardConfirm'), 'warning'))) {
     reverting = true
     key.value = prev
     return
@@ -106,7 +106,7 @@ const move = (i: number, dir: -1 | 1) => {
 const remove = async (i: number) => {
   const q = draft.value[i]
   const name = q.label_ar.trim() || t('platform.builder.untitled')
-  if (!(await confirmDialog(t('notify.deleteTitle'), t('platform.builder.removeText', { name }), t('notify.deleteConfirm')))) return
+  if (!(await confirmDialog(t('notify.deleteTitle'), t('platform.builder.removeText', { name }), t('notify.deleteConfirm'), 'danger'))) return
   draft.value.splice(i, 1)
   for (const d of draft.value) if (d.show_when?.question === q.id) d.show_when = null
 }

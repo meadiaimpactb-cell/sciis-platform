@@ -137,6 +137,7 @@ const create = () => createForm.submit(async (v) => {
         <span v-if="opportunity" class="chip chip-active text-xs inline-flex items-center gap-1">{{ $t('agreements.filters.opportunity') }}<template v-if="opportunityName">: {{ opportunityName }}</template><button type="button" class="ms-1 h-5 w-5 inline-flex items-center justify-center rounded-full hover:bg-overlay/15 kbd-focus" :aria-label="$t('common.reset')" @click="opportunity = ''">×</button></span>
       </div>
 
+      <ResultsBar :total="meta.total" :loading="loading" :query="search" :filtered="!!(status || opportunity)" @clear="search = ''; status = ''; opportunity = ''" />
       <DataTable :columns="columns" :rows="rows" row-key="uuid" :loading="loading" :empty-text="$t('agreements.empty')">
         <template #cell-number="{ row }"><NuxtLink :to="$localePath(`/app/admin/agreements/${row.uuid}`)" class="num font-medium hover:text-blue whitespace-nowrap">{{ row.number }}</NuxtLink></template>
         <template #cell-title="{ row }"><NuxtLink :to="$localePath(`/app/admin/agreements/${row.uuid}`)" class="font-medium hover:text-blue">{{ row.title ?? '—' }}</NuxtLink><span v-if="row.opportunity" class="block text-xs text-muted"><span class="num">{{ row.opportunity.reference_no ?? '' }}</span> {{ row.opportunity.name }}</span></template>

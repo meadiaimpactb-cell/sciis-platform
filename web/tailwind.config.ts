@@ -36,7 +36,7 @@ export default <Partial<Config>>{
         t2: tok('text'),
         t3: tok('muted'),
         line: tok('border'),
-        accent: { DEFAULT: '#58B0A8', text: tok('teal-700'), hi: tok('accent-hi') },
+        accent: { DEFAULT: '#58B4A8', text: tok('teal-700'), hi: tok('accent-hi') },
         'on-accent': '#07102A',
         'on-status': tok('on-status'),
         overlay: tok('overlay'),
@@ -61,10 +61,10 @@ export default <Partial<Config>>{
           50: tok('navy-50'),
         },
         teal: {
-          DEFAULT: '#58B0A8',
+          DEFAULT: '#58B4A8',
           700: tok('teal-700'),
           600: '#3F9A8F',
-          500: '#58B0A8',
+          500: '#58B4A8',
           400: tok('accent-hi'),
           100: tok('teal-100'),
           50: tok('teal-50'),
@@ -80,6 +80,11 @@ export default <Partial<Config>>{
         },
         // v4 warm accent (tokens.css --sand): highlights and step numbers; `text-sand-text` for readable text
         sand: { DEFAULT: tok('sand'), text: tok('sand-text') },
+        // v5 — extra hues for icon tiles and charts (tokens.css)
+        violet: tok('violet'),
+        sky: tok('sky'),
+        rose: tok('rose'),
+        indigo: tok('indigo'),
         success: tok('ok'),
         warning: tok('warn'),
         danger: tok('bad'),
@@ -88,8 +93,8 @@ export default <Partial<Config>>{
       // focus-ring offsets take the card colour of the active theme instead of white
       ringOffsetColor: { DEFAULT: 'rgb(var(--c-surface))' },
       fontFamily: {
-        sans: ['"IBM Plex Sans Arabic"', 'Segoe UI', 'Tahoma', 'Arial', 'sans-serif'],
-        // headings: Almarai in Arabic, Sora in English (tokens.css → --fd)
+        // v5: Readex Pro (variable) for body and headings, Arabic and Latin (tokens.css → --fb / --fd)
+        sans: ['"Readex Pro Variable"', 'Segoe UI', 'Tahoma', 'Arial', 'sans-serif'],
         display: ['var(--fd)'],
       },
       // Type scale measured on falak.sa (desktop 1440 / mobile 390) — the reference the platform follows (tokens.css --fs-*).
@@ -98,7 +103,7 @@ export default <Partial<Config>>{
       fontSize: {
         '2xs': ['0.75rem', { lineHeight: '1.125rem' }], // 12px — badges / dense meta only
         xs: ['0.8125rem', { lineHeight: '1.25rem' }], // 13px — the smallest reading size
-        sm: ['0.875rem', { lineHeight: '1.3125rem' }], // 14 / 21 — Falak body
+        sm: ['0.9375rem', { lineHeight: '1.5rem' }], // 15 / 24 — body (v5: one step up from Falak's 14 for clarity)
         base: ['1rem', { lineHeight: '1.5rem' }], // 16 / 24 (paragraphs use .text-desc → 16 / 30)
         lg: ['1.125rem', { lineHeight: '1.6875rem' }], // 18 / 27
         xl: ['1.25rem', { lineHeight: '1.9375rem' }], // 20 / 31
@@ -114,10 +119,14 @@ export default <Partial<Config>>{
       boxShadow: {
         card: 'var(--shadow-card)',
         pop: 'var(--shadow-pop)',
+        lift: 'var(--shadow-lift)',
         glow: 'var(--shadow-glow)',
       },
       backgroundImage: {
         'gradient-brand': 'var(--gradient-brand)',
+        'grad-navy': 'var(--grad-navy)',
+        'grad-banner': 'var(--grad-banner)',
+        'grad-teal': 'var(--grad-teal)',
       },
       maxWidth: {
         '8xl': '88rem',
@@ -125,11 +134,15 @@ export default <Partial<Config>>{
       keyframes: {
         float: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-8px)' } },
         'fade-up': { '0%': { opacity: '0', transform: 'translateY(12px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+        shimmer: { '100%': { transform: 'translateX(100%)' } },
+        'pop-in': { '0%': { opacity: '0', transform: 'scale(.96)' }, '100%': { opacity: '1', transform: 'scale(1)' } },
       },
       animation: {
         float: 'float 6s ease-in-out infinite',
         'float-slow': 'float 9s ease-in-out infinite',
         'fade-up': 'fade-up 0.6s ease-out both',
+        'fade-up-fast': 'fade-up 0.35s ease-out both',
+        'pop-in': 'pop-in 0.2s ease-out both',
       },
     },
   },

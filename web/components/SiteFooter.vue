@@ -16,7 +16,8 @@ const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(pref
 </script>
 
 <template>
-  <footer class="site-footer site-surface">
+  <!-- v5 — the footer is a navy brand band in both themes (a dark island) -->
+  <footer data-theme="dark" class="site-footer site-surface">
     <div class="site-wrap site-footer__inner">
       <div class="site-footer__top">
         <div class="site-footer__brand">
@@ -64,7 +65,7 @@ const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(pref
 <style scoped>
 .site-footer {
   position: relative;
-  background: var(--bg-footer);
+  background: var(--grad-navy);
   /* laid out only when it nears the viewport (first-paint cost); the size is remembered after the first render */
   content-visibility: auto;
   contain-intrinsic-size: auto 760px;

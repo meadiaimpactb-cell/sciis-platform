@@ -1,6 +1,6 @@
 /*
- * SCII identity v3 — shared classes of the public pieces (header, footer, home page and the marketing templates).
- * Colours come from the theme tokens in tokens.css (dark default, [data-theme="light"]); channel values are used
+ * SCII identity — shared classes of the public pieces (header, footer, home page and the marketing templates).
+ * Colours come from the theme tokens in tokens.css (light default since v5, [data-theme="dark"]); channel values are used
  * where an alpha is needed: rgba(var(--fg-rgb), .12).
  */
 /* ---------------------------------------------------------------------------------------------- shared pieces */
@@ -52,12 +52,14 @@
   font: 600 14px var(--fb);
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.2s ease, transform 0.15s ease;
 }
+.site-btn:active { transform: translateY(1px); }
 .site-btn--lg { height: 52px; padding-inline: 26px; font-size: 15px; }
 .site-btn--xl { height: 56px; padding-inline: 32px; font-size: var(--fs-desc); }
-.site-btn--primary { background: var(--scii-teal); color: var(--scii-teal-ink); }
-.site-btn--primary:hover { background: var(--accent-hi); color: var(--scii-teal-ink); }
+/* v5 — the teal fill is a light gradient with a soft teal shadow, so the main action stands out on every surface */
+.site-btn--primary { background: var(--grad-teal); color: var(--scii-teal-ink); box-shadow: 0 10px 24px -14px rgba(var(--scii-teal-rgb), 0.95); }
+.site-btn--primary:hover { background: var(--grad-teal-hover); color: var(--scii-teal-ink); box-shadow: 0 14px 30px -14px rgba(var(--scii-teal-rgb), 1); }
 .site-btn--glow { box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.4), 0 18px 40px -16px rgba(var(--scii-teal-rgb), 0.7); }
 .site-btn--secondary { background: var(--btn2-bg); color: var(--btn2-fg); }
 .site-btn--secondary:hover { background: var(--btn2-hover); color: var(--btn2-fg); }

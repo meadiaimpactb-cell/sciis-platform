@@ -2,14 +2,17 @@
  * Central notification & confirmation layer — the ONLY place that talks to SweetAlert2.
  * Screens and components import these functions (or `useToast()`, which delegates here); never `Swal` directly.
  *
- * Visual contract (look in assets/css/main.css → "SweetAlert2 skin"):
- *  - always top-centre (`top`): direction-neutral, so it never needs flipping for RTL and never sits on the header edge;
- *  - mounted on <body> in a layer above the fixed header, the sidebar and any open modal (z-index 99999);
- *  - 340–460 px wide (full width minus 24 px on phones), 16 px / 700 title, 30 px icon, a 5 px stripe in the
- *    type colour on the inline-start edge;
- *  - success / info 4 s · warning 6 s · error 8 s, with a progress bar, a close × and the timer paused on hover;
+ * Visual contract (design v5, look in assets/css/main.css → "SweetAlert2 skin"):
+ *  - toasts: top-centre (direction-neutral), 360–480 px (full width minus 24 px on phones), a coloured icon disc, a
+ *    bold title and an optional second line, the type colour on the inline-start edge and a progress bar;
+ *    success / info 4 s · warning 6 s · error 8 s, a close ×, the timer paused on hover;
  *  - one toast at a time: a new one replaces the previous one, and waits while a confirmation dialog is open
  *    (SweetAlert shows a single popup, so firing a toast would otherwise close the dialog);
+ *  - confirmation dialogs carry a tone — `danger` (red: delete, reject, revoke …), `warning` (amber: close, cancel,
+ *    withdraw …) or `primary` (teal: approve, publish, send …) — shown by the icon, the top stripe and the button;
+ *  - "confirm → done": the success / error message that follows a confirmed dialog within a few seconds is shown as
+ *    a centred SweetAlert result (animated tick, or the error with an OK button) instead of a corner toast, so a
+ *    decision always ends with a clear "it worked / it did not";
  *  - `role="alert"` with `aria-live` assertive for errors, polite otherwise.
  *
  * Wording: past tense, names the item («تم تحديث الفرصة»), one short line, shown only after the server confirmed.
@@ -19,12 +22,17 @@ import type { SweetAlertIcon } from 'sweetalert2'
 import { parseApiError } from '~/utils/apiError'
 
 type ToastKind = Extract<SweetAlertIcon, 'success' | 'error' | 'warning' | 'info'>
+export type ConfirmTone = 'danger' | 'warning' | 'primary'
 const DURATION: Record<ToastKind, number> = { success: 4000, info: 4000, warning: 6000, error: 8000 }
+/** A result message this soon after a confirmed dialog is shown as the dialog's outcome (centred). */
+const OUTCOME_WINDOW_MS = 8000
 
 type SwalModule = typeof import('sweetalert2')['default']
 let swalPromise: Promise<SwalModule> | null = null
 /** Resolves when the open confirmation dialog closes (toasts queue behind it). */
 let dialogOpen: Promise<unknown> | null = null
+/** When the last dialog was confirmed (0 = none pending). */
+let confirmedAt = 0
 
 function loadSwal(): Promise<SwalModule> {
   swalPromise ??= Promise.all([import('sweetalert2'), import('sweetalert2/dist/sweetalert2.min.css')]).then(([m]) => m.default)
@@ -46,15 +54,42 @@ function tr(key: string, fallback: string, params?: Record<string, unknown>): st
   }
 }
 
+/** Centred outcome of a confirmed decision: an animated tick (auto-closes) or the error with an OK button. */
+async function outcome(kind: ToastKind, title: string, text?: string): Promise<void> {
+  const Swal = await loadSwal()
+  const ok = kind === 'success' || kind === 'info'
+  void Swal.fire({
+    icon: kind,
+    title,
+    text: text || undefined,
+    target: 'body',
+    showConfirmButton: !ok,
+    confirmButtonText: tr('notify.ok', 'حسنًا'),
+    timer: ok ? 1900 : undefined,
+    timerProgressBar: ok,
+    customClass: { container: 'sciis-swal-layer', popup: `sciis-dialog sciis-dialog--result sciis-dialog--${kind}` },
+    didOpen: (el) => {
+      el.setAttribute('dir', isRtl() ? 'rtl' : 'ltr')
+      el.setAttribute('role', 'alert')
+      el.setAttribute('aria-live', ok ? 'polite' : 'assertive')
+    },
+  })
+}
+
 /** Shows the toast and resolves once it is on screen (not when it closes), so callers can `await` it freely. */
-async function fire(kind: ToastKind, title: string): Promise<void> {
+async function fire(kind: ToastKind, title: string, text?: string): Promise<void> {
   if (typeof window === 'undefined' || !title) return
   const Swal = await loadSwal()
   while (dialogOpen) await dialogOpen
+  if (confirmedAt && Date.now() - confirmedAt < OUTCOME_WINDOW_MS && kind !== 'info') {
+    confirmedAt = 0
+    return outcome(kind, title, text)
+  }
   void Swal.fire({
     toast: true,
     icon: kind,
     title,
+    text: text || undefined,
     position: 'top',
     target: 'body',
     showConfirmButton: false,
@@ -64,7 +99,7 @@ async function fire(kind: ToastKind, title: string): Promise<void> {
     timerProgressBar: true,
     showClass: { popup: 'sciis-toast-in', icon: 'swal2-icon-show' },
     hideClass: { popup: 'sciis-toast-out' },
-    customClass: { container: 'sciis-swal-layer', popup: `sciis-toast sciis-toast--${kind}`, title: 'sciis-toast__title' },
+    customClass: { container: 'sciis-swal-layer', popup: `sciis-toast sciis-toast--${kind}`, title: 'sciis-toast__title', htmlContainer: 'sciis-toast__text' },
     didOpen: (el) => {
       el.setAttribute('dir', isRtl() ? 'rtl' : 'ltr')
       el.setAttribute('role', 'alert')
@@ -75,10 +110,10 @@ async function fire(kind: ToastKind, title: string): Promise<void> {
   })
 }
 
-export const toastSuccess = (title: string) => fire('success', title)
-export const toastError = (title: string) => fire('error', title)
-export const toastWarning = (title: string) => fire('warning', title)
-export const toastInfo = (title: string) => fire('info', title)
+export const toastSuccess = (title: string, text?: string) => fire('success', title, text)
+export const toastError = (title: string, text?: string) => fire('error', title, text)
+export const toastWarning = (title: string, text?: string) => fire('warning', title, text)
+export const toastInfo = (title: string, text?: string) => fire('info', title, text)
 
 /**
  * Error toast for an API failure outside a form (row actions, buttons): 429 → `notify.tooMany`, a 422 → its first
@@ -90,15 +125,18 @@ export function toastApiError(e: unknown) {
   return toastError(Object.values(p.errors)[0] ?? p.message)
 }
 
+const TONE_ICON: Record<ConfirmTone, SweetAlertIcon> = { danger: 'warning', warning: 'warning', primary: 'question' }
+
 /**
- * Confirmation dialog — the only modal: decisions that need explicit consent (delete, cancel, irreversible actions).
- * Always name the item in `text`.
+ * Confirmation dialog — decisions that need explicit consent (delete, cancel, irreversible actions).
+ * Always name the item in `text`. `tone`: danger (red) for destructive actions, warning (amber) for closing /
+ * cancelling, primary (teal, the default) for approvals and sends.
  */
-export async function confirmDialog(title: string, text = '', confirmText?: string): Promise<boolean> {
+export async function confirmDialog(title: string, text = '', confirmText?: string, tone: ConfirmTone = 'primary'): Promise<boolean> {
   if (typeof window === 'undefined') return false
   const Swal = await loadSwal()
   const result = Swal.fire({
-    icon: 'question',
+    icon: TONE_ICON[tone],
     title,
     text,
     target: 'body',
@@ -110,7 +148,7 @@ export async function confirmDialog(title: string, text = '', confirmText?: stri
     reverseButtons: !isRtl(),
     focusCancel: true,
     // buttons styled from the theme tokens (main.css), not swal2's inline colours
-    customClass: { container: 'sciis-swal-layer', popup: 'sciis-dialog' },
+    customClass: { container: 'sciis-swal-layer', popup: `sciis-dialog sciis-dialog--${tone}` },
     didOpen: (el) => el.setAttribute('dir', isRtl() ? 'rtl' : 'ltr'),
   })
   // swal2 returns a thenable, not a native Promise (no .catch/.finally).
@@ -118,5 +156,29 @@ export async function confirmDialog(title: string, text = '', confirmText?: stri
     if (dialogOpen === pending) dialogOpen = null
   })
   dialogOpen = pending
-  return (await result).isConfirmed
+  const confirmed = (await result).isConfirmed
+  confirmedAt = confirmed ? Date.now() : 0
+  return confirmed
+}
+
+/** Destructive confirmation (delete, reject, revoke): red icon, stripe and button. */
+export const confirmDanger = (title: string, text = '', confirmText?: string) => confirmDialog(title, text, confirmText, 'danger')
+
+/**
+ * A milestone worth a moment (an application submitted, an account created): a centred success popup with the
+ * animated tick and an OK button. Resolves when it closes.
+ */
+export async function successDialog(title: string, text = '', confirmText?: string): Promise<void> {
+  if (typeof window === 'undefined') return
+  const Swal = await loadSwal()
+  while (dialogOpen) await dialogOpen
+  await Swal.fire({
+    icon: 'success',
+    title,
+    text: text || undefined,
+    target: 'body',
+    confirmButtonText: confirmText ?? tr('notify.ok', 'حسنًا'),
+    customClass: { container: 'sciis-swal-layer', popup: 'sciis-dialog sciis-dialog--result sciis-dialog--success' },
+    didOpen: (el) => el.setAttribute('dir', isRtl() ? 'rtl' : 'ltr'),
+  })
 }

@@ -15,7 +15,7 @@
     @apply bg-bg text-text min-h-screen text-sm;
     font-feature-settings: "tnum" 1, "lnum" 1;
   }
-  /* design v3 — headings in the display face (Almarai / Sora) */
+  /* headings in the display face (v5: Readex Pro, same family as the body — one clear voice) */
   h1, h2, h3, h4 {
     @apply font-display font-bold text-ink tracking-normal;
     text-wrap: balance;
@@ -67,8 +67,9 @@
   .card {
     @apply min-w-0 rounded-2xl border border-border bg-surface shadow-card;
   }
+  /* v5 — a clickable card lifts a little and its edge takes the accent */
   .card-hover {
-    @apply transition duration-200 hover:border-accent/60 hover:shadow-pop;
+    @apply transition duration-200 ease-out hover:-translate-y-0.5 hover:border-accent/60 hover:shadow-lift motion-reduce:hover:translate-y-0;
   }
   .card-pad {
     @apply p-5 sm:p-6;
@@ -135,11 +136,11 @@
     @apply border-accent bg-accent text-on-accent hover:bg-accent;
   }
   .label {
-    @apply block text-sm font-medium text-ink mb-1.5;
+    @apply block text-sm font-semibold text-ink mb-1.5;
   }
   .input {
-    /* UX-04 — outline 3.2:1 (--c-input-border) and a teal-700 focus border (4.9:1), WCAG 1.4.11 */
-    @apply w-full rounded-xl border border-[rgb(var(--c-input-border))] bg-field px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/80 focus:border-accent-text focus:ring-4 focus:ring-accent/20 focus:outline-none disabled:bg-bg disabled:text-muted transition;
+    /* UX-04 — outline 3:1 (--c-input-border) and a teal-700 focus border (5.3:1), WCAG 1.4.11. v5: 44 px tall. */
+    @apply w-full min-h-[2.75rem] rounded-xl border border-[rgb(var(--c-input-border))] bg-field px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/80 hover:border-ink/50 focus:border-accent-text focus:ring-4 focus:ring-accent/25 focus:outline-none disabled:bg-bg disabled:text-muted transition;
   }
   .input-error {
     @apply border-danger focus:border-danger focus:ring-danger/15;
@@ -159,20 +160,25 @@
   .link {
     @apply text-accent-text font-medium hover:text-ink underline-offset-4 hover:underline transition;
   }
+  /* v5 — tables read at 14 px (a step under the body) so columns breathe; references and figures never wrap */
   .table-base {
-    @apply w-full text-sm text-start;
+    @apply w-full text-[0.875rem] leading-6 text-start;
+  }
+  .table-base td.num,
+  .table-base td .num {
+    white-space: nowrap;
   }
   .table-base th {
-    @apply text-start text-xs font-semibold tracking-wide text-muted bg-navy-50 px-4 py-3 border-b border-border whitespace-nowrap;
+    @apply text-start text-[0.8125rem] font-semibold text-t2 bg-navy-50 px-4 py-3.5 border-b border-border whitespace-nowrap;
   }
   .table-base td {
-    @apply px-4 py-3 border-b border-border align-middle;
+    @apply px-4 py-3.5 border-b border-border align-middle;
   }
   .table-base tbody tr:last-child td {
     @apply border-b-0;
   }
   .table-base tbody tr {
-    @apply transition hover:bg-navy-50/60;
+    @apply transition-colors hover:bg-accent/[0.06];
   }
   .kbd-focus {
     @apply focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2;
@@ -201,6 +207,46 @@
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+  }
+  /* v5 — icon tile: a rounded square in a tinted hue with the icon in the full hue (stat cards, section heads,
+     menus). `.tile-sm` 36 px · default 44 px · `.tile-lg` 56 px. */
+  .tile {
+    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl;
+  }
+  .tile-sm { @apply h-9 w-9 rounded-lg; }
+  .tile-lg { @apply h-14 w-14 rounded-2xl; }
+  .tile-teal { @apply bg-accent/15 text-accent-text; }
+  .tile-navy { @apply bg-indigo/10 text-indigo; }
+  .tile-sand { @apply bg-sand/20 text-sand-text; }
+  .tile-violet { @apply bg-violet/10 text-violet; }
+  .tile-sky { @apply bg-sky/10 text-sky; }
+  .tile-rose { @apply bg-rose/10 text-rose; }
+  .tile-success { @apply bg-success/10 text-success; }
+  .tile-warning { @apply bg-warning/10 text-warning; }
+  .tile-danger { @apply bg-danger/10 text-danger; }
+  .tile-solid { @apply text-white shadow-[0_10px_22px_-12px_rgba(36,48,108,0.8)]; background: var(--grad-navy); }
+  .tile-solid-teal { @apply text-on-accent shadow-[0_10px_22px_-12px_rgba(88,180,168,0.9)]; background: var(--grad-teal); }
+  /* v5 — brand band (page banners, call-to-action strips): the navy gradient with a teal glow; pair it with
+     data-theme="dark" so the tokens inside read the dark set. */
+  .brand-band {
+    @apply relative overflow-hidden text-ink;
+    background: var(--grad-banner);
+  }
+  /* v5 — loading placeholder with a moving sheen */
+  .skeleton {
+    @apply relative overflow-hidden rounded-lg bg-ink/[0.07];
+  }
+  .skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgb(var(--c-surface) / 0.65), transparent);
+    animation: shimmer 1.4s infinite;
+  }
+  [dir='rtl'] .skeleton::after { animation-direction: reverse; }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton::after { animation: none; }
   }
   .prose-basic h2 {
     @apply text-xl font-semibold text-ink mt-8 mb-3;
@@ -316,31 +362,43 @@
   .animate-float, .animate-float-slow, .animate-fade-up { animation: none; }
 }
 
-/* SweetAlert2 skin for utils/notify.ts — the notification contract (position top-centre, 340–460 px, 16 px/700,
-   30 px icon, 5 px type stripe, z-index 99999). swal2's CSS is lazy-loaded after this file, so the selectors are
-   prefixed with the layer class (and use !important where swal2 does) to win regardless of load order. */
+/* SweetAlert2 skin for utils/notify.ts (design v5). Toasts: top-centre, 360–480 px, a coloured icon disc, 16 px/700
+   title + optional 14 px line, the type colour on the inline-start edge, z-index 99999. Dialogs: a 6 px stripe in the
+   tone colour, 24 px radius, pill buttons (confirm in the tone colour), a blurred navy backdrop. swal2's CSS is
+   lazy-loaded after this file, so the selectors are prefixed with the layer class (and use !important where swal2
+   does) to win regardless of load order. */
 .swal2-container.sciis-swal-layer { z-index: 99999 !important; }
+/* dialogs only: a toast's container must stay see-through (body.swal2-toast-shown is set while a toast is up) */
+body:not(.swal2-toast-shown) .swal2-container.sciis-swal-layer.swal2-backdrop-show { background: rgba(10, 16, 41, 0.5) !important; backdrop-filter: blur(4px); }
 body.swal2-toast-shown .swal2-container.sciis-swal-layer {
   width: max-content;
-  min-width: min(340px, calc(100vw - 24px));
-  max-width: min(460px, calc(100vw - 24px));
+  min-width: min(360px, calc(100vw - 24px));
+  max-width: min(480px, calc(100vw - 24px));
   padding: 16px 0 0;
 }
 .sciis-swal-layer .swal2-popup.sciis-toast {
   --toast-accent: var(--info);
-  padding: 18px 22px;
+  padding: 16px 20px;
   border: 1px solid var(--border);
-  border-inline-start: 5px solid var(--toast-accent);
-  border-radius: 14px;
-  background: var(--surface);
-  box-shadow: 0 12px 40px rgba(var(--shadow-rgb), 0.3);
+  border-inline-start: 6px solid var(--toast-accent);
+  border-radius: 16px;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--toast-accent) 9%, transparent), transparent 55%),
+    var(--surface);
+  box-shadow: 0 18px 44px -14px rgba(var(--shadow-rgb), 0.38);
   font-family: inherit;
-  column-gap: 12px;
+  column-gap: 14px;
+}
+[dir='rtl'] .sciis-swal-layer .swal2-popup.sciis-toast,
+.sciis-swal-layer .swal2-popup.sciis-toast[dir='rtl'] {
+  background:
+    linear-gradient(270deg, color-mix(in srgb, var(--toast-accent) 9%, transparent), transparent 55%),
+    var(--surface);
 }
 .sciis-swal-layer .swal2-popup.sciis-toast--success { --toast-accent: var(--success); }
 .sciis-swal-layer .swal2-popup.sciis-toast--error { --toast-accent: var(--danger); }
 .sciis-swal-layer .swal2-popup.sciis-toast--warning { --toast-accent: var(--warning); }
-.sciis-swal-layer .swal2-popup.sciis-toast--info { --toast-accent: var(--info); }
+.sciis-swal-layer .swal2-popup.sciis-toast--info { --toast-accent: rgb(var(--c-teal-700)); }
 .sciis-swal-layer .sciis-toast .sciis-toast__title {
   margin: 0;
   color: var(--ink);
@@ -349,16 +407,28 @@ body.swal2-toast-shown .swal2-container.sciis-swal-layer {
   line-height: 1.6;
   text-align: start;
 }
-/* 30 px icon: every part of the swal2 icon is sized in em — a 2em box plus a 0.25em ring on each side = 2.5em. */
+.sciis-swal-layer .sciis-toast .sciis-toast__text {
+  margin: 2px 0 0;
+  padding: 0;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: start;
+}
+/* 34 px icon disc: every part of the swal2 icon is sized in em — a 2em box plus a 0.25em ring on each side = 2.5em. */
 .sciis-swal-layer .sciis-toast .swal2-icon {
   margin: 0;
-  font-size: 12px;
+  font-size: 13.5px;
   border-color: var(--toast-accent);
   color: var(--toast-accent);
+  background: color-mix(in srgb, var(--toast-accent) 12%, transparent);
 }
 .sciis-swal-layer .sciis-toast .swal2-success .swal2-success-ring { border-color: color-mix(in srgb, var(--toast-accent) 30%, transparent); }
 .sciis-swal-layer .sciis-toast .swal2-success [class^='swal2-success-line'],
 .sciis-swal-layer .sciis-toast .swal2-error [class^='swal2-x-mark-line'] { background-color: var(--toast-accent); }
+/* the success icon paints white "fix" boxes behind its tick animation: make them follow the tinted disc */
+.sciis-swal-layer .sciis-toast .swal2-success .swal2-success-fix,
+.sciis-swal-layer .sciis-toast .swal2-success [class^='swal2-success-circular-line'] { background: transparent !important; }
 .sciis-swal-layer .sciis-toast .swal2-close {
   color: var(--muted);
   font-size: 26px;
@@ -368,10 +438,10 @@ body.swal2-toast-shown .swal2-container.sciis-swal-layer {
 }
 .sciis-swal-layer .sciis-toast .swal2-close:hover { color: var(--ink); background: rgb(var(--c-navy-50)); }
 .sciis-swal-layer .sciis-toast .swal2-close:focus-visible { box-shadow: 0 0 0 3px rgb(var(--c-teal-700) / 0.45); }
-.sciis-swal-layer .sciis-toast .swal2-timer-progress-bar { background: var(--toast-accent); opacity: 0.85; }
-.sciis-toast-in { animation: sciis-toast-in 220ms ease-out; }
+.sciis-swal-layer .sciis-toast .swal2-timer-progress-bar { background: var(--toast-accent); opacity: 0.85; height: 3px; }
+.sciis-toast-in { animation: sciis-toast-in 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2); }
 .sciis-toast-out { animation: sciis-toast-out 180ms ease-in forwards; }
-@keyframes sciis-toast-in { from { transform: translateY(-18px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sciis-toast-in { from { transform: translateY(-22px) scale(0.96); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes sciis-toast-out { to { transform: translateY(-18px); opacity: 0; } }
 @media (max-width: 640px) {
   body.swal2-toast-shown .swal2-container.sciis-swal-layer { width: calc(100vw - 24px); min-width: 0; }
@@ -379,12 +449,54 @@ body.swal2-toast-shown .swal2-container.sciis-swal-layer {
 @media (prefers-reduced-motion: reduce) {
   .sciis-toast-in, .sciis-toast-out { animation: none; }
 }
-.sciis-swal-layer .swal2-popup.sciis-dialog { font-family: inherit; border-radius: 22px; background: var(--surface); color: var(--text); }
-.sciis-swal-layer .sciis-dialog .swal2-title { color: var(--ink); font-size: 1.25rem; }
-.sciis-swal-layer .sciis-dialog .swal2-html-container { color: var(--text); }
-.sciis-swal-layer .sciis-dialog .swal2-styled { border-radius: 999px; font-weight: 600; padding: 0.625rem 1.375rem; }
-.sciis-swal-layer .sciis-dialog .swal2-styled.swal2-confirm { background: var(--scii-teal); color: var(--scii-teal-ink); }
-.sciis-swal-layer .sciis-dialog .swal2-styled.swal2-confirm:hover { background: var(--accent-hi); background-image: none; }
-.sciis-swal-layer .sciis-dialog .swal2-styled.swal2-cancel { background: transparent; color: var(--ink); border: 1px solid rgba(var(--fg-rgb), 0.22); }
-.sciis-swal-layer .sciis-dialog .swal2-styled.swal2-cancel:hover { background: rgba(var(--fg-rgb), 0.1); background-image: none; }
+
+/* dialogs */
+.sciis-swal-layer .swal2-popup.sciis-dialog {
+  --dlg-accent: rgb(var(--c-teal-700));
+  --dlg-fill: var(--grad-teal);
+  --dlg-on: var(--scii-teal-ink);
+  position: relative;
+  overflow: hidden;
+  width: min(30rem, calc(100vw - 32px));
+  padding: 2rem 1.75rem 1.75rem;
+  font-family: inherit;
+  border-radius: 24px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 40px 80px -30px rgba(var(--shadow-rgb), 0.55);
+}
+.sciis-swal-layer .swal2-popup.sciis-dialog::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  background: var(--dlg-fill);
+}
+.sciis-swal-layer .swal2-popup.sciis-dialog--danger,
+.sciis-swal-layer .swal2-popup.sciis-dialog--error { --dlg-accent: var(--danger); --dlg-fill: linear-gradient(90deg, #e05252, #c42b2b); --dlg-on: #fff; }
+.sciis-swal-layer .swal2-popup.sciis-dialog--warning { --dlg-accent: var(--warning); --dlg-fill: linear-gradient(90deg, #f0b24a, #d97706); --dlg-on: #fff; }
+.sciis-swal-layer .swal2-popup.sciis-dialog--success { --dlg-accent: var(--success); --dlg-fill: linear-gradient(90deg, #4fc690, #0b7a54); --dlg-on: #fff; }
+.sciis-swal-layer .sciis-dialog .swal2-icon { margin-top: 0.5rem; border-color: var(--dlg-accent) !important; color: var(--dlg-accent) !important; }
+.sciis-swal-layer .sciis-dialog .swal2-icon.swal2-success [class^='swal2-success-line'] { background-color: var(--dlg-accent) !important; }
+.sciis-swal-layer .sciis-dialog .swal2-icon.swal2-success .swal2-success-ring { border-color: color-mix(in srgb, var(--dlg-accent) 30%, transparent) !important; }
+.sciis-swal-layer .sciis-dialog .swal2-icon.swal2-error [class^='swal2-x-mark-line'] { background-color: var(--dlg-accent) !important; }
+.sciis-swal-layer .sciis-dialog .swal2-success-fix,
+.sciis-swal-layer .sciis-dialog [class^='swal2-success-circular-line'] { background: var(--surface) !important; }
+.sciis-swal-layer .sciis-dialog .swal2-title { color: var(--ink); font-size: 1.375rem; font-weight: 700; line-height: 1.6; padding: 0.75rem 0 0; }
+.sciis-swal-layer .sciis-dialog .swal2-html-container { color: var(--text); font-size: 15px; line-height: 1.8; margin: 0.5rem 0 0; }
+.sciis-swal-layer .sciis-dialog .swal2-actions { gap: 0.625rem; margin-top: 1.5rem; }
+.sciis-swal-layer .sciis-dialog .swal2-styled { margin: 0; min-height: 2.75rem; border-radius: 999px; font-weight: 600; font-size: 15px; padding: 0.625rem 1.5rem; transition: filter 0.15s ease, transform 0.1s ease; }
+.sciis-swal-layer .sciis-dialog .swal2-styled:active { transform: translateY(1px); }
+.sciis-swal-layer .sciis-dialog .swal2-styled.swal2-confirm { background: var(--dlg-fill); color: var(--dlg-on); box-shadow: 0 12px 26px -14px var(--dlg-accent); }
+.sciis-swal-layer .sciis-dialog .swal2-styled.swal2-confirm:hover { filter: brightness(1.06); background-image: var(--dlg-fill); }
+.sciis-swal-layer .sciis-dialog .swal2-styled.swal2-cancel { background: transparent; color: var(--ink); border: 1px solid rgba(var(--fg-rgb), 0.25); }
+.sciis-swal-layer .sciis-dialog .swal2-styled.swal2-cancel:hover { background: rgba(var(--fg-rgb), 0.07); background-image: none; }
 .sciis-swal-layer .sciis-dialog .swal2-styled:focus-visible { box-shadow: 0 0 0 3px rgb(var(--c-teal-700) / 0.45); }
+.sciis-swal-layer .sciis-dialog .swal2-timer-progress-bar { background: var(--dlg-accent); height: 4px; }
+
+/* v5 — keyframes used from plain CSS (.skeleton) */
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+
+/* v5 — portal sidebar: the navy brand panel (layouts/portal.vue, a dark island) */
+.portal-side { background: var(--grad-side); box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.06); }
+.portal-side__scroll { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.28) transparent; }

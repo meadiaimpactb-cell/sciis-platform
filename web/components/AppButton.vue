@@ -1,8 +1,9 @@
 <script setup lang="ts">
 /**
- * Action button (design v3 pills). Variants: primary (accent fill) · secondary (outlined) · ghost · link · danger ·
- * outline (accent outline) · light (solid contrast fill: white on dark, navy on light). `accent` = primary with glow;
- * `dark` and `line` are kept as aliases of light / secondary for older call sites.
+ * Action button (pills). Variants: primary (teal gradient, the main action) · secondary (outlined) · ghost · link ·
+ * danger · outline (accent outline) · light (solid contrast fill: navy on light, white on dark). `accent` = primary
+ * with a stronger glow; `dark` and `line` are kept as aliases of light / secondary for older call sites.
+ * v5: 44 px default height (easier to hit), a soft lift on hover and a press on click.
  */
 const props = withDefaults(
   defineProps<{
@@ -20,21 +21,26 @@ const props = withDefaults(
 )
 
 const classes = computed(() => {
-  const base = 'inline-flex items-center justify-center gap-2 font-semibold rounded-full border border-transparent transition-colors duration-150 select-none whitespace-nowrap focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed'
-  const sizes = { sm: props.icon ? 'h-9 w-9 text-sm' : 'h-9 px-4 text-sm', md: props.icon ? 'h-10 w-10' : 'h-10 px-[1.125rem] text-sm', lg: props.icon ? 'h-[3.25rem] w-[3.25rem]' : 'h-[3.25rem] px-[1.625rem] text-[0.9375rem]' }
-  const solid = 'bg-[var(--btn2-bg)] text-[var(--btn2-fg)] hover:bg-[var(--btn2-hover)]'
-  const outlined = 'bg-transparent text-ink border-ink/20 hover:bg-ink/10'
+  const base = 'inline-flex items-center justify-center gap-2 font-semibold rounded-full border border-transparent transition duration-150 ease-out select-none whitespace-nowrap active:translate-y-px focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none'
+  const sizes = {
+    sm: props.icon ? 'h-9 w-9 text-sm' : 'h-9 px-4 text-[0.875rem]',
+    md: props.icon ? 'h-11 w-11' : 'h-11 px-5 text-sm',
+    lg: props.icon ? 'h-[3.25rem] w-[3.25rem]' : 'h-[3.25rem] px-7 text-base',
+  }
+  const solid = 'bg-[var(--btn2-bg)] text-[var(--btn2-fg)] hover:bg-[var(--btn2-hover)] shadow-[0_10px_22px_-14px_rgba(16,26,69,0.7)]'
+  const outlined = 'bg-surface/0 text-ink border-ink/25 hover:bg-ink/[0.06] hover:border-ink/40'
+  const teal = 'bg-grad-teal text-on-accent hover:brightness-105 hover:shadow-[0_14px_28px_-14px_rgba(88,180,168,1)]'
   const variants = {
-    primary: 'bg-accent text-on-accent hover:bg-accent-hi',
-    accent: 'bg-accent text-on-accent hover:bg-accent-hi shadow-glow',
+    primary: `${teal} shadow-[0_10px_22px_-14px_rgba(88,180,168,0.95)]`,
+    accent: `${teal} shadow-glow`,
     secondary: outlined,
     line: outlined,
     outline: 'bg-transparent text-accent-text border-accent-text/50 hover:bg-accent/10 hover:border-accent-text',
-    ghost: 'bg-transparent text-ink hover:bg-ink/10',
-    danger: 'bg-danger text-on-status hover:bg-danger/90',
+    ghost: 'bg-transparent text-ink hover:bg-ink/[0.07]',
+    danger: 'bg-danger text-on-status hover:bg-danger/90 shadow-[0_10px_22px_-14px_rgba(196,43,43,0.9)]',
     light: solid,
     dark: solid,
-    link: 'bg-transparent text-accent-text hover:text-ink hover:underline underline-offset-4 !px-1 !h-auto !rounded',
+    link: 'bg-transparent text-accent-text hover:text-ink hover:underline underline-offset-4 !px-1 !h-auto !rounded active:translate-y-0',
   }
   return [base, sizes[props.size], variants[props.variant], props.block ? 'w-full' : ''].join(' ')
 })

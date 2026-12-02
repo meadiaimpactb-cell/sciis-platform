@@ -73,7 +73,7 @@ const toggleNotify = async (f: SavedSearch) => {
   } catch (e) { toastApiError(e) } finally { busy.value = null }
 }
 const remove = async (f: SavedSearch) => {
-  if (!(await confirmDialog(t('investor.opportunities.saved.deleteTitle'), t('investor.opportunities.saved.deleteText', { name: f.name }), t('common.delete')))) return
+  if (!(await confirmDialog(t('investor.opportunities.saved.deleteTitle'), t('investor.opportunities.saved.deleteText', { name: f.name }), t('common.delete'), 'danger'))) return
   busy.value = `d${f.id}`
   try {
     await api.del(`/investor/saved-filters/${f.id}`)

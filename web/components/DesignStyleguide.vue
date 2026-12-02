@@ -1,18 +1,28 @@
 <script setup lang="ts">
 /**
- * Live styleguide of design v3 (internal tester page /prototype): the colour tokens of both palettes, the type scale,
+ * Live styleguide (design v5; internal tester page /prototype): the colour tokens of both palettes, the type scale,
  * and the shared components rendered with sample data. Nothing here talks to the API; the sample labels are short
  * Arabic literals on purpose (tester page only).
  */
 import { OPPORTUNITY_STRIP_STATUSES } from '~/types/enums'
+import { confirmDialog, successDialog, toastError, toastInfo, toastSuccess, toastWarning } from '~/utils/notify'
 
 const { label } = useEnumLabel()
 
 const nav = [
   { id: 'sg-colors', t: 'الألوان' }, { id: 'sg-type', t: 'الخطوط' }, { id: 'sg-buttons', t: 'الأزرار' }, { id: 'sg-badges', t: 'الشارات' },
   { id: 'sg-forms', t: 'النماذج' }, { id: 'sg-chips', t: 'الرقائق والتبويبات' }, { id: 'sg-cards', t: 'البطاقات' }, { id: 'sg-data', t: 'الجداول والرسوم' },
-  { id: 'sg-v3', t: 'مكوّنات v3' }, { id: 'sg-brand', t: 'الهوية' },
+  { id: 'sg-v3', t: 'مكوّنات v3' }, { id: 'sg-notify', t: 'التنبيهات والتأكيد' }, { id: 'sg-brand', t: 'الهوية' },
 ]
+
+// v5 — notification samples (SweetAlert2 through utils/notify.ts; nothing is sent anywhere)
+const demoConfirm = async (tone: 'danger' | 'warning' | 'primary') => {
+  const ok = await confirmDialog(tone === 'danger' ? 'حذف «خبر تجريبي»؟' : tone === 'warning' ? 'إغلاق «طلب تجريبي»؟' : 'اعتماد «تقييم تجريبي»؟', 'هذا مثال فقط — لن يُرسل شيء إلى الخادم.', tone === 'danger' ? 'نعم، احذف' : tone === 'warning' ? 'نعم، أغلق' : 'اعتماد', tone)
+  if (ok) await toastSuccess(tone === 'danger' ? 'تم حذف «خبر تجريبي»' : tone === 'warning' ? 'تم إغلاق «طلب تجريبي»' : 'تم اعتماد «تقييم تجريبي»')
+}
+const demoConfirmFail = async () => {
+  if (await confirmDialog('إرسال «طلب تجريبي»؟', 'مثال على تأكيد يفشل تنفيذه.', 'إرسال')) await toastError('تعذّر الإرسال — تحقّق من الاتصال ثم أعد المحاولة')
+}
 
 // Colour tokens (assets/css/tokens.css → tailwind.config.ts): swatch class · what to use it for
 const swatches = [
@@ -37,7 +47,7 @@ const swatches = [
   { name: 'on-status', cls: 'bg-on-status', use: 'text-on-status' },
 ]
 const hues = ['slate', 'amber', 'orange', 'green', 'emerald', 'teal', 'blue', 'navy', 'indigo', 'violet', 'red', 'gray', 'charcoal']
-const themes = [{ key: 'dark', t: 'اللوحة الداكنة (الافتراضية)' }, { key: 'light', t: 'اللوحة الفاتحة' }]
+const themes = [{ key: 'light', t: 'اللوحة الفاتحة (الافتراضية)' }, { key: 'dark', t: 'اللوحة الداكنة' }]
 
 // Type scale (falak.sa proportions): 50 is the ceiling, 13 the floor
 const typeScale = [
@@ -293,6 +303,20 @@ const consentDone: Pair = [{ label: 'المستثمر', done: true }, { label: '
     </SectionCard>
 
     <!-- brand -->
+    <SectionCard id="sg-notify" class="scroll-mt-24" title="التنبيهات والتأكيد" sub="utils/notify.ts — إشعار أعلى الشاشة بعد كل عملية، وتأكيد ملوّن حسب نوع الإجراء ثم نتيجة واضحة في الوسط.">
+      <div class="flex flex-wrap gap-2">
+        <AppButton size="sm" variant="secondary" @click="toastSuccess('تم حفظ «الملف التعريفي»', 'ستظهر التعديلات للمستثمرين فورًا.')">إشعار نجاح</AppButton>
+        <AppButton size="sm" variant="secondary" @click="toastError('تعذّر رفع «الوثيقة»')">إشعار خطأ</AppButton>
+        <AppButton size="sm" variant="secondary" @click="toastWarning('بعض الحقول تحتاج مراجعة')">إشعار تنبيه</AppButton>
+        <AppButton size="sm" variant="secondary" @click="toastInfo('جارٍ تجهيز الملف…')">إشعار معلومة</AppButton>
+        <AppButton size="sm" variant="danger" @click="demoConfirm('danger')">تأكيد حذف</AppButton>
+        <AppButton size="sm" variant="light" @click="demoConfirm('warning')">تأكيد إغلاق</AppButton>
+        <AppButton size="sm" @click="demoConfirm('primary')">تأكيد اعتماد</AppButton>
+        <AppButton size="sm" variant="outline" @click="demoConfirmFail">تأكيد يفشل</AppButton>
+        <AppButton size="sm" variant="outline" @click="successDialog('تم إرسال طلبك بنجاح', 'سنراجع طلبك ونبلغك بالنتيجة خلال أيام العمل.')">نافذة إنجاز</AppButton>
+      </div>
+    </SectionCard>
+
     <SectionCard id="sg-brand" class="scroll-mt-24" title="الهوية" sub="BrandMark (يتبع السمة) · BrandLogo (أبيض على الداكن، كحلي على الفاتح).">
       <div class="flex flex-wrap items-center gap-8">
         <BrandMark :width="44" />

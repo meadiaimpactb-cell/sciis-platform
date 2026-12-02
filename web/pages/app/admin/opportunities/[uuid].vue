@@ -135,8 +135,8 @@ const openTransition = () => { transitionForm.reset(); transitionOpen.value = tr
 const transition = () => transitionForm.submit(async (v) => {
   const to = v.transition_to as OpportunityStatus
   // not eligible / closed end the file → explicit consent naming the opportunity and the target status.
-  if (to === 'not_eligible' && !(await confirmDialog(t('notify.rejectTitle'), t('notify.rejectText', { name: `${oppName.value} — ${label('opportunityStatus', to)}` }), t('notify.rejectConfirm')))) return
-  if (to === 'closed' && !(await confirmDialog(t('notify.closeTitle'), t('notify.closeText', { name: oppName.value }), t('notify.closeConfirm')))) return
+  if (to === 'not_eligible' && !(await confirmDialog(t('notify.rejectTitle'), t('notify.rejectText', { name: `${oppName.value} — ${label('opportunityStatus', to)}` }), t('notify.rejectConfirm'), 'danger'))) return
+  if (to === 'closed' && !(await confirmDialog(t('notify.closeTitle'), t('notify.closeText', { name: oppName.value }), t('notify.closeConfirm'), 'warning'))) return
   await api.post(`/admin/opportunities/${uuid}/transition`, { to, reason: v.transition_reason?.trim() || undefined })
   transitionOpen.value = false
   if (to === 'closed') toastSuccess(t('notify.closed', item('opportunity')))
@@ -188,7 +188,7 @@ const openReject = (d: DocumentResource) => { rejectingDoc.value = d; rejectForm
 const rejectDoc = () => rejectForm.submit(async (v) => {
   const d = rejectingDoc.value
   if (!d) return
-  if (!(await confirmDialog(t('notify.rejectTitle'), t('notify.rejectText', { name: d.title }), t('notify.rejectConfirm')))) return
+  if (!(await confirmDialog(t('notify.rejectTitle'), t('notify.rejectText', { name: d.title }), t('notify.rejectConfirm'), 'danger'))) return
   await api.post(`/admin/opportunities/${uuid}/documents/${d.uuid}/review`, { status: 'rejected' as DocumentStatus, note: v.reject_note.trim() })
   rejectingDoc.value = null
   toastInfo(t('notify.rejectedNotified', { item: `${t('notify.entities.document')} «${d.title}»` }))

@@ -136,7 +136,7 @@ const uploadDoc = async (f: File) => {
 /** PRV-03 — POST /me/data-requests → { data: { id, type, status }, message }. Erasure is irreversible → confirm first. */
 const dataBusy = ref<'access' | 'erase' | null>(null)
 const dataRequest = async (type: 'access' | 'erase') => {
-  if (type === 'erase' && !(await confirmDialog(t('investor.profile.eraseTitle'), t('investor.profile.eraseText', { name: auth.me?.name ?? '' }), t('investor.profile.eraseConfirm')))) return
+  if (type === 'erase' && !(await confirmDialog(t('investor.profile.eraseTitle'), t('investor.profile.eraseText', { name: auth.me?.name ?? '' }), t('investor.profile.eraseConfirm'), 'danger'))) return
   dataBusy.value = type
   try {
     const r = await api.post<{ data: { id: number; type: string; status: string }; message?: string }>('/me/data-requests', { type })

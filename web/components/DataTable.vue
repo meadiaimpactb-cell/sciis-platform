@@ -44,13 +44,22 @@ const toggleSort = (c: Column) => {
           </tr>
         </thead>
         <tbody>
-          <tr v-if="loading">
-            <td :colspan="columns.length" class="text-center text-muted py-8">{{ $t('common.loading') }}</td>
-          </tr>
+          <!-- v5 — loading: shimmering placeholder rows (the text stays for screen readers) -->
+          <template v-if="loading">
+            <tr v-for="n in 4" :key="`sk-${n}`" aria-hidden="true">
+              <td v-for="c in columns" :key="c.key"><span class="skeleton block h-4" :style="{ width: `${50 + ((n * 17 + c.key.length * 7) % 45)}%` }" /></td>
+            </tr>
+            <tr class="sr-only"><td :colspan="columns.length">{{ $t('common.loading') }}</td></tr>
+          </template>
           <tr v-else-if="!rows.length">
-            <td :colspan="columns.length" class="text-center text-muted py-8">{{ emptyText ?? $t('components.table.empty') }}</td>
+            <td :colspan="columns.length" class="py-10">
+              <div class="flex flex-col items-center gap-3 text-center">
+                <span class="tile tile-lg tile-teal" aria-hidden="true"><svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path :d="UI_ICONS.inbox" /></svg></span>
+                <p class="font-semibold text-ink">{{ emptyText ?? $t('components.table.empty') }}</p>
+              </div>
+            </td>
           </tr>
-          <tr v-for="row in sorted" v-else :key="String(row[rowKey])" class="hover:bg-bg/60 transition">
+          <tr v-for="row in sorted" v-else :key="String(row[rowKey])">
             <td v-for="c in columns" :key="c.key" :class="c.class">
               <slot :name="`cell-${c.key}`" :row="row" :value="row[c.key]">{{ row[c.key] ?? '—' }}</slot>
             </td>
@@ -58,6 +67,6 @@ const toggleSort = (c: Column) => {
         </tbody>
       </table>
     </div>
-    <div v-if="$slots.footer" class="border-t border-border px-4 py-3 bg-bg/40"><slot name="footer" /></div>
+    <div v-if="$slots.footer" class="border-t border-border px-4 py-3 bg-navy-50/70"><slot name="footer" /></div>
   </div>
 </template>

@@ -30,7 +30,7 @@ const transition = async (i: Interest, to: InterestStatus) => {
 const close = () => closeForm.submit(async (v) => {
   const i = closing.value
   if (!i) return
-  if (!(await confirmDialog(t('notify.closeTitle'), t('notify.closeText', { name: interestName(i) }), t('notify.closeConfirm')))) return
+  if (!(await confirmDialog(t('notify.closeTitle'), t('notify.closeText', { name: interestName(i) }), t('notify.closeConfirm'), 'warning'))) return
   await api.post(`/admin/interests/${i.id}/transition`, { to: 'closed', reason: v.close_reason.trim() })
   closing.value = null
   toastSuccess(t('notify.closed', { item: t('notify.entities.interest') }))

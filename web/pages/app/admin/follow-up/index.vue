@@ -62,11 +62,11 @@ const pendingTitle = (r: FollowUpSummary) => (r.pending ? t('followUp.admin.pend
     <EmptyState v-if="!allowed" :title="$t('portal.roleGate.title')" :text="$t('portal.roleGate.text')" />
     <template v-else>
       <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 mb-5">
-        <StatCard :label="$t('followUp.admin.stats.total')" :value="number(stats?.total ?? 0)" />
+        <StatCard :label="$t('followUp.admin.stats.total')" :value="number(stats?.total ?? 0)" tone="blue" icon="folder" />
         <StatCard :label="$t('enums.executionStatus.on_track')" :value="number(stats?.on_track ?? 0)" tone="success" />
         <StatCard :label="$t('enums.executionStatus.delayed')" :value="number(stats?.delayed ?? 0)" tone="warning" />
         <StatCard :label="$t('enums.executionStatus.stalled')" :value="number(stats?.stalled ?? 0)" tone="danger" />
-        <StatCard :label="$t('followUp.admin.stats.overdueReports')" :value="number(stats?.overdue_reports ?? 0)" tone="danger" />
+        <StatCard :label="$t('followUp.admin.stats.overdueReports')" :value="number(stats?.overdue_reports ?? 0)" tone="rose" icon="file" />
         <StatCard :label="$t('followUp.admin.stats.pending')" :value="number(stats?.pending_verifications ?? 0)" tone="teal" />
       </div>
       <div class="card p-3 mb-4 grid sm:grid-cols-2 lg:grid-cols-4 gap-3 items-center">
@@ -75,6 +75,7 @@ const pendingTitle = (r: FollowUpSummary) => (r.pending ? t('followUp.admin.pend
         <select v-model="status" class="input" :aria-label="$t('followUp.admin.filters.stage')"><option value="">{{ $t('followUp.admin.filters.stage') }}: {{ $t('common.all') }}</option><option v-for="s in followUpStatuses" :key="s" :value="s">{{ label('opportunityStatus', s) }}</option></select>
         <label class="inline-flex items-center gap-2 text-sm text-ink cursor-pointer"><input v-model="needsAction" type="checkbox" class="h-4 w-4 rounded border-border accent-accent" />{{ $t('followUp.admin.filters.needsAction') }}</label>
       </div>
+      <ResultsBar :total="rows.length" :loading="loading" :query="search" :filtered="!!(execution || status || needsAction)" @clear="search = ''; execution = ''; status = ''; needsAction = false" />
       <DataTable :columns="columns" :rows="rows" row-key="uuid" :loading="loading && !rows.length" :empty-text="$t('followUp.admin.noProjects')">
         <template #cell-name="{ row }">
           <NuxtLink :to="$localePath(`/app/admin/follow-up/${row.uuid}`)" class="font-medium hover:text-blue">{{ row.name }}</NuxtLink>

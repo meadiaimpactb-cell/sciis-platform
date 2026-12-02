@@ -10,7 +10,7 @@ const { data, loading, refresh } = useAsyncResource(() => api.get<{ data: InfoRe
 /** §6.3 — the investor closes their own request once it is answered (cannot be reopened → confirmed first). */
 const closing = ref<number | null>(null)
 const close = async (r: InfoRequest) => {
-  if (!(await confirmDialog(t('notify.closeTitle'), t('notify.closeText', { name: r.subject }), t('notify.closeConfirm')))) return
+  if (!(await confirmDialog(t('notify.closeTitle'), t('notify.closeText', { name: r.subject }), t('notify.closeConfirm'), 'warning'))) return
   closing.value = r.id
   try {
     await api.post(`/investor/info-requests/${r.id}/close`)

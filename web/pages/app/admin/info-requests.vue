@@ -24,7 +24,7 @@ const reply = (r: InfoRequest) => async (answer: string) => {
 /** §6.3 — closing ends the request (no more forward / reply / owner answer) → confirmed first, naming the subject. */
 const canClose = computed(() => auth.canAny('nominations.manage'))
 const close = async (r: InfoRequest) => {
-  if (!(await confirmDialog(t('notify.closeTitle'), t('notify.closeText', { name: r.subject }), t('notify.closeConfirm')))) return
+  if (!(await confirmDialog(t('notify.closeTitle'), t('notify.closeText', { name: r.subject }), t('notify.closeConfirm'), 'warning'))) return
   busy.value = `close-${r.id}`
   try {
     await api.post(`/admin/info-requests/${r.id}/close`)

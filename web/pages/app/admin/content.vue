@@ -194,7 +194,7 @@ const togglePublish = async (c: ContentItem) => {
 const remove = async (c: ContentItem) => {
   if (!isGrowth.value) return
   const name = itemName(c)
-  if (!(await confirmDialog(t('notify.deleteTitle'), t('notify.deleteText', { name }), t('notify.deleteConfirm')))) return
+  if (!(await confirmDialog(t('notify.deleteTitle'), t('notify.deleteText', { name }), t('notify.deleteConfirm'), 'danger'))) return
   try {
     await api.del(`/admin/content/${kind.value}/${c.id}`)
     toastSuccess(t('notify.deleted', { name }))
@@ -244,7 +244,7 @@ const onResourceFile = async (f: File) => {
 /** Removing an attachment only changes the draft: confirm with its name, then remind that «Save» applies it. */
 const removeAttachment = async (field: 'cover' | 'logo' | 'file') => {
   const name = field === 'cover' ? coverName() : field === 'logo' ? logoName() : fileName()
-  if (!(await confirmDialog(t('notify.removeTitle'), t('notify.removeText', { name }), t('notify.removeConfirm')))) return
+  if (!(await confirmDialog(t('notify.removeTitle'), t('notify.removeText', { name }), t('notify.removeConfirm'), 'danger'))) return
   form[field] = null
   toastInfo(t('admin.content.pendingSave', { name }))
 }
@@ -266,7 +266,7 @@ const onHeroFile = async (f: File) => {
 const moveHero = (i: number, dir: -1 | 1) => { const j = i + dir; const arr = heroForm.values.hero_images; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]] }
 const removeHero = async (i: number) => {
   const name = heroName(heroImages.value[i], i)
-  if (!(await confirmDialog(t('notify.removeTitle'), t('notify.removeText', { name }), t('notify.removeConfirm')))) return
+  if (!(await confirmDialog(t('notify.removeTitle'), t('notify.removeText', { name }), t('notify.removeConfirm'), 'danger'))) return
   heroForm.values.hero_images.splice(i, 1)
   heroForm.clearErrors(['hero_images'])
   toastInfo(t('admin.content.pendingSave', { name }))

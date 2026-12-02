@@ -43,8 +43,8 @@ const transition = async (to: MembershipStatus) => {
   target.value = to
   await decision.submit(async (v) => {
     // Reject / suspend are hard to undo → explicit consent naming the applicant.
-    if (to === 'rejected' && !(await confirmDialog(t('notify.rejectTitle'), t('notify.rejectText', { name: applicant.value }), t('notify.rejectConfirm')))) return
-    if (to === 'suspended' && !(await confirmDialog(t('notify.suspendTitle'), t('notify.suspendText', { name: applicant.value }), t('notify.suspendConfirm')))) return
+    if (to === 'rejected' && !(await confirmDialog(t('notify.rejectTitle'), t('notify.rejectText', { name: applicant.value }), t('notify.rejectConfirm'), 'danger'))) return
+    if (to === 'suspended' && !(await confirmDialog(t('notify.suspendTitle'), t('notify.suspendText', { name: applicant.value }), t('notify.suspendConfirm'), 'danger'))) return
     await api.post(`/admin/memberships/${id}/transition`, { to, note: v.decision_note?.trim() || undefined })
     const item = t('notify.entities.membership')
     if (to === 'approved') toastSuccess(t('notify.approved', { item }))

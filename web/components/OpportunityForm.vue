@@ -547,7 +547,7 @@ const addTemplate = (key: (typeof INDICATOR_TEMPLATES)[number]) => {
 /** A named row is already persisted by autosave → confirm with its name; a blank row is removed without asking. */
 const removeIndicator = async (i: number) => {
   const name = String((form.indicators as FormIndicator[])[i]?.name ?? '').trim()
-  if (name && !(await confirmDialog(t('notify.deleteTitle'), t('notify.deleteText', { name }), t('notify.deleteConfirm')))) return
+  if (name && !(await confirmDialog(t('notify.deleteTitle'), t('notify.deleteText', { name }), t('notify.deleteConfirm'), 'danger'))) return
   ;(form.indicators as FormIndicator[]).splice(i, 1)
   vf.clearErrors(['indicators'])
 }
@@ -557,7 +557,7 @@ const addFund = () => (form.use_of_funds as FundRow[]).push({ item: '', percent:
 const removeFund = async (i: number) => {
   const row = (form.use_of_funds as FundRow[])[i]
   const name = String(row?.item ?? '').trim() || (Number(row?.percent) > 0 ? `${number(Number(row?.percent))}%` : '')
-  if (name && !(await confirmDialog(t('notify.removeTitle'), t('notify.removeText', { name }), t('notify.removeConfirm')))) return
+  if (name && !(await confirmDialog(t('notify.removeTitle'), t('notify.removeText', { name }), t('notify.removeConfirm'), 'danger'))) return
   ;(form.use_of_funds as FundRow[]).splice(i, 1)
   vf.clearErrors(['use_of_funds'])
 }
@@ -566,7 +566,7 @@ let founderSeq = 1000
 const addFounder = () => { if ((form.founders as FormFounder[]).length < MAX_FOUNDERS) (form.founders as FormFounder[]).push({ _key: ++founderSeq, name: '', role: '', linkedin_url: '', is_full_time: true }) }
 const removeFounder = async (i: number) => {
   const name = String((form.founders as FormFounder[])[i]?.name ?? '').trim()
-  if (name && !(await confirmDialog(t('notify.deleteTitle'), t('notify.deleteText', { name }), t('notify.deleteConfirm')))) return
+  if (name && !(await confirmDialog(t('notify.deleteTitle'), t('notify.deleteText', { name }), t('notify.deleteConfirm'), 'danger'))) return
   ;(form.founders as FormFounder[]).splice(i, 1)
   vf.clearErrors(['founders'])
 }

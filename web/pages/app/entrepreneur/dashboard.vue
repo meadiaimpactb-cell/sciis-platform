@@ -29,7 +29,7 @@ const entity = (k: string) => t(`notify.entities.${k}`)
 const decide = async (i: Interest, decision: 'approve' | 'decline') => {
   if (decision === 'decline') {
     const name = i.investor?.name ?? t('entrepreneur.dashboard.investorLabel')
-    if (!(await confirmDialog(t('notify.declineTitle'), t('notify.declineText', { name }), t('notify.declineConfirm')))) return
+    if (!(await confirmDialog(t('notify.declineTitle'), t('notify.declineText', { name }), t('notify.declineConfirm'), 'danger'))) return
   }
   busy.value = `${decision}-${i.id}`
   try {
@@ -41,7 +41,7 @@ const decide = async (i: Interest, decision: 'approve' | 'decline') => {
 }
 const withdraw = async () => {
   const o = primary.value
-  if (!o || !(await confirmDialog(t('notify.withdrawTitle'), t('notify.withdrawText', { name: o.name }), t('notify.withdrawConfirm')))) return
+  if (!o || !(await confirmDialog(t('notify.withdrawTitle'), t('notify.withdrawText', { name: o.name }), t('notify.withdrawConfirm'), 'warning'))) return
   busy.value = 'withdraw'
   try {
     await api.post(`/entrepreneur/opportunities/${o.uuid}/withdraw`)
@@ -128,8 +128,8 @@ const createProject = async () => {
         <SectionCard :title="$t('entrepreneur.dashboard.previewTitle')" :sub="$t('entrepreneur.dashboard.previewText')">
           <OpportunityCard v-if="data.preview" :opportunity="data.preview" :to="`/app/entrepreneur/opportunities/${data.preview.uuid}/preview`" :show-status="false" />
           <div class="mt-4 grid grid-cols-2 gap-3">
-            <StatCard :label="$t('entrepreneur.dashboard.infoOpen')" :value="number(data.info_requests_open ?? data.pending_info_requests ?? 0)" to="/app/entrepreneur/info-requests" tone="blue" />
-            <StatCard :label="$t('entrepreneur.dashboard.meetingsUpcoming')" :value="number(data.meetings_upcoming ?? data.counters?.meetings ?? 0)" to="/app/entrepreneur/meetings" tone="success" />
+            <StatCard :label="$t('entrepreneur.dashboard.infoOpen')" :value="number(data.info_requests_open ?? data.pending_info_requests ?? 0)" to="/app/entrepreneur/info-requests" tone="sky" icon="info" />
+            <StatCard :label="$t('entrepreneur.dashboard.meetingsUpcoming')" :value="number(data.meetings_upcoming ?? data.counters?.meetings ?? 0)" to="/app/entrepreneur/meetings" tone="violet" icon="calendar" />
           </div>
         </SectionCard>
 

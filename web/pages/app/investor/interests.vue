@@ -22,7 +22,7 @@ const closeForm = useZodForm(z.object({ reason_id: z.string().nullish(), note: o
 const openClose = (i: Interest) => { closeForm.reset(); closing.value = i }
 const close = () => closeForm.submit(async (v) => {
   const i = closing.value
-  if (!i || !(await confirmDialog(t('notify.closeTitle'), t('notify.closeText', { name: i.opportunity.name }), t('notify.closeConfirm')))) return
+  if (!i || !(await confirmDialog(t('notify.closeTitle'), t('notify.closeText', { name: i.opportunity.name }), t('notify.closeConfirm'), 'warning'))) return
   await api.post(`/investor/interests/${i.id}/close`, { reason_id: Number(v.reason_id) || undefined, note: v.note?.trim() || undefined })
   closing.value = null
   toastSuccess(t('notify.closed', { item: t('notify.entities.interest') }))

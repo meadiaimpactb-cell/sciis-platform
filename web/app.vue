@@ -1,22 +1,14 @@
 <script setup lang="ts">
-// The body face and the headline face of the current script, preloaded so they are ready at first paint (no swap →
-// no layout shift of the centred hero). The home headline is Almarai / Sora (design v3); the other pages' heroes use
-// Plex bold. Same hashed files as the @fontsource CSS, so nothing is downloaded twice.
-import arabic400 from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2?url'
-import arabic700 from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-700-normal.woff2?url'
-import latin400 from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-400-normal.woff2?url'
-import latin700 from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-700-normal.woff2?url'
-import almarai800 from '@fontsource/almarai/files/almarai-arabic-800-normal.woff2?url'
-import sora700 from '@fontsource/sora/files/sora-latin-700-normal.woff2?url'
+// The platform face (design v5: Readex Pro, one variable file per script) is preloaded for the current language so
+// it is ready at first paint (no swap → no layout shift). Same hashed file as the @fontsource CSS.
+import arabicFace from '@fontsource-variable/readex-pro/files/readex-pro-arabic-wght-normal.woff2?url'
+import latinFace from '@fontsource-variable/readex-pro/files/readex-pro-latin-wght-normal.woff2?url'
 
 const { locale, t } = useI18n()
-const route = useRoute()
-const localePath = useLocalePath()
-const fontPreloads = computed(() => {
-  const ar = locale.value === 'ar'
-  const headline = route.path === localePath('/') ? (ar ? almarai800 : sora700) : ar ? arabic700 : latin700
-  return [ar ? arabic400 : latin400, headline].map((href) => ({ rel: 'preload' as const, as: 'font' as const, type: 'font/woff2', href, crossorigin: 'anonymous' as const }))
-})
+// Arabic pages also show Latin (digits, e-mails), so both subsets are needed there; English needs only Latin.
+const fontPreloads = computed(() =>
+  (locale.value === 'ar' ? [arabicFace, latinFace] : [latinFace]).map((href) => ({ rel: 'preload' as const, as: 'font' as const, type: 'font/woff2', href, crossorigin: 'anonymous' as const })),
+)
 const head = useLocaleHead({ dir: true, lang: true })
 const siteUrl = useSiteUrl()
 // Official channels from admin → settings (shared SSR payload with the footer/contact page).
@@ -62,6 +54,8 @@ useHead({
 
 <template>
   <div class="min-h-screen flex flex-col">
+    <!-- page-change progress in the brand colours (teal → navy), above the sticky headers -->
+    <NuxtLoadingIndicator color="linear-gradient(90deg, #58B4A8 0%, #7FD3C9 40%, #3D55B5 100%)" :height="3" :throttle="120" />
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>

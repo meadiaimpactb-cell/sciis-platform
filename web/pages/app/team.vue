@@ -61,11 +61,11 @@ const patchMember = async (m: TeamMember, body: { can_act?: boolean; disabled?: 
 const toggleAct = (m: TeamMember) => patchMember(m, { can_act: !m.can_act }, t(m.can_act ? 'collab.team.actRevoked' : 'collab.team.actGranted', { name: m.name }))
 const toggleDisabled = async (m: TeamMember) => {
   const disable = m.status === 'active'
-  if (disable && !(await confirmDialog(t('collab.team.disableTitle'), t('collab.team.disableText', { name: m.name }), t('collab.team.disable')))) return
+  if (disable && !(await confirmDialog(t('collab.team.disableTitle'), t('collab.team.disableText', { name: m.name }), t('collab.team.disable'), 'danger'))) return
   await patchMember(m, { disabled: disable }, t(disable ? 'collab.team.disabled' : 'collab.team.enabled', { name: m.name }))
 }
 const transfer = async (m: TeamMember) => {
-  if (!(await confirmDialog(t('collab.team.transferTitle'), t('collab.team.transferText', { name: m.name }), t('collab.team.transfer')))) return
+  if (!(await confirmDialog(t('collab.team.transferTitle'), t('collab.team.transferText', { name: m.name }), t('collab.team.transfer'), 'warning'))) return
   busy.value = `t-${m.id}`
   try {
     team.value = (await api.post<{ data: OrganizationTeam }>('/organization/representative', { user_id: m.id })).data
@@ -92,7 +92,7 @@ const resend = async (i: TeamInvitation) => {
   }
 }
 const revoke = async (i: TeamInvitation) => {
-  if (!(await confirmDialog(t('collab.team.revokeTitle'), t('collab.team.revokeText', { email: i.email }), t('collab.team.revoke')))) return
+  if (!(await confirmDialog(t('collab.team.revokeTitle'), t('collab.team.revokeText', { email: i.email }), t('collab.team.revoke'), 'danger'))) return
   busy.value = `x-${i.id}`
   try {
     await api.del(`/organization/invitations/${i.id}`)

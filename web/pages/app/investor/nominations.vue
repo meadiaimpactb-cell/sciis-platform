@@ -41,7 +41,7 @@ const declineForm = useZodForm(
 const openDecline = (n: Nomination) => { declineForm.reset(); declining.value = n }
 const decline = () => declineForm.submit(async (v) => {
   const n = declining.value
-  if (!n || !(await confirmDialog(t('investor.nominations.declineModal.title'), t('investor.nominations.declineModal.confirmText', { name: n.opportunity.name }), t('investor.nominations.decline')))) return
+  if (!n || !(await confirmDialog(t('investor.nominations.declineModal.title'), t('investor.nominations.declineModal.confirmText', { name: n.opportunity.name }), t('investor.nominations.decline'), 'danger'))) return
   await api.post(`/investor/nominations/${n.id}/respond`, { response: 'declined', decline_reason_id: Number(v.decline_reason_id) || undefined, note: v.note?.trim() || undefined })
   declining.value = null
   toastInfo(t('notify.rejectedNotified', { item: t('notify.entities.nomination') }))

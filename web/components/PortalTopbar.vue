@@ -49,7 +49,7 @@ const today = computed(() => date(new Date().toISOString(), { weekday: 'long', d
 </script>
 
 <template>
-  <header class="sticky top-0 z-30 bg-[rgba(var(--bg0-rgb),0.92)] backdrop-blur-md border-b border-border">
+  <header class="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-border shadow-[0_6px_20px_-18px_rgba(16,26,69,0.6)]">
     <div class="h-16 px-4 lg:px-8 flex items-center gap-3">
       <!-- start: menu (mobile) + context -->
       <button type="button" class="site-icon-btn -ms-1 kbd-focus lg:!hidden" :aria-label="$t('nav.menu')" aria-controls="portal-sidebar" :aria-expanded="!!menuOpen" @click="emit('toggle-menu')">

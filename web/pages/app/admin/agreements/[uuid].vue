@@ -91,7 +91,7 @@ const unfilled = computed(() => {
   return [...keys].map(placeholderLabel).join(locale.value === 'ar' ? '، ' : ', ')
 })
 const saveEdit = () => editForm.submit(async (v) => {
-  if (resetsApproval.value && !(await confirmDialog(t('agreements.edit.resetTitle'), t('agreements.edit.resetText', { number: num.value }), t('agreements.edit.save')))) return
+  if (resetsApproval.value && !(await confirmDialog(t('agreements.edit.resetTitle'), t('agreements.edit.resetText', { number: num.value }), t('agreements.edit.save'), 'warning'))) return
   const r = await api.post<{ data: AgreementStaff }>(`/admin/agreements/${uuid}/versions`, { body: v.body, body_en: v.body_en?.trim() || undefined, change_note: v.change_note.trim() })
   editOpen.value = false
   a.value = r.data
@@ -170,14 +170,14 @@ const downloadSigned = async () => {
 
 // archive / cancel (AGR-04)
 const archive = async () => {
-  if (!(await confirmDialog(t('agreements.archive.confirmTitle'), t('agreements.archive.confirmText', { number: num.value }), t('agreements.actions.archive')))) return
+  if (!(await confirmDialog(t('agreements.archive.confirmTitle'), t('agreements.archive.confirmText', { number: num.value }), t('agreements.actions.archive'), 'warning'))) return
   await run('archive', () => api.post(`/admin/agreements/${uuid}/archive`), () => t('agreements.toast.archived', { number: num.value }))
 }
 const cancelOpen = ref(false)
 const cancelForm = useZodForm(z.object({ reason: requiredString('agreements.cancel.reason', 3, RULES.noteMax) }), { reason: '' })
 const openCancel = () => { cancelForm.reset(); cancelOpen.value = true }
 const cancelAgreement = () => cancelForm.submit(async (v) => {
-  if (!(await confirmDialog(t('agreements.cancel.confirmTitle'), t('agreements.cancel.confirmText', { number: num.value }), t('agreements.actions.cancel')))) return
+  if (!(await confirmDialog(t('agreements.cancel.confirmTitle'), t('agreements.cancel.confirmText', { number: num.value }), t('agreements.actions.cancel'), 'warning'))) return
   await api.post(`/admin/agreements/${uuid}/cancel`, { reason: v.reason.trim() })
   cancelOpen.value = false
   await refresh()

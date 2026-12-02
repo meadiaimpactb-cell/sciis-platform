@@ -35,7 +35,7 @@ const saveEdit = (n: InvestorNote) => editForm.submit(async (v) => {
 })
 const busy = ref<number | null>(null)
 const remove = async (n: InvestorNote) => {
-  if (!(await confirmDialog(t('investor.detail.notes.deleteTitle'), t('investor.detail.notes.deleteText'), t('common.delete')))) return
+  if (!(await confirmDialog(t('investor.detail.notes.deleteTitle'), t('investor.detail.notes.deleteText'), t('common.delete'), 'danger'))) return
   busy.value = n.id
   try {
     await api.del(`/investor/notes/${n.id}`)

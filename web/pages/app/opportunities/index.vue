@@ -123,7 +123,7 @@ const toggleCompare = (o: OpportunityCard) => {
           </div>
         </div>
         <SavedSearches class="mt-3" :current="current" @apply="applySaved" />
-        <div class="mt-4 flex items-center justify-between text-sm text-muted" aria-live="polite"><span>{{ $t('common.resultCount', { n: meta.total }) }}</span><span v-if="loading">{{ $t('common.loading') }}</span></div>
+        <ResultsBar class="mt-4 !mb-0" :total="meta.total" :loading="loading" :query="search" :filtered="nominatedOnly || Object.values(filters).some((v) => Array.isArray(v) ? v.length : !!v)" @clear="reset()" />
         <div v-if="list.length" class="mt-3 grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
           <OpportunityCard v-for="o in list" :key="o.uuid" :opportunity="o" saveable @toggle-save="toggleSave">
             <template #footer>

@@ -17,7 +17,7 @@ const theme = useSiteTheme()
 const calendar = ref<CalendarPref>(auth.me?.preferences?.calendar ?? mode.value)
 // The account's 'system' is also its default (never chosen), so it shows this browser's current choice instead.
 const fromAccount = (p?: ThemePref) => (p && p !== 'system' ? p : theme.pref.value)
-const themePref = ref<ThemePref>('dark')
+const themePref = ref<ThemePref>('light')
 const saving = ref(false)
 onMounted(() => { theme.sync(); themePref.value = fromAccount(auth.me?.preferences?.theme) })
 watch(() => auth.me?.preferences, (p) => { if (p && !saving.value) { calendar.value = p.calendar; themePref.value = fromAccount(p.theme) } })

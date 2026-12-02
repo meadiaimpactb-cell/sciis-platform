@@ -133,7 +133,7 @@ const rowName = (s: PageSectionDef, loc: Loc, i: number) => {
 }
 const removeAt = async (s: PageSectionDef, loc: Loc, i: number) => {
   const name = rowName(s, loc, i)
-  if (!(await confirmDialog(t('notify.removeTitle'), t('notify.removeText', { name }), t('notify.removeConfirm')))) return
+  if (!(await confirmDialog(t('notify.removeTitle'), t('notify.removeText', { name }), t('notify.removeConfirm'), 'danger'))) return
   arr(s.key, loc).splice(i, 1)
   sectionsForm.clearErrors([path(s.key, loc)])
   toastInfo(t('admin.content.pendingSave', { name }))
@@ -144,7 +144,7 @@ const addRow = (s: PageSectionDef, loc: Loc) => {
   a.push(s.type === 'list' ? '' : blankItem(s))
 }
 const resetSection = async (s: PageSectionDef) => {
-  if (!(await confirmDialog(t('admin.content.sections.resetTitle'), t('admin.content.sections.resetText', { name: s.label }), t('admin.content.sections.reset')))) return
+  if (!(await confirmDialog(t('admin.content.sections.resetTitle'), t('admin.content.sections.resetText', { name: s.label }), t('admin.content.sections.reset'), 'warning'))) return
   for (const loc of LOCALES) draft.value[s.key][loc] = i18nDefault(s, loc)
   sectionsForm.clearErrors([`sections.${s.key}`])
   toastInfo(t('admin.content.sections.resetDone', { name: s.label }))

@@ -2,7 +2,6 @@
 /** Admin dashboard — doc §7.7 (ADM-01..07, EVL-03, MAT-02). Works against the Laravel API and the mock (#16). */
 import type { DashboardAdmin, QueueItem, Evaluation, Candidate, MatchFlagKey, TermRef } from '~/types/api'
 import type { EvaluationAxis } from '~/types/enums'
-import { opportunityStatusColor } from '~/composables/useStatusColor'
 import { confirmDialog, toastApiError, toastInfo, toastSuccess } from '~/utils/notify'
 definePageMeta({ layout: 'portal', middleware: ['role'] })
 const { t } = useI18n()
@@ -29,7 +28,6 @@ const queueTabs = computed(() => {
   return ['all', 'new', 'under_review', 'needs_completion', 'eligible', 'overdue'].map((k) => ({ key: k, label: t(`admin.dashboard.queueTabs.${k}`), count: k === 'all' ? q.length : k === 'overdue' ? q.filter((x) => x.is_overdue).length : q.filter((x) => x.status === k).length }))
 })
 const queue = computed(() => queueAll.value.filter((q) => queueTab.value === 'all' || (queueTab.value === 'overdue' ? q.is_overdue : q.status === queueTab.value)))
-const pipeline = computed(() => (data.value?.pipeline ?? []).map((p) => ({ label: label('opportunityStatus', p.status), value: p.count, color: opportunityStatusColor(p.status) })))
 const membershipRequests = computed(() => data.value?.membership_requests ?? [])
 const myTasks = computed(() => data.value?.my_tasks ?? [])
 const panel = computed(() => data.value?.evaluation_focus?.panel)
@@ -83,22 +81,28 @@ const criteria5: MatchFlagKey[] = ['sector', 'stage', 'region', 'type', 'range']
       <template #actions><AppButton variant="secondary" size="sm" @click="exportExcel"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3" /></svg>{{ $t('admin.dashboard.export') }}</AppButton></template>
     </PageHeader>
     <InlineAlert v-if="route.query.gate === 'role'" tone="warning" :title="$t('portal.roleGate.title')" class="mb-6">{{ $t('portal.roleGate.text') }}</InlineAlert>
-    <div v-if="loading && !data" class="text-muted">{{ $t('common.loading') }}</div>
+    <div v-if="loading && !data" class="grid grid-cols-2 lg:grid-cols-4 gap-4" :aria-label="$t('common.loading')" role="status">
+      <div v-for="n in 4" :key="n" class="card p-5 space-y-3"><span class="skeleton block h-4 w-1/2" /><span class="skeleton block h-9 w-1/3" /><span class="skeleton block h-3 w-1/4" /></div>
+    </div>
     <div v-else-if="data" class="space-y-6">
       <!-- today counters -->
       <section>
         <SectionLabel as="h2" class="mb-3">{{ $t('admin.dashboard.today') }} · <span class="num">{{ date(new Date().toISOString()) }}</span></SectionLabel>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard :label="$t('admin.dashboard.counters.new')" :value="number(data.today?.new ?? 0)" tone="blue" to="/app/admin/opportunities?status=new" />
-          <StatCard :label="$t('admin.dashboard.counters.overdue')" :value="number(data.today?.overdue ?? 0)" :tone="data.today?.overdue ? 'danger' : 'default'" to="/app/admin/opportunities?overdue=1" />
-          <StatCard :label="$t('admin.dashboard.counters.pending_memberships')" :value="number(data.today?.pending_memberships ?? 0)" tone="warning" to="/app/admin/memberships" />
-          <StatCard :label="$t('admin.dashboard.counters.interest_rate')" :value="`${number(data.today?.interest_rate ?? 0)}%`" tone="success" to="/app/admin/reports" />
+          <StatCard :label="$t('admin.dashboard.counters.new')" :value="number(data.today?.new ?? 0)" tone="blue" icon="inbox" to="/app/admin/opportunities?status=new" />
+          <StatCard :label="$t('admin.dashboard.counters.overdue')" :value="number(data.today?.overdue ?? 0)" :tone="data.today?.overdue ? 'danger' : 'default'" icon="clock" to="/app/admin/opportunities?overdue=1" />
+          <StatCard :label="$t('admin.dashboard.counters.pending_memberships')" :value="number(data.today?.pending_memberships ?? 0)" tone="warning" icon="users" to="/app/admin/memberships" />
+          <StatCard :label="$t('admin.dashboard.counters.interest_rate')" :value="`${number(data.today?.interest_rate ?? 0)}%`" tone="success" icon="percent" to="/app/admin/reports" />
         </div>
       </section>
 
-      <div class="grid lg:grid-cols-3 gap-6">
-        <SectionCard :title="$t('admin.dashboard.pipeline')"><BarChart :series="pipeline" /></SectionCard>
-        <SectionCard :title="$t('admin.dashboard.membershipRequests')" class="lg:col-span-2" flush>
+      <!-- v5 — the journey at a glance: one tile per stage, each opening the list on that stage -->
+      <SectionCard :title="$t('admin.dashboard.pipeline')" :sub="$t('admin.dashboard.pipelineSub')" icon="layers">
+        <PipelineBoard :items="data.pipeline ?? []" />
+      </SectionCard>
+
+      <div class="grid gap-6">
+        <SectionCard :title="$t('admin.dashboard.membershipRequests')" icon="users" flush>
           <div class="overflow-x-auto"><table class="table-base"><thead><tr><th>{{ $t('admin.memberships.columns.name') }}</th><th>{{ $t('admin.memberships.columns.type') }}</th><th>{{ $t('common.status') }}</th><th>{{ $t('admin.memberships.columns.completion') }}</th><th></th></tr></thead>
             <tbody>
               <tr v-for="m in membershipRequests" :key="m.id"><td class="font-medium">{{ m.user?.name }}</td><td class="text-muted">{{ label('userType', m.user?.type) }}</td><td><AppBadge kind="membership" :value="m.status" /></td><td class="num">{{ number(m.profile?.completion_percent ?? 0) }}%</td><td class="text-end"><AppButton size="sm" variant="outline" :to="`/app/admin/memberships/${m.id}`">{{ $t('common.view') }}</AppButton></td></tr>
@@ -108,7 +112,7 @@ const criteria5: MatchFlagKey[] = ['sector', 'stage', 'region', 'type', 'range']
       </div>
 
       <!-- work queue -->
-      <SectionCard :title="$t('admin.dashboard.queue')" flush>
+      <SectionCard :title="$t('admin.dashboard.queue')" icon="inbox" flush>
         <div class="px-4 pt-2"><Tabs v-model="queueTab" :tabs="queueTabs" /></div>
         <div class="overflow-x-auto"><table class="table-base">
           <thead><tr><th>{{ $t('admin.opportunities.columns.ref') }}</th><th>{{ $t('admin.opportunities.columns.name') }}</th><th>{{ $t('common.status') }}</th><th>{{ $t('admin.dashboard.owner') }}</th><th>{{ $t('admin.dashboard.assignee') }}</th><th>{{ $t('admin.dashboard.sla') }}</th><th>{{ $t('common.updatedAt') }}</th></tr></thead>
@@ -120,7 +124,7 @@ const criteria5: MatchFlagKey[] = ['sector', 'stage', 'region', 'type', 'range']
 
       <div class="grid xl:grid-cols-2 gap-6">
         <!-- evaluation panel -->
-        <SectionCard :title="$t('admin.dashboard.evaluationPanel')" :sub="data.evaluation_focus ? `${data.evaluation_focus.opportunity.name} · ${data.evaluation_focus.opportunity.reference_no ?? ''}` : undefined">
+        <SectionCard :title="$t('admin.dashboard.evaluationPanel')" icon="target" :sub="data.evaluation_focus ? `${data.evaluation_focus.opportunity.name} · ${data.evaluation_focus.opportunity.reference_no ?? ''}` : undefined">
           <template #actions><AppButton v-if="data.evaluation_focus" variant="ghost" size="sm" :to="`/app/admin/opportunities/${data.evaluation_focus.opportunity.uuid}?tab=evaluation`">{{ $t('common.details') }}</AppButton></template>
           <template v-if="panel && panel.assignments?.length === 2">
             <div class="overflow-x-auto"><table class="table-base text-sm">

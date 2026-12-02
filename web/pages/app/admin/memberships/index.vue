@@ -54,6 +54,7 @@ const userId = (m: Membership) => m.user_id ?? (m.user as { id?: number } | unde
         <select v-model="f.range" class="input" :aria-label="$t('admin.listFilters.ticket')"><option value="">{{ $t('admin.listFilters.ticket') }}: {{ $t('common.all') }}</option><option v-for="s in tax.list('investment_ranges')" :key="s.key" :value="s.key">{{ term(s) }}</option></select>
       </div>
     </div>
+    <ResultsBar :total="meta.total" :loading="loading" :query="f.search" :filtered="active > (f.search ? 1 : 0)" @clear="clear" />
     <DataTable :columns="columns" :rows="rows" :loading="loading">
       <template #cell-user="{ row }"><NuxtLink v-if="userId(row)" :to="$localePath(`/app/admin/users/${userId(row)}`)" class="font-medium hover:text-blue">{{ row.user?.name }}</NuxtLink><span v-else class="font-medium">{{ row.user?.name }}</span><span class="block text-xs text-muted ltr text-start">{{ row.user?.email }}</span></template>
       <template #cell-type="{ row }">{{ label('userType', row.user?.type) }}</template>

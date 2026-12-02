@@ -74,7 +74,7 @@ const save = () => userForm.submit(async (v) => {
 /** Suspension blocks the sign-in → confirmation with the user's name; re-activation is immediate. */
 const toggleStatus = async (u: StaffUser) => {
   const suspend = u.status === 'active'
-  if (suspend && !(await confirmDialog(t('notify.suspendTitle'), t('notify.suspendText', { name: u.name }), t('notify.suspendConfirm')))) return
+  if (suspend && !(await confirmDialog(t('notify.suspendTitle'), t('notify.suspendText', { name: u.name }), t('notify.suspendConfirm'), 'danger'))) return
   try {
     await api.patch(`/admin/users/${u.id}`, { status: suspend ? 'suspended' : 'active' })
     toastSuccess(t(suspend ? 'admin.users.suspended' : 'admin.users.activated', { name: u.name }))
@@ -134,6 +134,7 @@ const cell = (row: ApprovalMatrixRow, role: string): 'yes' | 'excluded' | 'no' =
         <select v-model="f.status" class="input" :aria-label="$t('common.status')"><option value="">{{ $t('common.status') }}: {{ $t('common.all') }}</option><option value="active">{{ $t('admin.listFilters.active') }}</option><option value="suspended">{{ $t('admin.listFilters.suspended') }}</option></select>
         <AppButton v-if="hasFilters" variant="ghost" size="sm" @click="clearFilters">{{ $t('common.reset') }}</AppButton>
       </div>
+      <ResultsBar :total="meta.total" :loading="loading" :query="f.search" :filtered="!!(f.role || f.status || f.type !== 'staff')" @clear="clearFilters" />
       <DataTable :columns="columns" :rows="rows" :loading="loading">
         <template #cell-name="{ row }"><NuxtLink :to="$localePath(`/app/admin/users/${row.id}`)" class="font-medium hover:text-blue">{{ row.name }}</NuxtLink><span class="block text-xs text-muted ltr text-start">{{ row.email }}</span></template>
         <template #cell-type="{ value }"><span class="whitespace-nowrap">{{ label('userType', value) }}</span></template>

@@ -852,7 +852,7 @@
     "investor": "بوابة المستثمر",
     "entrepreneur": "بوابة صاحب المشروع",
     "admin": "بوابة الإدارة",
-    "navGroups": {"content": "محتوى الموقع", "operations": "العمليات", "platform": "إدارة المنصة"},
+    "navGroups": {"content": "محتوى الموقع", "operations": "العمليات", "platform": "إدارة المنصة", "projects": "مشاريعي", "engagement": "التواصل والمتابعة", "discover": "اكتشاف الفرص", "investments": "استثماراتي"},
     "nav": {
       "dashboard": "لوحة التحكم",
       "opportunities": "الفرص",
@@ -1407,6 +1407,7 @@
       "today": "اليوم",
       "counters": { "new": "طلبات جديدة", "overdue": "متأخرة عن SLA", "pending_memberships": "عضويات بانتظار المراجعة", "interest_rate": "معدل الاهتمام" },
       "pipeline": "الفرص حسب المرحلة",
+      "pipelineSub": "كل مرحلة من رحلة الفرصة وعدد ما فيها — اضغط على أي مرحلة لعرض فرصها.",
       "membershipRequests": "طلبات العضوية",
       "queue": "قائمة العمل",
       "queueTabs": { "all": "الكل", "new": "جديد", "under_review": "قيد المراجعة", "needs_completion": "يحتاج استكمالًا", "eligible": "مؤهّل", "overdue": "متأخر" },
@@ -1879,6 +1880,7 @@
     "backHome": "العودة للرئيسية"
   },
   "components": {
+    "results": {"searching": "جارٍ البحث…", "found": "تم العثور على {n} نتيجة", "for": "لعبارة «{q}»", "none": "لا توجد نتائج مطابقة — جرّب كلمة أخرى أو امسح البحث والفلاتر.", "clear": "مسح البحث والفلاتر"},
     "consent": { "done": "وافق", "waiting": "بانتظار الموافقة" },
     "table": { "empty": "لا توجد صفوف", "rowsPerPage": "صفوف لكل صفحة", "sortAsc": "ترتيب تصاعدي", "sortDesc": "ترتيب تنازلي" },
     "modal": { "close": "إغلاق النافذة" },
@@ -2434,6 +2436,7 @@
     }
   },
   "notify": {
+    "ok": "حسنًا",
     "close": "إغلاق",
     "sessionExpired": "انتهت الجلسة — سجّل الدخول من جديد",
     "idleSoon": "ستنتهي جلستك خلال دقيقة لعدم النشاط. حرّك المؤشر أو اضغط أي مفتاح للبقاء.",

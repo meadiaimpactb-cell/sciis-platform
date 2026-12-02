@@ -61,10 +61,10 @@ const submitMembership = () => termsForm.submit(async () => {
       <!-- main column: counters (template C stat row) + requests -->
       <div class="lg:col-span-2 space-y-6 min-w-0">
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <StatCard :label="$t('investor.dashboard.counters.saved')" :value="number(data.counters.saved)" to="/app/investor/saved" />
-          <StatCard :label="$t('investor.dashboard.counters.interests')" :value="number(data.counters.interests)" to="/app/investor/interests" tone="blue" />
-          <StatCard :label="$t('investor.dashboard.counters.info_requests')" :value="number(data.counters.info_requests)" to="/app/investor/info-requests" />
-          <StatCard :label="$t('investor.dashboard.counters.meetings')" :value="number(data.counters.meetings)" to="/app/investor/meetings" tone="success" />
+          <StatCard :label="$t('investor.dashboard.counters.saved')" :value="number(data.counters.saved)" to="/app/investor/saved" tone="sand" icon="bookmark" />
+          <StatCard :label="$t('investor.dashboard.counters.interests')" :value="number(data.counters.interests)" to="/app/investor/interests" tone="rose" icon="heart" />
+          <StatCard :label="$t('investor.dashboard.counters.info_requests')" :value="number(data.counters.info_requests)" to="/app/investor/info-requests" tone="sky" icon="info" />
+          <StatCard :label="$t('investor.dashboard.counters.meetings')" :value="number(data.counters.meetings)" to="/app/investor/meetings" tone="violet" icon="calendar" />
         </div>
 
         <!-- requests table -->

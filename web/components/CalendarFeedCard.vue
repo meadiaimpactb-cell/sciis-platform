@@ -24,7 +24,7 @@ onMounted(async () => {
 })
 
 const regenerate = async () => {
-  if (feed.value?.active && !(await confirmDialog(t('collab.calendarFeed.regenerateTitle'), t('collab.calendarFeed.regenerateText'), t('collab.calendarFeed.regenerate')))) return
+  if (feed.value?.active && !(await confirmDialog(t('collab.calendarFeed.regenerateTitle'), t('collab.calendarFeed.regenerateText'), t('collab.calendarFeed.regenerate'), 'warning'))) return
   busy.value = 'create'
   try {
     const wasActive = !!feed.value?.active
@@ -37,7 +37,7 @@ const regenerate = async () => {
   }
 }
 const revoke = async () => {
-  if (!(await confirmDialog(t('collab.calendarFeed.revokeTitle'), t('collab.calendarFeed.revokeText'), t('collab.calendarFeed.revoke')))) return
+  if (!(await confirmDialog(t('collab.calendarFeed.revokeTitle'), t('collab.calendarFeed.revokeText'), t('collab.calendarFeed.revoke'), 'danger'))) return
   busy.value = 'revoke'
   try {
     feed.value = (await api.del<{ data: CalendarFeed }>('/me/calendar-feed')).data

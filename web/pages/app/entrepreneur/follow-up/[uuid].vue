@@ -75,7 +75,7 @@ const saveMilestone = () => msForm.submit(async (v) => {
   await refresh()
 })
 const deleteMilestone = async (m: FollowUpMilestone) => {
-  if (!(await confirmDialog(t('notify.deleteTitle'), t('notify.deleteText', { name: m.title }), t('notify.deleteConfirm')))) return
+  if (!(await confirmDialog(t('notify.deleteTitle'), t('notify.deleteText', { name: m.title }), t('notify.deleteConfirm'), 'danger'))) return
   busy.value = `del-${m.id}`
   try {
     await api.del(`${base.value}/milestones/${m.id}`)
