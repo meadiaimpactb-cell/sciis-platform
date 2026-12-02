@@ -68,7 +68,7 @@ export function useNotifications() {
     }
     if (t.startsWith('membership')) return auth.isStaff ? '/app/admin/memberships' : '/app/investor/profile'
     if (t.startsWith('meeting')) return auth.isStaff ? '/app/admin/meetings' : auth.isEntrepreneur ? '/app/entrepreneur/meetings' : '/app/investor/meetings'
-    if (t.startsWith('contact')) return '/app/admin/content'
+    if (t.startsWith('contact')) return '/app/admin/content?tab=messages'
     if (t.startsWith('info_request')) return auth.isStaff ? '/app/admin/info-requests' : auth.isEntrepreneur ? '/app/entrepreneur/info-requests' : '/app/investor/info-requests'
     return null
   }

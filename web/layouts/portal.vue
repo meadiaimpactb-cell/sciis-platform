@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { CONTENT_ICONS, CONTENT_LABEL_KEYS, contentLink, type ContentTab } from '~/utils/adminContent'
 /** Portal layout (design v3, templates C/D) — sidebar per role (investor / entrepreneur / admin), collapsible on mobile. */
 const auth = useAuthStore()
 const localePath = useLocalePath()
@@ -19,7 +20,8 @@ onMounted(() => {
 })
 
 // Staff items are shown by permission (ACC-03), so custom roles see exactly what their permissions allow.
-interface Item { to: string; label: string; icon: string; perms?: string[] }
+interface Item { to: string; label: string; icon: string; perms?: string[]; tab?: ContentTab | 'all' }
+interface Group { key: string; label?: string; items: Item[] }
 const icons: Record<string, string> = {
   dashboard: 'M4 5h7v7H4zM13 5h7v4h-7zM13 11h7v8h-7zM4 14h7v5H4z',
   opportunities: 'M3 7h18M3 12h18M3 17h12',
@@ -44,6 +46,7 @@ const icons: Record<string, string> = {
   messages: 'M4 5h16v11H8l-4 4V5zM8 9h8M8 12h5',
   team: 'M8 11a3 3 0 100-6 3 3 0 000 6zM16 11a3 3 0 100-6 3 3 0 000 6zM2 20a6 6 0 0112 0M12 20a6 6 0 0110 0',
   events: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 14h2v2H9z',
+  ...Object.fromEntries(Object.entries(CONTENT_ICONS).map(([k, d]) => [`content-${k}`, d])),
 }
 // MTG-03 — unread record messages (sidebar badge), refreshed on load and at most once a minute while navigating.
 const unreadMessages = useMessageUnread()
@@ -54,29 +57,49 @@ watch(() => route.path, refreshUnread)
 // ACC-08 — organisation accounts (representative + colleagues) get the team page.
 const teamItem = computed<Item[]>(() => (auth.me?.organization_access ? [{ to: '/app/team', label: t('portal.nav.team'), icon: 'team' }] : []))
 
-const items = computed<Item[]>(() => {
+// Staff: the dashboard, then «محتوى الموقع» (every editor of the public site, one click away), «العمليات» and
+// «إدارة المنصة». Portals of investors / entrepreneurs are one list.
+const SIDEBAR_CONTENT_TABS: ContentTab[] = ['sections', 'home', 'menus', 'texts']
+const groups = computed<Group[]>(() => {
+  const allowed = (list: Item[]) => list.filter((i) => !i.perms || auth.canAny(...i.perms))
   if (auth.isStaff) {
     return [
-      { to: '/app/admin/dashboard', label: t('portal.nav.dashboard'), icon: 'dashboard' },
-      { to: '/app/admin/opportunities', label: t('portal.nav.opportunities'), icon: 'opportunities', perms: ['opportunities.view'] },
-      { to: '/app/admin/memberships', label: t('portal.nav.memberships'), icon: 'memberships', perms: ['memberships.review'] },
-      { to: '/app/admin/interests', label: t('portal.nav.interests'), icon: 'interests', perms: ['nominations.manage'] },
-      { to: '/app/admin/info-requests', label: t('portal.nav.infoRequests'), icon: 'info', perms: ['nominations.manage'] },
-      { to: '/app/admin/meetings', label: t('portal.nav.meetings'), icon: 'meetings', perms: ['meetings.manage'] },
-      { to: '/app/admin/agreements', label: t('agreements.nav'), icon: 'agreements', perms: ['agreements.manage', 'agreements.approve'] },
-      { to: '/app/admin/follow-up', label: t('portal.nav.followUp'), icon: 'impact', perms: ['impact.verify'] },
-      { to: '/app/admin/messages', label: t('portal.nav.messages'), icon: 'messages', perms: ['opportunities.transition', 'nominations.manage'] },
-      { to: '/app/admin/events', label: t('portal.nav.events'), icon: 'events', perms: ['settings.manage', 'meetings.manage'] },
-      { to: '/app/admin/users', label: t('portal.nav.users'), icon: 'users', perms: ['users.manage'] },
-      { to: '/app/admin/settings', label: t('portal.nav.settings'), icon: 'settings', perms: ['settings.manage'] },
-      { to: '/app/admin/evaluation-criteria', label: t('portal.nav.criteria'), icon: 'criteria', perms: ['settings.manage', 'evaluations.score', 'evaluations.assign'] },
-      { to: '/app/admin/reports', label: t('portal.nav.reports'), icon: 'reports', perms: ['reports.view'] },
-      { to: '/app/admin/audit-logs', label: t('portal.nav.audit'), icon: 'audit', perms: ['audit.view'] },
-      { to: '/app/admin/content', label: t('portal.nav.content'), icon: 'content', perms: ['settings.manage'] },
-    ].filter((i) => !i.perms || auth.canAny(...i.perms))
+      { key: 'main', items: [{ to: '/app/admin/dashboard', label: t('portal.nav.dashboard'), icon: 'dashboard' }] },
+      {
+        key: 'content', label: t('portal.navGroups.content'),
+        items: allowed([
+          ...SIDEBAR_CONTENT_TABS.map((k) => ({ to: '/app/admin/content', tab: k, label: t(CONTENT_LABEL_KEYS[k]), icon: `content-${k}`, perms: ['settings.manage'] })),
+          { to: '/app/admin/content', tab: 'all', label: t('portal.nav.contentAll'), icon: 'content', perms: ['settings.manage'] },
+        ]),
+      },
+      {
+        key: 'operations', label: t('portal.navGroups.operations'),
+        items: allowed([
+          { to: '/app/admin/opportunities', label: t('portal.nav.opportunities'), icon: 'opportunities', perms: ['opportunities.view'] },
+          { to: '/app/admin/memberships', label: t('portal.nav.memberships'), icon: 'memberships', perms: ['memberships.review'] },
+          { to: '/app/admin/interests', label: t('portal.nav.interests'), icon: 'interests', perms: ['nominations.manage'] },
+          { to: '/app/admin/info-requests', label: t('portal.nav.infoRequests'), icon: 'info', perms: ['nominations.manage'] },
+          { to: '/app/admin/meetings', label: t('portal.nav.meetings'), icon: 'meetings', perms: ['meetings.manage'] },
+          { to: '/app/admin/agreements', label: t('agreements.nav'), icon: 'agreements', perms: ['agreements.manage', 'agreements.approve'] },
+          { to: '/app/admin/follow-up', label: t('portal.nav.followUp'), icon: 'impact', perms: ['impact.verify'] },
+          { to: '/app/admin/messages', label: t('portal.nav.messages'), icon: 'messages', perms: ['opportunities.transition', 'nominations.manage'] },
+          { to: '/app/admin/events', label: t('portal.nav.events'), icon: 'events', perms: ['settings.manage', 'meetings.manage'] },
+        ]),
+      },
+      {
+        key: 'platform', label: t('portal.navGroups.platform'),
+        items: allowed([
+          { to: '/app/admin/users', label: t('portal.nav.users'), icon: 'users', perms: ['users.manage'] },
+          { to: '/app/admin/settings', label: t('portal.nav.settings'), icon: 'settings', perms: ['settings.manage'] },
+          { to: '/app/admin/evaluation-criteria', label: t('portal.nav.criteria'), icon: 'criteria', perms: ['settings.manage', 'evaluations.score', 'evaluations.assign'] },
+          { to: '/app/admin/reports', label: t('portal.nav.reports'), icon: 'reports', perms: ['reports.view'] },
+          { to: '/app/admin/audit-logs', label: t('portal.nav.audit'), icon: 'audit', perms: ['audit.view'] },
+        ]),
+      },
+    ].filter((g) => g.items.length)
   }
   if (auth.isEntrepreneur) {
-    return [
+    return [{ key: 'main', items: [
       { to: '/app/entrepreneur/dashboard', label: t('portal.nav.dashboard'), icon: 'dashboard' },
       { to: '/app/entrepreneur/opportunities/new', label: t('portal.nav.newOpportunity'), icon: 'projects' },
       { to: '/app/entrepreneur/access-requests', label: t('portal.nav.accessRequests'), icon: 'access' },
@@ -86,9 +109,9 @@ const items = computed<Item[]>(() => {
       ...teamItem.value,
       { to: '/app/entrepreneur/follow-up', label: t('portal.nav.myFollowUp'), icon: 'impact' },
       { to: '/app/entrepreneur/agreements', label: t('agreements.nav'), icon: 'agreements' },
-    ]
+    ] }]
   }
-  return [
+  return [{ key: 'main', items: [
     { to: '/app/investor/dashboard', label: t('portal.nav.dashboard'), icon: 'dashboard' },
     { to: '/app/opportunities', label: t('portal.nav.opportunities'), icon: 'opportunities' },
     { to: '/app/investor/nominations', label: t('portal.nav.nominations'), icon: 'nominations' },
@@ -101,10 +124,24 @@ const items = computed<Item[]>(() => {
     ...teamItem.value,
     { to: '/app/investor/portfolio', label: t('portal.nav.portfolio'), icon: 'impact' },
     { to: '/app/investor/agreements', label: t('agreements.nav'), icon: 'agreements' },
-  ]
+  ] }]
 })
+/** Link of an item: the content editors are tabs of /app/admin/content (`?tab=menus` …). */
+const itemLink = (it: Item) => localePath(it.tab && it.tab !== 'all' ? contentLink(it.tab) : it.to)
 const portalTitle = computed(() => (auth.isStaff ? t('portal.admin') : auth.isEntrepreneur ? t('portal.entrepreneur') : t('portal.investor')))
 const isActive = (to: string) => route.path === localePath(to) || route.path.startsWith(localePath(to) + '/')
+const itemActive = (it: Item) => {
+  if (!it.tab) return isActive(it.to)
+  if (route.path !== localePath(it.to)) return false
+  const tab = String(route.query.tab ?? '')
+  // «كل المحتوى» stays lit on the hub and on the sections that have no item of their own (news, events …)
+  return it.tab === 'all' ? !(SIDEBAR_CONTENT_TABS as string[]).includes(tab) : tab === it.tab
+}
+// a long menu scrolls: keep the open page's item in view
+const navEl = ref<HTMLElement | null>(null)
+const revealActive = () => nextTick(() => navEl.value?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' }))
+onMounted(revealActive)
+watch(() => route.fullPath, revealActive)
 const { label: enumLabel } = useEnumLabel()
 const roleLabel = computed(() => (auth.isStaff ? auth.roles.map((r) => enumLabel('role', r)).join('، ') : enumLabel('userType', auth.me?.type)))
 
@@ -133,13 +170,16 @@ const roleLabel = computed(() => (auth.isStaff ? auth.roles.map((r) => enumLabel
           <AppBadge v-if="auth.isInvestor && auth.me?.membership" kind="membership" :value="auth.me.membership.status" :soft="false" class="mt-1.5" />
         </div>
       </div>
-      <nav class="relative flex-1 px-3 py-3 space-y-0.5">
-        <NuxtLink v-for="it in items" :key="it.to" :to="localePath(it.to)" class="relative flex items-center gap-3 rounded-full px-3 py-2.5 text-sm transition kbd-focus" :class="isActive(it.to) ? 'bg-accent/15 text-ink font-medium' : 'text-t2 hover:bg-ink/5 hover:text-ink'" :aria-current="isActive(it.to) ? 'page' : undefined">
-          <span v-if="isActive(it.to)" class="absolute start-0 inset-y-2 w-1 rounded-e-full bg-accent-hi" aria-hidden="true" />
-          <svg class="h-5 w-5 shrink-0" :class="isActive(it.to) ? 'text-accent-text' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path :d="icons[it.icon]" /></svg>
-          {{ it.label }}
-          <span v-if="it.icon === 'messages' && unreadMessages.count.value" class="ms-auto min-w-5 h-5 px-1.5 rounded-full bg-accent text-on-accent text-xs font-semibold flex items-center justify-center num" :aria-label="$t('collab.messages.unreadCount', { n: unreadMessages.count.value })">{{ unreadMessages.count.value > 99 ? '99+' : unreadMessages.count.value }}</span>
-        </NuxtLink>
+      <nav ref="navEl" class="relative flex-1 min-h-0 overflow-y-auto scrollbar-thin px-3 py-3 space-y-3">
+        <div v-for="g in groups" :key="g.key" class="space-y-0.5" role="group" :aria-labelledby="g.label ? `nav-group-${g.key}` : undefined">
+          <p v-if="g.label" :id="`nav-group-${g.key}`" class="px-3 pb-1 pt-2 text-xs font-semibold text-t3">{{ g.label }}</p>
+          <NuxtLink v-for="it in g.items" :key="`${it.to}|${it.tab ?? ''}`" :to="itemLink(it)" class="relative flex items-center gap-3 rounded-full px-3 py-2 text-sm transition kbd-focus" :class="itemActive(it) ? 'bg-accent/15 text-ink font-medium' : 'text-t2 hover:bg-ink/5 hover:text-ink'" :aria-current="itemActive(it) ? 'page' : undefined">
+            <span v-if="itemActive(it)" class="absolute start-0 inset-y-2 w-1 rounded-e-full bg-accent-hi" aria-hidden="true" />
+            <svg class="h-5 w-5 shrink-0" :class="itemActive(it) ? 'text-accent-text' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path :d="icons[it.icon]" /></svg>
+            {{ it.label }}
+            <span v-if="it.icon === 'messages' && unreadMessages.count.value" class="ms-auto min-w-5 h-5 px-1.5 rounded-full bg-accent text-on-accent text-xs font-semibold flex items-center justify-center num" :aria-label="$t('collab.messages.unreadCount', { n: unreadMessages.count.value })">{{ unreadMessages.count.value > 99 ? '99+' : unreadMessages.count.value }}</span>
+          </NuxtLink>
+        </div>
       </nav>
       <div class="relative px-3 py-3 border-t border-border space-y-0.5">
         <NuxtLink :to="localePath('/app/account')" class="flex items-center gap-3 rounded-full px-3 py-2 text-sm kbd-focus" :class="isActive('/app/account') ? 'bg-accent/15 text-ink font-medium' : 'text-t2 hover:bg-ink/5 hover:text-ink'" :aria-current="isActive('/app/account') ? 'page' : undefined">

@@ -21,11 +21,16 @@ const api = useApi()
 const localePath = useLocalePath()
 
 const LOCALES: Loc[] = ['ar', 'en']
-const slug = ref<PublicPageSlug>('home')
+// the open page is in the address (`?page=about`), so «تعديل هذه الصفحة» on the public site lands on it
+const route = useRoute()
+const router = useRouter()
+const slug = ref<PublicPageSlug>(publicPageDef(String(route.query.page ?? ''))?.slug ?? 'home')
+watch(slug, (s) => { void router.replace({ query: { ...route.query, page: s === 'home' ? undefined : s } }) })
 const def = computed(() => publicPageDef(slug.value) ?? PUBLIC_PAGE_SECTIONS[0])
 const page = ref<ContentItem | null>(null)
 const fromDefault = ref<Record<string, boolean>>({})
-const loading = ref(false)
+// loading until the first fetch: the sections render from the draft, which load() builds
+const loading = ref(true)
 
 // ---------------------------------------------------------------- draft form (validated on save)
 const tooLong = (x: unknown) => typeof x === 'string' && x.trim().length > SECTION_LIMITS.maxString

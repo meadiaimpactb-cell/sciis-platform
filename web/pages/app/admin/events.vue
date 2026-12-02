@@ -148,7 +148,7 @@ const rowColumns = [
 
 <template>
   <div>
-    <PageHeader :title="$t('collab.adminEvents.title')" :sub="$t('collab.adminEvents.sub')"><template #actions><AppButton v-if="auth.canAny('settings.manage')" variant="secondary" size="sm" to="/app/admin/content">{{ $t('collab.adminEvents.editContent') }}</AppButton></template></PageHeader>
+    <PageHeader :title="$t('collab.adminEvents.title')" :sub="$t('collab.adminEvents.sub')"><template #actions><AppButton v-if="auth.canAny('settings.manage')" variant="secondary" size="sm" to="/app/admin/content?tab=events">{{ $t('collab.adminEvents.editContent') }}</AppButton></template></PageHeader>
     <EmptyState v-if="!allowed" :title="$t('notify.forbidden')" />
     <div v-else class="space-y-6">
       <DataTable :columns="eventColumns" :rows="events" :loading="loadingEvents" :empty-text="$t('events.empty')">

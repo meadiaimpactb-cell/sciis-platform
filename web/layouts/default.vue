@@ -19,6 +19,9 @@ const footerGroups = computed(() => nav.footer.value
   .map((g) => ({ ...g, links: g.links.filter((l) => (l.key === 'stories' ? stories.value.length > 0 : l.key === 'resources' ? resources.value.length > 0 : true)) }))
   .filter((g) => g.links.length))
 const isHome = computed(() => route.path === localePath('/'))
+// admins browsing the site get «تعديل هذه الصفحة» (client-only: the static pages carry no session)
+const auth = useAuthStore()
+const canEdit = computed(() => auth.isStaff && auth.canAny('settings.manage'))
 </script>
 
 <template>
@@ -31,6 +34,7 @@ const isHome = computed(() => route.path === localePath('/'))
     <!-- Not needed for the first paint: the cookie notice activates when the browser is idle, the join chooser loads
          on its first opening, and the footer hydrates when it scrolls into view (its HTML is server-rendered). -->
     <LazyCookieConsent hydrate-on-idle />
+    <ClientOnly><LazyAdminEditButton v-if="canEdit" /></ClientOnly>
     <LazyJoinChooserModal v-if="joinMounted" />
     <LazySiteFooter hydrate-on-visible :groups="footerGroups" :class="isHome ? '' : 'mt-16'" />
   </div>

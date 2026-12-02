@@ -11,6 +11,7 @@ import type { ContentItem, ContactMessage, ContactMessageStatus, ContentFile, Co
 import type { PublicPageSlug } from '~/utils/pageSections'
 import { endsAfter, imageFileError, optionalNumber, optionalSlugField, optionalText, optionalUrl, parseApiError, RULES, vmsg } from '~/utils/validation'
 import { confirmDialog, toastApiError, toastError, toastInfo, toastSuccess } from '~/utils/notify'
+import { CONTENT_GROUPS, CONTENT_ICONS, CONTENT_LABEL_KEYS, EDITOR_PAGE_SLUGS, contentGroupOf, isContentTab, type ContentTab } from '~/utils/adminContent'
 definePageMeta({ layout: 'portal', middleware: ['role'], roles: [] })
 const { t, locale } = useI18n()
 useHead({ title: t('admin.content.metaTitle') })
@@ -18,32 +19,30 @@ const api = useApi()
 const { label } = useEnumLabel()
 const { date } = useFormat()
 
-type Kind = 'pages' | 'faqs' | 'news' | 'events' | 'stories' | 'partners' | 'resources' | 'home' | 'sections' | 'menus' | 'texts' | 'messages'
+// No tab: the overview of every content section (utils/adminContent.ts), grouped website / posts / inbox.
+type Kind = ContentTab | 'overview'
 const GROWTH: Kind[] = ['stories', 'partners', 'resources']
-// the open tab lives in the address (?tab=menus …) so a tab can be linked to and survives a reload
-const TAB_KEYS: Kind[] = ['pages', 'faqs', 'news', 'events', 'stories', 'partners', 'resources', 'home', 'sections', 'menus', 'texts', 'messages']
+// the open section lives in the address (?tab=menus …): it can be linked to (sidebar, «تعديل هذه الصفحة») and
+// survives a reload; a sidebar link to another section of this same page switches it in place
 const route = useRoute()
 const router = useRouter()
-const requested = String(route.query.tab ?? '') as Kind
-const kind = ref<Kind>(TAB_KEYS.includes(requested) ? requested : 'pages')
-watch(kind, (k) => { void router.replace({ query: { ...route.query, tab: k === 'pages' ? undefined : k } }) })
+const tabOf = (q: unknown): Kind => (isContentTab(q) ? q : 'overview')
+const kind = ref<Kind>(tabOf(route.query.tab))
+watch(() => route.query.tab, (q) => { kind.value = tabOf(q) })
+watch(kind, (k) => { if (tabOf(route.query.tab) !== k) void router.replace({ query: { ...route.query, tab: k === 'overview' ? undefined : k, page: undefined } }) })
 const isGrowth = computed(() => GROWTH.includes(kind.value))
-const tabs = [
-  ...(['pages', 'faqs', 'news', 'events', 'stories', 'partners', 'resources'] as const).map((k) => ({ key: k, label: t(`admin.content.tabs.${k}`) })),
-  { key: 'home', label: t('admin.content.tabs.home') },
-  { key: 'sections', label: t('admin.content.tabs.publicPages') },
-  { key: 'menus', label: t('admin.content.tabs.menus') },
-  { key: 'texts', label: t('admin.content.tabs.texts') },
-  { key: 'messages', label: t('admin.content.contactMessages') },
-]
-const contentKind = computed(() => (kind.value === 'home' || kind.value === 'sections' || kind.value === 'menus' || kind.value === 'texts' || kind.value === 'messages' ? 'pages' : kind.value))
+const group = computed(() => (kind.value === 'overview' ? null : contentGroupOf(kind.value)))
+/** The tabs of the open section's group only (website: 4, posts: 7, inbox: none). */
+const tabs = computed(() => (group.value && group.value.tabs.length > 1 ? group.value.tabs.map((k) => ({ key: k, label: t(CONTENT_LABEL_KEYS[k]) })) : []))
+const isPosts = computed(() => group.value?.key === 'posts')
+const contentKind = computed(() => (isPosts.value ? kind.value : 'pages'))
 /** notify.entities.* key of the current content type — every outcome toast names it. */
 const ENTITY: Record<string, string> = { pages: 'page', faqs: 'faq', news: 'news', events: 'event', stories: 'story', partners: 'partner', resources: 'resource' }
 const entity = computed(() => t(`notify.entities.${ENTITY[contentKind.value] ?? 'page'}`))
 const itemName = (c: ContentItem) => c.title_ar ?? c.title ?? c.slug ?? ''
 const items = ref<ContentItem[]>([]); const messages = ref<ContactMessage[]>([]); const loading = ref(false)
 // BRD-03 / UX v4 — page photos: the home hero (up to 3, rotating) and the hero photo of every other public page (1)
-const heroSlug = ref<PublicPageSlug>('home')
+const heroSlug = ref<PublicPageSlug>(publicPageDef(String(route.query.page ?? ''))?.slug ?? 'home')
 const heroPage = ref<ContentItem | null>(null)
 const heroMax = computed(() => (heroSlug.value === 'home' ? RULES.heroImagesMax : 1))
 const heroPageOptions = PUBLIC_PAGE_SECTIONS.map((p) => ({ value: p.slug, label: p.label }))
@@ -61,7 +60,7 @@ const heroForm = useZodForm(
 const heroImages = computed(() => heroForm.values.hero_images)
 
 const load = async () => {
-  if (kind.value === 'sections' || kind.value === 'menus' || kind.value === 'texts') return // these editors load their own data
+  if (kind.value === 'overview' || kind.value === 'sections' || kind.value === 'menus' || kind.value === 'texts') return // these editors load their own data
   loading.value = true
   try {
     if (kind.value === 'messages') messages.value = (await api.get<Paginated<ContactMessage>>('/admin/contact-messages')).data
@@ -70,12 +69,20 @@ const load = async () => {
       const list = (await api.get<{ data: ContentItem[] }>('/admin/content/pages', { slug })).data
       heroPage.value = list.find((p) => p.slug === slug) ?? null
       heroForm.reset({ hero_images: (heroPage.value?.meta?.hero_images ?? []).map((i) => ({ ...i })) })
-    } else items.value = (await api.get<{ data: ContentItem[] }>(`/admin/content/${kind.value}`)).data
+    } else {
+      const list = (await api.get<{ data: ContentItem[] }>(`/admin/content/${kind.value}`)).data
+      // the pages behind the menus / texts / page-content / photo editors are kept by those editors, not listed here
+      items.value = kind.value === 'pages' ? list.filter((c) => !EDITOR_PAGE_SLUGS.has(c.slug ?? '')) : list
+    }
   } catch (e) { toastApiError(e) } finally { loading.value = false }
 }
 onMounted(load); watch(kind, load)
 // the select's empty option would clear the page: fall back to the home page
-watch(heroSlug, (v) => { if (!v) heroSlug.value = 'home'; else void load() })
+watch(heroSlug, (v) => {
+  if (!v) { heroSlug.value = 'home'; return }
+  void router.replace({ query: { ...route.query, page: v === 'home' ? undefined : v } })
+  void load()
+})
 
 // ---------------------------------------------------------------- item form (CmsContentRequest)
 const open = ref(false); const editing = ref<ContentItem | null>(null)
@@ -288,8 +295,35 @@ const statusTone = (s: ContactMessage['status']) => (s === 'closed' ? 'approved'
 </script>
 <template>
   <div>
-    <PageHeader :title="$t('admin.content.title')" :sub="$t('admin.content.sub')"><template #actions><AppButton v-if="kind !== 'messages' && kind !== 'home' && kind !== 'sections' && kind !== 'menus' && kind !== 'texts'" @click="openNew">{{ $t('admin.content.addItem') }}</AppButton></template></PageHeader>
-    <Tabs v-model="kind" :tabs="tabs" variant="pills" class="w-fit mb-5" />
+    <PageHeader :title="kind === 'overview' ? $t('admin.content.title') : $t(CONTENT_LABEL_KEYS[kind])" :eyebrow="kind === 'overview' ? undefined : $t('admin.content.title')" :sub="kind === 'overview' ? $t('admin.content.sub') : $t(`admin.content.hub.desc.${kind}`)"><template #actions><AppButton v-if="isPosts" @click="openNew">{{ $t('admin.content.addItem') }}</AppButton></template></PageHeader>
+
+    <!-- Overview: every section of the content, grouped -->
+    <div v-if="kind === 'overview'" class="space-y-8">
+      <InlineAlert tone="info">{{ $t('admin.content.hub.tip') }}</InlineAlert>
+      <section v-for="g in CONTENT_GROUPS" :key="g.key" :aria-labelledby="`content-group-${g.key}`">
+        <h2 :id="`content-group-${g.key}`" class="font-display text-lg font-bold text-ink">{{ $t(`admin.content.hub.groups.${g.key}`) }}</h2>
+        <p class="mt-1 text-sm text-muted">{{ $t(`admin.content.hub.groupSub.${g.key}`) }}</p>
+        <ul class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <li v-for="k in g.tabs" :key="k">
+            <NuxtLink :to="{ query: { tab: k } }" class="group flex h-full items-start gap-4 rounded-2xl border border-border bg-surface p-4 transition hover:border-accent/60 hover:bg-accent/[0.05] kbd-focus">
+              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent/15 text-accent-text" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path :d="CONTENT_ICONS[k]" /></svg></span>
+              <span class="min-w-0 flex-1">
+                <span class="block font-semibold text-ink">{{ $t(CONTENT_LABEL_KEYS[k]) }}</span>
+                <span class="mt-1 block text-sm leading-relaxed text-muted">{{ $t(`admin.content.hub.desc.${k}`) }}</span>
+              </span>
+              <svg class="mt-3 h-4 w-4 shrink-0 text-muted transition group-hover:text-accent-text rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+            </NuxtLink>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <template v-else>
+      <NuxtLink :to="{ query: {} }" class="mb-3 inline-flex items-center gap-1.5 text-sm font-medium text-accent-text hover:underline kbd-focus rounded">
+        <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>{{ $t('admin.content.hub.back') }}
+      </NuxtLink>
+      <Tabs v-if="tabs.length" v-model="kind" :tabs="tabs" variant="pills" class="w-fit mb-5" />
+    </template>
     <div v-if="loading" class="text-muted">{{ $t('common.loading') }}</div>
 
     <!-- Contact inbox -->
@@ -343,8 +377,8 @@ const statusTone = (s: ContactMessage['status']) => (s === 'closed' ? 'approved'
       </SectionCard>
     </div>
 
-    <!-- Content list -->
-    <div v-else class="card overflow-x-auto"><table class="table-base"><thead><tr><th>{{ $t('admin.content.slug') }}</th><th>{{ $t('admin.content.titleAr') }}</th><th>{{ $t('common.status') }}</th><th>{{ $t('common.date') }}</th><th></th></tr></thead><tbody><tr v-for="c in items" :key="c.id"><td class="ltr text-start text-xs num">{{ c.slug }}</td><td class="font-medium">{{ c.title_ar ?? c.title }}<span v-if="c.title_en" class="block text-xs text-muted ltr text-start">{{ c.title_en }}</span><span v-if="kind === 'news' && (c.author_name ?? c.author?.name)" class="block text-xs text-teal-text">{{ $t('news.by', { name: c.author_name ?? c.author?.name }) }}</span><span v-if="kind === 'stories' && (c.sector_ar ?? c.sector)" class="block text-xs text-teal-text">{{ c.sector_ar ?? c.sector }}<template v-if="c.beneficiaries != null"> · {{ $t('stories.beneficiaries') }}: <span class="num">{{ c.beneficiaries }}</span></template></span><span v-if="kind === 'partners'" class="mt-1 flex items-center gap-2"><img v-if="c.meta?.logo?.url" :src="c.meta.logo.url" :alt="c.meta.logo.alt_ar ?? c.title_ar" :width="c.meta.logo.width ?? 80" :height="c.meta.logo.height ?? 32" loading="lazy" decoding="async" data-theme="light" class="h-7 w-auto max-w-[5.5rem] object-contain rounded-md bg-surface px-1 py-0.5"><AppBadge kind="generic" :value="c.approved_for_display ? 'approved' : 'pending'" :label="c.approved_for_display ? $t('admin.content.growth.approvedBadge') : $t('admin.content.growth.notApprovedBadge')" /></span><span v-if="kind === 'resources'" class="block text-xs text-teal-text">{{ $t(`resources.audience.${c.audience ?? 'all'}`) }}<template v-if="c.meta?.file?.name"> · <span class="ltr">{{ c.meta.file.name }}</span></template></span></td><td><AppBadge kind="generic" :value="c.is_published ? 'approved' : 'pending'" :label="c.is_published ? $t('admin.content.published') : $t('admin.content.draft')" /></td><td class="text-muted num whitespace-nowrap">{{ date(c.published_at ?? c.starts_at) }}</td><td class="text-end whitespace-nowrap"><AppButton size="sm" variant="outline" @click="openEdit(c)">{{ $t('common.edit') }}</AppButton> <AppButton size="sm" variant="ghost" @click="togglePublish(c)">{{ c.is_published ? $t('admin.content.unpublish') : $t('admin.content.publish') }}</AppButton><AppButton v-if="isGrowth" size="sm" variant="ghost" class="!text-danger hover:!bg-danger/10" :aria-label="`${$t('common.delete')} — ${itemName(c)}`" @click="remove(c)">{{ $t('common.delete') }}</AppButton></td></tr><tr v-if="!items.length"><td colspan="5" class="text-center text-muted py-6">{{ $t('common.noData') }}</td></tr></tbody></table></div>
+    <!-- Content list (posts: news, events, stories, partners, resources, FAQs, pages & policies) -->
+    <div v-else-if="isPosts" class="card overflow-x-auto"><table class="table-base"><thead><tr><th>{{ $t('admin.content.slug') }}</th><th>{{ $t('admin.content.titleAr') }}</th><th>{{ $t('common.status') }}</th><th>{{ $t('common.date') }}</th><th></th></tr></thead><tbody><tr v-for="c in items" :key="c.id"><td class="ltr text-start text-xs num">{{ c.slug }}</td><td class="font-medium">{{ c.title_ar ?? c.title }}<span v-if="c.title_en" class="block text-xs text-muted ltr text-start">{{ c.title_en }}</span><span v-if="kind === 'news' && (c.author_name ?? c.author?.name)" class="block text-xs text-teal-text">{{ $t('news.by', { name: c.author_name ?? c.author?.name }) }}</span><span v-if="kind === 'stories' && (c.sector_ar ?? c.sector)" class="block text-xs text-teal-text">{{ c.sector_ar ?? c.sector }}<template v-if="c.beneficiaries != null"> · {{ $t('stories.beneficiaries') }}: <span class="num">{{ c.beneficiaries }}</span></template></span><span v-if="kind === 'partners'" class="mt-1 flex items-center gap-2"><img v-if="c.meta?.logo?.url" :src="c.meta.logo.url" :alt="c.meta.logo.alt_ar ?? c.title_ar" :width="c.meta.logo.width ?? 80" :height="c.meta.logo.height ?? 32" loading="lazy" decoding="async" data-theme="light" class="h-7 w-auto max-w-[5.5rem] object-contain rounded-md bg-surface px-1 py-0.5"><AppBadge kind="generic" :value="c.approved_for_display ? 'approved' : 'pending'" :label="c.approved_for_display ? $t('admin.content.growth.approvedBadge') : $t('admin.content.growth.notApprovedBadge')" /></span><span v-if="kind === 'resources'" class="block text-xs text-teal-text">{{ $t(`resources.audience.${c.audience ?? 'all'}`) }}<template v-if="c.meta?.file?.name"> · <span class="ltr">{{ c.meta.file.name }}</span></template></span></td><td><AppBadge kind="generic" :value="c.is_published ? 'approved' : 'pending'" :label="c.is_published ? $t('admin.content.published') : $t('admin.content.draft')" /></td><td class="text-muted num whitespace-nowrap">{{ date(c.published_at ?? c.starts_at) }}</td><td class="text-end whitespace-nowrap"><AppButton size="sm" variant="outline" @click="openEdit(c)">{{ $t('common.edit') }}</AppButton> <AppButton size="sm" variant="ghost" @click="togglePublish(c)">{{ c.is_published ? $t('admin.content.unpublish') : $t('admin.content.publish') }}</AppButton><AppButton v-if="isGrowth" size="sm" variant="ghost" class="!text-danger hover:!bg-danger/10" :aria-label="`${$t('common.delete')} — ${itemName(c)}`" @click="remove(c)">{{ $t('common.delete') }}</AppButton></td></tr><tr v-if="!items.length"><td colspan="5" class="text-center text-muted py-6">{{ $t('common.noData') }}</td></tr></tbody></table></div>
 
     <Modal :open="open" :title="editing ? $t('common.edit') : $t('admin.content.addItem')" size="lg" @close="open = false">
       <form class="space-y-3" novalidate @submit.prevent="save">
