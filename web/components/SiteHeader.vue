@@ -2,21 +2,18 @@
 /**
  * Public header (design v3): sticky translucent bar — navigation on the start side, the logo in the middle, language,
  * theme, sign in and "join the Council" on the end side. Below 1024 px the navigation moves into a menu panel.
+ * The links come from the layout (useSiteNavigation — editable in admin → content → «القوائم»).
  */
+import type { ResolvedNavLink } from '~/composables/useSiteNavigation'
+
+defineProps<{ links: ResolvedNavLink[] }>()
 const auth = useAuthStore()
 const localePath = useLocalePath()
 const route = useRoute()
 const join = useJoinChooser()
 const open = ref(false)
 
-const nav = [
-  { to: '/about', key: 'nav.about', match: /\/(about|impact-investing|faq)(\/|$)/ },
-  { to: '/for-investors', key: 'nav.forInvestors' },
-  { to: '/for-entrepreneurs', key: 'nav.forEntrepreneurs' },
-  { to: '/tools', key: 'nav.tools', match: /\/(tools|resources|glossary)(\/|$)/ },
-  { to: '/news', key: 'nav.media', match: /\/(news|events|stories)(\/|$)/ },
-]
-const isActive = (item: (typeof nav)[number]) => (item.match ? item.match.test(route.path) : route.path === localePath(item.to))
+const isActive = (l: ResolvedNavLink) => isNavActive(l, route.path, l.external ? l.to : localePath(l.to.split('?')[0]))
 watch(() => route.fullPath, () => (open.value = false))
 </script>
 
@@ -36,7 +33,10 @@ watch(() => route.fullPath, () => (open.value = false))
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path v-if="!open" d="M4 7h16M4 12h16M4 17h16" /><path v-else d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
         <nav class="site-header__nav" :aria-label="$t('nav.mainNavigation')">
-          <NuxtLink v-for="item in nav" :key="item.to" :to="localePath(item.to)" class="site-header__link kbd-focus" :aria-current="isActive(item) ? 'page' : undefined">{{ $t(item.key) }}</NuxtLink>
+          <template v-for="item in links" :key="item.to">
+            <a v-if="item.external" :href="item.to" target="_blank" rel="noopener" class="site-header__link kbd-focus">{{ item.label }}</a>
+            <NuxtLink v-else :to="localePath(item.to)" class="site-header__link kbd-focus" :aria-current="isActive(item) ? 'page' : undefined">{{ item.label }}</NuxtLink>
+          </template>
         </nav>
       </div>
 
@@ -68,8 +68,9 @@ watch(() => route.fullPath, () => (open.value = false))
     <div v-show="open" id="site-menu" class="site-header__panel">
       <nav class="site-wrap" :aria-label="$t('nav.mainNavigation')">
         <ul class="site-header__panel-list">
-          <li v-for="item in nav" :key="item.to">
-            <NuxtLink :to="localePath(item.to)" class="site-header__panel-link" :aria-current="isActive(item) ? 'page' : undefined">{{ $t(item.key) }}</NuxtLink>
+          <li v-for="item in links" :key="item.to">
+            <a v-if="item.external" :href="item.to" target="_blank" rel="noopener" class="site-header__panel-link">{{ item.label }}</a>
+            <NuxtLink v-else :to="localePath(item.to)" class="site-header__panel-link" :aria-current="isActive(item) ? 'page' : undefined">{{ item.label }}</NuxtLink>
           </li>
         </ul>
         <div class="site-header__panel-actions">

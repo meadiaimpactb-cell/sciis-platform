@@ -10,6 +10,9 @@ use App\Rules\PageSections;
 /** CMS-02 — slug is optional on create (auto-generated server-side, #32). */
 class CmsContentRequest extends ApiRequest
 {
+    /** Site-menu links: an internal path (no protocol-relative //), an https:// address or a mailto: link. */
+    private const NAV_LINK = '/^(\/(?!\/)[^\s<>"]*|https:\/\/[^\s<>"]+|mailto:[^\s<>"]+)$/';
+
     /** @return array<string, mixed> */
     public function rules(): array
     {
@@ -77,6 +80,74 @@ class CmsContentRequest extends ApiRequest
             'meta.cover.height' => ['nullable', 'integer', 'min:1'],
             // public-page marketing copy: { key: { ar, en } } (strings ≤ 2000 chars, lists ≤ 20 items)
             'meta.sections' => ['nullable', new PageSections],
+            // site menus on the `navigation` page (web utils/siteNavigation.ts): header links and footer link groups
+            'meta.nav' => ['nullable', 'array'],
+            'meta.nav.header' => ['nullable', 'array', 'max:8'],
+            'meta.nav.header.*.key' => ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9_-]+$/'],
+            'meta.nav.header.*.label_ar' => ['required', 'string', 'max:80'],
+            'meta.nav.header.*.label_en' => ['nullable', 'string', 'max:80'],
+            'meta.nav.header.*.to' => ['required', 'string', 'max:300', 'regex:'.self::NAV_LINK],
+            'meta.nav.header.*.visible' => ['sometimes', 'boolean'],
+            'meta.nav.footer' => ['nullable', 'array', 'max:6'],
+            'meta.nav.footer.*.key' => ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9_-]+$/'],
+            'meta.nav.footer.*.title_ar' => ['required', 'string', 'max:80'],
+            'meta.nav.footer.*.title_en' => ['nullable', 'string', 'max:80'],
+            'meta.nav.footer.*.visible' => ['sometimes', 'boolean'],
+            'meta.nav.footer.*.links' => ['required', 'array', 'min:1', 'max:10'],
+            'meta.nav.footer.*.links.*.key' => ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9_-]+$/'],
+            'meta.nav.footer.*.links.*.label_ar' => ['required', 'string', 'max:80'],
+            'meta.nav.footer.*.links.*.label_en' => ['nullable', 'string', 'max:80'],
+            'meta.nav.footer.*.links.*.to' => ['required', 'string', 'max:300', 'regex:'.self::NAV_LINK],
+            'meta.nav.footer.*.links.*.visible' => ['sometimes', 'boolean'],
         ];
+    }
+
+    /**
+     * Laravel rebuilds wildcard-validated lists rule by rule, which moves menu links without a `key` to the end. The
+     * site menus are taken from the submitted (already validated) input instead, in their order, with only the known
+     * fields.
+     *
+     * @param  array-key|null  $key
+     */
+    public function validated($key = null, $default = null): mixed
+    {
+        $data = parent::validated();
+        $nav = $this->input('meta.nav');
+        if (is_array($nav) && isset($data['meta']) && is_array($data['meta']) && array_key_exists('nav', $data['meta'])) {
+            $data['meta']['nav'] = $this->cleanNav($nav);
+        }
+
+        return data_get($data, $key, $default);
+    }
+
+    /**
+     * @param  array<string, mixed>  $nav
+     * @return array<string, mixed>
+     */
+    private function cleanNav(array $nav): array
+    {
+        $link = static fn (array $l): array => array_filter([
+            'key' => $l['key'] ?? null,
+            'label_ar' => (string) $l['label_ar'],
+            'label_en' => $l['label_en'] ?? null,
+            'to' => (string) $l['to'],
+            'visible' => (bool) ($l['visible'] ?? true),
+        ], static fn (mixed $v, string $k): bool => $k !== 'key' || $v !== null, ARRAY_FILTER_USE_BOTH);
+
+        $out = [];
+        if (is_array($nav['header'] ?? null)) {
+            $out['header'] = array_values(array_map($link, $nav['header']));
+        }
+        if (is_array($nav['footer'] ?? null)) {
+            $out['footer'] = array_values(array_map(static fn (array $g): array => array_filter([
+                'key' => $g['key'] ?? null,
+                'title_ar' => (string) $g['title_ar'],
+                'title_en' => $g['title_en'] ?? null,
+                'visible' => (bool) ($g['visible'] ?? true),
+                'links' => array_values(array_map($link, (array) $g['links'])),
+            ], static fn (mixed $v, string $k): bool => $k !== 'key' || $v !== null, ARRAY_FILTER_USE_BOTH), $nav['footer']));
+        }
+
+        return $out;
     }
 }

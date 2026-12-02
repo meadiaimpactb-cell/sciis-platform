@@ -4,7 +4,10 @@
  * side, then the legal row with language, theme, calendar and "back to top". The layout renders it as
  * `<LazySiteFooter hydrate-on-visible>` — fully server-rendered (links crawlable), hydrated when it scrolls into view.
  */
-defineProps<{ groups: { key: string; links: { to: string; key: string }[] }[] }>()
+import type { ResolvedNavGroup } from '~/composables/useSiteNavigation'
+
+// link groups from the layout (useSiteNavigation — editable in admin → content → «القوائم»)
+defineProps<{ groups: ResolvedNavGroup[] }>()
 const localePath = useLocalePath()
 const contact = usePlatformContact()
 const year = new Date().getFullYear()
@@ -30,8 +33,11 @@ const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(pref
 
         <nav class="site-footer__groups" :aria-label="$t('footer.quickLinks')">
           <section v-for="(g, i) in groups" :key="g.key" class="site-footer__group" :aria-labelledby="`ft-${i}`">
-            <h3 :id="`ft-${i}`" class="site-footer__group-title"><span class="site-footer__group-num" aria-hidden="true">{{ pad(i + 1) }}</span>{{ $t(g.key) }}</h3>
-            <NuxtLink v-for="l in g.links" :key="l.to" :to="localePath(l.to)" class="site-footer__link">{{ $t(l.key) }}</NuxtLink>
+            <h3 :id="`ft-${i}`" class="site-footer__group-title"><span class="site-footer__group-num" aria-hidden="true">{{ pad(i + 1) }}</span>{{ g.title }}</h3>
+            <template v-for="l in g.links" :key="l.to">
+              <a v-if="l.external" :href="l.to" target="_blank" rel="noopener" class="site-footer__link">{{ l.label }}</a>
+              <NuxtLink v-else :to="localePath(l.to)" class="site-footer__link">{{ l.label }}</NuxtLink>
+            </template>
           </section>
         </nav>
       </div>

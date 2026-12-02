@@ -18,7 +18,7 @@ const api = useApi()
 const { label } = useEnumLabel()
 const { date } = useFormat()
 
-type Kind = 'pages' | 'faqs' | 'news' | 'events' | 'stories' | 'partners' | 'resources' | 'home' | 'sections' | 'messages'
+type Kind = 'pages' | 'faqs' | 'news' | 'events' | 'stories' | 'partners' | 'resources' | 'home' | 'sections' | 'menus' | 'messages'
 const GROWTH: Kind[] = ['stories', 'partners', 'resources']
 const kind = ref<Kind>('pages')
 const isGrowth = computed(() => GROWTH.includes(kind.value))
@@ -26,9 +26,10 @@ const tabs = [
   ...(['pages', 'faqs', 'news', 'events', 'stories', 'partners', 'resources'] as const).map((k) => ({ key: k, label: t(`admin.content.tabs.${k}`) })),
   { key: 'home', label: t('admin.content.tabs.home') },
   { key: 'sections', label: t('admin.content.tabs.publicPages') },
+  { key: 'menus', label: t('admin.content.tabs.menus') },
   { key: 'messages', label: t('admin.content.contactMessages') },
 ]
-const contentKind = computed(() => (kind.value === 'home' || kind.value === 'sections' || kind.value === 'messages' ? 'pages' : kind.value))
+const contentKind = computed(() => (kind.value === 'home' || kind.value === 'sections' || kind.value === 'menus' || kind.value === 'messages' ? 'pages' : kind.value))
 /** notify.entities.* key of the current content type — every outcome toast names it. */
 const ENTITY: Record<string, string> = { pages: 'page', faqs: 'faq', news: 'news', events: 'event', stories: 'story', partners: 'partner', resources: 'resource' }
 const entity = computed(() => t(`notify.entities.${ENTITY[contentKind.value] ?? 'page'}`))
@@ -53,7 +54,7 @@ const heroForm = useZodForm(
 const heroImages = computed(() => heroForm.values.hero_images)
 
 const load = async () => {
-  if (kind.value === 'sections') return // PageSectionsEditor loads its own data
+  if (kind.value === 'sections' || kind.value === 'menus') return // PageSectionsEditor / NavigationEditor load their own data
   loading.value = true
   try {
     if (kind.value === 'messages') messages.value = (await api.get<Paginated<ContactMessage>>('/admin/contact-messages')).data
@@ -280,7 +281,7 @@ const statusTone = (s: ContactMessage['status']) => (s === 'closed' ? 'approved'
 </script>
 <template>
   <div>
-    <PageHeader :title="$t('admin.content.title')" :sub="$t('admin.content.sub')"><template #actions><AppButton v-if="kind !== 'messages' && kind !== 'home' && kind !== 'sections'" @click="openNew">{{ $t('admin.content.addItem') }}</AppButton></template></PageHeader>
+    <PageHeader :title="$t('admin.content.title')" :sub="$t('admin.content.sub')"><template #actions><AppButton v-if="kind !== 'messages' && kind !== 'home' && kind !== 'sections' && kind !== 'menus'" @click="openNew">{{ $t('admin.content.addItem') }}</AppButton></template></PageHeader>
     <Tabs v-model="kind" :tabs="tabs" variant="pills" class="w-fit mb-5" />
     <div v-if="loading" class="text-muted">{{ $t('common.loading') }}</div>
 
@@ -294,6 +295,9 @@ const statusTone = (s: ContactMessage['status']) => (s === 'closed' ? 'approved'
 
     <!-- Public pages marketing copy (pages.meta.sections) -->
     <PageSectionsEditor v-else-if="kind === 'sections'" />
+
+    <!-- Site menus: header links and footer link groups (meta.nav on the `navigation` page) -->
+    <NavigationEditor v-else-if="kind === 'menus'" />
 
     <!-- Home hero images (BRD-03) -->
     <div v-else-if="kind === 'home'" class="space-y-5">

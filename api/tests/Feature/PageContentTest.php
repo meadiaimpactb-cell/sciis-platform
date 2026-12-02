@@ -116,3 +116,44 @@ it('refreshes the default page headers without touching edited copy', function (
     $migration->down();
     expect($about->fresh()->meta['sections']['title']['ar'])->toBe('عن المجلس السعودي للمستثمرين الاجتماعيين');
 });
+
+it('lets staff edit the site menus and serves them publicly', function (): void {
+    $nav = [
+        'header' => [
+            ['key' => 'about', 'label_ar' => 'من نحن', 'label_en' => 'Who we are', 'to' => '/about', 'visible' => true],
+            ['label_ar' => 'رؤية 2030', 'label_en' => null, 'to' => 'https://www.vision2030.gov.sa', 'visible' => true],
+            ['key' => 'tools', 'label_ar' => 'أدوات', 'to' => '/tools', 'visible' => false],
+        ],
+        'footer' => [
+            ['key' => 'g_about', 'title_ar' => 'عن المجلس', 'title_en' => 'About', 'visible' => true, 'links' => [
+                ['key' => 'faq', 'label_ar' => 'الأسئلة', 'to' => '/faq', 'visible' => true],
+                ['label_ar' => 'راسلنا', 'to' => 'mailto:info@sciis.sa', 'visible' => true],
+            ]],
+        ],
+    ];
+
+    $this->actingAs($this->admin)->postJson('/api/v1/admin/content/pages', [
+        'slug' => 'navigation', 'title_ar' => 'قوائم الموقع', 'is_published' => true, 'meta' => ['nav' => $nav],
+    ])->assertCreated();
+
+    $public = $this->getJson('/api/v1/public/pages/navigation')->assertOk();
+    expect($public->json('data.meta.nav.header.0.label_ar'))->toBe('من نحن')
+        ->and($public->json('data.meta.nav.header.1.to'))->toBe('https://www.vision2030.gov.sa')
+        ->and($public->json('data.meta.nav.header.2.visible'))->toBeFalse()
+        ->and($public->json('data.meta.nav.footer.0.links.1.to'))->toBe('mailto:info@sciis.sa');
+});
+
+it('rejects unsafe or incomplete site-menu links', function (): void {
+    $page = Page::query()->where('slug', 'about')->firstOrFail();
+    $patch = fn (array $nav) => $this->actingAs($this->admin)->patchJson("/api/v1/admin/content/pages/{$page->id}", ['meta' => ['nav' => $nav]]);
+    $link = fn (string $to, array $extra = []) => ['header' => [['label_ar' => 'رابط', 'to' => $to] + $extra]];
+
+    foreach (['javascript:alert(1)', '//evil.example', 'http://insecure.example', 'about', '/a b'] as $bad) {
+        $patch($link($bad))->assertUnprocessable()->assertJsonValidationErrors(['meta.nav.header.0.to']);
+    }
+    $patch(['header' => [['label_ar' => '', 'to' => '/about']]])->assertUnprocessable()->assertJsonValidationErrors(['meta.nav.header.0.label_ar']);
+    $patch(['header' => array_fill(0, 9, ['label_ar' => 'رابط', 'to' => '/about'])])->assertUnprocessable()->assertJsonValidationErrors(['meta.nav.header']);
+    $patch(['footer' => [['title_ar' => 'مجموعة', 'links' => []]]])->assertUnprocessable()->assertJsonValidationErrors(['meta.nav.footer.0.links']);
+
+    $patch($link('/auth/register?type=investor_individual'))->assertOk();
+});
