@@ -317,3 +317,25 @@ export const projectReadiness: AssessmentConfig = {
 }
 
 export const ASSESSMENTS = { 'investor-readiness': investorReadiness, 'project-readiness': projectReadiness } as const
+
+// ---------------------------------------------------------------------------------------- editable texts
+const isL10n = (v: unknown): v is L10n => !!v && typeof v === 'object' && !Array.isArray(v)
+  && typeof (v as L10n).ar === 'string' && typeof (v as L10n).en === 'string' && Object.keys(v).length === 2
+const TEXT_KEYS = new WeakMap<L10n, string>()
+const TEXTS: { key: string; value: L10n }[] = []
+/** Every text of the question banks gets a stable key (quiz.<tool>.<path>, list items by their id) so admin → content
+ *  → «النصوص» can replace it (utils/uiTexts.ts); the pages read it through useUiTextOverride(). */
+const walk = (node: unknown, path: string): void => {
+  if (isL10n(node)) {
+    TEXT_KEYS.set(node, path)
+    TEXTS.push({ key: path, value: node })
+  } else if (Array.isArray(node)) {
+    node.forEach((item, i) => walk(item, `${path}.${item && typeof item === 'object' && typeof (item as { id?: unknown }).id === 'string' ? (item as { id: string }).id : i}`))
+  } else if (node && typeof node === 'object') {
+    for (const [k, v] of Object.entries(node)) walk(v, `${path}.${k}`)
+  }
+}
+for (const [id, cfg] of Object.entries(ASSESSMENTS)) walk(cfg, `quiz.${id}`)
+
+export const assessmentTextKey = (v: L10n) => TEXT_KEYS.get(v)
+export const assessmentTexts = () => TEXTS

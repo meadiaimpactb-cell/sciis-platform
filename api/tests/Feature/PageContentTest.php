@@ -157,3 +157,27 @@ it('rejects unsafe or incomplete site-menu links', function (): void {
 
     $patch($link('/auth/register?type=investor_individual'))->assertOk();
 });
+
+it('stores platform text overrides and validates their keys', function (): void {
+    $texts = [
+        ['key' => 'landing.footer.statement', 'ar' => 'معًا نصنع الأثر', 'en' => 'Together we make impact'],
+        ['key' => 'nav.login', 'ar' => 'دخول', 'en' => null],
+        ['key' => 'common.days', 'ar' => 'يوم | يوم واحد | يومان | {n} أيام | {n} يومًا', 'plural' => true],
+    ];
+    $this->actingAs($this->admin)->postJson('/api/v1/admin/content/pages', [
+        'slug' => 'ui-texts', 'title_ar' => 'نصوص المنصة', 'is_published' => true, 'meta' => ['texts' => $texts],
+    ])->assertCreated();
+
+    $public = $this->getJson('/api/v1/public/pages/ui-texts')->assertOk();
+    expect(collect($public->json('data.meta.texts'))->pluck('ar', 'key')->all())
+        ->toMatchArray(['landing.footer.statement' => 'معًا نصنع الأثر', 'nav.login' => 'دخول'])
+        ->and(collect($public->json('data.meta.texts'))->firstWhere('key', 'common.days')['plural'])->toBeTrue();
+
+    $page = Page::query()->where('slug', 'ui-texts')->firstOrFail();
+    $patch = fn (array $t) => $this->actingAs($this->admin)->patchJson("/api/v1/admin/content/pages/{$page->id}", ['meta' => ['texts' => $t]]);
+    $patch([['key' => 'nav..login', 'ar' => 'x']])->assertUnprocessable()->assertJsonValidationErrors(['meta.texts.0.key']);
+    $patch([['key' => 'nav.login <b>', 'ar' => 'x']])->assertUnprocessable()->assertJsonValidationErrors(['meta.texts.0.key']);
+    $patch([['key' => 'nav.login', 'ar' => 'a'], ['key' => 'nav.login', 'ar' => 'b']])->assertUnprocessable()->assertJsonValidationErrors(['meta.texts.0.key']);
+    $patch([['key' => 'nav.login', 'ar' => str_repeat('أ', 5001)]])->assertUnprocessable()->assertJsonValidationErrors(['meta.texts.0.ar']);
+    $this->actingAs($this->approvedInvestor())->patchJson("/api/v1/admin/content/pages/{$page->id}", ['meta' => ['texts' => []]])->assertForbidden();
+});

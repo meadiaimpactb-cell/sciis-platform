@@ -24,6 +24,8 @@ export default defineNuxtPlugin(async (nuxtApp) => {
       if (current && current !== built.value) {
         built.value = current
         await refreshNuxtData().catch(() => {})
+        // text overrides edited in admin → content → «النصوص» (plugins/ui-texts.ts)
+        await (nuxtApp.$uiTexts as { refresh?: () => Promise<void> } | undefined)?.refresh?.().catch(() => {})
       }
     }
     const w = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }

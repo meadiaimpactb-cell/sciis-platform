@@ -1,0 +1,63 @@
+/**
+ * CMS — text overrides: any text of the platform (a locale key such as `nav.about`) can be replaced in Arabic and/or
+ * English from admin → content → «النصوص» (UiTextsEditor.vue). They are stored on the `ui-texts` page as meta.texts
+ * (a list of { key, ar, en, plural }) and merged over the locale files by plugins/ui-texts.ts, so headings, buttons,
+ * messages, quiz questions, glossary terms … change without a deploy. An empty value keeps the original text.
+ */
+export interface UiTextEntry {
+  key: string
+  ar?: string | null
+  en?: string | null
+  /** the original is a plural list ("… | … | …"): the pipes stay meaningful */
+  plural?: boolean
+}
+
+export const UI_TEXT_KEY_RE = /^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$/
+export const UI_TEXT_LIMITS = { entries: 4000, value: 5000 } as const
+
+/**
+ * Admin text → vue-i18n message. `{name}` placeholders keep working; every other brace, `@` (linked messages) and,
+ * unless the text is a plural list, `|` are made literal, so an e-mail address or a stray brace can't break a page.
+ */
+export function toMessage(text: string, plural = false): string {
+  return text.replace(/\{(\w+)\}|[{}@|]/g, (m: string, name?: string) => (name || (m === '|' && plural) ? m : `{'${m}'}`))
+}
+
+/** Placeholders a text uses ({n}, {name} …) — the editor warns when an override drops one of the original's. */
+export const placeholdersOf = (text: string) => [...new Set([...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))]
+
+/** Nested message object of one language for vue-i18n's mergeLocaleMessage. */
+export function uiTextMessages(entries: UiTextEntry[], lang: 'ar' | 'en', exists: (key: string) => boolean = () => true) {
+  const out: Record<string, unknown> = {}
+  for (const e of entries) {
+    const value = (lang === 'en' ? e.en : e.ar)?.trim()
+    if (!value || !UI_TEXT_KEY_RE.test(e.key) || !exists(e.key)) continue
+    const parts = e.key.split('.')
+    let node: Record<string, unknown> = out
+    let ok = true
+    for (const p of parts.slice(0, -1)) {
+      const next = node[p] ?? (node[p] = {})
+      if (typeof next !== 'object') { ok = false; break }
+      node = next as Record<string, unknown>
+    }
+    if (ok) node[parts[parts.length - 1]] = toMessage(value, !!e.plural)
+  }
+  return out
+}
+
+/** Areas of the editor's filter, by the first part of the key. */
+export const UI_TEXT_AREAS = {
+  site: ['landing', 'home', 'nav', 'footer', 'about', 'impactInvesting', 'forInvestors', 'forEntrepreneurs', 'contact', 'news', 'events', 'legal', 'faq', 'join', 'tools', 'stories', 'partners', 'resources', 'glossary', 'help', 'photos', 'app'],
+  // the readiness-test question banks (utils/assessments.ts — not in the locale files)
+  quiz: ['quiz'],
+  auth: ['auth', 'account', 'security'],
+  investor: ['investor'],
+  entrepreneur: ['entrepreneur', 'followUp', 'agreements'],
+  admin: ['admin', 'portal', 'topbar', 'collab'],
+} as const
+export type UiTextArea = keyof typeof UI_TEXT_AREAS | 'general'
+export const uiTextArea = (key: string): UiTextArea => {
+  const top = key.split('.')[0]
+  for (const [area, tops] of Object.entries(UI_TEXT_AREAS)) if ((tops as readonly string[]).includes(top)) return area as UiTextArea
+  return 'general'
+}

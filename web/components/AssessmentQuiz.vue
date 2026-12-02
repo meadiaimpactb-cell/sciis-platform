@@ -20,7 +20,9 @@ const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const { number } = useFormat()
 const siteUrl = useSiteUrl()
-const L = (v: { ar: string; en: string }) => pickL10n(v, locale.value)
+// a text edited in admin → content → «النصوص» wins over the built-in question bank
+const { override } = useUiTextOverride()
+const L = (v: { ar: string; en: string }) => override(assessmentTextKey(v)) ?? pickL10n(v, locale.value)
 
 const total = props.config.questions.length
 const answers = reactive<Answers>({})
