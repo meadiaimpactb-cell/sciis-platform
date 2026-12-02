@@ -20,7 +20,13 @@ const { date } = useFormat()
 
 type Kind = 'pages' | 'faqs' | 'news' | 'events' | 'stories' | 'partners' | 'resources' | 'home' | 'sections' | 'menus' | 'messages'
 const GROWTH: Kind[] = ['stories', 'partners', 'resources']
-const kind = ref<Kind>('pages')
+// the open tab lives in the address (?tab=menus …) so a tab can be linked to and survives a reload
+const TAB_KEYS: Kind[] = ['pages', 'faqs', 'news', 'events', 'stories', 'partners', 'resources', 'home', 'sections', 'menus', 'messages']
+const route = useRoute()
+const router = useRouter()
+const requested = String(route.query.tab ?? '') as Kind
+const kind = ref<Kind>(TAB_KEYS.includes(requested) ? requested : 'pages')
+watch(kind, (k) => { void router.replace({ query: { ...route.query, tab: k === 'pages' ? undefined : k } }) })
 const isGrowth = computed(() => GROWTH.includes(kind.value))
 const tabs = [
   ...(['pages', 'faqs', 'news', 'events', 'stories', 'partners', 'resources'] as const).map((k) => ({ key: k, label: t(`admin.content.tabs.${k}`) })),
