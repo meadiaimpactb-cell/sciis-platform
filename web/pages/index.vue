@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Home — design v7: the headline and the two actions over a full-width banner: an evening photograph of Riyadh that melts into
+ * Home — design v7: the headline and the two actions over a full-width banner: an evening view of Najdi architecture that melts into
  * the navy behind the text, then the nine published stages; below the first screen (HomeBelowFold) the page turns light.
  * The photos uploaded in admin → content (home → meta.hero_images, max 3) replace the default one; with more than one
  * they cross-fade and can be paused.
@@ -54,8 +54,8 @@ onBeforeUnmount(stopSlides)
     <section data-theme="dark" class="hero" aria-labelledby="home-title">
       <div class="hero__media">
         <SitePhoto
-          v-for="(s, i) in slides" :key="s.key" :name="s.name" :image="s.image" :priority="i === 0" sizes="(min-width: 1024px) 64vw, 100vw"
-          class="hero__slide" :class="i === slide && 'hero__slide--on'" :aria-hidden="i === slide ? undefined : 'true'"
+          v-for="(s, i) in slides" :key="s.key" :name="s.name" :image="s.image" :priority="i === 0" sizes="(min-width: 1024px) 68vw, 100vw"
+          class="hero__slide" :class="[i === slide && 'hero__slide--on', s.name && 'hero__slide--own']" :aria-hidden="i === slide ? undefined : 'true'"
         />
       </div>
       <div class="site-wrap hero__inner">
@@ -91,11 +91,13 @@ onBeforeUnmount(stopSlides)
 .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
 .hero__actions .site-btn { font-size: var(--fs-desc); font-weight: 600; padding-inline: 26px; }
 .hero__disclaimer { margin: 26px 0 0; font: 400 var(--fs-small)/1.7 var(--fb); color: var(--t2); }
-.hero__media { position: absolute; z-index: -1; inset-block: 0; inset-inline-end: 0; width: 64%; max-width: 1400px; }
+.hero__media { position: absolute; z-index: -1; inset-block: 0; inset-inline-end: 0; width: 68%; max-width: 1320px; }
 [dir='rtl'] .hero__media { mask-image: linear-gradient(to right, #000 46%, rgb(0 0 0 / 0.78) 60%, rgb(0 0 0 / 0.24) 82%, transparent); }
 [dir='ltr'] .hero__media { mask-image: linear-gradient(to left, #000 46%, rgb(0 0 0 / 0.78) 60%, rgb(0 0 0 / 0.24) 82%, transparent); }
 .hero__slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
 .hero__slide--on { opacity: 1; }
+/* the default photo has its open sky on the right, where Arabic text sits; the English page mirrors it */
+[dir='ltr'] .hero__slide--own { transform: scaleX(-1); }
 .hero__pause { position: absolute; z-index: 2; inset-inline-end: 20px; bottom: 20px; background: rgba(var(--bg0-rgb), 0.8); }
 
 @media (max-width: 1023px) {
