@@ -9,14 +9,16 @@
 import type { ContentImage } from '~/types/api'
 import type { SitePhotoName } from '~/utils/sitePhotos'
 
-defineProps<{ title: string; lead?: string; image?: SitePhotoName; photo?: ContentImage | null }>()
+const props = defineProps<{ title: string; lead?: string; image?: SitePhotoName; photo?: ContentImage | null }>()
+// the same entrance as the home banner: the headline comes up word by word, then the lead and the actions
+const words = computed(() => props.title.split(/\s+/).filter(Boolean))
 </script>
 
 <template>
   <section class="page-hero" :class="(image || photo?.url) && 'page-hero--photo'">
     <OrbitBackdrop v-if="!image && !photo?.url" />
-    <div class="page-hero__copy">
-      <h1 class="page-hero__title">{{ title }}</h1>
+    <div class="page-hero__copy" :style="{ '--n': Math.min(words.length, 10) }">
+      <h1 class="page-hero__title"><template v-for="(w, i) in words" :key="i"><span class="page-hero__word"><span :style="{ '--i': Math.min(i, 10) }">{{ w }}</span></span>{{ ' ' }}</template></h1>
       <p v-if="lead" class="page-hero__lead">{{ lead }}</p>
       <div v-if="$slots.default" class="page-hero__actions"><slot /></div>
       <div v-if="$slots.bottom" class="page-hero__bottom"><slot name="bottom" /></div>
@@ -50,6 +52,26 @@ defineProps<{ title: string; lead?: string; image?: SitePhotoName; photo?: Conte
 .page-hero__media { min-height: inherit; --r: clamp(120px, 20vw, 290px); }
 [dir='rtl'] .page-hero__media { padding-bottom: 24px; }
 [dir='ltr'] .page-hero__media { padding-top: 24px; }
+
+/* entrance, once per page: words, lead, actions; the photograph settles inside its arc and the ring closes on it */
+.page-hero__copy { --t0: calc(120ms + var(--n, 5) * 55ms); }
+.page-hero__word { display: inline-block; clip-path: inset(-0.2em -0.15em -0.36em -0.15em); }
+.page-hero__word > span { display: inline-block; animation: page-hero-word 900ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(120ms + var(--i) * 55ms); }
+.page-hero__lead, .page-hero__actions, .page-hero__bottom { animation: rise-in 850ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--t0); }
+.page-hero__actions { animation-delay: calc(var(--t0) + 110ms); }
+.page-hero__bottom { animation-delay: calc(var(--t0) + 220ms); }
+.page-hero__media :deep(.ewin__photo) { animation: page-hero-photo 1200ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.page-hero__media :deep(.ewin__photo img) { animation: unveil-in 1800ms cubic-bezier(0.22, 1, 0.36, 1) both, page-hero-drift 24s ease-in-out 1800ms infinite alternate; }
+.page-hero__media :deep(.ewin__ring) { animation: page-hero-ring 1100ms cubic-bezier(0.22, 1, 0.36, 1) 380ms both; }
+[dir='rtl'] .page-hero__media :deep(.ewin__ring) { transform-origin: left top; }
+[dir='ltr'] .page-hero__media :deep(.ewin__ring) { transform-origin: right bottom; }
+@keyframes page-hero-word { from { transform: translate3d(0, 118%, 0); } }
+@keyframes page-hero-photo { from { opacity: 0; transform: translate3d(0, 28px, 0); } }
+@keyframes page-hero-ring { from { opacity: 0; transform: scale(0.82); } }
+@keyframes page-hero-drift { to { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) {
+  .page-hero__word > span, .page-hero__lead, .page-hero__actions, .page-hero__bottom, .page-hero__media :deep(.ewin__photo), .page-hero__media :deep(.ewin__photo img), .page-hero__media :deep(.ewin__ring) { animation: none; }
+}
 
 @media (max-width: 1023px) {
   .page-hero--photo { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; padding-inline: 0; }

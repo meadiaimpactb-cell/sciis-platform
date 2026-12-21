@@ -1,11 +1,12 @@
 <script setup lang="ts">
 /**
  * Impact opportunity card. Members get the full card; visitors and pending members the brief one the API sends them
- * (category, region, ticket band and the headline indicator — no entity, no amounts). `variant`: card · mini · row.
+ * (category, region, ticket band and the headline indicator — no entity, no amounts). `variant`: card · mini · row ·
+ * ledger (one line of a register: small photo, identity, the three scores, the two figures that decide — home page).
  */
 import type { ListingCard } from '~/types/directory'
 
-const props = withDefaults(defineProps<{ item: ListingCard, variant?: 'card' | 'mini' | 'row' }>(), { variant: 'card' })
+const props = withDefaults(defineProps<{ item: ListingCard, variant?: 'card' | 'mini' | 'row' | 'ledger' }>(), { variant: 'card' })
 const localePath = useLocalePath()
 const { date, number } = useFormat()
 const { rangePercent } = useMoney()
@@ -45,6 +46,22 @@ const opened = () => track('card_opened', { type: 'opportunity', category: props
       <div v-if="!lock"><dt>{{ $t('directory.expectedReturn') }}</dt><dd><span class="num">{{ rangePercent(openValue(item.expected_return)) }}</span></dd></div>
     </dl>
     <ListingSaveButton :item="item" class="relative z-10" />
+  </article>
+
+  <!-- ledger: a line of the register -->
+  <article v-else-if="variant === 'ledger'" class="ledger">
+    <div class="ledger__photo"><ListingCover :item="item" sizes="160px" /></div>
+    <div class="ledger__id">
+      <p v-if="item.early_access || item.partners_only || (item.status && item.status.key !== 'open')" class="ledger__state"><StateChip v-if="item.early_access" tone="ok" icon="star" :label="$t('directory.earlyAccess')" /><StateChip v-else-if="item.partners_only" tone="off" icon="users" :label="$t('directory.partnersOnly')" /><ListingDealChip v-if="item.status && item.status.key !== 'open'" :status="item.status" /></p>
+      <h3 class="ledger__name"><NuxtLink v-if="to" :to="to" class="lcard__link" @click="opened">{{ name }}</NuxtLink></h3>
+      <p class="pcard__sub"><FactLine :items="[item.category?.label, entity, placeOf(item)]" /></p>
+    </div>
+    <ListingScores :value="item.evaluation" class="ledger__scores" />
+    <dl class="ledger__facts">
+      <div><dt>{{ $t('directory.minTicket') }}</dt><dd><MoneyBand v-if="lock" :value="item.ticket_band" /><Money v-else :value="openValue(item.min_ticket)" /></dd></div>
+      <div v-if="item.impact"><dt>{{ $t('directory.card.target') }}</dt><dd><span class="num">{{ number(item.impact.target) }}</span> {{ item.impact.unit }}</dd></div>
+    </dl>
+    <ListingSaveButton :item="item" class="ledger__save" />
   </article>
 
   <!-- card: the photograph leads, the text stands on the page without a frame -->

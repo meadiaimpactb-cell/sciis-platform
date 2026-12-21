@@ -47,5 +47,12 @@ const bannerIcon = computed(() => uiIconPath(props.icon) ?? sectionIcon?.value)
 .page-banner__arc { position: absolute; inset-inline-end: 0; bottom: 0; width: 150px; height: 150px; border: 0 solid var(--scii-teal); pointer-events: none; }
 [dir='ltr'] .page-banner__arc { border-width: 0 14px 14px 0; border-radius: 0 0 150px; }
 [dir='rtl'] .page-banner__arc { border-width: 0 0 14px 14px; border-radius: 0 0 0 150px; }
+/* a short, quiet arrival: the title settles and the arc closes the corner (work screens stay calm) */
+.page-banner > .relative { animation: rise-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.page-banner__arc { animation: page-banner-arc 800ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both; }
+[dir='ltr'] .page-banner__arc { transform-origin: right bottom; }
+[dir='rtl'] .page-banner__arc { transform-origin: left bottom; }
+@keyframes page-banner-arc { from { opacity: 0; transform: scale(0.6); } }
+@media (prefers-reduced-motion: reduce) { .page-banner > .relative, .page-banner__arc { animation: none; } }
 @media (max-width: 639px) { .page-banner__arc { width: 72px; height: 72px; } [dir] .page-banner__arc { border-width: 0; } [dir='ltr'] .page-banner__arc { border-width: 0 8px 8px 0; } [dir='rtl'] .page-banner__arc { border-width: 0 0 8px 8px; } }
 </style>

@@ -15,10 +15,27 @@ const progress = computed(() => {
   if (!span) return props.current >= props.target ? 100 : 0
   return Math.min(100, Math.max(0, Math.round(((props.current - props.baseline) / span) * 100)))
 })
+// when the card comes onto the screen the arc fills from the baseline and the reading counts up to today's figure
+const card = ref<HTMLElement | null>(null)
+const enter = useEnter(card)
+const shown = ref<number | null>(null)
+let frame = 0
+watch(enter, (state) => {
+  if (state === 'armed') { shown.value = props.baseline; return }
+  const from = props.baseline, to = props.current, t0 = performance.now()
+  const tick = (now: number) => {
+    const k = Math.min(1, (now - t0) / 1500)
+    shown.value = from + (to - from) * (1 - (1 - k) ** 3)
+    frame = k < 1 ? requestAnimationFrame(tick) : 0
+    if (k === 1) shown.value = null
+  }
+  frame = requestAnimationFrame(tick)
+})
+onBeforeUnmount(() => { if (frame) cancelAnimationFrame(frame) })
 </script>
 
 <template>
-  <figure class="ind">
+  <figure ref="card" class="ind">
     <figcaption class="ind__head">
       <span class="ind__name">{{ name ?? $t('landing.impact.card.name') }}</span>
       <span v-if="sample" class="ind__sample">{{ $t('landing.impact.card.sample') }}</span>
@@ -27,9 +44,9 @@ const progress = computed(() => {
     <div class="ind__gauge">
       <svg class="ind__arc" viewBox="0 0 100 100" role="img" :aria-label="$t('landing.impact.card.progress', { pct: pct(progress) })">
         <path d="M13 100A87 87 0 0 1 100 13" fill="none" stroke="rgba(var(--fg-rgb), .12)" stroke-width="26" />
-        <path d="M13 100A87 87 0 0 1 100 13" fill="none" stroke="var(--scii-teal)" stroke-width="26" pathLength="100" :stroke-dasharray="`${progress} 100`" />
+        <path d="M13 100A87 87 0 0 1 100 13" fill="none" stroke="var(--scii-teal)" stroke-width="26" pathLength="100" class="ind__fill" :class="enter === 'in' && 'is-in'" :stroke-dasharray="`${enter === 'armed' ? 0 : progress} 100`" />
       </svg>
-      <p class="ind__now"><strong class="num">{{ pct(current) }}</strong><Term k="currentReading" /></p>
+      <p class="ind__now"><strong class="num">{{ pct(shown === null ? current : Math.round(shown)) }}</strong><Term k="currentReading" /></p>
       <p class="ind__end"><Term k="target" /> <b class="num">{{ pct(target) }}</b></p>
     </div>
     <p class="ind__start"><Term k="baseline" /> <b class="num">{{ pct(baseline) }}</b></p>
@@ -57,6 +74,7 @@ const progress = computed(() => {
 .ind__gauge { position: relative; margin-top: 28px; display: flex; }
 .ind__arc { width: min(62%, 270px); height: auto; aspect-ratio: 1; overflow: visible; }
 [dir='rtl'] .ind__arc { transform: scaleX(-1); }
+.ind__fill.is-in { transition: stroke-dasharray 1500ms cubic-bezier(0.22, 1, 0.36, 1); }
 .ind__now { position: absolute; bottom: -6px; inset-inline-start: min(27%, 118px); margin: 0; display: flex; flex-direction: column; font: 500 var(--fs-small)/1.6 var(--fb); color: var(--t3); }
 .ind__now strong { font: 600 clamp(34px, 4vw, 44px)/1.2 var(--fb); color: var(--fg); text-align: start; }
 .ind__end { margin: 0; padding-inline-start: 16px; font: 500 var(--fs-small)/1.6 var(--fb); color: var(--t3); }

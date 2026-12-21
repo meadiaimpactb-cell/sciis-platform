@@ -20,6 +20,11 @@ const stages = computed(() => props.items.map((name, i) => {
 const active = ref(0)
 const uid = useId()
 const buttons = ref<HTMLElement[]>([])
+// the journey unfolds stage by stage the first time it comes onto the screen
+const trip = ref<HTMLElement | null>(null)
+const enter = useEnter(trip, { margin: '0px 0px -22% 0px' })
+const settled = ref(false)
+watch(enter, (state) => { if (state === 'in') setTimeout(() => { settled.value = true }, 2400) })
 const go = (i: number) => {
   active.value = i
   nextTick(() => buttons.value[i]?.focus({ preventScroll: true }))
@@ -34,7 +39,7 @@ const go = (i: number) => {
         <p v-if="rich" class="stages__hint">{{ $t('landing.stages.hint') }}</p>
       </div>
 
-      <ol v-if="rich" class="trip">
+      <ol v-if="rich" ref="trip" class="trip" :class="!settled && enter !== 'rest' && (enter === 'armed' ? 'trip--armed' : 'trip--armed trip--go')">
         <li v-for="(s, i) in stages" :key="i" class="trip__stage" :style="{ '--col': i + 1 }">
           <p v-if="s.opens" class="trip__stop" :class="s.stop === stages[active]!.stop && 'is-on'" :style="{ '--span': s.span }">
             <strong>{{ $t(`landing.stages.phases.${s.stop}.title`) }}</strong>
@@ -122,6 +127,19 @@ const go = (i: number) => {
   .trip__panel { display: grid; gap: 12px; margin: 4px 0 10px; padding-inline-start: 56px; }
   .trip__text { font-size: var(--fs-body); }
   .trip__nav { display: none; }
+}
+/* arrival: the stops are named, then each stage's circle appears and its line is drawn to the next one */
+.trip--armed .trip__dot { opacity: 0; transform: scale(0.55); }
+.trip--armed .trip__name, .trip--armed .trip__stop, .trip--armed .trip__panel { opacity: 0; transform: translate3d(0, 10px, 0); }
+.trip--armed .trip__btn::before { transform: scaleX(0); }
+[dir='rtl'] .trip--armed .trip__btn::before { transform-origin: right center; }
+[dir='ltr'] .trip--armed .trip__btn::before { transform-origin: left center; }
+.trip--go .trip__dot, .trip--go .trip__name, .trip--go .trip__stop, .trip--go .trip__panel, .trip--go .trip__btn::before { opacity: 1; transform: none; transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1), transform 800ms cubic-bezier(0.22, 1, 0.36, 1); transition-delay: calc(var(--col) * 85ms); }
+.trip--go .trip__btn::before { transition-delay: calc(var(--col) * 85ms + 120ms); }
+.trip--go .trip__panel { transition-delay: 950ms; }
+@media (max-width: 1023px) {
+  [dir] .trip--armed .trip__btn::before { transform: scaleY(0); transform-origin: center top; }
+  [dir] .trip--go .trip__btn::before { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) { .trip__dot, .trip__stop { transition: none; } }
 </style>

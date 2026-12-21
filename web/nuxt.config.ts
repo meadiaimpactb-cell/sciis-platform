@@ -59,6 +59,7 @@ export default defineNuxtConfig({
     '~/assets/css/main.css',
     '~/assets/css/theme-site.css',
     '~/assets/css/listing.css',
+    '~/assets/css/motion.css',
   ],
 
   app: {

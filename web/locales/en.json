@@ -4374,6 +4374,11 @@
       "bTitle": "Professional evaluation, your consent first",
       "bText": "One unified form, clear feedback at every stage, and no contact with any investor before you allow it.",
       "bCta": "Submit your project",
+      "facts": [
+        "Two specialists assess every opportunity before it is listed",
+        "No party is revealed before it agrees",
+        "Membership is free during the founding phase"
+      ],
       "title": "Where patient capital meets measurable impact",
       "lead": "The SCII platform manages the connection between both sides, from first interest to a direct meeting, transparently and with no financial intermediation.",
       "disclaimer": "The platform does not conduct financial transactions or provide investment advice."

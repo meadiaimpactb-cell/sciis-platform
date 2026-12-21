@@ -126,6 +126,8 @@ const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(pref
   font: 700 var(--fs-body)/1.6 var(--fd);
 }
 .site-footer__link {
+  display: inline-block;
+  min-height: 24px;
   font: 400 14.5px/1.7 var(--fb);
   color: var(--t2);
   transition: color 0.15s ease;

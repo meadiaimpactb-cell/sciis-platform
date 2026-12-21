@@ -108,6 +108,45 @@
 .pcard__facts dd { font-size: 0.9375rem; line-height: 1.6rem; font-weight: 600; color: rgb(var(--c-ink)); }
 @media (prefers-reduced-motion: reduce) { .pcard:hover .pcard__photo img { transform: none; } }
 
+/* the register: one opportunity a line — small photo, identity, the three scores, the two figures that decide */
+.ledger-list { border-bottom: 1px solid rgb(var(--c-border)); }
+.ledger { position: relative; display: grid; grid-template-columns: 148px minmax(0, 4.6fr) minmax(0, 4fr) minmax(0, 4.6fr) 44px; grid-template-areas: 'photo id scores facts save'; align-items: center; gap: 10px 28px; padding-block: 22px; border-top: 1px solid rgb(var(--c-border)); }
+.ledger__photo { grid-area: photo; align-self: start; }
+/* the emblem's quarter circle on one corner, as on the larger photographs of the page */
+.ledger .ledger__photo .cover { border-radius: 10px; border-start-end-radius: 46px; }
+.ledger__photo img { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+.ledger:hover .ledger__photo img { transform: scale(1.05); }
+.ledger__id { grid-area: id; min-width: 0; }
+.ledger__state { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.ledger__name { font: 700 1.0625rem/1.65 var(--fd); color: rgb(var(--c-ink)); overflow-wrap: anywhere; transition: color 0.15s ease; }
+.ledger:hover .ledger__name { color: rgb(var(--c-teal-700)); }
+.ledger:has(.lcard__link:focus-visible) { outline: 2px solid rgb(var(--c-teal-700)); outline-offset: 4px; border-radius: 12px; }
+.ledger .ledger__scores { grid-area: scores; }
+.ledger__facts { grid-area: facts; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 8px 20px; }
+.ledger__facts > :first-child dd { white-space: nowrap; }
+.ledger__facts dt { font-size: 0.8125rem; line-height: 1.35rem; color: rgb(var(--c-muted)); }
+.ledger__facts dd { font-size: 0.9375rem; line-height: 1.6rem; font-weight: 600; color: rgb(var(--c-ink)); }
+.ledger .ledger__save { grid-area: save; position: relative; z-index: 2; }
+/* from tablets up the three scores stand as label over figure, like the two figures beside them */
+@media (min-width: 900px) {
+  .ledger-list .ledger .ledger__scores { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 0 clamp(16px, 2vw, 26px); }
+  .ledger-list .ledger .ledger__scores li { display: grid; grid-template-columns: auto auto; justify-content: start; column-gap: 5px; align-items: center; }
+  .ledger-list .ledger .ledger__scores li b { grid-column: 1 / -1; font-size: 0.9375rem; line-height: 1.6rem; }
+}
+@media (max-width: 1199px) {
+  .ledger { grid-template-columns: 124px minmax(0, 1fr) minmax(0, 1.1fr) 44px; grid-template-areas: 'photo id id save' 'photo scores facts facts'; align-items: start; gap: 12px 24px; }
+}
+@media (max-width: 899px) {
+  .ledger { grid-template-columns: 124px minmax(0, 1fr) 44px; grid-template-areas: 'photo id save' 'photo scores scores' 'photo facts facts'; gap: 8px 20px; }
+  .ledger__facts { margin-top: 6px; max-width: 420px; }
+}
+@media (max-width: 639px) {
+  .ledger { grid-template-columns: 76px minmax(0, 1fr) 44px; grid-template-areas: 'photo id save' 'scores scores scores' 'facts facts facts'; gap: 10px 14px; padding-block: 20px; }
+  .ledger .ledger__photo .cover { aspect-ratio: 1; border-start-end-radius: 30px; }
+  .ledger__facts { margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .ledger:hover .ledger__photo img { transform: none; } }
+
 /* the four category doors */
 .ctiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; }
 .ctile .ctile__name .cat-icon { width: 21px; height: 21px; border: 0; border-radius: 0; background: none; }

@@ -1,0 +1,21 @@
+/**
+ * Motion of the public site (design v9). One curve, two properties: everything here moves with `transform` and
+ * `opacity` only, so the browser animates on the compositor and the page stays fast on phones.
+ *
+ * `v-reveal` (plugins/reveal.ts) marks an element that is still below the screen with `.rv`; when it rises into view it
+ * gets `.rv-in`, and both classes are removed once it has settled, so the element's own hover styles are untouched.
+ * Elements already on screen are never hidden, and nothing is hidden without JavaScript or with reduced motion.
+ */
+:root { --ease-out: cubic-bezier(0.22, 1, 0.36, 1); }
+
+.rv { opacity: 0; transform: translate3d(0, 22px, 0); }
+.rv.rv--photo { transform: scale(1.035); clip-path: inset(0 0 14% 0 round 18px); }
+.rv.rv-in { opacity: 1; transform: none; transition: opacity 700ms var(--ease-out), transform 950ms var(--ease-out), clip-path 950ms var(--ease-out); transition-delay: calc(var(--ri, 0) * 75ms); }
+.rv.rv--photo.rv-in { clip-path: inset(0 0 0 0 round 18px); }
+
+/* a banner's own entrance (inner pages): children rise one after another when the page opens */
+@keyframes rise-in { from { opacity: 0; transform: translate3d(0, 20px, 0); } }
+@keyframes unveil-in { from { opacity: 0; transform: scale(1.06); } }
+
+@media print { .rv { opacity: 1 !important; transform: none !important; clip-path: none !important; } }
+@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; clip-path: none; } }
