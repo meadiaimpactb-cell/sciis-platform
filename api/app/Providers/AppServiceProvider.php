@@ -287,6 +287,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('otp', fn (Request $request) => Limit::perMinute(5)->by(($request->user()?->id ?: $request->ip()).'|'.self::otpThrottleChannel($request)));
         // Browsers call the public endpoints directly in the static hosting build (page load + post-hydration refresh).
         RateLimiter::for('public', fn (Request $request) => self::isSiteBuild($request) ? Limit::none() : Limit::perMinute(240)->by($request->ip()));
+        RateLimiter::for('call-request', fn (Request $request) => Limit::perHour(10)->by($request->ip()));
         RateLimiter::for('contact', fn (Request $request) => Limit::perHour(5)->by($request->ip()));
         RateLimiter::for('uploads', fn (Request $request) => Limit::perMinute(20)->by($request->user()?->id ?: $request->ip()));
         RateLimiter::for('downloads', fn (Request $request) => Limit::perMinute(30)->by($request->user()?->id ?: $request->ip()));

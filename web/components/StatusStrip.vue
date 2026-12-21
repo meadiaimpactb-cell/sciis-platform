@@ -17,7 +17,7 @@ const currentIdx = computed(() => {
 <template>
   <div>
     <!-- phones: the strip scrolls inside itself so the nine labels stay readable (never the page) -->
-    <div class="overflow-x-auto scrollbar-thin -mx-1 px-1 pb-1">
+    <div class="overflow-x-auto scrollbar-thin -mx-1 px-1 pb-1 kbd-focus rounded-lg" tabindex="0">
       <ol class="grid min-w-[42rem] grid-cols-9 gap-1 md:min-w-0" :aria-label="$t('components.statusStrip.title')">
         <li v-for="(s, i) in steps" :key="s" class="flex flex-col items-center gap-1.5 min-w-0">
           <div class="h-2 w-full rounded-full" :class="i === currentIdx ? 'bg-accent-hi' : i < currentIdx ? 'bg-accent-hi/45' : 'bg-ink/10'" aria-hidden="true" />

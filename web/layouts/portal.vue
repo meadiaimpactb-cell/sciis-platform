@@ -60,7 +60,7 @@ const teamItem = computed<Item[]>(() => (auth.me?.organization_access ? [{ to: '
 
 // Staff: the dashboard, then «محتوى الموقع» (every editor of the public site, one click away), «العمليات» and
 // «إدارة المنصة».
-const SIDEBAR_CONTENT_TABS: ContentTab[] = ['sections', 'home', 'menus', 'texts']
+const SIDEBAR_CONTENT_TABS: ContentTab[] = ['sections', 'home', 'menus', 'texts', 'filters']
 const groups = computed<Group[]>(() => {
   const allowed = (list: Item[]) => list.filter((i) => !i.perms || auth.canAny(...i.perms))
   if (auth.isStaff) {

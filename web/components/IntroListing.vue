@@ -10,6 +10,7 @@ import type { PublicFaq } from '~/types/api'
 
 const props = defineProps<{ kind: 'startup' | 'opportunity_owner' }>()
 const api = useApi()
+const { callRequest } = usePlatformContact()
 const k = props.kind === 'startup' ? 'startup' : 'owner'
 const { text, items } = await usePageContent(props.kind === 'startup' ? 'for-startups' : 'for-opportunity-owners')
 const points = computed(() => items<{ title?: string, text?: string }>('points', `intro.${k}.points`).filter((p) => p.title))
@@ -47,6 +48,13 @@ useSeo({ title, description: lead, jsonLd: { '@type': 'WebPage', name: title, de
           </ol>
         </div>
       </div>
+    </section>
+
+    <section v-if="k === 'owner' && callRequest" class="section-y pb-0">
+      <div class="container-x"><div class="cta-band">
+        <div><h2>{{ $t('requestCall.band.title') }}</h2><p class="mt-2 max-w-xl leading-8 text-t2">{{ $t('requestCall.band.text') }}</p></div>
+        <AppButton to="/request-call" size="lg" variant="secondary"><UiIcon name="phone" />{{ $t('nav.requestCall') }}</AppButton>
+      </div></div>
     </section>
 
     <ToolsBand focus="entrepreneur" class="section-y" />

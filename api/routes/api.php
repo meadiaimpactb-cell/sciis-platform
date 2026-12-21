@@ -51,6 +51,7 @@ use App\Http\Controllers\Api\V1\Messages\MessageController;
 use App\Http\Controllers\Api\V1\Organization\OrganizationInvitationController;
 use App\Http\Controllers\Api\V1\Organization\OrganizationTeamController;
 use App\Http\Controllers\Api\V1\Payments\PaymentController;
+use App\Http\Controllers\Api\V1\Public\CallRequestController;
 use App\Http\Controllers\Api\V1\Public\FormSchemaController;
 use App\Http\Controllers\Api\V1\Public\PublicContentController;
 use App\Http\Controllers\Api\V1\Public\PublicPeriodicReportController;
@@ -102,6 +103,8 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::get('content-version', [PublicContentController::class, 'contentVersion'])->name('content-version');
         Route::get('featured-opportunities', [PublicContentController::class, 'featured'])->name('featured');
         Route::post('contact', [PublicContentController::class, 'contact'])->middleware('throttle:contact')->name('contact');
+        Route::get('call-request', [CallRequestController::class, 'show'])->name('call-request.show');
+        Route::post('call-request', [CallRequestController::class, 'store'])->middleware('throttle:call-request')->name('call-request.store');
     });
 
     // MTG-04 — on-platform event registration (live status is never cached; honeypot + throttle like CMS-05).

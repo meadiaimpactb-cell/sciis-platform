@@ -7,7 +7,7 @@ const publicCacheRules = {
   '/impact-investing': { swr: 3600 },
   '/for-investors': { swr: 3600 },
   '/for-entrepreneurs': { swr: 3600 },
-  ...Object.fromEntries(['', '/en'].flatMap((l) => ['/membership', '/for-startups', '/for-opportunity-owners'].map((p) => [`${l}${p}`, { swr: 3600 }]))),
+  ...Object.fromEntries(['', '/en'].flatMap((l) => ['/membership', '/for-startups', '/for-opportunity-owners', '/request-call'].map((p) => [`${l}${p}`, { swr: 3600 }]))),
   '/faq': { swr: 600 },
   '/glossary': { swr: 3600 },
   '/contact': { swr: 3600 },
@@ -160,7 +160,7 @@ export default defineNuxtConfig({
             crawlLinks: true,
             // `about.html` instead of `about/index.html` → clean URLs without a trailing-slash redirect on Apache/LiteSpeed.
             autoSubfolderIndex: false,
-            routes: ['', '/en'].flatMap((l) => [l || '/', ...['/membership', '/startups', '/opportunities', ...['real-estate', 'waqf', 'heritage-tourism', 'professional'].map((c) => `/opportunities/${c}`), '/for-startups', '/for-opportunity-owners', '/tools/investor-readiness', '/tools/project-readiness'].map((p) => l + p)]).concat('/sitemap.xml'),
+            routes: ['', '/en'].flatMap((l) => [l || '/', ...['/membership', '/startups', '/opportunities', ...['real-estate', 'waqf', 'heritage-tourism', 'professional'].map((c) => `/opportunities/${c}`), '/for-startups', '/for-opportunity-owners', '/request-call', '/tools/investor-readiness', '/tools/project-readiness'].map((p) => l + p)]).concat('/sitemap.xml'),
             ignore: ['/app', '/en/app', '/prototype', '/en/prototype'],
             // Keep the live API's per-IP rate limit happy while it serves the build.
             concurrency: 2,

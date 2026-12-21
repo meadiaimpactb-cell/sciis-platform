@@ -32,7 +32,7 @@ export interface PublicPageDef {
 
 export type PublicPageSlug =
   | 'home' | 'about' | 'impact-investing' | 'for-investors' | 'for-entrepreneurs' | 'for-startups' | 'for-opportunity-owners'
-  | 'news' | 'events' | 'stories' | 'resources' | 'tools' | 'faq' | 'contact' | 'glossary'
+  | 'news' | 'events' | 'stories' | 'resources' | 'tools' | 'faq' | 'contact' | 'glossary' | 'request-call'
 
 export type SectionScalar = string | boolean | number | null
 export type SectionItem = Record<string, SectionScalar>
@@ -197,6 +197,7 @@ PUBLIC_PAGE_SECTIONS.push(
   header('tools', 'أدوات التقييم الذاتي', '/tools', 'tools'),
   header('faq', 'الأسئلة الشائعة', '/faq', 'faq'),
   header('contact', 'تواصل معنا', '/contact', 'contact'),
+  header('request-call', 'اطلب اتصالًا', '/request-call', 'requestCall'),
   header('glossary', 'دليل المصطلحات', '/glossary', 'glossary'),
 )
 

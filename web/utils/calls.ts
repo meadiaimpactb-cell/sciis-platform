@@ -20,6 +20,7 @@ export type CallVerdict = 'idle' | 'blocked' | 'missing' | 'ready' | 'weak'
 export interface CallRow {
   id: string, source_row: number | null, name: string, city: string | null, region: string | null, sector: string | null
   contact_name: string | null, contact_role: string | null, phone: string | null, whatsapp: string | null, email: string | null, asset: string
+  origin: 'file' | 'manual' | 'site', reference_no: string | null, requested_at: string | null
   priority: 1 | 2 | 3, status: string, next_on: string | null, mark: -1 | 0 | 1, team_marks: number, attempts: number, last_attempt: string | null
   worked_by: string | null, worked_at: string | null, duplicate_of: string | null, application_score: number, application_good: string[], application_gaps: string[]
   started: boolean, score: number, axes: Record<CallAxis, number>, verdict: CallVerdict, verdict_label: string, missing: number, blockers: string[], good: string[], gaps: string[]

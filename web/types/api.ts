@@ -70,6 +70,8 @@ export interface PublicSettings {
   /** `supported_locales` from the Laravel API (['ar'] unless the `english` feature is on) */
   supported_locales: string[]
   legal_versions: { privacy_policy: string; terms: string; nda: string }
+  /** areas of the site the council switches on and off */
+  modules?: Record<string, boolean>
   max_nominations_per_opportunity?: number
   /** Local-dev only (SCIIS_VERIFICATION_OPTIONAL): the OTP screen shows a temporary "skip". */
   verification_optional?: boolean

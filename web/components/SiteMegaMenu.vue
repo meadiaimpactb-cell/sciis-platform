@@ -5,6 +5,7 @@ import type { OpportunitySummary } from '~/types/directory'
 
 const props = defineProps<{ link: ResolvedNavLink, open: boolean }>()
 const api = useApi()
+const { callRequest } = usePlatformContact()
 const summary = ref<OpportunitySummary | null>(null)
 const loaded = ref(false)
 watch(() => props.open, (v) => {
@@ -36,7 +37,7 @@ const rest = computed(() => props.link.children.slice(1))
         </NuxtLink>
       </li>
     </ul>
-    <NuxtLink :to="$localePath('/for-opportunity-owners')" class="mega__foot kbd-focus">{{ $t('directory.opportunities.ctaTitle') }} <b>{{ $t('directory.opportunities.cta') }}</b></NuxtLink>
+    <p class="mega__foot"><span>{{ $t('directory.opportunities.ctaTitle') }}</span> <NuxtLink :to="$localePath('/for-opportunity-owners')" class="kbd-focus">{{ $t('directory.opportunities.cta') }}</NuxtLink><NuxtLink v-if="callRequest" :to="$localePath('/request-call')" class="kbd-focus">{{ $t('nav.requestCall') }}</NuxtLink></p>
   </div>
 </template>
 
@@ -53,6 +54,7 @@ const rest = computed(() => props.link.children.slice(1))
 .mega__cat:hover { background: rgba(var(--fg-rgb), 0.06); }
 .mega__cat-name { display: block; font-weight: 600; font-size: 0.9375rem; }
 .mega__cat-meta { display: block; font-size: 0.8125rem; color: var(--t3); }
-.mega__foot { align-self: end; padding: 12px; border-radius: 14px; font-size: 0.875rem; color: var(--t2); background: rgba(var(--accent-rgb), 0.1); }
-.mega__foot b { color: var(--accent-text); font-weight: 600; }
+.mega__foot { align-self: end; display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 12px; border-radius: 14px; font-size: 0.875rem; color: var(--t2); background: rgba(var(--accent-rgb), 0.1); }
+.mega__foot a { color: var(--accent-text); font-weight: 600; }
+.mega__foot a:hover { text-decoration: underline; text-underline-offset: 4px; }
 </style>

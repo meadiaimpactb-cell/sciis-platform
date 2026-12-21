@@ -24,6 +24,7 @@ final class ApplicationReader
     public static function priority(CallLead $lead): int
     {
         return match (true) {
+            $lead->origin === 'site' => (((array) $lead->answers)['stage'] ?? null) === 'none' ? 3 : 1, // it asked for the call itself
             self::hasNoAsset($lead) => 3,
             str_starts_with($lead->field('ownership'), 'نعم') && str_contains($lead->field('goals'), 'مستثمرين أو شركاء') && self::committed($lead) => 1,
             default => 2,
@@ -41,6 +42,11 @@ final class ApplicationReader
         }
         if ($twins['phone'] !== []) {
             $flags[] = __('calls.flags.same_phone', ['names' => implode('، ', $twins['phone'])]);
+        }
+        if ($lead->origin === 'site') { // it filled the short form of the site, not the application the readings below are about
+            $flags[] = __('calls.flags.site', ['time' => __('calls.request.times.'.($lead->field('best_time') ?: 'any'))]);
+
+            return $flags;
         }
         if ($lead->e164() === null) {
             $flags[] = $lead->email ? __('calls.flags.phone', ['email' => $lead->email]) : __('calls.flags.no_phone');

@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\Admin\AdminCallController;
 use App\Http\Controllers\Api\V1\Admin\AdminCallGuideController;
 use App\Http\Controllers\Api\V1\Admin\AdminListingController;
 use App\Http\Controllers\Api\V1\Admin\AdminListingRequestController;
+use App\Http\Controllers\Api\V1\Admin\AdminVisitorFiltersController;
 use App\Http\Controllers\Api\V1\Directory\DirectoryController;
 use App\Http\Controllers\Api\V1\Directory\InvestorDirectoryController;
 use App\Http\Controllers\Api\V1\Directory\InvestorHomeController;
@@ -155,6 +156,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'verified.fu
     Route::get('introductions', [AdminListingRequestController::class, 'introductions'])->name('introductions.index');
     Route::patch('introductions/{introduction}', [AdminListingRequestController::class, 'updateIntroduction'])->name('introductions.update');
     Route::patch('memberships/{membership}/tier', [AdminListingRequestController::class, 'tier'])->name('memberships.tier');
+
+    Route::middleware('can:settings.manage')->group(function (): void {
+        Route::get('visitor-filters', [AdminVisitorFiltersController::class, 'show'])->name('visitor-filters.show');
+        Route::put('visitor-filters', [AdminVisitorFiltersController::class, 'update'])->name('visitor-filters.update');
+    });
 });
 
 // ---------------------------------------------------------------------- call desk (CALL)

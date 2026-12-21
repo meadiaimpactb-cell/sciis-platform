@@ -51,6 +51,9 @@ final class CallDesk
         $marks = $lead->marks;
         $e164 = $lead->e164();
         [$good, $gaps] = $this->reasons($a, $result);
+        if ($lead->origin === 'site' && (int) $lead->attempts_count === 0) {
+            array_unshift($gaps, __('calls.reasons.from_site')); // its answers were typed on the site, nobody has confirmed them
+        }
 
         return [
             'id' => $lead->uuid, 'source_row' => $lead->source_row, 'name' => $lead->name, 'city' => $lead->city, 'region' => $lead->region, 'sector' => $lead->sector,
@@ -58,6 +61,7 @@ final class CallDesk
             'whatsapp' => $e164 !== null ? ltrim($e164, '+') : null, 'email' => $lead->email,
             'asset' => mb_substr($lead->field('top_asset'), 0, 150),
             'priority' => ApplicationReader::priority($lead), 'status' => $lead->status, 'next_on' => $lead->next_on?->format('Y-m-d'),
+            'origin' => $lead->origin ?? 'file', 'reference_no' => $lead->reference_no, 'requested_at' => $lead->origin === 'site' ? $lead->created_at?->toIso8601String() : null,
             'mark' => (int) ($marks->firstWhere('user_id', $viewer->id)?->value ?? 0),
             'team_marks' => $marks->where('value', 1)->where('user_id', '!=', $viewer->id)->count(),
             'attempts' => (int) $lead->attempts_count, 'last_attempt' => $this->iso($lead->attempts_max_created_at),

@@ -16,6 +16,7 @@ return [
     ],
 
     'flags' => [
+        'site' => 'The organisation asked for this call on the site. Best time: :time. It typed the answers filled in below itself, so confirm them during the call.',
         'duplicate' => 'This organisation is registered more than once: :names. Call once and confirm which application is right.',
         'same_phone' => 'The same mobile number is registered for another organisation: :names. Confirm who you are speaking to.',
         'phone' => 'The registered mobile number is not valid. Start with email: :email',
@@ -37,6 +38,7 @@ return [
     ],
 
     'reasons' => [
+        'from_site' => 'The organisation typed its answers on the site; no call has confirmed them yet',
         'not_called' => 'No call answers recorded yet',
         'amount' => 'Asks for SAR :amount',
         'income' => 'Income based on: :basis',
@@ -90,5 +92,33 @@ return [
         'headings' => 'We did not recognise the columns of the file. Download the template and use its headings as they are.',
         'not_a_backup' => 'This file is not a backup of the call guide.',
         'no_match' => 'No organisations match this backup. Import the organisations file first, then try again.',
+    ],
+
+    // «Request a call» on the site
+    'request' => [
+        'attributes' => [
+            'name' => 'organisation name', 'contact_name' => 'your name', 'phone' => 'mobile number', 'email' => 'email', 'sector' => 'sector', 'consent' => 'consent',
+            'about' => 'about the asset or project', 'best_time' => 'best time', 'answers' => 'asset details',
+            'reg' => 'region of the asset', 'stage' => 'state of the asset', 'type' => 'type of cooperation', 'amt' => 'amount needed',
+        ],
+        'sectors' => [
+            'social' => 'Social and development', 'religious' => 'Religious', 'education' => 'Education', 'health' => 'Health', 'endowment' => 'Endowment and grant-making',
+            'housing' => 'Housing', 'environment' => 'Environment', 'economic' => 'Economy and entrepreneurship', 'multiple' => 'Several fields',
+        ],
+        'times' => ['any' => 'Any time', 'morning' => 'Morning', 'noon' => 'Afternoon', 'evening' => 'Evening'],
+        // the guide's original options; one the council adds or renames shows as it wrote it
+        'options' => [
+            'reg' => [
+                'riyadh' => 'Riyadh', 'makkah' => 'Makkah', 'madinah' => 'Madinah', 'qassim' => 'Qassim', 'eastern' => 'Eastern Province', 'asir' => 'Asir', 'tabuk' => 'Tabuk',
+                'hail' => 'Hail', 'northern_borders' => 'Northern Borders', 'jazan' => 'Jazan', 'najran' => 'Najran', 'bahah' => 'Al Bahah', 'jouf' => 'Al Jouf',
+            ],
+            'stage' => [
+                'land' => 'Vacant land', 'unfinished' => 'Unfinished building', 'operating' => 'Building leased or in operation', 'idle' => 'Building not in use', 'none' => 'No asset yet',
+            ],
+            'type' => [
+                'lease' => 'Long lease or right of use (BOT)', 'partnership' => 'Partnership in the project and its return', 'loan' => 'Financing to be repaid',
+                'grant' => 'Grant or non-repayable support', 'operator' => 'An operator to run the asset', 'sale' => 'Sale of all or part of the asset',
+            ],
+        ],
     ],
 ];

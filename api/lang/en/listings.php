@@ -289,4 +289,5 @@ return [
         'give_feedback' => 'Record the meeting feedback',
         'refresh_data' => 'Refresh the numbers: the last update is old',
     ],
+    'filters' => ['quick_limit' => 'The quick search holds up to :max criteria, and none that work as a switch or a range.'],
 ];

@@ -37,10 +37,21 @@ class ReferenceNumberGenerator
     /** Reference numbers for contact messages: C-YYYY-NNNNNN. */
     public function nextContact(): string
     {
-        $prefix = sprintf('C-%s-', now()->format('Y'));
+        return $this->nextIn('contact_messages', 'C');
+    }
 
-        return DB::transaction(function () use ($prefix): string {
-            $query = DB::table('contact_messages')->where('reference_no', 'like', $prefix.'%')->orderByDesc('reference_no');
+    /** Reference numbers of calls requested on the site: T-YYYY-NNNNNN. */
+    public function nextCallRequest(): string
+    {
+        return $this->nextIn('call_leads', 'T');
+    }
+
+    private function nextIn(string $table, string $letter): string
+    {
+        $prefix = sprintf('%s-%s-', $letter, now()->format('Y'));
+
+        return DB::transaction(function () use ($table, $prefix): string {
+            $query = DB::table($table)->where('reference_no', 'like', $prefix.'%')->orderByDesc('reference_no');
             if (DB::getDriverName() === 'pgsql') {
                 $query->lockForUpdate();
             }

@@ -53,7 +53,18 @@ const apply = (p: ProfileApi) => {
 }
 onMounted(async () => {
   try { apply((await api.get<{ data: ProfileApi }>('/investor/profile')).data) } catch { /* empty profile */ }
-  await nextTick(); ready.value = true; count()
+  await nextTick(); ready.value = true
+  // a new profile starts from what was looked for in the quick search; the change is saved like any other
+  const looked = useLookingFor().read()
+  if (looked) {
+    const area = ({ real_estate: 'real_estate', waqf: 'waqf', heritage_tourism: 'heritage', professional: 'professional' } as Record<string, string>)[(looked.category ?? '').replace('-', '_')]
+    if (area && !f.focus_areas.length) f.focus_areas = [area]
+    if (looked.stage && !looked.stage.includes(',') && !f.stage_preference) f.stage_preference = looked.stage
+    const regions = tax.list('regions').filter((x) => (looked.region ?? '').split(',').includes(x.key)).map((x) => x.id)
+    if (regions.length && !f.region_ids.length) f.region_ids = regions
+    useLookingFor().clear()
+  }
+  count()
 })
 
 const STEPS = ['sectors', 'amount', 'stage', 'where', 'experience'] as const

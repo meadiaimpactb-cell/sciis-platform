@@ -94,6 +94,8 @@ export interface Facets {
   ticket_bounds: number[]
   money_filters: boolean
   can_match: boolean
+  /** the council's arrangement: criteria of the quick search with their choices, and the filters of the bar */
+  layout?: { quick: { key: string, options: FacetOption[] }[], bar: string[] }
 }
 
 export interface CategorySummary { key: string, slug: string, label: string, open_count: number, lowest_ticket: number | null, total_sought: number }

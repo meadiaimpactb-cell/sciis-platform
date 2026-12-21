@@ -13,6 +13,8 @@ const req = useAsyncData(`opportunities-summary-${locale.value}`, () => api.get<
 useMemberRefresh(req.refresh)
 const [list] = await Promise.all([useListingList('opportunities', { category: slug }), req])
 const row = computed(() => req.data.value?.categories.find((c) => c.slug === slug) ?? null)
+// with nothing listed in the category, it is not the filters that hide it
+const filtered = computed(() => list.activeCount.value > 0 && list.facets.value?.total !== 0)
 const subscribed = computed(() => (req.data.value?.subscribed ?? []).includes(key))
 </script>
 
@@ -34,11 +36,12 @@ const subscribed = computed(() => (req.data.value?.subscribed ?? []).includes(ke
       </div>
     </section>
     <div class="container-x space-y-12 py-10">
-      <section :aria-label="title">
-        <ListingFilterBar v-if="!list.bare.value" :list="list"><template #view><ListingViewToggle :list="list" other="rows" /></template></ListingFilterBar>
+      <ListingFinder :list="list" target="results" />
+      <section id="results" class="scroll-mt-28" :aria-label="title">
+        <ListingFilterBar :list="list"><template #view><ListingViewToggle :list="list" other="rows" /></template></ListingFilterBar>
         <ListingResults class="mt-6" :list="list">
           <template #empty>
-            <EmptyState icon="search" :title="$t(list.activeCount.value ? 'directory.empty.title' : 'directory.category.emptyTitle')" :text="$t(list.activeCount.value ? 'directory.empty.text' : 'directory.category.emptyText')"><div class="flex flex-wrap justify-center gap-3"><AppButton v-if="list.activeCount.value" variant="secondary" @click="list.clear()">{{ $t('directory.filter.clear') }}</AppButton><ListingSubscribe type="opportunity" :category="key" :active="subscribed" variant="primary" /></div></EmptyState>
+            <EmptyState icon="search" :title="$t(filtered ? 'directory.empty.title' : 'directory.category.emptyTitle')" :text="$t(filtered ? 'directory.empty.text' : 'directory.category.emptyText')"><div class="flex flex-wrap justify-center gap-3"><AppButton v-if="list.activeCount.value" variant="secondary" @click="list.clear()">{{ $t('directory.filter.clear') }}</AppButton><ListingSubscribe type="opportunity" :category="key" :active="subscribed" variant="primary" /></div></EmptyState>
           </template>
         </ListingResults>
       </section>

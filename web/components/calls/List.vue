@@ -2,7 +2,7 @@
 /** CALL — the organisations beside the call: search, filters and who comes next. */
 import { callToday, type CallGuide, type CallRow } from '~/utils/calls'
 
-export interface ListFilters { q: string, region: string, status: string, priority: string, mark: string, due: boolean }
+export interface ListFilters { q: string, region: string, status: string, priority: string, origin: string, mark: string, due: boolean }
 const props = defineProps<{ rows: CallRow[], all: CallRow[], guide: CallGuide, current: string }>()
 const filters = defineModel<ListFilters>({ required: true })
 defineEmits<{ (e: 'open', id: string): void }>()
@@ -11,9 +11,10 @@ const today = callToday()
 const regions = computed(() => [...new Set(props.all.map((r) => r.region).filter((r): r is string => !!r))].sort((a, b) => a.localeCompare(b, 'ar')))
 const status = computed(() => Object.fromEntries(props.guide.statuses.map((s) => [s.id, s.label])))
 const done = computed(() => props.all.filter((r) => r.status === 'done').length)
+const origins = computed(() => (['site', 'file', 'manual'] as const).filter((o) => props.all.some((r) => r.origin === o)))
 const due = computed(() => props.all.filter((r) => r.next_on && r.next_on <= today).length)
-const active = computed(() => !!(filters.value.q || filters.value.region || filters.value.status || filters.value.priority || filters.value.mark || filters.value.due))
-const clear = () => { filters.value = { q: '', region: '', status: '', priority: '', mark: '', due: false } }
+const active = computed(() => !!(filters.value.q || filters.value.region || filters.value.status || filters.value.priority || filters.value.origin || filters.value.mark || filters.value.due))
+const clear = () => { filters.value = { q: '', region: '', status: '', priority: '', origin: '', mark: '', due: false } }
 
 // the open organisation stays in view while the list scrolls on its own
 const box = ref<HTMLElement | null>(null)
@@ -35,6 +36,7 @@ watch(() => props.current, () => nextTick(() => {
         <select v-model="filters.priority" class="input" :aria-label="$t('calls.fields.priority')"><option value="">{{ $t('calls.list.allPriorities') }}</option><option v-for="p in ['1', '2', '3']" :key="p" :value="p">{{ $t(`calls.priorityLong.${p}`) }}</option></select>
         <select v-model="filters.mark" class="input" :aria-label="$t('calls.fields.list')"><option value="">{{ $t('calls.list.everyone') }}</option><option value="1">{{ $t('calls.list.mine') }}</option><option value="0">{{ $t('calls.list.undecided') }}</option><option value="-1">{{ $t('calls.list.excluded') }}</option></select>
       </div>
+      <select v-if="origins.length > 1" v-model="filters.origin" class="input" :aria-label="$t('calls.origin.label')"><option value="">{{ $t('calls.origin.all') }}</option><option v-for="o in origins" :key="o" :value="o">{{ $t(`calls.origin.${o}`) }}</option></select>
       <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[0.8125rem] text-t2">
         <p role="status">{{ $t('calls.list.count', { n: number(rows.length), total: number(all.length), done: number(done) }) }}</p>
         <button v-if="active" type="button" class="link min-h-8 kbd-focus" @click="clear">{{ $t('calls.list.clear') }}</button>
@@ -48,6 +50,7 @@ watch(() => props.current, () => nextTick(() => {
           <span class="min-w-0 flex-1">
             <span class="flex items-start gap-1.5"><span class="min-w-0 flex-1 font-medium leading-6">{{ r.name }}</span><UiIcon v-if="r.mark > 0" name="star" class="lead-row__star mt-1" /><span v-if="r.mark > 0" class="sr-only">{{ $t('calls.list.mine') }}</span></span>
             <FactLine class="lead-row__meta" :items="[r.city, status[r.status]]" />
+            <span v-if="r.origin === 'site'" class="lead-row__meta mt-0.5 flex items-center gap-1"><UiIcon name="phone" />{{ $t('calls.origin.asked', { date: date(r.requested_at) }) }}</span>
             <span v-if="r.next_on" class="lead-row__meta num mt-0.5 flex items-center gap-1" :class="r.next_on <= today && r.id !== current && 'text-danger'"><UiIcon name="calendar" />{{ date(r.next_on) }}</span>
           </span>
         </button>

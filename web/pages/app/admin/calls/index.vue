@@ -44,7 +44,8 @@ onMounted(() => {
 })
 
 // ---------------------------------------------------------------- the list and the open organisation
-const filters = ref<ListFilters>({ q: '', region: '', status: '', priority: '', mark: '', due: false })
+const noFilters = (): ListFilters => ({ q: '', region: '', status: '', priority: '', origin: '', mark: '', due: false })
+const filters = ref<ListFilters>(noFilters())
 const plain = (s: string) => s.toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 1632))
 const visible = computed(() => {
   const f = filters.value
@@ -53,7 +54,7 @@ const visible = computed(() => {
   return rows.value.filter((r) => {
     const text = plain([r.name, r.city, r.phone, r.contact_name].join(' '))
     return words.every((w) => text.includes(w)) && (!f.region || r.region === f.region) && (!f.status || r.status === f.status) && (!f.priority || String(r.priority) === f.priority)
-      && (!f.mark || String(r.mark) === f.mark) && (!f.due || (!!r.next_on && r.next_on <= today))
+      && (!f.origin || r.origin === f.origin) && (!f.mark || String(r.mark) === f.mark) && (!f.due || (!!r.next_on && r.next_on <= today))
   })
 })
 const current = computed(() => rows.value.find((r) => r.id === q('org')))
@@ -71,7 +72,7 @@ const top = () => window.scrollTo({ top: 0 })
 const open = async (id: string) => { if (id === current.value?.id && tab.value === 'calls') return; if (await settled()) { await setQuery({ tab: undefined, org: id }, !wide.value || tab.value !== 'calls'); top() } }
 const back = async () => { if (await settled()) await setQuery({ org: undefined }) }
 const switchTab = async (k: string) => { if (await settled()) await setQuery({ tab: k === 'calls' ? undefined : k }) }
-const start = (id: string) => { filters.value = { q: '', region: '', status: '', priority: '', mark: '1', due: false }; void open(id) }
+const start = (id: string) => { filters.value = { ...noFilters(), mark: '1' }; void open(id) }
 onBeforeRouteLeave(async () => await settled())
 
 const saved = (lead: CallLead) => {

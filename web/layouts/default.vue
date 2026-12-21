@@ -12,11 +12,12 @@ const joinMounted = ref(false)
 watch(join.isOpen, (v) => { if (v) joinMounted.value = true }, { immediate: true })
 const { data: resources } = usePublicResources()
 const { data: stories } = usePublicStories()
+const { callRequest } = usePlatformContact()
 // CMS — header and footer menus (admin → content → «القوائم»), with the built-in menus as the default
 const nav = await useSiteNavigation()
 // «قصص الأثر» and «الأدلة والمراجع» are listed only once published content exists
 const footerGroups = computed(() => nav.footer.value
-  .map((g) => ({ ...g, links: g.links.filter((l) => (l.key === 'stories' ? stories.value.length > 0 : l.key === 'resources' ? resources.value.length > 0 : true)) }))
+  .map((g) => ({ ...g, links: g.links.filter((l) => (l.key === 'stories' ? stories.value.length > 0 : l.key === 'resources' ? resources.value.length > 0 : l.key === 'requestCall' ? callRequest.value : true)) }))
   .filter((g) => g.links.length))
 const isHome = computed(() => route.path === localePath('/'))
 // admins browsing the site get «تعديل هذه الصفحة» (client-only: the static pages carry no session)

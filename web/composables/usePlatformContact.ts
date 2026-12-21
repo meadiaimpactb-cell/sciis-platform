@@ -12,9 +12,9 @@ export const SOCIAL_NETWORKS: SocialNetwork[] = ['x', 'linkedin', 'instagram', '
 export function usePlatformContact() {
   const api = useApi()
   const { data } = useAsyncData('platform-contact', () =>
-    api.get<{ data: PublicSettings }>('/settings/public').then((r) => ({ ...(r.data?.platform ?? {}), ga4: r.data?.analytics?.ga4 ?? null })).catch(() => ({})),
+    api.get<{ data: PublicSettings }>('/settings/public').then((r) => ({ ...(r.data?.platform ?? {}), ga4: r.data?.analytics?.ga4 ?? null, call_request: r.data?.modules?.call_request ?? true })).catch(() => ({})),
   )
-  const platform = computed(() => (data.value ?? {}) as Partial<PublicSettings['platform'] & { ga4: string | null }>)
+  const platform = computed(() => (data.value ?? {}) as Partial<PublicSettings['platform'] & { ga4: string | null, call_request: boolean }>)
   const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
   const email = computed(() => str(platform.value.official_email))
   const phone = computed(() => str(platform.value.official_phone))
@@ -29,5 +29,7 @@ export function usePlatformContact() {
   const dial = (v: string) => v.replace(/[^\d+]/g, '')
   /** CMS-04: GA4 measurement id from admin → settings (empty = no analytics). */
   const ga4 = computed(() => str(platform.value.ga4))
-  return { email, phone, whatsapp, emailInvestors, emailEntrepreneurs, social, dial, ga4 }
+  /** «اطلب اتصالًا» is open (admin → content → «التصفية وطلب الاتصال»): its links show only then. */
+  const callRequest = computed(() => platform.value.call_request !== false)
+  return { callRequest, email, phone, whatsapp, emailInvestors, emailEntrepreneurs, social, dial, ga4 }
 }

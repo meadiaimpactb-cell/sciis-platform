@@ -3,12 +3,11 @@
  * Filters of a directory. Wide screens: one chip per filter that opens a small panel; phones: a full page with every
  * filter. Below them, what is applied and «مسح الكل». Every choice goes to the address (useListingList).
  */
-import type { FacetOption } from '~/types/directory'
-import type { ListingList, ListParam } from '~/composables/useListingList'
+import type { ListingFilter } from '~/composables/useListingFilters'
+import type { ListingList } from '~/composables/useListingList'
 
 const props = defineProps<{ list: ListingList }>()
 const { t } = useI18n()
-const { moneyText } = useMoney()
 const { number } = useFormat()
 const auth = useAuthStore()
 const l = props.list
@@ -16,21 +15,9 @@ const f = computed(() => l.facets.value)
 const startups = l.kind === 'startups'
 const money = computed(() => !!f.value?.money_filters)
 
-interface Filter { key: string, label: string, kind: 'multi' | 'single' | 'years' | 'toggle', param?: ListParam, options?: { key: string, label: string, count?: number }[] }
-const steps = (values: number[], label: (v: number) => string) => values.map((v) => ({ key: String(v), label: label(v) }))
-const filters = computed<Filter[]>(() => {
-  const x = f.value
-  if (!x) return []
-  const multi = (param: ListParam, options: FacetOption[]): Filter => ({ key: param, param, kind: 'multi', label: t(`directory.filter.${param}`), options })
-  const ticket: Filter = { key: 'min_ticket_lte', param: 'min_ticket_lte', kind: 'single', label: t('directory.filter.min_ticket_lte'), options: steps(x.ticket_bounds, (v) => t('directory.filter.upTo', { v: moneyText(v) })) }
-  const size: Filter = { key: 'amount_lte', param: 'amount_lte', kind: 'single', label: t(startups ? 'directory.filter.amount_sought' : 'directory.filter.amount_lte'), options: steps(startups ? [1e6, 2.5e6, 5e6, 1e7, 2.5e7] : [5e6, 1e7, 2.5e7, 5e7, 1e8, 2.5e8], (v) => t('directory.filter.upTo', { v: moneyText(v) })) }
-  const score: Filter = { key: 'score_gte', param: 'score_gte', kind: 'single', label: t('directory.filter.score_gte'), options: steps([3, 3.5, 4, 4.5], (v) => t('directory.filter.atLeast', { v: `${v} / 5` })) }
-  const match: Filter[] = x.can_match ? [{ key: 'matches', param: 'matches', kind: 'toggle', label: t('directory.filter.matches') }] : []
-  const out: Filter[] = startups
-    ? [multi('sector', x.sectors), multi('stage', x.stages), { key: 'raising', param: 'raising', kind: 'toggle', label: t('directory.filter.raising') }, multi('round_type', x.round_types), ...(money.value ? [ticket, size] : []), multi('region', x.regions), { key: 'founded', kind: 'years', label: t('directory.filter.founded') }, multi('impact_area', x.impact_areas), score, ...match]
-    : [...(l.fixed.category ? [] : [multi('category', x.categories)]), multi('region', x.regions), ticket, ...(money.value ? [size] : []), multi('instrument', x.instruments), multi('entity_type', x.entity_types), multi('stage', x.stages), ...(money.value ? [{ key: 'return_gte', param: 'return_gte', kind: 'single', label: t('directory.filter.return_gte'), options: steps([4, 6, 8, 10, 12], (v) => t('directory.filter.atLeast', { v: `${v}%` })) } as Filter] : []), multi('impact_area', x.impact_areas), multi('status', x.statuses), ...match]
-  return out.filter((i) => i.kind !== 'multi' || (i.options?.length ?? 0) > 0)
-})
+type Filter = ListingFilter
+// arranged by the council; the ones in the quick search (ListingFinder) are not repeated here
+const { bar: filters, applied: known, listed } = useListingFilters(l)
 const isOn = (i: Filter) => (i.kind === 'years' ? !!(l.query.value.founded_from || l.query.value.founded_to) : !!l.query.value[i.param!])
 const count = (i: Filter) => (i.kind === 'multi' ? l.values(i.param!).length : 0)
 
@@ -39,7 +26,7 @@ const applied = computed(() => {
   const q = l.query.value
   const out: { key: string, label: string, remove: () => void }[] = []
   if (q.q) out.push({ key: 'q', label: `«${q.q}»`, remove: () => l.set({ q: null }) })
-  for (const i of filters.value) {
+  for (const i of known.value) {
     if (i.kind === 'multi') for (const v of l.values(i.param!)) out.push({ key: `${i.key}:${v}`, label: i.options?.find((o) => o.key === v)?.label ?? v, remove: () => l.toggle(i.param!, v) })
     else if (i.kind === 'toggle' && isOn(i)) out.push({ key: i.key, label: i.label, remove: () => l.set({ [i.param!]: null }) })
     else if (i.kind === 'single' && isOn(i)) out.push({ key: i.key, label: `${i.label}: ${i.options?.find((o) => o.key === q[i.param!])?.label ?? number(Number(q[i.param!]))}`, remove: () => l.set({ [i.param!]: null }) })
@@ -61,7 +48,7 @@ const years = computed(() => {
 </script>
 
 <template>
-  <div class="fbar">
+  <div v-if="listed !== false" class="fbar">
     <div class="flex flex-wrap items-center gap-3">
       <label class="fbar__search">
         <span class="sr-only">{{ $t('directory.filter.search') }}</span>
@@ -72,7 +59,7 @@ const years = computed(() => {
         <select class="select-chevron" :value="l.query.value.sort ?? 'newest'" @change="l.set({ sort: ($event.target as HTMLSelectElement).value === 'newest' ? null : ($event.target as HTMLSelectElement).value, dir: null })"><option v-for="s in sorts" :key="s" :value="s">{{ $t(`directory.sort.${s}`) }}</option></select>
       </label>
       <slot name="view" />
-      <button type="button" class="fchip lg:!hidden kbd-focus" :class="{ 'fchip--on': l.activeCount.value > 0 }" @click="sheet = true"><UiIcon name="layers" />{{ $t('directory.filter.all') }}<b v-if="l.activeCount.value" class="num">{{ l.activeCount.value }}</b></button>
+      <button v-if="filters.length" type="button" class="fchip lg:!hidden kbd-focus" :class="{ 'fchip--on': applied.length > 0 }" @click="sheet = true"><UiIcon name="layers" />{{ $t('directory.filter.all') }}<b v-if="applied.length" class="num">{{ applied.length }}</b></button>
     </div>
 
     <div class="mt-3 hidden flex-wrap gap-2 lg:flex" role="group" :aria-label="$t('directory.filter.all')">

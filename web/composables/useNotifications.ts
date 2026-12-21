@@ -11,6 +11,8 @@ export interface PortalNotification {
   /** AGR-03/05 — agreement notices */
   agreement_uuid?: string
   reference_no?: string
+  /** the page a notice is about, when the API names it */
+  link?: string
   read_at: string | null
   created_at: string | null
 }
@@ -59,6 +61,7 @@ export function useNotifications() {
   /** Deep link for a notification, depending on the viewer's portal. */
   const linkFor = (n: PortalNotification): string | null => {
     const t = n.type ?? ''
+    if (n.link?.startsWith('/app/')) return n.link
     if (t.startsWith('agreement.') && n.agreement_uuid) return auth.isStaff ? `/app/admin/agreements/${n.agreement_uuid}` : auth.isEntrepreneur ? `/app/entrepreneur/agreements/${n.agreement_uuid}` : `/app/investor/agreements/${n.agreement_uuid}`
     if (n.opportunity_uuid) {
       if (auth.isStaff) return `/app/admin/opportunities/${n.opportunity_uuid}`

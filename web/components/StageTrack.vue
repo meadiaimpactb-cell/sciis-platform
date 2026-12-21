@@ -8,7 +8,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
 </script>
 
 <template>
-  <div class="overflow-x-auto scrollbar-thin -mx-1 px-1 pb-1">
+  <div class="overflow-x-auto scrollbar-thin -mx-1 px-1 pb-1 kbd-focus rounded-lg" tabindex="0">
     <ol class="flex min-w-max items-start" :aria-label="label">
       <li v-for="(s, i) in stages" :key="i" class="relative flex w-28 shrink-0 flex-col items-center gap-2 text-center" :aria-current="i === current ? 'step' : undefined">
         <span v-if="i > 0" class="absolute top-4 end-1/2 h-0.5 w-full -translate-y-1/2" :class="i <= current ? 'bg-accent' : 'bg-ink/15'" aria-hidden="true" />

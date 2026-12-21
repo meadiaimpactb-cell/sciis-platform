@@ -48,6 +48,7 @@ const jump = (id: string) => document.getElementById(`s-${id}`)?.scrollIntoView(
         <header class="card p-5 sm:p-6">
           <div class="flex flex-wrap items-center gap-2">
             <StateChip :tone="row.priority === 1 ? 'ok' : row.priority === 2 ? 'wait' : 'off'" icon="flag">{{ $t(`calls.priorityLong.${row.priority}`) }}</StateChip>
+            <StateChip v-if="row.origin === 'site'" tone="off" icon="globe">{{ $t('calls.origin.askedRef', { ref: row.reference_no }) }}</StateChip>
             <StateChip v-if="row.team_marks" tone="off" icon="users">{{ $t('calls.lead.teamMarks', { n: row.team_marks }, row.team_marks) }}</StateChip>
           </div>
           <h2 class="mt-3 font-display text-xl font-bold leading-9 text-ink sm:text-[1.375rem]">{{ lead.name }}</h2>

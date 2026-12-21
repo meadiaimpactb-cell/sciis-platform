@@ -58,7 +58,7 @@ class AdminCallController extends Controller
     /** POST /admin/calls {name, …fields} — an organisation that did not come through a file. */
     public function store(Request $request): JsonResponse
     {
-        $lead = (new CallLead(['status' => 'new']))->fillFields($this->fields($request));
+        $lead = (new CallLead(['status' => 'new', 'origin' => 'manual']))->fillFields($this->fields($request));
         $lead->save();
         $this->audit->log('call_lead.created', $lead, null, ['name' => $lead->name], $request->user());
 

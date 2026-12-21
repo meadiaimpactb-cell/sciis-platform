@@ -231,6 +231,12 @@ return [
         'reference' => 'Reference: :ref',
         'sms' => 'Payment of :amount :currency received. Thank you.',
     ],
+    // CALL — «request a call»
+    'call_requested' => [
+        'title' => 'New call request from the site',
+        'line' => '“:name” is asking the council for a call. Request number: :ref.',
+    ],
+
     'contact_received' => [
         'subject' => 'We received your message (reference :ref)',
         'line' => 'Thank you for contacting the Saudi Council for Impact Investors. Your message was received and the relevant team will get back to you within business days.',

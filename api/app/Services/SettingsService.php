@@ -242,6 +242,7 @@ class SettingsService
                 'opportunities' => $this->bool('modules.opportunities', true),
                 'requests' => $this->bool('modules.requests', true),
                 'network' => $this->bool('modules.network', true),
+                'call_request' => $this->bool('calls.request_open', true),
             ],
             'directory' => [
                 'startups_public' => $this->bool('directory.startups_public', true),

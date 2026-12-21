@@ -32,7 +32,7 @@ class CallLead extends Model
     public const TEXT_MAX = 5000;
 
     protected $fillable = [
-        'source_key', 'source_row', 'name', 'licence_no', 'founded_on', 'region', 'city', 'entity_type', 'sector', 'contact_name',
+        'source_key', 'source_row', 'origin', 'reference_no', 'name', 'licence_no', 'founded_on', 'region', 'city', 'entity_type', 'sector', 'contact_name',
         'contact_role', 'phone', 'email', 'application', 'status', 'next_on', 'notes', 'answers', 'worked_by', 'worked_at',
     ];
 

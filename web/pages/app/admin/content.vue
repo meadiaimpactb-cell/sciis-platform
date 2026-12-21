@@ -65,7 +65,7 @@ const heroForm = useZodForm(
 const heroImages = computed(() => heroForm.values.hero_images)
 
 const load = async () => {
-  if (kind.value === 'overview' || kind.value === 'sections' || kind.value === 'menus' || kind.value === 'texts') return // these editors load their own data
+  if (kind.value === 'overview' || kind.value === 'sections' || kind.value === 'menus' || kind.value === 'texts' || kind.value === 'filters') return // these editors load their own data
   loading.value = true
   try {
     if (kind.value === 'messages') messages.value = (await api.get<Paginated<ContactMessage>>('/admin/contact-messages')).data
@@ -363,6 +363,9 @@ const statusTone = (s: ContactMessage['status']) => (s === 'closed' ? 'approved'
 
     <!-- Any text of the platform, Arabic / English (meta.texts on the `ui-texts` page) -->
     <UiTextsEditor v-else-if="kind === 'texts'" />
+
+    <!-- The quick search and filters of the directories, and the «request a call» form -->
+    <VisitorFiltersEditor v-else-if="kind === 'filters'" />
 
     <!-- Home hero images (BRD-03) -->
     <div v-else-if="kind === 'home'" class="space-y-5">

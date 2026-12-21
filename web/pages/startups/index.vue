@@ -23,13 +23,14 @@ const strips = computed(() => !list.activeCount.value && (list.meta.value?.curre
       </template>
     </ListingHubHeader>
     <div class="container-x space-y-10 py-10">
+      <ListingFinder :list="list" target="results" />
       <template v-if="strips && (list.meta.value?.total ?? 0) > 12">
         <ListingStrip :title="$t('directory.startups.funded')" :items="summary?.recently_funded" />
         <ListingStrip :title="$t('directory.startups.newest')" :items="summary?.new_listings" />
       </template>
-      <section :aria-label="$t('directory.startups.all')">
+      <section id="results" class="scroll-mt-28" :aria-label="$t('directory.startups.all')">
         <h2 class="mb-4 font-display text-2xl font-bold text-ink">{{ $t('directory.startups.all') }}</h2>
-        <ListingFilterBar v-if="!list.bare.value" :list="list"><template #view><ListingViewToggle :list="list" other="table" /></template></ListingFilterBar>
+        <ListingFilterBar :list="list"><template #view><ListingViewToggle :list="list" other="table" /></template></ListingFilterBar>
         <ListingResults class="mt-6" :list="list" />
       </section>
       <section class="cta-band" data-theme="dark">

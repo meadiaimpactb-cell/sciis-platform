@@ -43,6 +43,12 @@ const schema = z.object({
 })
 const form = useZodForm(schema, { name: '', email: '', phone: '', password: '', password_confirmation: '', org_name: '', cr_number: '', category: '', consent_privacy: false, consent_terms: false, consent_accuracy: false }, { aliases: { organization_name: 'org_name', 'organization.cr_number': 'cr_number' } })
 const v = form.values
+// what was already typed in «اطلب اتصالًا», or chosen in the quick search
+onMounted(() => {
+  const a = useApplicant().read()
+  if (a && !investor.value) for (const key of ['name', 'org_name', 'phone', 'email'] as const) if (!v[key] && a[key]) v[key] = a[key]
+  if (a && owner.value) useApplicant().clear()
+})
 const busy = ref(false)
 const steps = computed(() => [{ key: 'account', label: t('auth.quick.steps.account') }, { key: 'verify', label: t('auth.quick.steps.verify') }, { key: 'profile', label: t(`auth.quick.steps.${investor.value ? 'profile' : 'listing'}`) }])
 const kinds = computed(() => (options.value?.investor_kinds ?? [{ key: 'individual', label: t('auth.quick.kinds.individual') }, { key: 'family_office', label: t('auth.quick.kinds.family_office') }, { key: 'company', label: t('auth.quick.kinds.company') }]).map((o) => ({ value: o.key, label: o.label })))

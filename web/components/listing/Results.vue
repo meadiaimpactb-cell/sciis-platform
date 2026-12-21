@@ -9,6 +9,9 @@ const view = computed(() => l.query.value.view)
 const lead = computed(() => (l.activeCount.value === 0 && !view.value && (l.meta.value?.current_page ?? 1) === 1 && l.cards.value.length > 3 ? l.cards.value[0]! : null))
 const rest = computed(() => (lead.value ? l.cards.value.slice(1) : l.cards.value))
 const top = ref<HTMLElement | null>(null)
+const auth = useAuthStore()
+/** Nothing is published at all: no condition to loosen, only a way to hear of the first one. */
+const soon = computed(() => l.bare.value || l.facets.value?.total === 0)
 const page = async (n: number) => {
   await l.set({ page: n > 1 ? String(n) : null })
   top.value?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
@@ -17,7 +20,7 @@ const page = async (n: number) => {
 
 <template>
   <div ref="top" class="scroll-mt-28">
-    <p v-if="!l.bare.value" class="mb-4 text-sm text-muted" role="status" aria-live="polite"><template v-if="!l.loading.value && !l.error.value">{{ $t('directory.results', { n: l.meta.value?.total ?? 0 }, l.meta.value?.total ?? 0) }}</template><template v-else-if="l.loading.value">{{ $t('components.results.searching') }}</template></p>
+    <p v-if="!soon" class="mb-4 text-sm text-muted" role="status" aria-live="polite"><template v-if="!l.loading.value && !l.error.value">{{ $t('directory.results', { n: l.meta.value?.total ?? 0 }, l.meta.value?.total ?? 0) }}</template><template v-else-if="l.loading.value">{{ $t('components.results.searching') }}</template></p>
     <EmptyState v-if="l.error.value" icon="alert" :title="$t('directory.error.title')" :text="$t('directory.error.text')"><AppButton @click="l.refresh()">{{ $t('common.tryAgain') }}</AppButton></EmptyState>
     <div v-else-if="l.loading.value && !l.cards.value.length" class="lgrid"><ListingCardSkeleton :count="6" /></div>
     <template v-else-if="l.cards.value.length">
@@ -32,6 +35,6 @@ const page = async (n: number) => {
       <p class="fin-note mt-10">{{ $t('home.disclaimer') }} {{ $t('directory.illustrativeNote') }}</p>
       <Pagination v-if="l.meta.value" class="mt-6" :page="l.meta.value.current_page" :last-page="l.meta.value.last_page" :total="l.meta.value.total" @update:page="page" />
     </template>
-    <slot v-else name="empty"><EmptyState v-if="l.bare.value" icon="shield" :title="$t(`directory.soon.${l.kind}.title`)" :text="$t(`directory.soon.${l.kind}.text`)"><ListingSubscribe :type="l.kind === 'startups' ? 'startup' : 'opportunity'" /></EmptyState><EmptyState v-else icon="search" :title="$t('directory.empty.title')" :text="$t('directory.empty.text')"><AppButton v-if="l.activeCount.value" variant="secondary" @click="l.clear()">{{ $t('directory.filter.clear') }}</AppButton></EmptyState></slot>
+    <slot v-else name="empty"><EmptyState v-if="soon" icon="shield" :title="$t(`directory.soon.${l.kind}.title`)" :text="$t(`directory.soon.${l.kind}.text`)"><div class="flex flex-wrap justify-center gap-3"><AppButton v-if="!auth.isAuthenticated" to="/auth/register?type=investor_affiliate">{{ $t('directory.finder.join') }}</AppButton><ListingSubscribe :type="l.kind === 'startups' ? 'startup' : 'opportunity'" :category="l.kind === 'opportunities' && l.values('category').length === 1 ? l.values('category')[0] : null" /></div></EmptyState><EmptyState v-else icon="search" :title="$t('directory.empty.title')" :text="$t('directory.empty.text')"><AppButton v-if="l.activeCount.value" variant="secondary" @click="l.clear()">{{ $t('directory.filter.clear') }}</AppButton></EmptyState></slot>
   </div>
 </template>

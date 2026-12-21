@@ -23,7 +23,7 @@ class ListingDirectory
 {
     public const SORTS = ['newest', 'closing', 'ticket', 'score', 'name', 'founded', 'raised', 'amount', 'last_round'];
 
-    public function __construct(private readonly ListingMatcher $matcher) {}
+    public function __construct(private readonly ListingMatcher $matcher, private readonly DirectoryFilters $filters) {}
 
     /** Published listings this viewer may see at all. Partners-only and early-access items do not exist for the others. */
     public function visible(ListingType $type, ListingViewer $viewer): Builder
@@ -202,7 +202,7 @@ class ListingDirectory
         $causes = TaxonomyTerm::query()->group('causes')->active()->ordered()->get();
         $member = $viewer->isMember();
 
-        return [
+        $facets = [
             'total' => $rows->count(),
             'sectors' => $terms('sector'),
             'regions' => $terms('region'),
@@ -220,6 +220,8 @@ class ListingDirectory
             'money_filters' => $member,
             'can_match' => $viewer->user?->isInvestor() ?? false,
         ];
+
+        return $facets + ['layout' => $this->filters->layout($type, $facets, $member)];
     }
 
     /** Three close neighbours: same category, or same sector then stage. @return Collection<int, Listing> */

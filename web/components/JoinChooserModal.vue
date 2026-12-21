@@ -7,6 +7,7 @@
 const { isOpen, close } = useJoinChooser()
 const localePath = useLocalePath()
 const route = useRoute()
+const { callRequest } = usePlatformContact()
 watch(() => route.fullPath, () => { if (isOpen.value) close(false) })
 
 const paths = [
@@ -31,7 +32,7 @@ const paths = [
       </li>
     </ul>
     <div class="mt-5 flex flex-col justify-between gap-3 text-sm sm:flex-row sm:items-center">
-      <p class="text-muted">{{ $t('join.notSure') }} <NuxtLink :to="localePath('/tools')" class="link font-medium" @click="close(false)">{{ $t('join.tryTools') }}</NuxtLink></p>
+      <p class="text-muted">{{ $t('join.notSure') }} <NuxtLink :to="localePath('/tools')" class="link font-medium" @click="close(false)">{{ $t('join.tryTools') }}</NuxtLink><template v-if="callRequest"> {{ $t('join.or') }} <NuxtLink :to="localePath('/request-call')" class="link font-medium" @click="close(false)">{{ $t('nav.requestCall') }}</NuxtLink></template></p>
       <p class="text-muted">{{ $t('join.haveAccount') }} <NuxtLink :to="localePath('/auth/login')" class="link font-medium" @click="close(false)">{{ $t('nav.login') }}</NuxtLink></p>
     </div>
   </Modal>

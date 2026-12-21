@@ -42,6 +42,7 @@ export const NAV_DEFAULT_LABELS: Record<string, string> = {
   opportunities: 'nav.opportunities',
   opportunitiesHub: 'nav.opportunitiesHub',
   forOwners: 'nav.forOwners',
+  requestCall: 'nav.requestCall',
   startups: 'nav.startups',
   startupsDir: 'nav.startupsDir',
   forStartups: 'nav.forStartups',
@@ -79,7 +80,7 @@ export const NAV_DEFAULT_LABELS: Record<string, string> = {
 export const NAV_ACTIVE: Record<string, RegExp> = {
   about: /\/(about|impact-investing|faq|glossary|contact)(\/|$)/,
   investors: /\/(for-investors|membership|tools\/investor-readiness)(\/|$)/,
-  opportunities: /\/(opportunities|for-opportunity-owners)(\/|$)/,
+  opportunities: /\/(opportunities|for-opportunity-owners|request-call)(\/|$)/,
   startups: /\/(startups|for-startups|for-entrepreneurs|tools\/project-readiness)(\/|$)/,
   tools: /\/(tools|resources|glossary)(\/|$)/,
   media: /\/(news|events|stories)(\/|$)/,
@@ -112,7 +113,7 @@ export const DEFAULT_HEADER: NavLink[] = [
 export const DEFAULT_FOOTER: NavGroup[] = [
   { key: 'g_about', links: [{ key: 'aboutUs', to: '/about' }, { key: 'impactInvesting', to: '/impact-investing' }, { key: 'tools', to: '/tools' }, { key: 'glossary', to: '/glossary' }, { key: 'faq', to: '/faq' }, { key: 'contact', to: '/contact' }] },
   { key: 'g_investors', links: [{ key: 'forInvestors', to: '/for-investors' }, { key: 'membership', to: '/membership' }, { key: 'investorTool', to: '/tools/investor-readiness' }] },
-  { key: 'g_opportunities', links: [{ key: 'opportunitiesHub', to: '/opportunities' }, ...OPPORTUNITY_CATEGORY_LINKS, { key: 'forOwners', to: '/for-opportunity-owners' }] },
+  { key: 'g_opportunities', links: [{ key: 'opportunitiesHub', to: '/opportunities' }, ...OPPORTUNITY_CATEGORY_LINKS, { key: 'forOwners', to: '/for-opportunity-owners' }, { key: 'requestCall', to: '/request-call' }] },
   { key: 'g_startups', links: [{ key: 'startupsDir', to: '/startups' }, { key: 'forStartups', to: '/for-startups' }, { key: 'projectTool', to: '/tools/project-readiness' }] },
   // stories and resources show only once published content exists
   { key: 'g_media', links: [{ key: 'news', to: '/news' }, { key: 'events', to: '/events' }, { key: 'stories', to: '/stories' }, { key: 'resources', to: '/resources' }] },
@@ -122,7 +123,7 @@ export const DEFAULT_FOOTER: NavGroup[] = [
 /** Public pages offered as link suggestions in the editor. */
 export const NAV_PAGE_SUGGESTIONS = [
   '/', '/about', '/impact-investing', '/for-investors', '/membership', '/opportunities', '/opportunities/real-estate',
-  '/opportunities/waqf', '/opportunities/heritage-tourism', '/opportunities/professional', '/for-opportunity-owners',
+  '/opportunities/waqf', '/opportunities/heritage-tourism', '/opportunities/professional', '/for-opportunity-owners', '/request-call',
   '/startups', '/for-startups', '/for-entrepreneurs', '/tools', '/tools/investor-readiness', '/tools/project-readiness',
   '/glossary', '/faq', '/contact', '/news', '/events', '/stories', '/resources', '/auth/login',
   '/auth/register?type=investor_affiliate', '/auth/register?type=investor_partner', '/auth/register?type=startup',

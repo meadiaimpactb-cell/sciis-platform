@@ -11,6 +11,7 @@ useMemberRefresh(req.refresh)
 // The hub lists what can still be joined; choosing a status shows the others too.
 const [list] = await Promise.all([useListingList('opportunities', {}, 12, { status: 'open,closing_soon' }), req])
 const summary = req.data
+const { callRequest } = usePlatformContact()
 </script>
 
 <template>
@@ -23,17 +24,18 @@ const summary = req.data
       </template>
     </ListingHubHeader>
     <div class="container-x space-y-12 py-10">
+      <ListingFinder :list="list" target="results" />
       <section v-if="summary?.categories.length" :aria-label="$t('directory.opportunities.categories')"><h2 class="sr-only">{{ $t('directory.opportunities.categories') }}</h2><div class="ctiles"><ListingCategoryTile v-for="(c, i) in summary.categories" :key="c.key" :item="c" :eager="i < 2" /></div></section>
       <ListingStrip v-if="!list.activeCount.value && (list.meta.value?.total ?? 0) > 12" :title="$t('directory.opportunities.newThisMonth')" :items="summary?.new_this_month" />
-      <section :aria-label="$t('directory.opportunities.all')">
+      <section id="results" class="scroll-mt-28" :aria-label="$t('directory.opportunities.all')">
         <h2 class="mb-4 font-display text-2xl font-bold text-ink">{{ $t('directory.opportunities.all') }}</h2>
-        <ListingFilterBar v-if="!list.bare.value || summary?.entities_count" :list="list"><template #view><ListingViewToggle :list="list" other="rows" /></template></ListingFilterBar>
+        <ListingFilterBar :list="list"><template #view><ListingViewToggle :list="list" other="rows" /></template></ListingFilterBar>
         <ListingResults class="mt-6" :list="list" />
       </section>
       <ListingHowItArrives />
       <section class="cta-band" data-theme="dark">
         <div><h2 class="font-display text-2xl font-bold text-ink">{{ $t('directory.opportunities.ctaTitle') }}</h2><p class="mt-2 max-w-xl text-text">{{ $t('directory.opportunities.ctaText') }}</p></div>
-        <AppButton to="/for-opportunity-owners" size="lg">{{ $t('directory.opportunities.cta') }}</AppButton>
+        <div class="flex flex-wrap gap-3"><AppButton to="/for-opportunity-owners" size="lg">{{ $t('directory.opportunities.cta') }}</AppButton><AppButton v-if="callRequest" to="/request-call" size="lg" variant="secondary"><UiIcon name="phone" />{{ $t('nav.requestCall') }}</AppButton></div>
       </section>
     </div>
   </div>

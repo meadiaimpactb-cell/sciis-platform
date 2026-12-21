@@ -308,7 +308,8 @@
       "opportunities": "Opportunities",
       "startups": "Startups",
       "requests": "Requests"
-    }
+    },
+    "requestCall": "Request a call"
   },
   "footer": {
     "groups": {
@@ -2758,7 +2759,8 @@
         "texts": "Platform texts",
         "stories": "Impact stories",
         "partners": "Partners",
-        "resources": "Guides & resources"
+        "resources": "Guides & resources",
+        "filters": "Filters and call requests"
       },
       "editThisPage": "Edit this page",
       "hub": {
@@ -2786,7 +2788,8 @@
           "resources": "Guides and files that investors and project owners download.",
           "faqs": "Frequently asked questions and their answers, by category.",
           "pages": "The privacy policy, terms & conditions, disclaimer and other text pages.",
-          "messages": "Messages of the «Contact us» form and their follow-up."
+          "messages": "Messages of the «Contact us» form and their follow-up.",
+          "filters": "The quick search and filters of the opportunities and startups pages: what appears and in what order, and the “Request a call” form."
         }
       },
       "growth": {
@@ -2964,6 +2967,36 @@
         "moveUp": "Move up",
         "moveDown": "Move down",
         "image": "Hero image"
+      },
+      "filters": {
+        "call": {
+          "title": "Call requests",
+          "sub": "A short form organisations fill in on the site. Each request goes to the top of the call guide, with a notice to the team.",
+          "open": "Accept call requests from the site",
+          "view": "Open the form",
+          "guide": "Edit the questions and their options in the call guide"
+        },
+        "opportunities": "Filters of the opportunities page",
+        "startups": "Filters of the startups page",
+        "sub": "Order the criteria and choose a place for each. The quick search holds up to {max}.",
+        "quickOpen": "Show the quick search at the top of the page",
+        "place": {
+          "quick": "In the quick search",
+          "bar": "In the filter bar",
+          "hidden": "Hidden"
+        },
+        "placeOf": "Place of “{name}”",
+        "up": "Move “{name}” up",
+        "down": "Move “{name}” down",
+        "moved": "“{name}” is now number {n}",
+        "members": "Amounts, type of investment and round type show to members only, except “Amount I have” for opportunities.",
+        "restore": "Original order",
+        "restoreTitle": "Go back to the original order?",
+        "restoreText": "The criteria of this page return to their first places. Nothing is saved until you press “Save”.",
+        "view": "Preview the page",
+        "saved": "Filter settings saved",
+        "unsaved": "You have unsaved changes.",
+        "leaveText": "You will lose the changes you have not saved."
       }
     }
   },
@@ -3231,7 +3264,8 @@
       "text": "Real estate, waqf, a heritage site or a professional service looking for an investor or partner.",
       "cta": "Submit your opportunity",
       "alt": "See the requirements first"
-    }
+    },
+    "or": "or"
   },
   "tools": {
     "eyebrow": "Council tools",
@@ -5090,8 +5124,8 @@
       "on": "We will notify you when something new is listed",
       "off": "This alert is off",
       "done": "Alert is on",
-      "startup": "Tell me when a company is added",
-      "opportunity": "Tell me when an opportunity is added",
+      "startup": "Alert me to new companies",
+      "opportunity": "Alert me to new opportunities",
       "title": "Nothing that fits yet?",
       "text": "Turn on the alert to hear about new listings here."
     },
@@ -5231,7 +5265,48 @@
     },
     "illustrative": "Illustrative photo",
     "illustrativeNote": "Photos are illustrative unless the entity has uploaded its own.",
-    "openProfile": "Open profile"
+    "openProfile": "Open profile",
+    "finder": {
+      "title": {
+        "opportunities": "What opportunity are you looking for?",
+        "startups": "What company are you looking for?"
+      },
+      "label": {
+        "category": "Field",
+        "sector": "Sector",
+        "region": "Region",
+        "stage": "Stage",
+        "instrument": "Type of investment",
+        "round_type": "Round type",
+        "min_ticket_lte": "Amount I have",
+        "entity_type": "Entity type",
+        "impact_area": "Impact area"
+      },
+      "any": {
+        "category": "All fields",
+        "sector": "All sectors",
+        "region": "All regions",
+        "stage": "All stages",
+        "instrument": "Any type",
+        "round_type": "Any round",
+        "min_ticket_lte": "Any amount",
+        "amount_lte": "Any size",
+        "entity_type": "All entities",
+        "impact_area": "All areas"
+      },
+      "anyValue": "All",
+      "several": "{n} options",
+      "hint": "Choose what matters to you; the results change at once.",
+      "nothing": {
+        "opportunities": "No opportunities listed yet. Choose what matters to you and sign up: your choices go into your investment profile.",
+        "startups": "No companies listed yet. Choose what matters to you and sign up: your choices go into your investment profile."
+      },
+      "noMatch": "Nothing matches these conditions right now.",
+      "clear": "Clear choices",
+      "show": "Show results",
+      "next": "Next step",
+      "join": "Sign up as an investor"
+    }
   },
   "request": {
     "summary": {
@@ -7114,6 +7189,72 @@
       "leaveTitle": "Leave without saving?",
       "leaveText": "You will lose the changes you have not saved to the guide.",
       "leaveYes": "Leave"
+    },
+    "origin": {
+      "label": "Source of the organisation",
+      "all": "All sources",
+      "site": "Asked for a call on the site",
+      "file": "From an imported file",
+      "manual": "Added by the team",
+      "asked": "Asked for a call {date}",
+      "askedRef": "Site request {ref}"
+    }
+  },
+  "requestCall": {
+    "title": "Request a call from the council",
+    "lead": "Do you have an asset or a project and want to know what suits it? Answer these short questions and the council’s team will call you.",
+    "groups": {
+      "org": "The organisation",
+      "asset": "The asset or project",
+      "person": "Who should we call?"
+    },
+    "f": {
+      "name": "Organisation name",
+      "sector": "Field of work",
+      "stage": "What is the state of the asset today?",
+      "reg": "Region of the asset",
+      "amt": "Amount needed",
+      "amtSar": "Amount needed in SAR",
+      "type": "Which types of cooperation would you accept?",
+      "typeHelp": "You can choose more than one, or leave it for the call.",
+      "about": "A short description",
+      "aboutHint": "Example: land on a main street where we picture a training centre.",
+      "contact": "Your name",
+      "time": "Best time to call",
+      "regName": "region of the asset",
+      "stageName": "state of the asset"
+    },
+    "consent": "I agree that the council keeps these details and calls me about them.",
+    "submit": "Request the call",
+    "steps": {
+      "send": {
+        "title": "You send the basics",
+        "text": "Field, region and state of the asset: the criteria we match with investors."
+      },
+      "call": {
+        "title": "We call you",
+        "text": "The team listens to your idea and explains what the file still needs."
+      },
+      "next": {
+        "title": "You complete the application here",
+        "text": "You create an account and upload the documents; the application is then reviewed and evaluated."
+      }
+    },
+    "done": {
+      "title": "We have your request",
+      "text": "The council’s team will call the number you gave. Have your deeds and licences at hand: they are the first thing we ask about.",
+      "ref": "Request number:",
+      "register": "No need to wait for the call if you are ready: create your account now and you will find your name and number filled in.",
+      "registerCta": "Create an opportunity owner account",
+      "prepare": "Which documents are needed?"
+    },
+    "closed": {
+      "title": "Call requests are paused for now",
+      "text": "Write to us from the contact page and we will reply."
+    },
+    "band": {
+      "title": "Would you rather talk first?",
+      "text": "Leave your number and three facts about the asset, and the council’s team will call you before you start the application."
     }
   }
 }
