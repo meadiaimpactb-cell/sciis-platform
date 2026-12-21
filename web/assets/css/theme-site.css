@@ -1,6 +1,6 @@
 /*
  * SCII identity — shared classes of the public pieces (header, footer, home page and the marketing templates).
- * Colours come from the theme tokens in tokens.css (light default since v5, [data-theme="dark"]); channel values are used
+ * Colours come from the theme tokens in tokens.css (light pages, night pages, the visitor's own theme); channel values are used
  * where an alpha is needed: rgba(var(--fg-rgb), .12).
  */
 /* ---------------------------------------------------------------------------------------------- shared pieces */
@@ -10,7 +10,7 @@
   font-family: var(--fb);
 }
 .site-wrap {
-  max-width: 1280px;
+  max-width: 1264px;
   margin-inline: auto;
   padding-inline: 32px;
 }
@@ -27,12 +27,6 @@
   margin: 0;
   /* the base `balance` re-runs line breaking per heading — costly with Arabic shaping on slow phones */
   text-wrap: wrap;
-}
-
-/* Section eyebrow label */
-.site-label {
-  font: 500 14px var(--fb);
-  color: var(--accent-text);
 }
 
 /* Show the element that matches the active theme (logos, sun / moon icons). */
@@ -55,12 +49,10 @@
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.2s ease, transform 0.15s ease;
 }
 .site-btn:active { transform: translateY(1px); }
-.site-btn--lg { height: 52px; padding-inline: 26px; font-size: 15px; }
-.site-btn--xl { height: 56px; padding-inline: 32px; font-size: var(--fs-desc); }
-/* v5 — the teal fill is a light gradient with a soft teal shadow, so the main action stands out on every surface */
-.site-btn--primary { background: var(--grad-teal); color: var(--scii-teal-ink); box-shadow: 0 10px 24px -14px rgba(var(--scii-teal-rgb), 0.95); }
-.site-btn--primary:hover { background: var(--grad-teal-hover); color: var(--scii-teal-ink); box-shadow: 0 14px 30px -14px rgba(var(--scii-teal-rgb), 1); }
-.site-btn--glow { box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.4), 0 18px 40px -16px rgba(var(--scii-teal-rgb), 0.7); }
+.site-btn--lg { height: 46px; padding-inline: 24px; font-size: 15px; }
+.site-btn--xl { height: 50px; padding-inline: 28px; font-size: var(--fs-desc); }
+.site-btn--primary { background: var(--grad-teal); color: var(--scii-teal-ink); }
+.site-btn--primary:hover { background: var(--grad-teal-hover); color: var(--scii-teal-ink); }
 .site-btn--secondary { background: var(--btn2-bg); color: var(--btn2-fg); }
 .site-btn--secondary:hover { background: var(--btn2-hover); color: var(--btn2-fg); }
 .site-btn--outline { border-color: rgba(var(--fg-rgb), 0.22); color: var(--fg); background: transparent; font-weight: 500; font-size: var(--fs-body); padding-inline: 14px; }
@@ -69,8 +61,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  flex: none;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 1px solid rgba(var(--fg-rgb), 0.22);
   background: transparent;
@@ -80,7 +73,7 @@
 }
 .site-icon-btn:hover { background: rgba(var(--fg-rgb), 0.1); }
 
-/* Underlined text link with an arrow */
+/* Underlined text link */
 .site-link {
   font: 500 15px var(--fb);
   color: var(--accent-text);
@@ -90,14 +83,12 @@
 }
 .site-link:hover { color: var(--fg); border-color: var(--fg); }
 
-/* Frosted glass card */
+/* Card on a public page: flat, one hairline */
 .site-glass {
   position: relative;
   border-radius: 22px;
-  background: linear-gradient(180deg, rgba(var(--fg-rgb), 0.08), rgba(var(--fg-rgb), 0.03));
-  border: 1px solid rgba(var(--fg-rgb), 0.14);
-  box-shadow: 0 40px 90px -40px rgba(var(--shadow-rgb), 0.85), inset 0 1px 0 rgba(var(--fg-rgb), 0.16);
-  backdrop-filter: blur(18px);
+  background: var(--bg1);
+  border: 1px solid rgb(var(--c-border));
 }
 
 /* Teal tick list */
@@ -125,14 +116,6 @@
   contain-intrinsic-size: auto 900px;
 }
 
-/* Star field (decorative) */
-.site-stars {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: var(--stars);
-}
-
 /* Small controls that follow the theme (footer calendar select, social icons) */
 .site-select {
   border-color: rgba(var(--fg-rgb), 0.22);
@@ -144,3 +127,47 @@
   color: var(--fg);
 }
 .site-social:hover { background: var(--scii-teal); color: var(--scii-teal-ink); }
+
+/* ---------------------------------------------------------------------------------------------- page blocks
+ * Four ways to set out copy on the public pages without boxing every sentence in a card:
+ * .tcols  short texts side by side under one rule      .drows  a name at the start, its explanation beside it
+ * .steps  a real sequence, joined by one line          .q-list items marked with the emblem's quarter ring
+ */
+.tcols { display: grid; gap: 36px 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.tcols > * { padding-top: 20px; border-top: 1px solid rgba(var(--fg-rgb), 0.22); min-width: 0; }
+.tcols h2, .tcols h3 { font: 700 1.0625rem/1.65 var(--fd); color: var(--fg); }
+/* the item's own symbol: above a column, beside a row's name */
+.tcols svg { display: block; width: 28px; height: 28px; margin-bottom: 14px; color: var(--accent-text); }
+.drows h3 { display: flex; align-items: center; gap: 14px; }
+.drows h3 svg { width: 22px; height: 22px; color: var(--accent-text); }
+.tcols p { margin-top: 8px; line-height: 1.8; color: var(--t2); }
+
+.drows > * { display: grid; gap: 4px 40px; padding-block: 18px; border-top: 1px solid rgba(var(--fg-rgb), 0.14); }
+.drows > :last-child { border-bottom: 1px solid rgba(var(--fg-rgb), 0.14); }
+.drows h3, .drows dt { font: 700 1rem/1.75 var(--fd); color: var(--fg); }
+.drows p, .drows dd { line-height: 1.8; color: var(--t2); max-width: 62ch; }
+@media (min-width: 768px) { .drows > * { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+
+.steps { display: grid; }
+.steps > li { position: relative; padding-inline-start: 64px; padding-bottom: 32px; }
+.steps > li:last-child { padding-bottom: 0; }
+.steps > li:not(:last-child)::before { content: ''; position: absolute; inset-inline-start: 19px; top: 44px; bottom: 4px; width: 2px; background: rgba(var(--accent-rgb), 0.45); }
+.steps__n { position: absolute; inset-inline-start: 0; top: 0; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--accent-hi); font: 600 1.0625rem/1 var(--fb); font-variant-numeric: tabular-nums; color: var(--fg); }
+.steps h3 { padding-top: 6px; font: 700 1.0625rem/1.7 var(--fd); color: var(--fg); }
+.steps p { margin-top: 4px; line-height: 1.8; color: var(--t2); max-width: 58ch; }
+@media (min-width: 1024px) {
+  .steps--row { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .steps--row > li { padding: 60px 0 0; padding-inline-end: 28px; }
+  .steps--row > li:not(:last-child)::before { inset-inline-start: 52px; inset-inline-end: 12px; top: 19px; bottom: auto; width: auto; height: 2px; }
+}
+
+.q-list { display: grid; gap: 16px; }
+.q-list > li { position: relative; padding-inline-start: 34px; line-height: 1.8; color: var(--fg); }
+.q-list > li::before { content: ''; position: absolute; inset-inline-start: 0; top: 0.5em; width: 14px; height: 14px; border: 4px solid var(--accent-hi); border-block-end: 0; border-inline-end: 0; border-start-start-radius: 100%; }
+
+/* questions and answers: one ruled list, no box */
+.qa { border-top: 1px solid rgba(var(--fg-rgb), 0.14); }
+.qa > * { border-bottom: 1px solid rgba(var(--fg-rgb), 0.14); }
+.qa button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding-block: 18px; text-align: start; font: 600 1.0625rem/1.7 var(--fb); color: var(--fg); }
+.qa button:hover { color: var(--accent-text); }
+.qa p { padding-bottom: 22px; max-width: 68ch; line-height: 1.85; color: var(--t2); }

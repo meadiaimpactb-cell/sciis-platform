@@ -13,7 +13,7 @@ const at = (v: number) => `${Math.min(100, Math.max(0, Math.round((v / (props.ta
   <div class="space-y-2">
     <div class="flex items-baseline justify-between gap-3 text-sm">
       <span class="text-t2">{{ label }}</span>
-      <span class="font-display text-lg font-extrabold text-accent-text num">{{ fmt(value) }}</span>
+      <span class="font-display text-lg font-bold text-accent-text num">{{ fmt(value) }}</span>
     </div>
     <div class="relative h-2.5 rounded-full bg-ink/10" role="meter" :aria-label="label" :aria-valuenow="value" aria-valuemin="0" :aria-valuemax="target" :aria-valuetext="fmt(value)">
       <div class="absolute inset-y-0 start-0 rounded-full bg-accent" :style="{ width: at(value) }" />

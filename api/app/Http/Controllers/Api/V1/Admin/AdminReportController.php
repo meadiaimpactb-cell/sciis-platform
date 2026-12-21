@@ -83,7 +83,7 @@ class AdminReportController extends Controller
         $this->audit->log('report.export', null, null, ['key' => $key, 'format' => 'pdf', 'rows' => count($report['rows']), 'filters' => $report['filters'] + $report['period']], $request->user());
 
         $meta = array_values(array_filter([
-            ['label' => __('reporting.pdf.period'), 'value' => ($report['period']['from'] ?? null) || ($report['period']['to'] ?? null) ? trim(($report['period']['from'] ?? '…').' — '.($report['period']['to'] ?? '…')) : __('reporting.pdf.all')],
+            ['label' => __('reporting.pdf.period'), 'value' => ($report['period']['from'] ?? null) || ($report['period']['to'] ?? null) ? trim(($report['period']['from'] ?? '…').' – '.($report['period']['to'] ?? '…')) : __('reporting.pdf.all')],
             $report['filters']['sector'] ? ['label' => __('reporting.columns.sector'), 'value' => (string) TaxonomyTerm::query()->find($report['filters']['sector'])?->label()] : null,
             $report['filters']['region'] ? ['label' => __('reporting.columns.regions'), 'value' => (string) TaxonomyTerm::query()->find($report['filters']['region'])?->label()] : null,
         ]));

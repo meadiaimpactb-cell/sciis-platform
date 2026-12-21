@@ -119,6 +119,8 @@ export interface Me {
   id?: number
   type: UserType
   type_label?: string
+  /** entrepreneur accounts: the portal area of a startup or an opportunity owner (null = applications only) */
+  workspace?: 'startup' | 'owner' | null
   name: string
   email: string
   email_verified?: boolean
@@ -162,6 +164,15 @@ export interface Membership {
   suspended_reason?: string | null
   completion_note?: string | null
   decision_note?: string | null
+  /** approved members: the seat they hold (partner | affiliate) and its label; the seat asked for at registration */
+  tier?: 'partner' | 'affiliate' | null
+  tier_label?: string | null
+  tier_requested?: 'partner' | 'affiliate' | null
+  tier_requested_label?: string | null
+  is_founding_partner?: boolean
+  renews_on?: string | null
+  /** staff only */
+  relationship_manager?: { id: number, name: string } | null
   /** staff only — ADM-06 link to /app/admin/users/{id} */
   user_id?: number
   user?: Pick<Me, 'uuid' | 'name' | 'email' | 'type' | 'phone'> & { organization?: Organization | null }
@@ -1322,8 +1333,10 @@ export interface ContentItem {
   /** partners: localized name (= title) + the staff-only display approval. */
   name?: string
   approved_for_display?: boolean
-  /** resources */
-  audience?: 'investor' | 'entrepreneur' | 'all'
+  /** resources: investor | entrepreneur | all; events (staff only): who sees and joins it */
+  audience?: 'investor' | 'entrepreneur' | 'all' | 'public' | 'members' | 'partners'
+  /** news / events: the startup or opportunity the item is about */
+  listing?: { id: string, name: string, path: string } | null
   url?: string | null
   file?: Pick<ContentFile, 'name' | 'size' | 'mime'> | null
   // events

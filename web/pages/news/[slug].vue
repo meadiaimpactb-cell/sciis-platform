@@ -29,7 +29,7 @@ const html = computed(() => renderCmsBody(body.value))
 // English page of an item without an English body: it shows the Arabic text, so it stays out of the index (the
 // Arabic page is the original) and gets its own description instead of duplicating the Arabic one.
 const untranslated = computed(() => locale.value === 'en' && /[؀-ۿ]/.test(body.value.slice(0, 400)))
-const description = computed(() => (untranslated.value ? `${title.value} — ${t('news.lead')}` : cmsExcerpt(body.value, 160)))
+const description = computed(() => (untranslated.value ? `${title.value}: ${t('news.lead')}` : cmsExcerpt(body.value, 160)))
 const cover = computed(() => post.value?.meta?.cover ?? null)
 const coverAlt = computed(() => (locale.value === 'en' && cover.value?.alt_en ? cover.value.alt_en : cover.value?.alt_ar) || title.value)
 const image = computed(() => cover.value?.url ?? firstBodyImage(body.value) ?? '/brand/og-image.jpg')
@@ -75,26 +75,17 @@ useSeo({
 
 <template>
   <div v-if="post">
-    <!-- hero: the PageHero surface; the breadcrumb sits in the pill label -->
-    <section class="surface-hero">
-      <OrbitBackdrop />
-      <div class="container-x relative flex flex-col items-center text-center py-20 md:pb-[8.5rem] md:pt-24">
-        <SectionLabel as="nav" pill :aria-label="$t('news.breadcrumb')">
-          <NuxtLink :to="localePath('/')" class="hover:text-ink transition">{{ $t('nav.home') }}</NuxtLink><span class="text-t3" aria-hidden="true">/</span>
-          <NuxtLink :to="localePath('/news')" class="hover:text-ink transition">{{ $t('news.title') }}</NuxtLink>
-        </SectionLabel>
-        <h1 class="display mt-6 max-w-4xl text-ink text-balance">{{ title }}</h1>
-        <p class="mt-6 max-w-3xl text-base text-t2 num">
-          <time :datetime="post.published_at ?? undefined">{{ $t('news.publishedOn', { date: date(post.published_at) }) }}</time>
-          <template v-if="post.updated_at && post.updated_at !== post.published_at"> · {{ $t('news.updatedOn', { date: date(post.updated_at) }) }}</template>
-          <template v-if="author?.name"> · {{ $t('news.by', { name: author.name }) }}</template>
-        </p>
-      </div>
-    </section>
+    <PageHead :title="title" :crumbs="[{ to: '/', label: $t('nav.home') }, { to: '/news', label: $t('news.title') }]">
+      <p class="num">
+        <time :datetime="post.published_at ?? undefined">{{ $t('news.publishedOn', { date: date(post.published_at) }) }}</time>
+        <template v-if="post.updated_at && post.updated_at !== post.published_at"><i class="sep" aria-hidden="true" />{{ $t('news.updatedOn', { date: date(post.updated_at) }) }}</template>
+        <template v-if="author?.name"><i class="sep" aria-hidden="true" />{{ $t('news.by', { name: author.name }) }}</template>
+      </p>
+    </PageHead>
 
     <section class="container-x max-w-3xl pb-20 pt-12 md:pb-[6.25rem]">
-      <figure v-if="cover?.url" class="mb-10 -mt-24 relative">
-        <img :src="cover.url" :alt="coverAlt" :width="cover.width ?? 1200" :height="cover.height ?? 675" loading="eager" fetchpriority="high" decoding="async" class="w-full rounded-2xl border border-border shadow-pop object-cover aspect-video bg-surface">
+      <figure v-if="cover?.url" class="mb-10">
+        <img :src="cover.url" :alt="coverAlt" :width="cover.width ?? 1200" :height="cover.height ?? 675" loading="eager" fetchpriority="high" decoding="async" class="w-full rounded-2xl object-cover aspect-video bg-surface">
       </figure>
       <!-- eslint-disable-next-line vue/no-v-html -- body is sanitized/escaped by renderCmsBody -->
       <article class="prose-basic text-base" v-html="html" />

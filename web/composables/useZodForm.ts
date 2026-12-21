@@ -18,19 +18,10 @@
  */
 import type { ZodType } from 'zod'
 import { useForm } from 'vee-validate'
-import type { InjectionKey, Ref } from 'vue'
-import { parseApiError, toTypedSchema } from '~/utils/validation'
+import { toTypedSchema } from '~/utils/validation'
+import { parseApiError } from '~/utils/apiError'
+import { ZOD_FORM_KEY, type ZodFormContext } from '~/utils/formContext'
 import { toastError, toastWarning } from '~/utils/notify'
-
-export interface ZodFormContext {
-  validateField: (name: string) => Promise<void>
-  has: (name: string) => boolean
-  /** Form-level message (429 rate limit) shown by `<FormAlert />`. */
-  formError: Readonly<Ref<string | null>>
-  /** `<FormAlert />` instances mounted for the form(s) of this component; 0 → the message falls back to a toast. */
-  alerts: Ref<number>
-}
-export const ZOD_FORM_KEY: InjectionKey<ZodFormContext> = Symbol('sciis-zod-form')
 
 export interface ZodFormOptions {
   /** server error key → form field name */

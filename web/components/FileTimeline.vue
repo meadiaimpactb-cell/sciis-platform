@@ -70,12 +70,12 @@ const itemLabel = (i: { field?: string | null; document_kind?: string | null }) 
             <AppBadge v-if="e.type === 'nomination_responded' && e.data.response" kind="generic" :value="e.data.response === 'interested' ? 'approved' : 'rejected'" :label="label('nominationResponse', e.data.response)" />
           </template>
         </div>
-        <p class="text-xs text-muted mt-1"><span class="num">{{ dateTime(e.at) }}</span> · {{ e.actor?.name ?? (e.type === 'completion_resolved' ? $t('admin.audit.system') : '—') }}</p>
+        <p class="text-xs text-muted mt-1"><span class="num">{{ dateTime(e.at) }}</span><i class="sep" aria-hidden="true" />{{ e.actor?.name ?? (e.type === 'completion_resolved' ? $t('admin.audit.system') : '—') }}</p>
         <p v-if="e.type === 'status' && e.data.reason" class="text-sm text-text/85 mt-1">{{ e.data.reason }}</p>
         <p v-else-if="e.type === 'document_reviewed' && e.data.note" class="text-sm text-text/85 mt-1">{{ e.data.note }}</p>
         <p v-else-if="e.type === 'note'" class="text-sm text-text mt-1.5 rounded-xl bg-ink/5 border border-border px-3 py-2 leading-6">{{ e.data.body }}</p>
         <div v-else-if="e.type === 'completion_requested'" class="text-sm mt-1">
-          <ul class="space-y-0.5"><li v-for="(i, n) in e.data.items ?? []" :key="n"><strong>{{ itemLabel(i) }}</strong><template v-if="i.note"> — {{ i.note }}</template></li></ul>
+          <ul class="space-y-0.5"><li v-for="(i, n) in e.data.items ?? []" :key="n"><strong>{{ itemLabel(i) }}</strong><template v-if="i.note">: {{ i.note }}</template></li></ul>
           <p v-if="e.data.due_at" class="text-xs text-muted mt-0.5">{{ $t('common.dueAt') }}: <span class="num">{{ date(e.data.due_at) }}</span></p>
         </div>
         <p v-else-if="e.type === 'meeting_scheduled' && e.data.starts_at" class="text-xs text-muted mt-0.5">{{ $t('admin.timeline.meetingAt') }}: <span class="num">{{ dateTime(e.data.starts_at) }}</span></p>

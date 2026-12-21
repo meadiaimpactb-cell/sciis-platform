@@ -271,13 +271,13 @@ class PublicPagesContentSeeder extends Seeder
                 'networks_text' => ['ar' => 'تتوافق منهجية المنصة مع الممارسات العالمية الشائعة في مجال الاستثمار المؤثر، مع تكييفها للسياق السعودي.', 'en' => 'The platform\'s methodology aligns with widely used global impact-investing practices, adapted to the Saudi context.'],
                 'networks' => [
                     'ar' => [
-                        ['name' => 'GIIN — الشبكة العالمية للاستثمار المؤثر', 'desc' => 'تعريفات وخصائص الاستثمار المؤثر ومنظومة IRIS+ للمؤشرات.'],
+                        ['name' => 'الشبكة العالمية للاستثمار المؤثر (GIIN)', 'desc' => 'تعريفات وخصائص الاستثمار المؤثر ومنظومة IRIS+ للمؤشرات.'],
                         ['name' => 'Impact Management Project (IMP)', 'desc' => 'الأبعاد الخمسة لإدارة الأثر: ماذا، من، كم، الإسهام، المخاطر.'],
                         ['name' => 'أهداف التنمية المستدامة (SDGs)', 'desc' => 'ربط كل فرصة بهدف أو أكثر من الأهداف السبعة عشر.'],
                         ['name' => 'Operating Principles for Impact Management', 'desc' => 'مبادئ تشغيلية لإدارة الأثر عبر دورة الاستثمار.'],
                     ],
                     'en' => [
-                        ['name' => 'GIIN — Global Impact Investing Network', 'desc' => 'Definitions and characteristics of impact investing and the IRIS+ indicator system.'],
+                        ['name' => 'Global Impact Investing Network (GIIN)', 'desc' => 'Definitions and characteristics of impact investing and the IRIS+ indicator system.'],
                         ['name' => 'Impact Management Project (IMP)', 'desc' => 'Five dimensions of impact: what, who, how much, contribution, risk.'],
                         ['name' => 'Sustainable Development Goals (SDGs)', 'desc' => 'Linking every opportunity to one or more of the 17 goals.'],
                         ['name' => 'Operating Principles for Impact Management', 'desc' => 'Operating principles for managing impact through the investment cycle.'],
@@ -286,7 +286,7 @@ class PublicPagesContentSeeder extends Seeder
             ],
             'for-investors' => [
                 'title' => ['ar' => 'استثمر في أثرٍ تراه وتقيسه', 'en' => 'Invest in impact you can see and measure'],
-                'lead' => ['ar' => 'فرص مُقيَّمة بمعايير معلنة، وترشيحات تطابق اهتماماتك، ومتابعة للأثر بعد الربط — ضمن شبكة من المستثمرين الاجتماعيين.', 'en' => 'Opportunities evaluated against published criteria, nominations matched to your interests and impact follow-up after connection — within a network of impact investors.'],
+                'lead' => ['ar' => 'فرص مُقيَّمة بمعايير معلنة، وترشيحات تطابق اهتماماتك، ومتابعة للأثر بعد الربط، ضمن شبكة من المستثمرين الاجتماعيين.', 'en' => 'Opportunities evaluated against published criteria, nominations matched to your interests and impact follow-up after connection, within a network of impact investors.'],
                 'why' => [
                     'ar' => [
                         ['title' => 'فرص مُقيَّمة', 'text' => 'كل فرصة تمر بفرز أولي وتقييم مستقل من مقيّمَين على ثلاثة محاور: الجاهزية، الجدوى، الأثر.'],
@@ -332,7 +332,7 @@ class PublicPagesContentSeeder extends Seeder
             ],
             'for-entrepreneurs' => [
                 'title' => ['ar' => 'من مشروعٍ ذي أثر إلى مستثمرٍ يؤمن به', 'en' => 'From a project with impact to an investor who believes in it'],
-                'lead' => ['ar' => 'قدّم مشروعك عبر نموذج موحّد، واحصل على تقييم مهني بملاحظات واضحة، وتواصل مع مستثمرين مهتمين فعلًا بمجالك — بموافقتك أولًا.', 'en' => 'Submit your project through one unified form, receive a professional evaluation with clear feedback and connect with investors genuinely interested in your field — with your consent first.'],
+                'lead' => ['ar' => 'قدّم مشروعك عبر نموذج موحّد، واحصل على تقييم مهني بملاحظات واضحة، وتواصل مع مستثمرين مهتمين فعلًا بمجالك، وبموافقتك أولًا.', 'en' => 'Submit your project through one unified form, receive a professional evaluation with clear feedback and connect with investors genuinely interested in your field, with your consent first.'],
                 'criteria' => [
                     'ar' => [
                         'مشروع ذو أثر اجتماعي أو بيئي واضح وقابل للقياس',
@@ -351,15 +351,15 @@ class PublicPagesContentSeeder extends Seeder
                 ],
                 'stages' => [
                     'ar' => [
-                        ['title' => 'الفرز الأولي', 'text' => 'اكتمال الطلب ووقوعه ضمن نطاق المنصة — خلال 5 أيام عمل.', 'sla' => '5 أيام'],
-                        ['title' => 'استكمال البيانات', 'text' => 'إن وُجدت نواقص، تصلك قائمة واضحة بما هو مطلوب — مهلة 14 يومًا.', 'sla' => '14 يومًا'],
-                        ['title' => 'التقييم المستقل', 'text' => 'مقيّمان مستقلان يسجّلان الدرجات على ثلاثة محاور — خلال 10 أيام عمل.', 'sla' => '10 أيام'],
+                        ['title' => 'الفرز الأولي', 'text' => 'اكتمال الطلب ووقوعه ضمن نطاق المنصة.', 'sla' => 'خلال 5 أيام عمل'],
+                        ['title' => 'استكمال البيانات', 'text' => 'إن وُجدت نواقص، تصلك قائمة واضحة بما هو مطلوب.', 'sla' => 'مهلة 14 يومًا'],
+                        ['title' => 'التقييم المستقل', 'text' => 'مقيّمان مستقلان يسجّلان الدرجات على ثلاثة محاور.', 'sla' => 'خلال 10 أيام عمل'],
                         ['title' => 'القرار والملخص', 'text' => 'قرار الأهلية، ثم إعداد ملخص تنفيذي توافق عليه قبل نشره.'],
                     ],
                     'en' => [
-                        ['title' => 'Initial screening', 'text' => 'Completeness and scope — within 5 working days.', 'sla' => '5 days'],
-                        ['title' => 'Completion', 'text' => 'If anything is missing you get a clear list — 14-day window.', 'sla' => '14 days'],
-                        ['title' => 'Independent evaluation', 'text' => 'Two independent evaluators score three axes — within 10 working days.', 'sla' => '10 days'],
+                        ['title' => 'Initial screening', 'text' => 'Completeness and scope.', 'sla' => 'Within 5 working days'],
+                        ['title' => 'Completion', 'text' => 'If anything is missing you get a clear list.', 'sla' => '14 days to complete it'],
+                        ['title' => 'Independent evaluation', 'text' => 'Two independent evaluators score three axes.', 'sla' => 'Within 10 working days'],
                         ['title' => 'Decision & teaser', 'text' => 'Eligibility decision, then an executive summary you approve before publication.'],
                     ],
                 ],

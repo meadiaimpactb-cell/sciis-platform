@@ -26,7 +26,7 @@ const allowed = computed(() => auth.canAny('impact.verify'))
 const base = computed(() => `/admin/follow-up/${uuid.value}`)
 const DOCS = '/admin/follow-up/documents'
 const { data, loading, refresh } = useAsyncResource(() => (allowed.value ? api.get<{ data: FollowUpDetail }>(base.value).then((r) => r.data) : Promise.resolve(null)))
-useHead(() => ({ title: data.value ? `${data.value.name} — ${t('followUp.admin.metaTitle')}` : t('followUp.admin.metaTitle') }))
+useHead(() => ({ title: data.value ? `${data.value.name}: ${t('followUp.admin.metaTitle')}` : t('followUp.admin.metaTitle') }))
 const fu = computed(() => data.value?.follow_up ?? null)
 const name = computed(() => data.value?.name ?? '')
 
@@ -125,7 +125,7 @@ const historyLabel = (action: string) => { const k = `followUp.history.actions.$
     <EmptyState v-if="!allowed" :title="$t('portal.roleGate.title')" :text="$t('portal.roleGate.text')" />
     <div v-else-if="loading && !data" class="text-muted">{{ $t('common.loading') }}</div>
     <template v-else-if="data">
-      <PageHeader :title="data.name" :eyebrow="$t('followUp.admin.title')" :sub="[data.reference_no, data.owner?.name].filter(Boolean).join(' · ')">
+      <PageHeader :title="data.name" :eyebrow="$t('followUp.admin.title')" :sub="[data.reference_no, data.owner?.name].filter(Boolean).join(' | ')">
         <template #actions>
           <AppButton variant="ghost" size="sm" to="/app/admin/follow-up">{{ $t('common.back') }}</AppButton>
           <AppButton v-if="auth.canAny('opportunities.view')" variant="secondary" size="sm" :to="`/app/admin/opportunities/${data.uuid}`">{{ $t('followUp.admin.openFile') }}</AppButton>

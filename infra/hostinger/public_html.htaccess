@@ -46,8 +46,10 @@ DirectorySlash Off
   RewriteCond %{DOCUMENT_ROOT}/$1.html -f
   RewriteRule ^(.+)$ $1.html [L]
 
-  # News / events published after the last build: Laravel checks the slug → SPA shell (200) or the 404 page (404)
-  RewriteRule ^(en/)?(news|events)/[A-Za-z0-9_-]+$ laravel.php [L,QSA]
+  # News, events, startups and opportunities published after the last build: Laravel checks the slug → SPA shell (200)
+  # or the 404 page (404)
+  RewriteRule ^(en/)?(news|events|startups)/[A-Za-z0-9_-]+$ laravel.php [L,QSA]
+  RewriteRule ^(en/)?opportunities/[a-z-]+/[A-Za-z0-9_-]+$ laravel.php [L,QSA]
 
   # Client-only routes (portal, auth) → SPA shell
   RewriteRule ^(en/)?(app|auth)(/.*)?$ 200.html [L]

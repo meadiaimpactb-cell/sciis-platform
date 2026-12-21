@@ -28,6 +28,7 @@ const shown = computed(() => {
     return fold(`${e.term} ${e.def} ${e.example}`).includes(needle)
   })
 })
+const shownGroups = computed(() => groups.map((key) => ({ key, items: shown.value.filter((x) => x.group === key) })).filter((g) => g.items.length))
 
 useSeo({
   title: t('glossary.metaTitle'),
@@ -43,10 +44,8 @@ useSeo({
 
 <template>
   <div>
-    <PageHero :kicker="header.text('kicker', 'glossary.kicker')" :title="header.text('title', 'glossary.title')" :lead="header.text('lead', 'glossary.lead')" :image="PAGE_PHOTOS['glossary']" :photo="header.photo.value">
-      <template #chip>
-        <span class="flex items-start gap-2.5"><HelpTip k="baseline" /><span>{{ $t('glossary.tipHint') }}</span></span>
-      </template>
+    <PageHero :title="header.text('title', 'glossary.title')" :lead="header.text('lead', 'glossary.lead')" :image="PAGE_PHOTOS['glossary']" :photo="header.photo.value">
+      <template #bottom><span class="flex items-start gap-2.5"><HelpTip k="baseline" /><span>{{ $t('glossary.tipHint') }}</span></span></template>
     </PageHero>
 
     <section class="container-x section-y">
@@ -63,19 +62,22 @@ useSeo({
       </div>
       <p class="mt-4 text-sm text-muted num" aria-live="polite">{{ $t('glossary.count', { n: shown.length }) }}</p>
 
-      <dl v-if="shown.length" class="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-        <div v-for="x in shown" :id="x.key" :key="x.key" class="glossary-card scroll-mt-28">
-          <span class="glossary-card__group" :class="`glossary-card__group--${x.group}`">{{ $t(`glossary.groups.${x.group}`) }}</span>
-          <dt class="card-title mt-3">{{ entry(x.key).term }}</dt>
-          <dd class="mt-3 text-desc text-t2">{{ entry(x.key).def }}</dd>
-          <dd class="glossary-card__example"><span class="font-semibold text-sand-text">{{ $t('glossary.example') }}:</span> {{ entry(x.key).example }}</dd>
-        </div>
-      </dl>
+      <template v-if="shown.length">
+        <section v-for="g in shownGroups" :key="g.key" class="mt-14" :aria-labelledby="`glossary-${g.key}`">
+          <h2 :id="`glossary-${g.key}`" class="section-title">{{ $t(`glossary.groups.${g.key}`) }}</h2>
+          <dl class="drows mt-6">
+            <div v-for="x in g.items" :id="x.key" :key="x.key" class="glossary-row scroll-mt-44">
+              <dt>{{ entry(x.key).term }}</dt>
+              <dd><p class="!text-ink">{{ entry(x.key).def }}</p><p class="mt-2"><span class="font-semibold">{{ $t('glossary.example') }}:</span> {{ entry(x.key).example }}</p></dd>
+            </div>
+          </dl>
+        </section>
+      </template>
       <EmptyState v-else :title="$t('glossary.noResults')" class="mt-10 max-w-xl mx-auto" />
 
-      <div class="mt-16 flex flex-col items-center gap-4 text-center">
+      <div class="mt-16 flex flex-wrap items-center justify-between gap-5 border-t border-ink/20 pt-8">
         <p class="font-display text-xl font-bold text-ink">{{ $t('glossary.needHelp') }}</p>
-        <AppButton to="/contact" variant="accent" size="lg">{{ $t('glossary.contact') }}</AppButton>
+        <AppButton to="/contact" size="lg">{{ $t('glossary.contact') }}</AppButton>
       </div>
     </section>
   </div>
@@ -93,39 +95,9 @@ useSeo({
   gap: 12px 16px;
   padding: 14px;
   border-radius: 18px;
-  background: rgba(var(--bg1-rgb), 0.92);
-  border: 1px solid rgba(var(--fg-rgb), 0.1);
-  box-shadow: var(--shadow-card);
-  backdrop-filter: blur(12px);
-}
-.glossary-card {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 24px;
-  border-radius: 22px;
   background: var(--bg1);
   border: 1px solid rgba(var(--fg-rgb), 0.1);
-  box-shadow: var(--shadow-card);
 }
-.glossary-card:target { border-color: var(--accent-hi); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.25); }
-.glossary-card__group {
-  align-self: flex-start;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font: 500 12px/1.6 var(--fb);
-  background: rgba(var(--accent-rgb), 0.12);
-  color: var(--accent-text);
-}
-.glossary-card__group--investor { background: rgba(var(--fg-rgb), 0.08); color: var(--fg); }
-.glossary-card__group--project { background: rgba(var(--sand-rgb), 0.16); color: var(--sand-text); }
-.glossary-card__example {
-  margin: 16px 0 0;
-  padding: 12px 14px;
-  border-radius: 12px;
-  border-inline-start: 3px solid var(--sand);
-  background: rgba(var(--sand-rgb), 0.08);
-  font: 400 var(--fs-body)/1.8 var(--fb);
-  color: var(--fg);
-}
+.glossary-row { transition: background-color 0.2s ease; }
+.glossary-row:target { background: rgb(var(--c-teal-50)); box-shadow: 0 0 0 12px rgb(var(--c-teal-50)); border-color: transparent; }
 </style>

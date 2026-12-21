@@ -1,7 +1,7 @@
 import type { PublicPage } from '~/types/api'
 import { DEFAULT_FOOTER, DEFAULT_HEADER, NAV_DEFAULT_LABELS, isExternalLink, type NavGroup, type NavLink, type SiteNav } from '~/utils/siteNavigation'
 
-export interface ResolvedNavLink { to: string; label: string; external: boolean; key: string | null }
+export interface ResolvedNavLink { to: string; label: string; external: boolean; key: string | null; children: ResolvedNavLink[] }
 export interface ResolvedNavGroup { key: string; title: string; links: ResolvedNavLink[] }
 
 /**
@@ -23,8 +23,11 @@ export async function useSiteNavigation() {
     const fallback = key && NAV_DEFAULT_LABELS[key] ? t(NAV_DEFAULT_LABELS[key]) : ''
     return (mine?.trim() || (key ? fallback : other?.trim()) || other?.trim() || '').trim()
   }
-  const resolve = (l: NavLink): ResolvedNavLink => ({ to: l.to, label: label(l.label_ar, l.label_en, l.key), external: isExternalLink(l.to), key: l.key ?? null })
   const shown = <T extends { visible?: boolean }>(x: T) => x.visible !== false
+  const resolve = (l: NavLink): ResolvedNavLink => ({
+    to: l.to, label: label(l.label_ar, l.label_en, l.key), external: isExternalLink(l.to), key: l.key ?? null,
+    children: (l.children ?? []).filter(shown).map(resolve).filter((c) => c.label && c.to),
+  })
 
   const headerSource = computed<NavLink[]>(() => (data.value?.header?.length ? data.value.header : DEFAULT_HEADER))
   const footerSource = computed<NavGroup[]>(() => (data.value?.footer?.length ? data.value.footer : DEFAULT_FOOTER))

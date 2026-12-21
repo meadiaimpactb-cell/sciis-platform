@@ -1,15 +1,19 @@
 <script setup lang="ts">
-// The platform face (design v5: Readex Pro, one variable file per script) is preloaded for the current language so
-// it is ready at first paint (no swap → no layout shift). Same hashed file as the @fontsource CSS.
-import arabicFace from '@fontsource-variable/readex-pro/files/readex-pro-arabic-wght-normal.woff2?url'
-import latinFace from '@fontsource-variable/readex-pro/files/readex-pro-latin-wght-normal.woff2?url'
+// The first-paint faces are preloaded for the current language (no swap → no layout shift): text 400 and headings 800.
+// Same hashed files as the @fontsource CSS (nuxt.config).
+import textArabic from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2?url'
+import textLatin from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-400-normal.woff2?url'
+import headArabic from '@fontsource/almarai/files/almarai-arabic-800-normal.woff2?url'
+import headLatin from '@fontsource/almarai/files/almarai-latin-800-normal.woff2?url'
+import { isNightPage } from '~/utils/pageMode'
 
 const { locale, t } = useI18n()
 // Arabic pages also show Latin (digits, e-mails), so both subsets are needed there; English needs only Latin.
 const fontPreloads = computed(() =>
-  (locale.value === 'ar' ? [arabicFace, latinFace] : [latinFace]).map((href) => ({ rel: 'preload' as const, as: 'font' as const, type: 'font/woff2', href, crossorigin: 'anonymous' as const })),
+  (locale.value === 'ar' ? [textArabic, headArabic, textLatin] : [textLatin, headLatin]).map((href) => ({ rel: 'preload' as const, as: 'font' as const, type: 'font/woff2', href, crossorigin: 'anonymous' as const })),
 )
 const head = useLocaleHead({ dir: true, lang: true })
+const route = useRoute()
 const siteUrl = useSiteUrl()
 // Official channels from admin → settings (shared SSR payload with the footer/contact page).
 const contact = usePlatformContact()
@@ -42,7 +46,12 @@ const website = computed(() => ({
 useHead({
   // "Page | المجلس السعودي للمستثمرين الاجتماعيين" (pages that already carry the brand, like home, are left as-is).
   titleTemplate: (title?: string) => withBrand(title, locale.value),
-  htmlAttrs: { lang: () => locale.value, dir: () => (locale.value === 'ar' ? 'rtl' : 'ltr') },
+  htmlAttrs: {
+    lang: () => locale.value,
+    dir: () => (locale.value === 'ar' ? 'rtl' : 'ltr'),
+    // night or light by page (utils/pageMode.ts); the visitor's own theme choice wins (tokens.css)
+    'data-mode': () => (isNightPage(route.path) ? 'night' : undefined),
+  },
   link: () => [...fontPreloads.value, ...(head.value.link ?? [])],
   meta: () => [...(head.value.meta ?? []), { name: 'description', content: t('app.tagline') }],
   script: () => [
@@ -55,7 +64,7 @@ useHead({
 <template>
   <div class="min-h-screen flex flex-col">
     <!-- page-change progress in the brand colours (teal → navy), above the sticky headers -->
-    <NuxtLoadingIndicator color="linear-gradient(90deg, #58B4A8 0%, #7FD3C9 40%, #3D55B5 100%)" :height="3" :throttle="120" />
+    <NuxtLoadingIndicator color="linear-gradient(90deg, #58B0A8 0%, #7FD3C9 40%, #6C7BC4 100%)" :height="3" :throttle="120" />
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>

@@ -7,7 +7,8 @@
  */
 import { z } from 'zod'
 import type { EventRegistrationReceipt, EventRegistrationStatus } from '~/types/collab'
-import { emailField, normalizePhone, optionalPhoneField, optionalText, parseApiError, requiredString, RULES } from '~/utils/validation'
+import { emailField, normalizePhone, optionalPhoneField, optionalText, requiredString, RULES } from '~/utils/validation'
+import { parseApiError } from '~/utils/apiError'
 import { toastSuccess } from '~/utils/notify'
 
 const props = defineProps<{ slug: string }>()
@@ -75,7 +76,7 @@ const closedText = computed(() => (status.value?.reason ? t(`collab.events.reaso
         <h2 class="card-title">{{ $t('collab.events.formTitle') }}</h2>
         <p class="mt-1 text-xs text-muted">
           <template v-if="status.seats_left !== null">{{ $t('collab.events.seatsLeft', { n: number(status.seats_left) }) }}</template>
-          <template v-if="status.seats_left !== null && status.deadline"> · </template>
+          <template v-if="status.seats_left !== null && status.deadline"><i class="sep" aria-hidden="true" /></template>
           <template v-if="status.deadline">{{ $t('collab.events.deadline') }}: <span class="num">{{ dateTime(status.deadline) }}</span></template>
         </p>
       </div>

@@ -128,7 +128,7 @@ const editFromPreview = () => { const p = preview.value; preview.value = null; i
                 <AppBadge v-if="f.active" kind="generic" value="active" :label="$t('agreements.templates.active', { n: f.active.version })" />
                 <AppBadge v-else kind="generic" value="suspended" :label="$t('agreements.templates.inactive')" />
                 <code class="text-xs ltr rounded-full border border-border bg-ink/5 text-muted px-2 py-0.5">{{ f.key }}</code>
-                <span class="text-xs text-muted num">{{ $t('agreements.templates.latest', { n: f.latest.version }) }} · {{ dateTime(f.latest.created_at) }}</span>
+                <span class="text-xs text-muted num">{{ $t('agreements.templates.latest', { n: f.latest.version }) }}<i class="sep" aria-hidden="true" />{{ dateTime(f.latest.created_at) }}</span>
               </div>
               <h2 class="mt-2 card-title">{{ f.latest.title }}</h2>
               <p v-if="f.latest.title_en" class="text-sm text-muted ltr text-start">{{ f.latest.title_en }}</p>
@@ -199,7 +199,7 @@ const editFromPreview = () => { const p = preview.value; preview.value = null; i
     </Modal>
 
     <!-- preview -->
-    <Modal :open="!!preview" :title="preview ? `${preview.title} — v${preview.version}` : ''" size="lg" @close="preview = null">
+    <Modal :open="!!preview" :title="preview ? `${preview.title}: v${preview.version}` : ''" size="lg" @close="preview = null">
       <div v-if="preview" class="space-y-4">
         <Tabs v-model="previewLang" :tabs="langTabs" variant="pills" />
         <div class="rounded-xl border border-border bg-ink/[0.03] p-5">

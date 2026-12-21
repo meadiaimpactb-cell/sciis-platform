@@ -11,6 +11,7 @@ use App\Enums\UserType;
 use App\Models\Concerns\HasUuid;
 use App\Support\PhoneNumbers;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -18,9 +19,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -33,9 +34,9 @@ use Spatie\Permission\Traits\HasRoles;
  * @property ?string $phone
  * @property string $locale
  * @property UserStatus $status
- * @property ?\Illuminate\Support\Carbon $email_verified_at
- * @property ?\Illuminate\Support\Carbon $phone_verified_at
- * @property ?\Illuminate\Support\Carbon $two_factor_confirmed_at
+ * @property ?Carbon $email_verified_at
+ * @property ?Carbon $phone_verified_at
+ * @property ?Carbon $two_factor_confirmed_at
  * @property ?string $two_factor_secret
  * @property ?int $organization_id
  */
@@ -56,6 +57,7 @@ class User extends Authenticatable implements HasLocalePreference
         'type', 'name', 'email', 'phone', 'password', 'locale', 'status', 'preferred_contact', 'organization_id',
         'email_verified_at', 'phone_verified_at', 'last_login_at',
         'organization_can_act', 'organization_disabled_at', // ACC-08
+        'workspace', // startup | owner — portal area of an entrepreneur account
     ];
 
     protected $hidden = [

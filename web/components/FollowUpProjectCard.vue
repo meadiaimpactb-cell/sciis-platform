@@ -31,7 +31,7 @@ const ownerActions = computed(() => {
           <FollowUpBadge v-if="audience === 'owner' && project.plan_status" group="plan" :value="project.plan_status" />
         </div>
         <h2 class="mt-2 card-title"><NuxtLink :to="$localePath(to)" class="hover:text-accent-text transition">{{ project.name }}</NuxtLink></h2>
-        <p class="text-sm text-muted">{{ [sector, project.reference_no].filter(Boolean).join(' · ') }}</p>
+        <p class="text-sm text-muted">{{ [sector, project.reference_no].filter(Boolean).join(' | ') }}</p>
         <p v-if="!project.in_follow_up" class="mt-3 text-sm text-muted">{{ $t('followUp.investor.notStarted') }}</p>
         <ul v-if="audience === 'owner' && ownerActions.length" class="mt-3 space-y-1 text-sm">
           <li v-for="a in ownerActions" :key="a" class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-warning" aria-hidden="true" />{{ a }}</li>
@@ -42,12 +42,12 @@ const ownerActions = computed(() => {
       <dl class="lg:w-72 shrink-0 grid grid-cols-2 lg:grid-cols-1 gap-3 text-sm">
         <div v-if="ms" class="rounded-xl border border-border bg-glass p-3">
           <dt class="text-xs text-muted">{{ $t('followUp.status.milestonesDone') }}</dt>
-          <dd class="mt-0.5 font-display text-lg font-extrabold text-ink num">{{ $t('followUp.admin.milestonesCount', { done: number(ms.done), total: number(ms.total) }) }}<span v-if="ms.overdue" class="ms-2 text-xs text-danger font-medium">{{ $t('followUp.admin.overdueCount', { n: number(ms.overdue) }) }}</span></dd>
+          <dd class="mt-0.5 font-display text-lg font-bold text-ink num">{{ $t('followUp.admin.milestonesCount', { done: number(ms.done), total: number(ms.total) }) }}<span v-if="ms.overdue" class="ms-2 text-xs text-danger font-medium">{{ $t('followUp.admin.overdueCount', { n: number(ms.overdue) }) }}</span></dd>
           <div class="mt-2 h-2 rounded-full bg-ink/10 overflow-hidden"><div class="h-full rounded-full bg-navy" :style="{ width: `${msPct}%` }" /></div>
         </div>
         <div v-if="primary" class="rounded-xl border border-border bg-glass p-3">
           <dt class="text-xs text-muted truncate" :title="primary.name">{{ primary.name }}</dt>
-          <dd class="mt-0.5 font-display text-lg font-extrabold text-accent-text num">{{ percent(primary.progress_percent) }}<span v-if="primary.latest_verified" class="ms-2 text-xs text-muted font-normal">{{ number(primary.latest_verified.value) }} / {{ number(primary.target) }}</span></dd>
+          <dd class="mt-0.5 font-display text-lg font-bold text-accent-text num">{{ percent(primary.progress_percent) }}<span v-if="primary.latest_verified" class="ms-2 text-xs text-muted font-normal">{{ number(primary.latest_verified.value) }} / {{ number(primary.target) }}</span></dd>
           <div class="mt-2 h-2 rounded-full bg-ink/10 overflow-hidden"><div class="h-full rounded-full bg-accent" :style="{ width: `${impactPct}%` }" /></div>
         </div>
       </dl>

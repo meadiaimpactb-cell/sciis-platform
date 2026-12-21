@@ -14,6 +14,8 @@ use App\Models\ContactMessage;
 use App\Models\Event;
 use App\Models\Faq;
 use App\Models\KnowledgeResource;
+use App\Models\Listing;
+use App\Models\ListingUpdate;
 use App\Models\Membership;
 use App\Models\NewsPost;
 use App\Models\Opportunity;
@@ -71,13 +73,13 @@ class PublicContentController extends Controller
     /** GET /public/events */
     public function events(Request $request): JsonResponse
     {
-        return response()->json(['data' => CmsContentResource::collection(Event::query()->published()->orderBy('starts_at')->get())->resolve($request)]);
+        return response()->json(['data' => CmsContentResource::collection(Event::query()->published()->where('audience', 'public')->orderBy('starts_at')->get())->resolve($request)]);
     }
 
     /** GET /public/events/{slug} */
     public function eventShow(Request $request, string $slug): JsonResponse
     {
-        $event = Event::query()->published()->where('slug', $slug)->firstOrFail();
+        $event = Event::query()->published()->where('audience', 'public')->where('slug', $slug)->firstOrFail();
 
         return $this->ok((new CmsContentResource($event))->resolve($request));
     }
@@ -141,6 +143,9 @@ class PublicContentController extends Controller
         $listed = Opportunity::query()->where('status', OpportunityStatus::Eligible->value)->where('is_listed', true);
         $parts[] = 'featured:'.(clone $listed)->max('updated_at').'#'.$listed->count();
         $parts[] = 'stats:'.json_encode($this->publicStats());
+        $profiles = Listing::query()->published();
+        $parts[] = 'listings:'.(clone $profiles)->max('data_updated_at').'#'.(clone $profiles)->max('updated_at').'#'.$profiles->count();
+        $parts[] = 'listing_updates:'.ListingUpdate::query()->published()->max('updated_at').'#'.ListingUpdate::query()->published()->count();
 
         return $this->ok(['version' => substr(sha1(implode('|', $parts)), 0, 16)]);
     }
@@ -171,7 +176,11 @@ class PublicContentController extends Controller
      */
     public function contact(ContactRequest $request, ReferenceNumberGenerator $refs, AuditLogger $audit, SettingsService $settings): JsonResponse
     {
-        $data = $request->safe()->except('website');
+        $data = $request->safe()->except(['website', 'listing']);
+        // «نموذج التواصل يمر عبر المنصة»: the council reads it and passes it on; the company never gets the sender's details directly.
+        if ($request->filled('listing') && ($listing = Listing::query()->published()->where('uuid', $request->string('listing')->toString())->first()) !== null) {
+            $data['message'] = __('listings.contact_message', ['name' => $listing->displayName()])."\n\n".$data['message'];
+        }
         $assignee = $this->routeFor((string) $data['category'], $settings);
 
         $message = ContactMessage::query()->create($data + [

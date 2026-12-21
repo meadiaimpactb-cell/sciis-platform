@@ -166,6 +166,7 @@ export const taxonomies: Record<TaxonomyGroup, TaxonomyTerm[]> = {
   investment_ranges: rangesRaw.map((r, i) => term('investment_ranges', r[0], r[1], r[2], i + 1)),
   decline_reasons: declineRaw.map((r, i) => term('decline_reasons', r[0], r[1], r[2], i + 1)),
   how_heard: howHeardRaw.map((r, i) => term('how_heard', r[0], r[1], r[2], i + 1)),
+  causes: [],
 }
 export const nextTermId = () => termId++
 

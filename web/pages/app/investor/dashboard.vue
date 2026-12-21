@@ -1,167 +1,151 @@
 <script setup lang="ts">
-/** Investor dashboard — doc §7.4 (INV-01). Membership submission requires accepting the terms (INV-02). */
-import { z } from 'zod'
-import type { DashboardInvestor } from '~/types/api'
-import { acceptField } from '~/utils/validation'
-import { toastApiError, toastSuccess } from '~/utils/notify'
+/**
+ * Investor dashboard (council specification). Before approval: where the file stands (four states), what is missing,
+ * when to expect an answer and whom to contact. After approval: the welcome with the seat, «مرشّح لك» with the
+ * reasons, open requests, the next meeting, saved items, impact at a glance, member events and — for partners — the
+ * relationship manager. Data: GET /investor/home.
+ */
+import type { InvestorHome } from '~/types/directory'
+
 definePageMeta({ layout: 'portal', middleware: ['investor'] })
-const { t, te } = useI18n()
+const { t } = useI18n()
 useHead({ title: t('investor.dashboard.metaTitle') })
 const api = useApi()
 const auth = useAuthStore()
 const tax = useTaxonomyStore()
 await tax.load().catch(() => {})
-const route = useRoute()
-const { label } = useEnumLabel()
-const { number, relative, dateTime, date, daysUntil } = useFormat()
-const { data, loading, refresh } = useAsyncResource(() => api.get<{ data: DashboardInvestor }>('/investor/dashboard').then((r) => r.data))
-const missingLabels: Record<string, string> = {
-  country: t('auth.register.country'), city: t('auth.register.city'), job_title: t('auth.register.jobTitle'), sectors: t('auth.register.sectors'), stages: t('auth.register.stages'), investment_types: t('auth.register.investmentTypes'), regions: t('auth.register.regions'), investment_range: t('auth.register.investmentRange'), experience_years: t('auth.register.experienceYears'), experience_desc: t('auth.register.experienceDesc'), prior_investments_count: t('auth.register.priorInvestmentsCount'), risk_appetite: t('auth.register.riskAppetite'), preferred_contact: t('auth.register.preferredContact'), how_heard: t('auth.register.howHeard'), conflicts_disclosure: t('auth.register.conflicts'), commit_meetings: t('auth.register.commitMeetings'),
-}
-const kindBadge = (kind: string) => (kind === 'interest' ? 'interest' : kind === 'info_request' ? 'info' : 'generic')
-const requestLink = (kind: string) => (kind === 'interest' ? '/app/investor/interests' : kind === 'nomination' ? '/app/investor/nominations' : '/app/investor/info-requests')
-/** API: `next_step_key` (e.g. `interest.sent`) → localized text; falls back to the API's own `next_step` label. */
-const nextStep = (r: DashboardInvestor['requests'][number]) => {
-  const key = `investor.dashboard.nextSteps.${(r.next_step_key ?? `${r.kind}.${r.status}`).replace(/\./g, '_')}`
-  return te(key) ? t(key) : r.next_step
-}
-const toggleSave = async (o: { uuid: string; name?: string; is_saved?: boolean }) => {
-  try {
-    if (o.is_saved) await api.del(`/opportunities/${o.uuid}/save`)
-    else await api.post(`/opportunities/${o.uuid}/save`)
-    o.is_saved = !o.is_saved
-    toastSuccess(t(o.is_saved ? 'notify.savedToList' : 'notify.removedFromList', { name: o.name ?? t('notify.entities.opportunity') }))
-  } catch (e) { toastApiError(e) }
-}
-// INV-02 — POST /investor/membership/submit { accept_terms, terms_version } (SubmitMembershipRequest: accept_terms accepted)
-const termsOpen = ref(false)
-const termsForm = useZodForm(z.object({ accept_terms: acceptField }), { accept_terms: false })
-const termsVersion = computed(() => tax.settings?.legal_versions?.terms ?? '1.0')
-const canSubmit = computed(() => ['registered', 'needs_completion'].includes(String(data.value?.membership_status ?? auth.me?.membership?.status)))
-const openTerms = () => { termsForm.reset(); termsOpen.value = true }
-const submitMembership = () => termsForm.submit(async () => {
-  await api.post('/investor/membership/submit', { accept_terms: true, terms_version: termsVersion.value })
-  termsOpen.value = false
-  toastSuccess(t('notify.submitted', { item: t('notify.entities.membership') }))
-  await auth.fetchMe(true)
-  await refresh()
+const { date, dateTime } = useFormat()
+const { data, loading, refresh } = useAsyncResource(() => api.get<{ data: InvestorHome }>('/investor/home').then((r) => r.data))
+const m = computed(() => data.value?.membership)
+const approved = computed(() => !!m.value?.approved)
+const first = computed(() => (auth.me?.name ?? '').split(' ')[0])
+const canSubmit = computed(() => ['registered', 'needs_completion'].includes(m.value?.status ?? ''))
+const STATES = ['account', 'profile', 'review', 'approved'] as const
+const stateIndex = computed(() => {
+  const s = m.value?.status
+  if (s === 'approved') return 3
+  if (s === 'under_review' || s === 'submitted') return 2
+  return (data.value?.profile.percent ?? 0) >= (data.value?.profile.required ?? 80) ? 1 : 1
 })
+/** Missing profile items (API keys) → their label and the wizard step that asks for them. */
+const MISSING: Record<string, [string, number]> = {
+  sectors: ['iw.profile.steps.sectors', 0], investment_range: ['iw.profile.steps.amount', 1], stages: ['iw.profile.steps.stage', 2], risk_appetite: ['auth.register.riskAppetite', 2],
+  regions: ['auth.register.regions', 3], investment_types: ['iw.profile.instruments', 3], country: ['auth.register.country', 4], city: ['auth.register.city', 4],
+  job_title: ['auth.register.jobTitle', 4], experience_years: ['auth.register.experienceYears', 4], experience_desc: ['auth.register.experienceDesc', 4],
+  prior_investments_count: ['auth.register.priorInvestmentsCount', 4], preferred_contact: ['auth.register.preferredContact', 4], how_heard: ['auth.register.howHeard', 4],
+  conflicts_disclosure: ['auth.register.conflicts', 4], commit_meetings: ['auth.register.commitMeetings', 4],
+}
+const missing = computed(() => (data.value?.profile.missing ?? []).map((k) => ({ key: k, label: MISSING[k] ? t(MISSING[k][0]) : k, step: MISSING[k]?.[1] ?? 0 })))
+const stateOf = (i: number) => (i < stateIndex.value || (i === 3 && approved.value) ? 'done' : i === stateIndex.value ? 'now' : 'next')
 </script>
 
 <template>
   <div>
-    <PageHeader :title="$t('investor.dashboard.welcome', { name: auth.me?.name })" :eyebrow="$t('portal.investor')" />
-    <InlineAlert v-if="route.query.gate === 'membership'" tone="warning" :title="$t('portal.membershipGate.title')" class="mb-6">
-      {{ $t('portal.membershipGate.text', { status: label('membershipStatus', auth.me?.membership?.status) }) }}
-      <div class="mt-2 flex gap-2"><AppButton size="sm" to="/app/investor/profile">{{ $t('portal.membershipGate.cta') }}</AppButton><AppButton v-if="canSubmit" size="sm" variant="outline" @click="openTerms">{{ $t('investor.dashboard.submitMembership') }}</AppButton></div>
-    </InlineAlert>
+    <PageHeader :title="$t('iw.home.hello', { name: first })" :sub="approved ? $t('iw.home.subApproved') : $t('iw.home.subPending')">
+      <span v-if="m?.tier_label" class="inline-flex items-center gap-2 rounded-full bg-teal-50 px-3 py-1 text-sm font-semibold text-accent-text"><UiIcon name="shield" />{{ m.tier_label }}<span v-if="m.is_founding_partner"><i class="sep" aria-hidden="true" />{{ $t('iw.home.founding') }}</span></span>
+    </PageHeader>
+    <div v-if="loading && !data" class="grid gap-5 md:grid-cols-2"><div v-for="i in 4" :key="i" class="h-40 animate-pulse rounded-3xl bg-field" /></div>
 
-    <div v-if="loading && !data" class="text-muted">{{ $t('common.loading') }}</div>
-    <div v-else-if="data" class="grid gap-6 lg:grid-cols-3 items-start">
-      <!-- main column: counters (template C stat row) + requests -->
-      <div class="lg:col-span-2 space-y-6 min-w-0">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <StatCard :label="$t('investor.dashboard.counters.saved')" :value="number(data.counters.saved)" to="/app/investor/saved" tone="sand" icon="bookmark" />
-          <StatCard :label="$t('investor.dashboard.counters.interests')" :value="number(data.counters.interests)" to="/app/investor/interests" tone="rose" icon="heart" />
-          <StatCard :label="$t('investor.dashboard.counters.info_requests')" :value="number(data.counters.info_requests)" to="/app/investor/info-requests" tone="sky" icon="info" />
-          <StatCard :label="$t('investor.dashboard.counters.meetings')" :value="number(data.counters.meetings)" to="/app/investor/meetings" tone="violet" icon="calendar" />
+    <!-- before approval -->
+    <div v-else-if="data && !approved" class="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <SectionCard :title="$t('iw.home.trackTitle')">
+        <ol class="grid gap-4 sm:grid-cols-4">
+          <li v-for="(s, i) in STATES" :key="s" class="trk" :class="`trk--${stateOf(i)}`">
+            <span class="trk__dot num" aria-hidden="true">{{ stateOf(i) === 'done' ? '✓' : i + 1 }}</span>
+            <span class="font-semibold text-ink">{{ $t(`iw.home.states.${s}`) }}</span>
+            <span v-if="s === 'profile'" class="text-sm text-muted num">{{ $t('iw.home.percent', { n: data.profile.percent }) }}</span>
+            <span class="sr-only">{{ $t(`iw.home.stateLabel.${stateOf(i)}`) }}</span>
+          </li>
+        </ol>
+        <InlineAlert v-if="m?.note" tone="warning" class="mt-6">{{ m.note }}</InlineAlert>
+        <div v-if="missing.length" class="mt-6">
+          <h3 class="font-semibold text-ink">{{ $t('iw.home.missing') }}</h3>
+          <ul class="mt-3 flex flex-wrap gap-2"><li v-for="x in missing" :key="x.key"><NuxtLink :to="$localePath({ path: '/app/investor/profile', query: { step: x.step + 1 } })" class="rounded-full kbd-focus"><StateChip tone="wait" icon="alert">{{ x.label }}</StateChip></NuxtLink></li></ul>
         </div>
-
-        <!-- requests table -->
-        <SectionCard :title="$t('investor.dashboard.requestsTitle')" flush>
-          <div class="overflow-x-auto">
-            <table class="table-base">
-              <thead><tr><th>{{ $t('investor.dashboard.requestKind.interest') }}/{{ $t('investor.dashboard.requestKind.nomination') }}</th><th>{{ $t('admin.interests.opportunity') }}</th><th>{{ $t('common.status') }}</th><th>{{ $t('investor.dashboard.nextStep') }}</th><th>{{ $t('common.updatedAt') }}</th></tr></thead>
-              <tbody>
-                <tr v-for="r in data.requests ?? []" :key="`${r.kind}-${r.id}`">
-                  <td><NuxtLink :to="$localePath(requestLink(r.kind))" class="link text-xs">{{ $t(`investor.dashboard.requestKind.${r.kind}`) }}</NuxtLink></td>
-                  <td><NuxtLink :to="$localePath(`/app/opportunities/${r.opportunity.uuid}`)" class="font-medium text-ink hover:text-accent-text">{{ r.opportunity.name }}</NuxtLink><span class="block text-xs text-muted num">{{ r.opportunity.reference_no }}</span></td>
-                  <td><AppBadge :kind="kindBadge(r.kind) as never" :value="r.status" :label="r.kind === 'nomination' ? $t('common.new') : undefined" /></td>
-                  <td class="text-muted max-w-xs">{{ nextStep(r) }}</td>
-                  <td class="text-muted whitespace-nowrap">{{ relative(r.updated_at) }}</td>
-                </tr>
-                <tr v-if="!data.requests?.length"><td colspan="5" class="text-center text-muted py-6">{{ $t('common.noData') }}</td></tr>
-              </tbody>
-            </table>
-          </div>
+        <div class="mt-8 flex flex-wrap items-start gap-3">
+          <MembershipSubmit v-if="canSubmit && data.profile.percent >= data.profile.required" :percent="data.profile.percent" :required="data.profile.required" @done="refresh" />
+          <AppButton v-else-if="canSubmit" to="/app/investor/profile" size="lg">{{ $t('iw.home.complete') }}</AppButton>
+          <AppButton to="/app/investor/profile" variant="secondary" size="lg" v-if="canSubmit && data.profile.percent >= data.profile.required">{{ $t('iw.home.editProfile') }}</AppButton>
+        </div>
+      </SectionCard>
+      <div class="space-y-6">
+        <SectionCard :title="$t('iw.home.whenTitle')">
+          <p v-if="m?.expected_by" class="text-t2">{{ $t('iw.home.expected', { date: date(m.expected_by) }) }}</p>
+          <p v-else class="text-t2">{{ $t('iw.home.expectedNone') }}</p>
+          <p v-if="m?.submitted_at" class="mt-2 text-sm text-muted">{{ $t('iw.home.submittedAt', { date: dateTime(m.submitted_at) }) }}</p>
         </SectionCard>
-      </div>
-
-      <!-- side column: completion + membership, tasks, next meeting, updates -->
-      <div class="space-y-6 min-w-0">
-        <SectionCard :title="$t('investor.dashboard.completion')">
-          <div class="flex items-center gap-5">
-            <CompletionRing :percent="data.completion?.percent ?? data.completion_percent ?? 0" />
-            <div class="min-w-0 flex-1">
-              <p class="text-xs text-muted">{{ $t('investor.dashboard.membership') }}</p>
-              <AppBadge kind="membership" :value="data.membership_status" size="md" class="mt-1" />
-              <p v-if="auth.me?.membership?.completion_note" class="mt-2 text-xs text-warning">{{ auth.me.membership.completion_note }}</p>
-              <AppButton v-if="canSubmit" size="sm" class="mt-3" @click="openTerms">{{ $t('investor.dashboard.submitMembership') }}</AppButton>
-            </div>
-          </div>
-          <div v-if="data.completion?.missing_items?.length" class="mt-4">
-            <p class="text-xs font-medium text-muted mb-2">{{ $t('investor.dashboard.missingItems') }}</p>
-            <ul class="flex flex-wrap gap-1.5"><li v-for="m in data.completion.missing_items" :key="m" class="text-xs rounded-full border border-warning/30 bg-warning/10 text-warning px-2.5 py-0.5">{{ missingLabels[m] ?? m }}</li></ul>
-            <AppButton to="/app/investor/profile" variant="outline" size="sm" class="mt-3">{{ $t('investor.dashboard.completeProfile') }}</AppButton>
-          </div>
+        <SectionCard :title="$t('iw.home.officerTitle')">
+          <p class="text-t2">{{ $t('iw.home.officerText') }}</p>
+          <div class="mt-4 flex flex-wrap gap-2"><AppButton to="/app/messages" variant="secondary">{{ $t('iw.home.message') }}</AppButton><AppButton to="/contact" variant="ghost">{{ $t('iw.home.contact') }}</AppButton></div>
         </SectionCard>
-        <!-- MTG-02 — meeting follow-up actions assigned to the investor -->
-        <SectionCard v-if="data.tasks?.length" :title="$t('components.meetingActions.tasksTitle')" :sub="$t('components.meetingActions.tasksSub')">
-          <ul class="divide-y divide-border">
-            <li v-for="task in data.tasks" :key="task.id" class="py-2.5 first:pt-0 last:pb-0 flex flex-wrap items-center gap-2">
-              <div class="min-w-0 flex-1">
-                <p class="text-sm font-medium">{{ task.description }}</p>
-                <p class="text-xs text-muted">{{ task.meeting?.title ?? '' }}<template v-if="task.opportunity"> · {{ task.opportunity.name }}</template></p>
-                <p v-if="task.due_at" class="text-xs mt-0.5" :class="(daysUntil(task.due_at) ?? 0) < 0 ? 'text-danger' : 'text-muted'">{{ $t('components.meetingActions.dueAt') }}: <span class="num">{{ date(task.due_at) }}</span></p>
-              </div>
-              <MeetingActionToggle :id="task.id" :done="!!task.done_at" :description="task.description" @changed="refresh" />
-            </li>
-          </ul>
-        </SectionCard>
-        <SectionCard :title="$t('investor.dashboard.nextMeeting')">
-          <div v-if="data.next_meeting">
-            <p class="font-medium">{{ data.next_meeting.title }}</p>
-            <p class="text-sm text-muted mt-1">{{ dateTime(data.next_meeting.starts_at) }}</p>
-            <p class="text-xs text-muted mt-1">{{ data.next_meeting.participants.map((p) => p.name).join('، ') }}</p>
-            <AppButton v-if="data.next_meeting.video_url" :href="data.next_meeting.video_url" size="sm" variant="outline" class="mt-3">{{ $t('investor.dashboard.joinMeeting') }}</AppButton>
-          </div>
-          <p v-else class="text-sm text-muted">{{ $t('investor.dashboard.noMeeting') }}</p>
-        </SectionCard>
-        <SectionCard :title="$t('investor.dashboard.updatesTitle')">
-          <ul class="space-y-3">
-            <li v-for="u in data.updates" :key="u.id" class="text-sm">
-              <NuxtLink v-if="u.href" :to="$localePath(u.href)" class="font-medium text-ink hover:text-accent-text">{{ u.title }}</NuxtLink>
-              <p v-else class="font-medium text-ink">{{ u.title }}</p>
-              <p class="text-muted text-xs mt-0.5">{{ u.body }}</p>
-              <p class="text-muted text-xs mt-0.5">{{ relative(u.created_at) }}</p>
-            </li>
-            <li v-if="!data.updates?.length" class="text-sm text-muted">{{ $t('common.noData') }}</li>
+        <SectionCard :title="$t('iw.home.meanwhile')">
+          <ul class="space-y-2 text-t2">
+            <li><NuxtLink :to="$localePath('/opportunities')" class="link">{{ $t('iw.home.browseOpp') }}</NuxtLink></li>
+            <li><NuxtLink :to="$localePath('/startups')" class="link">{{ $t('iw.home.browseStartups') }}</NuxtLink></li>
+            <li><NuxtLink :to="$localePath('/tools/investor-readiness')" class="link">{{ $t('membership.test') }}</NuxtLink></li>
           </ul>
         </SectionCard>
       </div>
-
-      <!-- suggested -->
-      <section class="lg:col-span-3">
-        <div class="flex items-end justify-between gap-3 mb-4">
-          <div><h2 class="card-title">{{ $t('investor.dashboard.suggestedTitle') }}</h2><p class="text-sm text-muted mt-0.5">{{ $t('investor.dashboard.suggestedSub') }}</p></div>
-          <AppButton to="/app/opportunities" variant="outline" size="sm">{{ $t('investor.dashboard.viewAll') }}</AppButton>
-        </div>
-        <div v-if="data.suggested.length" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          <OpportunityCard v-for="o in data.suggested" :key="o.uuid" :opportunity="o" :saveable="auth.isApprovedMember" @toggle-save="toggleSave" />
-        </div>
-        <EmptyState v-else compact :title="$t('investor.opportunities.empty')" />
-        <Disclaimer variant="box" class="mt-5" />
-      </section>
     </div>
 
-    <!-- INV-02: terms acceptance before submitting the application -->
-    <Modal :open="termsOpen" :title="$t('investor.dashboard.termsTitle')" @close="termsOpen = false">
-      <form class="space-y-4 text-sm leading-7" novalidate @submit.prevent="submitMembership">
-        <p>{{ $t('investor.dashboard.termsText', { version: termsVersion }) }}</p>
-        <p><NuxtLink :to="$localePath('/legal/terms')" class="link" target="_blank">{{ $t('footer.terms') }}</NuxtLink></p>
-        <FormField v-model="termsForm.values.accept_terms" name="accept_terms" type="checkbox" :label="$t('investor.dashboard.acceptTerms')" :error="termsForm.errors.value.accept_terms" required />
-      </form>
-      <template #footer><FormAlert :message="termsForm.formError.value" class="basis-full" /><AppButton variant="ghost" @click="termsOpen = false">{{ $t('common.cancel') }}</AppButton><AppButton :loading="termsForm.submitting.value" @click="submitMembership">{{ $t('common.submit') }}</AppButton></template>
-    </Modal>
+    <!-- after approval -->
+    <div v-else-if="data" class="space-y-8">
+      <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <NuxtLink :to="$localePath('/app/investor/requests')" class="kpi kbd-focus"><span class="kpi__n num">{{ data.requests_open }}</span><span class="kpi__l">{{ $t('iw.home.kpi.requests') }}</span></NuxtLink>
+        <NuxtLink :to="$localePath('/app/investor/matches')" class="kpi kbd-focus"><span class="kpi__n num">{{ data.matches_total }}</span><span class="kpi__l">{{ $t('iw.home.kpi.matches') }}</span></NuxtLink>
+        <NuxtLink :to="$localePath('/app/investor/saved')" class="kpi kbd-focus"><span class="kpi__n num">{{ data.saved + data.following }}</span><span class="kpi__l">{{ $t('iw.home.kpi.saved') }}</span></NuxtLink>
+        <NuxtLink :to="$localePath('/app/investor/impact')" class="kpi kbd-focus"><span class="kpi__n num">{{ data.impact?.projects ?? 0 }}</span><span class="kpi__l">{{ $t('iw.home.kpi.impact') }}</span></NuxtLink>
+      </div>
+
+      <section>
+        <div class="flex flex-wrap items-baseline justify-between gap-3"><h2 class="font-display text-xl font-bold text-ink">{{ $t('iw.home.forYou') }}</h2><NuxtLink :to="$localePath('/app/investor/matches')" class="link text-sm">{{ $t('iw.home.allMatches') }}</NuxtLink></div>
+        <div v-if="data.matches.length" class="mt-4 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <template v-for="c in data.matches.slice(0, 3)" :key="c.id"><ListingOpportunityCard v-if="c.type === 'opportunity'" :item="c" /><ListingStartupCard v-else :item="c" /></template>
+        </div>
+        <EmptyState v-else compact :title="$t('iw.matches.empty')" :text="$t('iw.matches.emptyText')" />
+      </section>
+
+      <div class="grid gap-6 lg:grid-cols-2">
+        <SectionCard :title="$t('iw.home.openRequests')">
+          <ul v-if="data.requests.length" class="divide-y divide-border">
+            <li v-for="r in data.requests.slice(0, 4)" :key="r.id"><NuxtLink :to="$localePath({ path: '/app/investor/requests', query: { id: r.id } })" class="flex items-center justify-between gap-3 py-3 hover:text-accent-text"><span class="min-w-0"><span class="block truncate font-medium text-ink">{{ r.listing.name }}</span><span class="block text-sm text-muted">{{ r.type_label }}<i class="sep" aria-hidden="true" />{{ r.next.label }}</span></span><StateChip :tone="chipTone(r.tone)">{{ r.status_label }}</StateChip></NuxtLink></li>
+          </ul>
+          <p v-else class="text-t2">{{ $t('iw.requests.empty') }}</p>
+        </SectionCard>
+        <SectionCard :title="$t('iw.home.nextMeeting')">
+          <RequestMeetingCard v-if="data.next_meeting" :item="data.next_meeting" side="investor" compact />
+          <p v-else class="text-t2">{{ $t('iw.meetings.none') }}</p>
+        </SectionCard>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-3">
+        <SectionCard v-if="data.impact" :title="$t('iw.home.impactTitle')" class="lg:col-span-2">
+          <dl class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <div v-for="k in (['projects', 'indicators', 'on_track', 'connections'] as const)" :key="k"><dt class="text-sm text-muted">{{ $t(`iw.impact.totals.${k}`) }}</dt><dd class="mt-1 font-display text-2xl font-bold text-ink"><span class="num">{{ data.impact[k] }}</span></dd></div>
+          </dl>
+          <NuxtLink :to="$localePath('/app/investor/impact')" class="link mt-4 inline-block text-sm">{{ $t('iw.home.impactMore') }}</NuxtLink>
+        </SectionCard>
+        <SectionCard v-if="data.manager" :title="$t('iw.home.manager')">
+          <p class="font-semibold text-ink">{{ data.manager.name }}</p>
+          <p class="mt-1 text-sm"><a :href="`mailto:${data.manager.email}`" class="link ltr">{{ data.manager.email }}</a></p>
+          <p v-if="data.manager.phone" class="mt-1 text-sm"><a :href="`tel:${data.manager.phone}`" class="link ltr num">{{ data.manager.phone }}</a></p>
+        </SectionCard>
+        <SectionCard :title="$t('iw.home.events')" :class="!data.manager && !data.impact && 'lg:col-span-3'">
+          <ul v-if="data.events.length" class="space-y-3">
+            <li v-for="e in data.events.slice(0, 3)" :key="e.slug"><NuxtLink :to="$localePath(`/events/${e.slug}`)" class="font-medium text-ink hover:text-accent-text">{{ e.title }}</NuxtLink><p v-if="e.starts_at" class="text-sm text-muted">{{ dateTime(e.starts_at) }}<span v-if="e.location"><i class="sep" aria-hidden="true" />{{ e.location }}</span></p></li>
+          </ul>
+          <p v-else class="text-t2">{{ $t('iw.events.empty') }}</p>
+        </SectionCard>
+      </div>
+      <Disclaimer variant="box" />
+    </div>
   </div>
 </template>
+
+<style scoped>
+.trk { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 18px; border: 1px solid rgb(var(--c-border)); }
+.trk__dot { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; font-weight: 700; border: 2px solid rgb(var(--c-border)); color: rgb(var(--c-muted)); }
+.trk--done .trk__dot { background: rgb(var(--c-teal-700)); border-color: transparent; color: #fff; }
+.trk--now { border-color: rgb(var(--c-teal-700)); background: rgb(var(--c-teal-50) / 0.5); }
+.trk--now .trk__dot { border-color: rgb(var(--c-teal-700)); color: var(--accent-text); }
+</style>

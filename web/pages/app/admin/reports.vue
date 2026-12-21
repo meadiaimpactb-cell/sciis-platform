@@ -20,6 +20,7 @@ onMounted(loadAll)
 const title = (k: string) => reports.value[k]?.title ?? (te(`admin.reports.titles.${k}`) ? t(`admin.reports.titles.${k}`) : k)
 // Series labels are enum values (user type / statuses) or metric keys; free-text labels (sector names, channels) pass through.
 const translate = (s: string) => {
+  if (s === '—' || !s) return t('admin.reports.metrics.unknown')
   for (const g of ['userType', 'membershipStatus', 'opportunityStatus']) { const l = label(g, s); if (l !== s) return l }
   return te(`admin.reports.metrics.${s}`) ? t(`admin.reports.metrics.${s}`) : s
 }
@@ -49,7 +50,7 @@ const exportKey = async (k: string) => {
       <SectionCard v-for="k in REPORT_KEYS" :key="k" :title="title(k)" :sub="reports[k] ? $t('admin.reports.generated', { time: relative(reports[k]!.generated_at) }) : undefined">
         <template #actions><AppButton v-if="auth.canAny('reports.export')" size="sm" variant="ghost" @click="exportKey(k)">{{ $t('admin.reports.export') }}</AppButton></template>
         <template v-if="reports[k]">
-          <div v-if="reports[k]!.kind === 'number'" class="py-4 text-center"><span class="font-display text-3xl font-extrabold num text-accent-text">{{ headline(reports[k]!) == null ? '—' : number(headline(reports[k]!)) }}</span><span class="text-base text-muted ms-1">{{ reports[k]!.unit === '%' ? '%' : reports[k]!.unit === 'days' ? $t('common.days', 0) : '' }}</span><ul v-if="(reports[k]!.series?.length ?? 0) > 1" class="mt-3 text-xs text-muted flex flex-wrap justify-center gap-x-3 gap-y-1"><li v-for="s in series(reports[k]!).slice(1)" :key="s.label">{{ s.label }}: <span class="num">{{ number(s.value) }}</span></li></ul></div>
+          <div v-if="reports[k]!.kind === 'number'"><span class="text-3xl font-semibold num text-ink">{{ headline(reports[k]!) == null ? '—' : number(headline(reports[k]!)) }}</span><span class="text-base text-muted ms-1">{{ reports[k]!.unit === '%' ? '%' : reports[k]!.unit === 'days' ? $t('common.days', 0) : '' }}</span><ul v-if="(reports[k]!.series?.length ?? 0) > 1" class="mt-4 divide-y divide-border border-t border-border text-[0.9375rem] text-muted"><li v-for="s in series(reports[k]!).slice(1)" :key="s.label" class="flex justify-between gap-3 py-2">{{ s.label }}<span class="num font-semibold text-ink">{{ number(s.value) }}</span></li></ul></div>
           <BarChart v-else :series="series(reports[k]!)" :funnel="reports[k]!.kind === 'funnel'" />
         </template>
         <p v-else-if="reports[k] === null" class="text-sm text-muted">{{ $t('admin.reports.unavailable') }}</p>

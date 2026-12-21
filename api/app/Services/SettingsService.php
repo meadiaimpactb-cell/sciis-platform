@@ -6,6 +6,8 @@ namespace App\Services;
 
 use App\Enums\AccessPolicy;
 use App\Enums\FundingDisplay;
+use App\Enums\MembershipStatus;
+use App\Models\Membership;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
@@ -224,6 +226,37 @@ class SettingsService
             ],
             'membership' => [
                 'fee_sar' => $this->int('membership.fee_sar', 0),
+                'founding_free' => $this->bool('membership.founding_free', true),
+                'affiliate_fee' => (float) $this->get('membership.affiliate_fee', 10000),
+                'partner_minimum' => (float) $this->get('membership.partner_minimum', 1000000),
+                'founding_seats' => $this->int('membership.founding_seats', 7),
+                'founding_seats_min' => $this->int('membership.founding_seats_min', 5),
+                'founding_seats_taken' => Membership::query()->where('is_founding_partner', true)->where('status', MembershipStatus::Approved->value)->count(),
+                'min_completion' => $this->int('membership.min_completion', 80),
+                'benefits_approved' => $this->bool('membership.benefits_approved', false),
+            ],
+            // DIR — areas of the site the council can switch on and off.
+            'modules' => [
+                'membership' => $this->bool('modules.membership', true),
+                'startups' => $this->bool('modules.startups', true),
+                'opportunities' => $this->bool('modules.opportunities', true),
+                'requests' => $this->bool('modules.requests', true),
+                'network' => $this->bool('modules.network', true),
+            ],
+            'directory' => [
+                'startups_public' => $this->bool('directory.startups_public', true),
+                'early_access_days' => $this->int('directory.early_access_days', 3),
+            ],
+            'requests' => [
+                'reply_working_days' => $this->int('requests.reply_working_days', 5),
+                'deck_access_days' => $this->int('requests.deck_access_days', 14),
+                'affiliate_deck_quota' => $this->int('requests.affiliate_deck_quota', 5),
+                'affiliate_pitch_quota' => $this->int('requests.affiliate_pitch_quota', 2),
+                'reschedule_hours' => $this->int('requests.reschedule_hours', 24),
+                'rerequest_days' => $this->int('requests.rerequest_days', 90),
+                'pitch_minutes' => $this->int('requests.pitch_minutes', 10),
+                'slot_minutes' => $this->int('requests.slot_minutes', 30),
+                'consent_version' => (string) $this->get('requests.consent_version', '1.0'),
             ],
             'featured_public' => $this->bool('public.featured_public', false),
         ];

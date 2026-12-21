@@ -83,8 +83,8 @@ return [
     ],
 
     'pdf' => [
-        'internal' => 'سري — للاستخدام الداخلي في المجلس',
-        'public' => 'منشور للعموم — بيانات مجمّعة',
+        'internal' => 'سري، للاستخدام الداخلي في المجلس',
+        'public' => 'منشور للعموم، بيانات مجمّعة',
         'generated' => 'أُنشئ في',
         'no_rows' => 'لا توجد بيانات مطابقة.',
         'truncated' => 'يعرض أول :shown صف من أصل :total.',
@@ -101,9 +101,9 @@ return [
     'periodic' => [
         'statuses' => ['draft' => 'مسودة', 'approved' => 'معتمد', 'published' => 'منشور'],
         'audiences' => ['staff' => 'فريق المجلس', 'public' => 'العموم'],
-        'title_monthly' => 'التقرير الشهري — :month',
-        'title_quarterly' => 'التقرير الربعي — الربع :q من :year',
-        'title_annual' => 'التقرير السنوي — :year',
+        'title_monthly' => 'التقرير الشهري، :month',
+        'title_quarterly' => 'التقرير الربعي، الربع :q من :year',
+        'title_annual' => 'التقرير السنوي، :year',
     ],
 
     'notifications' => [
@@ -111,7 +111,7 @@ return [
             'subject' => 'تقرير مجدول: :name',
             'title' => 'أُرسل التقرير المجدول',
             'line' => 'مرفق تقرير «:name» (:rows صف) بتاريخ :date.',
-            'truncated' => 'الملف يتضمن أول :shown صف من أصل :total — ضيّق عوامل التصفية لعرض الكل.',
+            'truncated' => 'الملف يتضمن أول :shown صف من أصل :total. ضيّق عوامل التصفية لعرض الكل.',
         ],
         'periodic' => [
             'awaiting_subject' => 'تقرير دوري بانتظار الاعتماد: :title',

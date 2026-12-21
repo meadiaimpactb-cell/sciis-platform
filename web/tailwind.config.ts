@@ -1,7 +1,7 @@
 import type { Config } from 'tailwindcss'
 
-// SCII identity v3. Every themed colour reads an RGB-channel variable from assets/css/tokens.css (`tok()`), so the
-// dark default and [data-theme="light"] swap them without per-class `dark:` edits, and opacity modifiers like
+// SCII identity. Every themed colour reads an RGB-channel variable from assets/css/tokens.css (`tok()`), so the
+// light pages, the night pages and a visitor's own theme swap them without per-class `dark:` edits, and opacity modifiers like
 // `text-muted/70` keep working. The v3 names (bg0, bg1, fg, t2, t3, line, accent …) and the older semantic names
 // (bg, surface, ink, text, muted, border, navy, blue …) read the same tokens. Contrast pairs are listed in tokens.css.
 const tok = (name: string) => `rgb(var(--c-${name}) / <alpha-value>)`
@@ -19,11 +19,11 @@ export default <Partial<Config>>{
   ],
   theme: {
     screens: {
-      sm: '640px', // mobile ≤640
+      sm: '640px', // phones below
       md: '768px',
       lg: '1024px', // tablet ≤1024
       xl: '1280px',
-      '2xl': '1440px',
+      '2xl': '1536px',
     },
     extend: {
       colors: {
@@ -36,7 +36,7 @@ export default <Partial<Config>>{
         t2: tok('text'),
         t3: tok('muted'),
         line: tok('border'),
-        accent: { DEFAULT: '#58B4A8', text: tok('teal-700'), hi: tok('accent-hi') },
+        accent: { DEFAULT: '#58B0A8', text: tok('teal-700'), hi: tok('accent-hi') },
         'on-accent': '#07102A',
         'on-status': tok('on-status'),
         overlay: tok('overlay'),
@@ -61,10 +61,10 @@ export default <Partial<Config>>{
           50: tok('navy-50'),
         },
         teal: {
-          DEFAULT: '#58B4A8',
+          DEFAULT: '#58B0A8',
           700: tok('teal-700'),
           600: '#3F9A8F',
-          500: '#58B4A8',
+          500: '#58B0A8',
           400: tok('accent-hi'),
           100: tok('teal-100'),
           50: tok('teal-50'),
@@ -93,24 +93,23 @@ export default <Partial<Config>>{
       // focus-ring offsets take the card colour of the active theme instead of white
       ringOffsetColor: { DEFAULT: 'rgb(var(--c-surface))' },
       fontFamily: {
-        // v5: Readex Pro (variable) for body and headings, Arabic and Latin (tokens.css → --fb / --fd)
-        sans: ['"Readex Pro Variable"', 'Segoe UI', 'Tahoma', 'Arial', 'sans-serif'],
+        // IBM Plex Sans Arabic for text, Almarai for headings (tokens.css → --fb / --fd)
+        sans: ['"IBM Plex Sans Arabic"', 'Segoe UI', 'Tahoma', 'Arial', 'sans-serif'],
         display: ['var(--fd)'],
       },
-      // Type scale measured on falak.sa (desktop 1440 / mobile 390) — the reference the platform follows (tokens.css --fs-*).
-      // Every `text-*` utility in the app maps onto one of these steps, so public pages and the portals share it:
-      // 14 body · 16 description · 18 stat label · 20 lead / card title · 25 section label · 30 · 40 section title · 50 display.
+      // Type scale of the council specification (tokens.css --fs-*): H1 48–56 · H2 32 · H3 22 · body 16 · small 14 ·
+      // caption 12.5; 1.7 line height for text, 1.3–1.4 for headings. Every `text-*` utility maps onto one of these steps.
       fontSize: {
-        '2xs': ['0.75rem', { lineHeight: '1.125rem' }], // 12px — badges / dense meta only
-        xs: ['0.8125rem', { lineHeight: '1.25rem' }], // 13px — the smallest reading size
-        sm: ['0.9375rem', { lineHeight: '1.5rem' }], // 15 / 24 — body (v5: one step up from Falak's 14 for clarity)
-        base: ['1rem', { lineHeight: '1.5rem' }], // 16 / 24 (paragraphs use .text-desc → 16 / 30)
-        lg: ['1.125rem', { lineHeight: '1.6875rem' }], // 18 / 27
-        xl: ['1.25rem', { lineHeight: '1.9375rem' }], // 20 / 31
-        '2xl': ['1.5625rem', { lineHeight: '1.875rem' }], // 25 / 30 — section label
-        '3xl': ['1.875rem', { lineHeight: '2.25rem' }], // 30 / 36
-        '4xl': ['2.5rem', { lineHeight: '3.25rem' }], // 40 / 52 — section title
-        '5xl': ['3.125rem', { lineHeight: '3.75rem' }], // 50 / 60 — display
+        '2xs': ['0.78125rem', { lineHeight: '1.25rem' }], // 12.5 — captions, dense meta
+        xs: ['0.84375rem', { lineHeight: '1.4rem' }], // 13.5 — small text
+        sm: ['0.9375rem', { lineHeight: '1.6rem' }], // 15 — body
+        base: ['0.9375rem', { lineHeight: '1.65rem' }], // 15
+        lg: ['1.0625rem', { lineHeight: '1.8rem' }], // 17 — lead
+        xl: ['1.125rem', { lineHeight: '1.75rem' }], // 18 — H3, card titles
+        '2xl': ['1.3125rem', { lineHeight: '1.95rem' }], // 21 — section titles in the portals
+        '3xl': ['1.6875rem', { lineHeight: '2.4rem' }], // 27 — H2, key figures
+        '4xl': ['2.125rem', { lineHeight: '2.9rem' }], // 34 — page titles
+        '5xl': ['2.625rem', { lineHeight: '3.6rem' }], // 42 — H1
       },
       borderRadius: {
         xl: 'var(--radius-xl)',
@@ -120,7 +119,6 @@ export default <Partial<Config>>{
         card: 'var(--shadow-card)',
         pop: 'var(--shadow-pop)',
         lift: 'var(--shadow-lift)',
-        glow: 'var(--shadow-glow)',
       },
       backgroundImage: {
         'gradient-brand': 'var(--gradient-brand)',

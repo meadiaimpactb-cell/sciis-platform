@@ -51,7 +51,7 @@ const funding = (o: CompareItem) => {
 }
 const terms = (list: CompareItem['regions'] | undefined) => (list ?? []).map((x) => term(x)).join('، ') || '—'
 const types = (o: CompareItem) => ((o.investment_type_keys?.length ? o.investment_type_keys : o.investment_types) ?? []).map((k) => label('investmentType', k as never)).join('، ') || '—'
-const indicator = (o: CompareItem) => (o.primary_indicator ? `${o.primary_indicator.name} — ${number(o.primary_indicator.target)} ${o.primary_indicator.unit ?? ''}`.trim() : '—')
+const indicator = (o: CompareItem) => (o.primary_indicator ? `${o.primary_indicator.name}: ${number(o.primary_indicator.target)} ${o.primary_indicator.unit ?? ''}`.trim() : '—')
 
 /** Rows: label + value per column (`num` = Latin-digit figure, `pre` = multi-line text). */
 interface CompareRow { key: string; label: string; value: (o: CompareItem) => string; num?: boolean; pre?: boolean }

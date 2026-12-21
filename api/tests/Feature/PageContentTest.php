@@ -29,7 +29,7 @@ it('serves the seeded sections of every public page', function (): void {
 
     $ent = $this->getJson('/api/v1/public/pages/for-entrepreneurs')->assertOk();
     expect($ent->json('data.meta.sections.documents.ar.0.required'))->toBeTrue()
-        ->and($ent->json('data.meta.sections.stages.en.0.sla'))->toBe('5 days');
+        ->and($ent->json('data.meta.sections.stages.en.0.sla'))->toBe('Within 5 working days');
 });
 
 it('re-seeding never overwrites admin edits and preserves hero images', function (): void {

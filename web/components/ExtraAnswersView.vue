@@ -33,7 +33,7 @@ const outdated = computed(() => !!props.data && props.data.current_version > 0 &
     </dl>
     <p class="mt-4 text-xs text-muted">
       <span class="num">{{ $t('platform.extra.answeredOn', { date: date(data?.answered_at), version: data?.version }) }}</span>
-      <span v-if="outdated"> · {{ $t('platform.extra.outdated', { version: data?.current_version }) }}</span>
+      <span v-if="outdated"><i class="sep" aria-hidden="true" />{{ $t('platform.extra.outdated', { version: data?.current_version }) }}</span>
     </p>
   </div>
   <p v-else class="text-sm text-muted">{{ $t('platform.extra.none') }}</p>

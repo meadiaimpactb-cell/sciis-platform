@@ -16,7 +16,9 @@ const pts = computed(() => props.series.map((s, i) => {
 const path = computed(() => pts.value.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '))
 const area = computed(() => (pts.value.length ? `${path.value} L${pts.value[pts.value.length - 1].x.toFixed(1)},${H - PAD.b} L${pts.value[0].x.toFixed(1)},${H - PAD.b} Z` : ''))
 // Label every n-th point so the axis never overlaps.
-const step = computed(() => Math.max(1, Math.ceil(props.series.length / 6)))
+const step = computed(() => Math.max(1, Math.ceil(props.series.length / 5)))
+// the last point is always named, so a regular label too close to it steps aside
+const labelled = (i: number) => i === props.series.length - 1 || (i % step.value === 0 && props.series.length - 1 - i >= step.value)
 </script>
 
 <template>
@@ -27,7 +29,7 @@ const step = computed(() => Math.max(1, Math.ceil(props.series.length / 6)))
       <path :d="path" fill="none" stroke="var(--accent-hi)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
       <g v-for="p in pts" :key="p.key ?? p.label">
         <circle :cx="p.x" :cy="p.y" r="3.5" fill="var(--surface)" stroke="var(--accent-hi)" stroke-width="2" :class="clickable && 'cursor-pointer'" :tabindex="clickable ? 0 : undefined" @click="clickable && emit('select', p, p.i)" @keydown.enter="clickable && emit('select', p, p.i)"><title>{{ p.label }}: {{ number(p.value) }}{{ unit ?? '' }}</title></circle>
-        <text v-if="p.i % step === 0 || p.i === pts.length - 1" :x="p.x" :y="H - 8" text-anchor="middle" style="font-size: 10px; fill: var(--muted);">{{ p.label }}</text>
+        <text v-if="labelled(p.i)" :x="p.x" :y="H - 8" :text-anchor="pts.length < 3 ? 'middle' : p.i === 0 ? 'start' : p.i === pts.length - 1 ? 'end' : 'middle'" style="font-size: 10px; fill: var(--muted);">{{ p.label }}</text>
         <text v-if="series.length <= 12" :x="p.x" :y="p.y - 7" text-anchor="middle" style="font-size: 9.5px; fill: var(--ink); font-weight: 600;">{{ number(p.value) }}</text>
       </g>
     </svg>

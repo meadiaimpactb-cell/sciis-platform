@@ -214,7 +214,7 @@ class OpportunityFullResource extends JsonResource
         return [
             'id' => $c->id,
             'items' => $items,
-            'note' => $notes === [] ? null : implode(' · ', $notes),
+            'note' => $notes === [] ? null : implode(' | ', $notes),
             'due_at' => $c->due_at?->toIso8601String(),
             'requested_by' => $c->requester
                 ? ['id' => $isStaff ? $c->requester->id : null, 'name' => $isStaff ? $c->requester->name : __('messages.council')]

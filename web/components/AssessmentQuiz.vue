@@ -162,7 +162,7 @@ const share = async () => {
         <li v-for="(q, i) in result.weak" :key="q.id" class="flex gap-3 rounded-xl border border-border bg-ink/5 p-4">
           <span class="num h-7 w-7 shrink-0 rounded-full bg-accent text-on-accent text-sm font-bold flex items-center justify-center" aria-hidden="true">{{ i + 1 }}</span>
           <div class="min-w-0 text-sm leading-6">
-            <p class="font-semibold text-ink">{{ L(q.short) }} <span class="font-normal text-xs text-muted">· {{ axisLabel(q.axis) }}</span></p>
+            <p class="font-semibold text-ink">{{ L(q.short) }} <span class="font-normal text-xs text-muted"><i class="sep" aria-hidden="true" />{{ axisLabel(q.axis) }}</span></p>
             <p class="mt-1 text-ink/80">{{ L(q.tip) }}</p>
             <NuxtLink v-if="q.link" :to="localePath(q.link.to)" class="mt-1.5 inline-block link text-sm font-medium">{{ L(q.link.label) }}</NuxtLink>
           </div>

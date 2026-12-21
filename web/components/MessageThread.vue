@@ -103,7 +103,7 @@ defineExpose({ refresh: load })
 <template>
   <div class="flex flex-col min-h-0">
     <header v-if="showSubject && view" class="pb-3 mb-3 border-b border-border">
-      <p class="text-xs text-muted">{{ $t(`collab.messages.subjects.${view.subject.type}`) }}<template v-if="view.subject.reference_no"> · <span class="num">{{ view.subject.reference_no }}</span></template></p>
+      <p class="text-xs text-muted">{{ $t(`collab.messages.subjects.${view.subject.type}`) }}<template v-if="view.subject.reference_no"><i class="sep" aria-hidden="true" /><span class="num">{{ view.subject.reference_no }}</span></template></p>
       <p class="font-semibold text-ink">{{ view.subject.title }}</p>
       <p v-if="view.subject.counterpart" class="text-xs text-muted">{{ view.subject.counterpart }}</p>
     </header>
@@ -115,7 +115,7 @@ defineExpose({ refresh: load })
         <p v-if="!view.messages.length" class="text-sm text-muted text-center py-6">{{ $t('collab.messages.empty') }}</p>
         <article v-for="m in view.messages" :key="m.uuid" class="max-w-[85%] rounded-2xl px-4 py-3 text-sm" :class="m.author.is_me ? 'ms-auto bg-accent text-on-accent rounded-ee-md' : m.author.side === 'staff' ? 'bg-teal-50 text-ink border border-accent/25 rounded-es-md' : 'bg-glass text-ink border border-border rounded-es-md'">
           <p class="text-xs font-medium" :class="m.author.is_me ? 'text-on-accent/75' : 'text-muted'">
-            {{ m.author.is_me ? $t('collab.messages.you') : m.author.name }} · {{ sideLabel(m) }}
+            {{ m.author.is_me ? $t('collab.messages.you') : m.author.name }}<i class="sep" aria-hidden="true" />{{ sideLabel(m) }}
           </p>
           <p v-if="m.body" class="mt-1 leading-6 whitespace-pre-line break-words">{{ m.body }}</p>
           <ul v-if="m.attachments.length" class="mt-2 space-y-1.5">

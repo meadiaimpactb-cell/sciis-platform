@@ -175,7 +175,7 @@ const save = () => sectionsForm.submit(async (v) => {
   const meta = { ...(page.value?.meta ?? {}), sections }
   if (page.value) await api.patch(`/admin/content/pages/${page.value.id}`, { meta })
   else await api.post('/admin/content/pages', { slug: def.value.slug, title_ar: def.value.label, title_en: def.value.slug, is_published: true, meta })
-  toastSuccess(t('notify.updated', { item: `${t('notify.entities.pageContent')} — ${def.value.label}` }))
+  toastSuccess(t('notify.updated', { item: `${t('notify.entities.pageContent')}: ${def.value.label}` }))
   await load()
 })
 </script>

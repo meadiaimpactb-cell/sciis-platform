@@ -492,7 +492,7 @@ class AgreementService
 
     private function defaultTitle(AgreementTemplate $template, Interest $interest): string
     {
-        return trim($template->title.' — '.($interest->opportunity?->name ?? ''), ' —');
+        return trim($template->title.' | '.($interest->opportunity?->name ?? ''), ' |');
     }
 
     /** @return Collection<int, User> */

@@ -49,7 +49,7 @@ const today = computed(() => date(new Date().toISOString(), { weekday: 'long', d
 </script>
 
 <template>
-  <header class="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-border shadow-[0_6px_20px_-18px_rgba(16,26,69,0.6)]">
+  <header class="sticky top-0 z-30 bg-surface border-b border-border">
     <div class="h-16 px-4 lg:px-8 flex items-center gap-3">
       <!-- start: menu (mobile) + context -->
       <button type="button" class="site-icon-btn -ms-1 kbd-focus lg:!hidden" :aria-label="$t('nav.menu')" aria-controls="portal-sidebar" :aria-expanded="!!menuOpen" @click="emit('toggle-menu')">
@@ -69,7 +69,8 @@ const today = computed(() => date(new Date().toISOString(), { weekday: 'long', d
 
         <!-- notifications -->
         <div ref="bellRef" class="relative">
-          <button type="button" class="relative site-icon-btn kbd-focus" :aria-expanded="bellOpen" aria-haspopup="dialog" :aria-label="$t('topbar.notifications')" @click="toggleBell">
+          <button type="button" class="relative site-icon-btn kbd-focus" :aria-expanded="bellOpen" aria-haspopup="dialog" :data-tip="$t('topbar.notifications')" @click="toggleBell">
+            <span class="sr-only">{{ $t('topbar.notifications') }}</span>
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 8a6 6 0 1112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 003.4 0" /></svg>
             <span v-if="notifications.unread.value > 0" class="absolute -top-1.5 -end-1.5 min-w-[1.25rem] h-5 px-1 rounded-full bg-accent text-on-accent text-xs font-bold flex items-center justify-center num ring-2 ring-bg0">{{ notifications.unread.value > 99 ? '99+' : notifications.unread.value }}</span>
           </button>
@@ -112,12 +113,10 @@ const today = computed(() => date(new Date().toISOString(), { weekday: 'long', d
 
         <!-- user menu -->
         <div ref="userRef" class="relative">
-          <button type="button" class="h-10 ps-1 pe-1 sm:pe-3 rounded-full border border-ink/20 hover:bg-ink/10 flex items-center gap-2 transition kbd-focus" :aria-expanded="userOpen" :aria-label="$t('topbar.account')" @click="userOpen = !userOpen; bellOpen = false">
+          <button type="button" class="h-10 ps-1 pe-1 sm:pe-3 rounded-full border border-ink/20 hover:bg-ink/10 flex items-center gap-2 transition kbd-focus" :aria-expanded="userOpen" :data-tip="$t('topbar.account')" @click="userOpen = !userOpen; bellOpen = false">
+            <span class="sr-only">{{ $t('topbar.account') }}</span>
             <UserAvatar :name="auth.me?.name" :src="auth.me?.avatar_url" size="sm" />
-            <span class="hidden sm:flex flex-col items-start leading-tight max-w-[10rem]">
-              <span class="text-sm font-medium text-ink truncate max-w-full">{{ auth.me?.name }}</span>
-              <span class="text-xs text-muted truncate max-w-full">{{ roleLabel }}</span>
-            </span>
+            <span class="hidden sm:block max-w-[10rem] truncate text-sm font-medium text-ink">{{ auth.me?.name }}</span>
             <svg class="hidden sm:block h-4 w-4 text-muted transition" :class="userOpen && 'rotate-180'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
           </button>
           <Transition name="page">
@@ -125,7 +124,7 @@ const today = computed(() => date(new Date().toISOString(), { weekday: 'long', d
               <div class="px-4 py-4 flex items-center gap-3 bg-navy-50/60 border-b border-border">
                 <UserAvatar :name="auth.me?.name" :src="auth.me?.avatar_url" size="md" />
                 <div class="min-w-0">
-                  <p class="font-medium text-ink truncate">{{ auth.me?.name }}</p>
+                  <p class="font-medium text-ink truncate">{{ auth.me?.name }}</p><p class="text-xs text-muted truncate">{{ roleLabel }}</p>
                   <p class="text-xs text-muted truncate ltr text-start">{{ auth.me?.email }}</p>
                 </div>
               </div>

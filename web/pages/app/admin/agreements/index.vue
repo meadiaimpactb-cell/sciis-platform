@@ -90,7 +90,7 @@ const openCreate = async () => {
     if (templates.value.length === 1) createForm.values.template_id = String(templates.value[0].active!.id)
   } catch (e) { toastApiError(e) }
 }
-const connectionLabel = (c: AgreementConnection) => `${c.opportunity.reference_no ?? '—'} — ${c.opportunity.name} · ${c.investor?.name ?? '—'}`
+const connectionLabel = (c: AgreementConnection) => `${c.opportunity.reference_no ?? '—'} ${c.opportunity.name} | ${c.investor?.name ?? '—'}`
 const fieldLabel = (key: string) => (te(`agreements.placeholders.${key}`) ? t(`agreements.placeholders.${key}`) : key)
 // Placeholder values are fetched once both the connection and the template are chosen.
 watch(() => [createForm.values.interest_id, createForm.values.template_id], async ([interest, template]) => {

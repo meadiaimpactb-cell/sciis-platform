@@ -14,7 +14,12 @@ import type { InvestorProfilePayload, Me } from '~/types/api'
 import type { StaffRole, UserType } from '~/types/enums'
 
 export interface RegisterPayload {
-  type: UserType
+  /** the council's four short sign-up types are mapped by RegisterRequest onto the stored user types */
+  type: UserType | 'investor_partner' | 'investor_affiliate' | 'startup' | 'opportunity_owner'
+  /** investor_partner / investor_affiliate: individual, family office or company */
+  account_kind?: 'individual' | 'family_office' | 'company'
+  /** opportunity_owner: the category of the first listing */
+  category?: string
   name: string
   email: string
   /** E.164 (`+9665xxxxxxxx`) — see `normalizePhone()` */
@@ -97,7 +102,7 @@ export const useAuthStore = defineStore('auth', () => {
   const homePath = computed(() => {
     if (!me.value) return '/auth/login'
     if (isStaff.value) return '/app/admin/dashboard'
-    if (isEntrepreneur.value) return '/app/entrepreneur/dashboard'
+    if (isEntrepreneur.value) return me.value.workspace ? `/app/${me.value.workspace}/dashboard` : '/app/entrepreneur/dashboard'
     return '/app/investor/dashboard'
   })
 

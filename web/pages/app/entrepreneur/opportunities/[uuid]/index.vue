@@ -18,7 +18,7 @@ const canAct = computed(() => useAuthStore().me?.organization_access?.can_act !=
 
 const { data: o, loading } = useAsyncResource(() => api.get<{ data: OpportunityFull }>(`/entrepreneur/opportunities/${uuid}`).then((r) => r.data))
 const { data: checklist } = useAsyncResource(() => api.get<{ data: Checklist }>(`/entrepreneur/opportunities/${uuid}/checklist`).then((r) => r.data).catch(() => null))
-watch(o, (v) => v && useHead({ title: `${t('entrepreneur.journey.metaTitle')} — ${v.name}` }))
+watch(o, (v) => v && useHead({ title: `${t('entrepreneur.journey.metaTitle')}: ${v.name}` }))
 
 const fieldLabels = computed<Record<string, string>>(() => Object.fromEntries((checklist.value?.items ?? []).map((i) => [i.key, i.label])))
 const openRequests = computed(() => (o.value?.completion_requests ?? []).filter((c) => !c.resolved_at))
@@ -53,7 +53,7 @@ const slaLeft = computed(() => daysUntil(o.value?.sla_due_at ?? null))
           <InlineAlert v-if="openRequests.length" tone="warning" class="mt-5" :title="$t('entrepreneur.journey.completionOpen')">
             <ul class="mt-1 space-y-0.5">
               <li v-for="c in openRequests" :key="c.id">
-                {{ c.items.map(itemLabel).join('، ') }}<template v-if="c.due_at"> — {{ $t('entrepreneur.journey.dueAt') }}: <span class="num">{{ date(c.due_at) }}</span></template>
+                {{ c.items.map(itemLabel).join('، ') }}<template v-if="c.due_at">: {{ $t('entrepreneur.journey.dueAt') }}: <span class="num">{{ date(c.due_at) }}</span></template>
               </li>
             </ul>
             <AppButton size="sm" class="mt-3" :to="`/app/entrepreneur/opportunities/${uuid}/edit`">{{ $t('entrepreneur.journey.completeNow') }}</AppButton>

@@ -5,7 +5,8 @@
  * FormAlert) or a network failure are shown as errors.
  */
 import { z } from 'zod'
-import { emailField, parseApiError } from '~/utils/validation'
+import { emailField } from '~/utils/validation'
+import { parseApiError } from '~/utils/apiError'
 import { toastSuccess } from '~/utils/notify'
 definePageMeta({ layout: 'auth', middleware: 'guest' })
 const { t } = useI18n()

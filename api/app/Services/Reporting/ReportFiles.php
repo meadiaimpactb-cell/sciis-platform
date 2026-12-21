@@ -72,11 +72,11 @@ final class ReportFiles
         }
 
         $meta = [
-            ['label' => __('reporting.pdf.period'), 'value' => $report->period_start->toDateString().' — '.$report->period_end->toDateString()],
+            ['label' => __('reporting.pdf.period'), 'value' => $report->period_start->toDateString().' – '.$report->period_end->toDateString()],
             ['label' => __('reporting.pdf.status'), 'value' => __('reporting.periodic.statuses.'.$report->status)],
         ];
         if ($report->approved_at !== null) {
-            $meta[] = ['label' => __('reporting.pdf.approved'), 'value' => $report->approved_at->setTimezone('Asia/Riyadh')->format('Y-m-d').($public ? '' : ' · '.($report->approver?->name ?? ''))];
+            $meta[] = ['label' => __('reporting.pdf.approved'), 'value' => $report->approved_at->setTimezone('Asia/Riyadh')->format('Y-m-d').($public ? '' : '، '.($report->approver?->name ?? ''))];
         }
 
         return $this->pdf->render(

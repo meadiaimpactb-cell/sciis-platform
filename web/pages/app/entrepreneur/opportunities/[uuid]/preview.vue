@@ -58,7 +58,7 @@ const team = computed(() => detail.value?.team ?? null)
 const approving = ref(false)
 /** Owner approval of the teaser = consent to show it to approved members (cannot be withdrawn here) → confirm first. */
 const approveTeaser = async () => {
-  const name = `${t('notify.entities.teaser')} — ${data.value?.card.name ?? ''}`
+  const name = `${t('notify.entities.teaser')}: ${data.value?.card.name ?? ''}`
   if (!(await confirmDialog(t('notify.finalTitle'), t('notify.finalText', { name }), t('notify.finalConfirm')))) return
   approving.value = true
   try {
@@ -93,7 +93,7 @@ const approveTeaser = async () => {
         <div class="card card-pad space-y-5">
           <div>
             <div class="flex flex-wrap gap-2"><span v-if="detail.sector" class="chip chip-active text-xs !py-0.5">{{ term(detail.sector) }}</span><span class="chip text-xs !py-0.5">{{ label('stage', detail.stage) }}</span><span v-for="r in detail.regions ?? []" :key="r.id" class="chip text-xs !py-0.5">{{ term(r) }}</span></div>
-            <h3 class="mt-3 font-display text-2xl md:text-3xl font-extrabold text-ink">{{ detail.name }}</h3>
+            <h3 class="mt-3 font-display text-2xl md:text-3xl font-bold text-ink">{{ detail.name }}</h3>
             <p class="mt-2 leading-7">{{ detail.teaser_summary || detail.short_description }}</p>
             <ul v-if="detail.teaser_highlights?.length" class="mt-3 flex flex-wrap gap-2"><li v-for="h in detail.teaser_highlights" :key="h" class="text-xs rounded-full bg-glass border border-ink/15 px-3 py-1">{{ h }}</li></ul>
           </div>
@@ -127,16 +127,16 @@ const approveTeaser = async () => {
           </section>
           <section v-if="indicators.length">
             <h4 class="text-base">{{ $t('investor.detail.tabs.indicators') }}</h4>
-            <ul class="text-sm space-y-1 mt-1"><li v-for="i in indicators" :key="i.id ?? i.name">{{ i.name }} <span v-if="i.is_primary" class="text-xs rounded-full bg-accent/10 text-accent-text px-2 py-0.5">{{ $t('entrepreneur.form.impact.primary') }}</span> — <span class="num">{{ number(i.baseline) }} → {{ number(i.target) }} {{ i.unit }}</span></li></ul>
+            <ul class="text-sm space-y-1 mt-1"><li v-for="i in indicators" :key="i.id ?? i.name">{{ i.name }} <span v-if="i.is_primary" class="text-xs rounded-full bg-accent/10 text-accent-text px-2 py-0.5">{{ $t('entrepreneur.form.impact.primary') }}</span>: <span class="num">{{ number(i.baseline) }} → {{ number(i.target) }} {{ i.unit }}</span></li></ul>
           </section>
           <section><h4 class="text-base">{{ $t('investor.detail.useOfFunds') }}</h4><ul class="text-sm space-y-1"><li v-for="u in detail.use_of_funds ?? []" :key="u.item" class="flex justify-between"><span>{{ u.item }}</span><span class="num text-muted">{{ number(u.percent) }}%</span></li></ul></section>
           <section>
             <h4 class="text-base">{{ $t('investor.detail.risksSummary') }}</h4>
             <p class="text-sm leading-7 text-text/85">{{ detail.risks_summary ?? '—' }}</p>
             <KeyValue v-if="detail.risks_full" class="mt-3" :cols="1" :items="[
-              { label: $t('entrepreneur.form.financials.priorFunding'), value: detail.risks_full.prior_funding?.has ? `${$t('common.yes')} — ${detail.risks_full.prior_funding.desc ?? ''}` : $t('common.no') },
-              { label: $t('entrepreneur.form.disclosures.legalDisputes'), value: detail.risks_full.legal_disputes?.has ? `${$t('common.yes')} — ${detail.risks_full.legal_disputes.desc ?? ''}` : $t('common.no') },
-              { label: $t('entrepreneur.form.disclosures.licenseRequired'), value: detail.risks_full.license?.required ? `${$t('common.yes')} — ${detail.risks_full.license.status ?? ''}` : $t('common.no') },
+              { label: $t('entrepreneur.form.financials.priorFunding'), value: detail.risks_full.prior_funding?.has ? `${$t('common.yes')}: ${detail.risks_full.prior_funding.desc ?? ''}` : $t('common.no') },
+              { label: $t('entrepreneur.form.disclosures.legalDisputes'), value: detail.risks_full.legal_disputes?.has ? `${$t('common.yes')}: ${detail.risks_full.legal_disputes.desc ?? ''}` : $t('common.no') },
+              { label: $t('entrepreneur.form.disclosures.licenseRequired'), value: detail.risks_full.license?.required ? `${$t('common.yes')}: ${detail.risks_full.license.status ?? ''}` : $t('common.no') },
               { label: $t('entrepreneur.form.disclosures.operationalRisks'), value: detail.risks_full.operational_risks },
             ]" />
             <InlineAlert v-else tone="info" class="mt-3">{{ $t('investor.detail.risksLocked') }}</InlineAlert>

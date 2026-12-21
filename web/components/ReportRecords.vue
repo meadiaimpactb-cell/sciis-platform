@@ -21,7 +21,7 @@ const show = (v: unknown) => (typeof v === 'number' ? number(v, { maximumFractio
     </DataTable>
     <p class="mt-2 text-xs text-muted">
       {{ $t('admin.reportBuilder.totalRows', { n: number(result.total) }) }}
-      <span v-if="result.rows.length < result.total"> · {{ $t('admin.reportBuilder.showingFirst', { n: number(result.rows.length) }) }}</span>
+      <span v-if="result.rows.length < result.total"><i class="sep" aria-hidden="true" />{{ $t('admin.reportBuilder.showingFirst', { n: number(result.rows.length) }) }}</span>
     </p>
   </div>
 </template>

@@ -181,7 +181,7 @@ trait FormatsOpportunity
             $parts[] = __('messages.risks.operational_declared');
         }
 
-        return implode(' · ', $parts);
+        return implode(' | ', $parts);
     }
 
     /** Full risk & disclosure text — after grant (confidential). @return array<string, mixed> */

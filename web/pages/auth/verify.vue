@@ -6,7 +6,8 @@
  * Registration already sent both codes, so the resend countdown starts at 60 s when arriving from /auth/register.
  */
 import { z } from 'zod'
-import { codeField, parseApiError, RULES, toLatinDigits } from '~/utils/validation'
+import { codeField, RULES, toLatinDigits } from '~/utils/validation'
+import { parseApiError } from '~/utils/apiError'
 import { toastApiError, toastInfo, toastSuccess, toastWarning } from '~/utils/notify'
 definePageMeta({ layout: 'auth', middleware: 'auth' })
 const { t } = useI18n()

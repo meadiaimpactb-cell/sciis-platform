@@ -18,7 +18,7 @@ class Event extends Model
 
     protected $fillable = [
         'slug', 'title_ar', 'title_en', 'body_ar', 'body_en', 'version', 'is_published', 'published_at', 'sort',
-        'starts_at', 'ends_at', 'location', 'registration_url', 'meta', 'created_by', 'updated_by',
+        'starts_at', 'ends_at', 'location', 'registration_url', 'meta', 'created_by', 'updated_by', 'listing_id', 'audience',
         // MTG-04 — on-platform registration.
         'registration_enabled', 'registration_capacity', 'registration_deadline', 'registration_closed_at',
     ];

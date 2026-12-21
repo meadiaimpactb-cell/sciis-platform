@@ -8,7 +8,7 @@ const route = useRoute()
 </script>
 <template>
   <div>
-    <PageHeader :title="$t('entrepreneur.form.editTitle')" :eyebrow="$t('portal.entrepreneur')"><template #actions><AppButton variant="ghost" size="sm" to="/app/entrepreneur/dashboard">{{ $t('common.back') }}</AppButton></template></PageHeader>
+    <PageHeader :title="$t('entrepreneur.form.editTitle')"><template #actions><AppButton variant="ghost" size="sm" to="/app/entrepreneur/dashboard">{{ $t('common.back') }}</AppButton></template></PageHeader>
     <OpportunityForm :uuid="route.params.uuid as string" />
   </div>
 </template>

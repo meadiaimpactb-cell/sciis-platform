@@ -152,7 +152,7 @@ export const useApi = () => {
     })
   }
 
-  const request = async <T>(path: string, opts: FetchOptions<'json'> = {}): Promise<T> => {
+  const request = async <T>(path: string, opts: FetchOptions<'json'> = {}, retried = false): Promise<T> => {
     const method = (opts.method ?? 'GET').toString().toUpperCase()
     if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) await ensureCsrf()
     const xsrf = readCookie('XSRF-TOKEN')
@@ -172,6 +172,11 @@ export const useApi = () => {
       return (await $fetch(path, options as never)) as T
     } catch (e) {
       const error = normalizeError(e)
+      // 419: the form token no longer fits the session (a tab left open, or parallel first requests) — one fresh try
+      if (import.meta.client && error.status === 419 && !retried) {
+        csrfReady = false
+        return request<T>(path, opts, true)
+      }
       handleTwoFactorGate(error)
       handleSessionExpired(error, path)
       throw error
@@ -186,7 +191,7 @@ export const useApi = () => {
     put: <T>(path: string, body?: unknown) => request<T>(path, { method: 'PUT', body: body as never }),
     patch: <T>(path: string, body?: unknown) => request<T>(path, { method: 'PATCH', body: body as never }),
     del: <T>(path: string, body?: unknown) => request<T>(path, { method: 'DELETE', body: body as never }),
-    request,
+    request: <T>(path: string, opts: FetchOptions<'json'> = {}) => request<T>(path, opts),
   }
 }
 

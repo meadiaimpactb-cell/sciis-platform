@@ -16,7 +16,8 @@
 import { z } from 'zod'
 import type { OpportunityFull, OpportunityFounder, Checklist, ImpactIndicator, DocumentResource, TaxonomyTerm } from '~/types/api'
 import { INVESTMENT_TYPES, PROJECT_STAGES, REVENUE_STATES, LEGAL_FORMS, DOCUMENT_KINDS, INDICATOR_FREQUENCIES, PRODUCT_STAGES, FOUNDERS_COMMITMENTS, FOUNDERS_KNOWN_YEARS, DEV_TEAM_STRUCTURES, SUPPORT_NEEDS, MAX_FOUNDERS } from '~/types/enums'
-import { RULES, atLeastOne, irisCodeField, normalizeIrisCode, optionalNumber, optionalText, optionalUrl, parseApiError, percentTotalOk, requiredChoice, requiredNumber, requiredString, vmsg, withProtocol } from '~/utils/validation'
+import { RULES, atLeastOne, irisCodeField, normalizeIrisCode, optionalNumber, optionalText, optionalUrl, percentTotalOk, requiredChoice, requiredNumber, requiredString, vmsg, withProtocol } from '~/utils/validation'
+import { parseApiError } from '~/utils/apiError'
 import { confirmDialog, toastApiError, toastError, toastSuccess } from '~/utils/notify'
 
 const props = defineProps<{ uuid: string }>()
@@ -637,7 +638,7 @@ const productStageOpts = PRODUCT_STAGES.map((s) => ({ value: s, label: label('pr
 const supportOpts = SUPPORT_NEEDS.map((s) => ({ value: s, label: label('supportNeed', s) }))
 const howHeardOpts = computed(() => tax.list('how_heard').map((x) => ({ value: String(x.id), label: term(x) })))
 /** Help text + "shown to approved members" for the public market subset. */
-const publicHelp = (key: string) => `${t(key)} · ${t('entrepreneur.form.market.publicBadge')}`
+const publicHelp = (key: string) => `${t(key)} | ${t('entrepreneur.form.market.publicBadge')}`
 const maxMb = computed(() => tax.settings?.documents?.max_size_mb ?? 25)
 const checklistItems = computed(() => checklist.value?.items ?? [])
 const checklistReady = computed(() => checklist.value?.ready ?? checklist.value?.complete ?? false)

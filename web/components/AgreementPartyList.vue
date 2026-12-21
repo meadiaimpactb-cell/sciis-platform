@@ -23,7 +23,7 @@ const counterparty = (a: AgreementListItem) => (props.portal === 'investor' ? a.
               <span class="text-xs text-muted num">{{ a.number }}</span>
             </div>
             <h2 class="mt-2 card-title"><NuxtLink :to="$localePath(`/app/${portal}/agreements/${a.uuid}`)" class="hover:text-accent-text transition">{{ a.title }}</NuxtLink></h2>
-            <p class="text-sm text-muted">{{ a.opportunity?.name }} · {{ $t(`enums.agreementParty.${portal === 'investor' ? 'owner' : 'investor'}`) }}: {{ counterparty(a) }}</p>
+            <p class="text-sm text-muted">{{ a.opportunity?.name }}<i class="sep" aria-hidden="true" />{{ $t(`enums.agreementParty.${portal === 'investor' ? 'owner' : 'investor'}`) }}: {{ counterparty(a) }}</p>
             <p class="mt-2 text-xs text-muted num">
               <template v-if="a.signed_at">{{ $t('agreements.party.signedOn', { date: date(a.signed_at) }) }}</template>
               <template v-else-if="a.sent_for_signature_at">{{ $t('agreements.party.sentOn', { date: date(a.sent_for_signature_at) }) }}</template>

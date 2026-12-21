@@ -12,7 +12,7 @@ const api = useApi()
 const { term } = useEnumLabel()
 const DOCS = '/investor/portfolio/documents'
 const { data, loading, error } = useAsyncResource(() => api.get<{ data: FollowUpDetail }>(`/investor/portfolio/${String(route.params.uuid)}`).then((r) => r.data))
-useHead(() => ({ title: data.value ? `${data.value.name} — ${t('followUp.investor.metaTitle')}` : t('followUp.investor.metaTitle') }))
+useHead(() => ({ title: data.value ? `${data.value.name}: ${t('followUp.investor.metaTitle')}` : t('followUp.investor.metaTitle') }))
 const tab = ref('plan')
 const tabs = computed(() => [
   { key: 'plan', label: t('followUp.tabs.plan'), count: data.value?.milestones_list.length ?? 0 },
@@ -28,7 +28,7 @@ const sector = computed(() => (data.value?.sector ? term(data.value.sector as ne
     <div v-if="loading && !data" class="text-muted">{{ $t('common.loading') }}</div>
     <EmptyState v-else-if="error && !data" :title="$t('followUp.investor.notFound')"><AppButton size="sm" variant="secondary" to="/app/investor/portfolio">{{ $t('common.back') }}</AppButton></EmptyState>
     <template v-else-if="data">
-      <PageHeader :title="data.name" :eyebrow="$t('followUp.investor.title')" :sub="[sector, data.reference_no].filter(Boolean).join(' · ')">
+      <PageHeader :title="data.name" :eyebrow="$t('followUp.investor.title')" :sub="[sector, data.reference_no].filter(Boolean).join(' | ')">
         <template #actions>
           <AppButton variant="ghost" size="sm" to="/app/investor/portfolio">{{ $t('common.back') }}</AppButton>
           <AppButton variant="secondary" size="sm" :to="`/app/opportunities/${data.uuid}`">{{ $t('followUp.investor.openOpportunity') }}</AppButton>

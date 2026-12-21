@@ -26,7 +26,7 @@ const state = (i: number) => (i < props.current ? 'done' : i === props.current ?
             <template v-else>{{ i + 1 }}</template>
           </span>
           <span class="whitespace-nowrap">{{ s.label }}</span>
-          <span class="sr-only">— {{ t(`components.stepper.${state(i) === 'done' ? 'completed' : state(i)}`) }}</span>
+          <span class="sr-only">{{ t(`components.stepper.${state(i) === 'done' ? 'completed' : state(i)}`) }}</span>
         </component>
         <span v-if="i < steps.length - 1" class="h-0.5 w-5 rounded-full" :class="i < current ? 'bg-accent' : 'bg-ink/15'" aria-hidden="true" />
       </li>

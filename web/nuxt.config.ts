@@ -7,6 +7,7 @@ const publicCacheRules = {
   '/impact-investing': { swr: 3600 },
   '/for-investors': { swr: 3600 },
   '/for-entrepreneurs': { swr: 3600 },
+  ...Object.fromEntries(['', '/en'].flatMap((l) => ['/membership', '/for-startups', '/for-opportunity-owners'].map((p) => [`${l}${p}`, { swr: 3600 }]))),
   '/faq': { swr: 600 },
   '/glossary': { swr: 3600 },
   '/contact': { swr: 3600 },
@@ -47,13 +48,17 @@ export default defineNuxtConfig({
   modules: ['@nuxtjs/tailwindcss', '@nuxtjs/i18n', '@pinia/nuxt', '@vueuse/nuxt'],
 
   css: [
-    // Design v5 — one variable face for the whole platform (Arabic + Latin, weights 160–700): Readex Pro, chosen for
-    // reading clarity (large x-height, open counters). One ~23 KB Arabic and one ~31 KB Latin file replace the eight
-    // Plex / Almarai / Sora weights of v3; a subset downloads only when a page uses it.
-    '@fontsource-variable/readex-pro/wght.css',
+    // Council specification — Almarai for headings, IBM Plex Sans Arabic for text (its Latin letters are IBM Plex Sans).
+    // A subset/weight downloads only when a page uses it; the first-paint ones are preloaded in app.vue.
+    '@fontsource/ibm-plex-sans-arabic/400.css',
+    '@fontsource/ibm-plex-sans-arabic/500.css',
+    '@fontsource/ibm-plex-sans-arabic/600.css',
+    '@fontsource/almarai/700.css',
+    '@fontsource/almarai/800.css',
     '~/assets/css/tokens.css',
     '~/assets/css/main.css',
     '~/assets/css/theme-site.css',
+    '~/assets/css/listing.css',
   ],
 
   app: {
@@ -73,10 +78,11 @@ export default defineNuxtConfig({
         { rel: 'manifest', href: '/site.webmanifest' },
       ],
       // Theme (site and portals): the saved choice is applied before the first paint, so a reload never flashes the
-      // default palette. No attribute = light (design v5, tokens.css); 'system' follows the device.
+      // default palette. No attribute = the page's own mode (tokens.css, utils/pageMode.ts); 'system' follows the device.
+      // Sign-in and registration are served from the client-only shell, so their night mode is set here too.
       script: [
         {
-          innerHTML: "try{var t=localStorage.getItem('scii-theme');if(t==='system')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}",
+          innerHTML: "try{var t=localStorage.getItem('scii-theme');if(t==='system')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);if(/^\\/(en\\/)?auth(\\/|$)/.test(location.pathname))document.documentElement.setAttribute('data-mode','night')}catch(e){}",
           tagPosition: 'head',
         },
       ],
@@ -154,7 +160,7 @@ export default defineNuxtConfig({
             crawlLinks: true,
             // `about.html` instead of `about/index.html` → clean URLs without a trailing-slash redirect on Apache/LiteSpeed.
             autoSubfolderIndex: false,
-            routes: ['/', '/en', '/sitemap.xml'],
+            routes: ['', '/en'].flatMap((l) => [l || '/', ...['/membership', '/startups', '/opportunities', ...['real-estate', 'waqf', 'heritage-tourism', 'professional'].map((c) => `/opportunities/${c}`), '/for-startups', '/for-opportunity-owners', '/tools/investor-readiness', '/tools/project-readiness'].map((p) => l + p)]).concat('/sitemap.xml'),
             ignore: ['/app', '/en/app', '/prototype', '/en/prototype'],
             // Keep the live API's per-IP rate limit happy while it serves the build.
             concurrency: 2,

@@ -1,11 +1,13 @@
 <script setup lang="ts">
 /** Keyboard-navigable tabs (UX-04): Arrow keys, Home/End; roving tabindex. */
-const props = withDefaults(defineProps<{ tabs: { key: string; label: string; count?: number; locked?: boolean; icon?: string }[]; modelValue: string; variant?: 'underline' | 'pills' }>(), { variant: 'underline' })
+const props = withDefaults(defineProps<{ tabs: { key: string; label: string; count?: number; locked?: boolean; icon?: string }[]; modelValue: string; variant?: 'underline' | 'pills'; wrap?: boolean }>(), { variant: 'underline', wrap: false })
 const emit = defineEmits<{ (e: 'update:modelValue', v: string): void }>()
 const btns = ref<HTMLButtonElement[]>([])
 const idx = computed(() => props.tabs.findIndex((t) => t.key === props.modelValue))
 // UX-04 — `aria-controls` only points at panels the page actually renders (`id="panel-<key>"`), never at a missing id.
 const panels = ref<Record<string, boolean>>({})
+// a tab opened by its address may sit outside a phone's width
+onMounted(() => { const b = btns.value[idx.value]; const box = b?.parentElement; if (b && box && box.scrollWidth > box.clientWidth) box.scrollLeft += b.getBoundingClientRect().left - box.getBoundingClientRect().left - 24 })
 onMounted(() => nextTick(() => { panels.value = Object.fromEntries(props.tabs.map((t) => [t.key, !!document.getElementById(`panel-${t.key}`)])) }))
 const onKey = (e: KeyboardEvent) => {
   const { locale } = useNuxtApp().$i18n
@@ -26,7 +28,7 @@ const onKey = (e: KeyboardEvent) => {
 </script>
 
 <template>
-  <div role="tablist" class="flex max-w-full gap-1 overflow-x-auto scrollbar-thin" :class="variant === 'underline' ? 'border-b-2 border-border' : 'border border-border bg-surface p-1 rounded-full shadow-card'" @keydown="onKey">
+  <div role="tablist" class="flex max-w-full gap-1 overflow-x-auto scrollbar-thin" :class="[variant === 'underline' ? 'border-b-2 border-border' : 'border border-border bg-surface p-1', variant === 'pills' && (wrap ? 'rounded-full md:flex-wrap md:rounded-3xl' : 'rounded-full')]" @keydown="onKey">
     <button
       v-for="(t, i) in tabs"
       :key="t.key"
@@ -41,7 +43,7 @@ const onKey = (e: KeyboardEvent) => {
       :class="[
         variant === 'underline' ? 'px-4 py-3 -mb-[2px] border-b-[3px] rounded-t-lg' : 'px-4 py-2 rounded-full',
         modelValue === t.key
-          ? variant === 'underline' ? 'border-accent text-ink font-bold bg-accent/[0.07]' : 'bg-grad-teal text-on-accent font-semibold shadow-[0_8px_18px_-10px_rgba(88,180,168,1)]'
+          ? variant === 'underline' ? 'border-accent text-ink font-bold bg-accent/[0.07]' : 'bg-grad-teal text-on-accent font-semibold'
           : variant === 'underline' ? 'border-transparent text-t2 font-medium hover:text-ink hover:bg-ink/[0.04] hover:border-ink/20' : 'text-t2 font-medium hover:text-ink hover:bg-ink/[0.05]',
       ]"
       @click="emit('update:modelValue', t.key)"

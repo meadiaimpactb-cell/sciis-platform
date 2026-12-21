@@ -25,17 +25,17 @@ const history = computed(() => [...props.indicator.values].sort((a, b) => b.peri
     </header>
 
     <dl class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
-      <div class="rounded-xl border border-border bg-glass p-3"><dt class="text-xs text-muted"><Term k="baseline">{{ $t('followUp.impact.baseline') }}</Term></dt><dd class="mt-0.5 num font-display text-lg font-extrabold text-ink">{{ number(indicator.baseline) }}{{ indicator.baseline != null ? unit : '' }}</dd></div>
-      <div class="rounded-xl border border-border bg-glass p-3"><dt class="text-xs text-muted"><Term k="target">{{ $t('followUp.impact.target') }}</Term></dt><dd class="mt-0.5 num font-display text-lg font-extrabold text-ink">{{ number(indicator.target) }}{{ indicator.target != null ? unit : '' }}</dd></div>
-      <div class="rounded-xl border border-border bg-glass p-3"><dt class="text-xs text-muted"><Term k="currentReading">{{ $t('followUp.impact.latest') }}</Term></dt><dd class="mt-0.5 num font-display text-lg font-extrabold text-ink">{{ indicator.latest_verified ? `${number(indicator.latest_verified.value)}${unit}` : '—' }}</dd></div>
-      <div class="rounded-xl border border-border bg-glass p-3"><dt class="text-xs text-muted">{{ $t('followUp.impact.progress') }}</dt><dd class="mt-0.5 num font-display text-lg font-extrabold text-ink">{{ percent(indicator.progress_percent) }}</dd></div>
+      <div class="border-t border-border pt-2.5"><dt class="text-xs text-muted"><Term k="baseline">{{ $t('followUp.impact.baseline') }}</Term></dt><dd class="mt-0.5 num text-xl font-semibold text-ink">{{ number(indicator.baseline) }}{{ indicator.baseline != null ? unit : '' }}</dd></div>
+      <div class="border-t border-border pt-2.5"><dt class="text-xs text-muted"><Term k="target">{{ $t('followUp.impact.target') }}</Term></dt><dd class="mt-0.5 num text-xl font-semibold text-ink">{{ number(indicator.target) }}{{ indicator.target != null ? unit : '' }}</dd></div>
+      <div class="border-t border-border pt-2.5"><dt class="text-xs text-muted"><Term k="currentReading">{{ $t('followUp.impact.latest') }}</Term></dt><dd class="mt-0.5 num text-xl font-semibold text-ink">{{ indicator.latest_verified ? `${number(indicator.latest_verified.value)}${unit}` : '—' }}</dd></div>
+      <div class="border-t border-border pt-2.5"><dt class="text-xs text-muted">{{ $t('followUp.impact.progress') }}</dt><dd class="mt-0.5 num text-xl font-semibold text-ink">{{ percent(indicator.progress_percent) }}</dd></div>
     </dl>
     <div class="mt-4 h-2.5 rounded-full bg-ink/10 overflow-hidden" role="progressbar" :aria-valuenow="bar" aria-valuemin="0" aria-valuemax="100" :aria-label="$t('followUp.impact.progress')">
       <div class="h-full rounded-full bg-accent transition-all duration-500" :style="{ width: `${bar}%` }" />
     </div>
     <p class="mt-1.5 text-xs text-muted">
       <span v-if="indicator.frequency">{{ $t('followUp.impact.frequency') }}: {{ label('frequency', indicator.frequency) }}</span>
-      <span v-if="indicator.verification_method"> · {{ $t('followUp.impact.verification') }}: {{ indicator.verification_method }}</span>
+      <span v-if="indicator.verification_method"><i class="sep" aria-hidden="true" />{{ $t('followUp.impact.verification') }}: {{ indicator.verification_method }}</span>
     </p>
 
     <ImpactTrendChart class="mt-4" :name="indicator.name" :values="indicator.values" :baseline="indicator.baseline" :target="indicator.target" :unit="indicator.unit" />
@@ -45,7 +45,7 @@ const history = computed(() => [...props.indicator.values].sort((a, b) => b.peri
         <thead><tr><th>{{ $t('followUp.reports.period') }}</th><th>{{ $t('followUp.impact.value') }}</th><th>{{ $t('common.status') }}</th><th>{{ $t('common.notes') }}</th><th><span class="sr-only">{{ $t('common.actions') }}</span></th></tr></thead>
         <tbody>
           <tr v-for="v in history" :key="v.id" class="align-top">
-            <td class="num whitespace-nowrap text-xs">{{ date(v.period_start) }} — {{ date(v.period_end) }}</td>
+            <td class="num whitespace-nowrap text-xs">{{ date(v.period_start) }} – {{ date(v.period_end) }}</td>
             <td class="num font-medium whitespace-nowrap">{{ number(v.value) }}{{ unit }}</td>
             <td><FollowUpBadge group="value" :value="v.status" /></td>
             <td class="text-xs max-w-xs">

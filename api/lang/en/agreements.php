@@ -33,7 +33,7 @@ return [
     ],
 
     'wet' => [
-        'document_title' => 'Wet-signed copy — :number (version :version)',
+        'document_title' => 'Wet-signed copy of :number (version :version)',
     ],
 
     'placeholders' => [

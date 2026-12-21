@@ -10,6 +10,7 @@ use App\Models\Event;
 use App\Models\EventRegistration;
 use App\Models\User;
 use App\Services\EventRegistrationService;
+use App\Services\Listings\ListingViewer;
 use App\Support\Ics;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -26,9 +27,9 @@ class EventRegistrationController extends Controller
     /** GET /public/events/{slug}/registration — not cached (seats change). */
     public function status(Request $request, string $slug): JsonResponse
     {
-        $event = Event::query()->published()->where('slug', $slug)->firstOrFail();
-        $status = $this->registrations->status($event);
         $user = $this->signedIn($request);
+        $event = $this->openTo($user, $slug);
+        $status = $this->registrations->status($event);
 
         $me = null;
         if ($user !== null) {
@@ -58,7 +59,7 @@ class EventRegistrationController extends Controller
     /** POST /public/events/{slug}/registrations */
     public function store(RegisterForEventRequest $request, string $slug): JsonResponse
     {
-        $event = Event::query()->published()->where('slug', $slug)->firstOrFail();
+        $event = $this->openTo($this->signedIn($request), $slug);
         $registration = $this->registrations->register($event, $request->safe()->except('website'), $this->signedIn($request), $request);
 
         return response()->json([
@@ -79,15 +80,28 @@ class EventRegistrationController extends Controller
     }
 
     /** GET /public/events/{slug}/calendar.ics */
-    public function ics(string $slug): Response
+    public function ics(Request $request, string $slug): Response
     {
-        $event = Event::query()->published()->where('slug', $slug)->firstOrFail();
+        $event = $this->openTo($this->signedIn($request), $slug);
         $url = $this->registrations->publicUrl($event, app()->getLocale());
 
         return response(Ics::forEvent($event, $url), 200, [
             'Content-Type' => 'text/calendar; charset=utf-8',
             'Content-Disposition' => 'attachment; filename="event-'.$event->slug.'.ics"',
         ]);
+    }
+
+    /** Members' and partners' events do not exist for anybody else. */
+    private function openTo(?User $user, string $slug): Event
+    {
+        $viewer = $user !== null ? ListingViewer::forUser($user) : null;
+        $audiences = match (true) {
+            $viewer?->isPartner() === true => ['public', 'members', 'partners'],
+            $viewer?->isMember() === true => ['public', 'members'],
+            default => ['public'],
+        };
+
+        return Event::query()->published()->whereIn('audience', $audiences)->where('slug', $slug)->firstOrFail();
     }
 
     /** The signed-in visitor (cookie session or bearer token), if any — the routes themselves are public. */

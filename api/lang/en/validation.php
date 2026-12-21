@@ -155,7 +155,7 @@ return [
 
     'custom' => [
         'consents' => ['required_both' => 'Both the privacy policy and the terms must be accepted.', 'data_accuracy' => 'You must confirm that the information provided is accurate.'],
-        'iris_code' => ['regex' => 'Invalid IRIS+ code — format: two letters (OD, PD, OI, PI or FP) followed by 4 digits, e.g. PI1234.'],
+        'iris_code' => ['regex' => 'Invalid IRIS+ code. Format: two letters (OD, PD, OI, PI or FP) followed by 4 digits, e.g. PI1234.'],
         'use_of_funds' => ['sum_100' => 'Use-of-funds percentages must add up to 100%.'],
         'team_size' => ['gte_founders' => 'The team size cannot be smaller than the number of founders.'],
         'completion_items' => ['field_or_document' => 'Each item must specify a field or a document kind.'],

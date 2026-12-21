@@ -9,7 +9,7 @@ const keyOf = (s: { label: string; key?: string }) => s.key ?? s.label
 </script>
 
 <template>
-  <div v-if="series.length" class="space-y-2.5" :role="clickable ? 'group' : 'img'">
+  <div v-if="series.length" class="space-y-2.5" :role="clickable ? 'group' : undefined">
     <component
       :is="clickable ? 'button' : 'div'"
       v-for="(s, i) in series"
@@ -17,7 +17,7 @@ const keyOf = (s: { label: string; key?: string }) => s.key ?? s.label
       :type="clickable ? 'button' : undefined"
       class="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 text-sm text-start"
       :class="clickable && ['rounded-xl -mx-2 px-2 py-1.5 transition kbd-focus hover:bg-ink/5 cursor-pointer', selectedKey === keyOf(s) && 'bg-accent/10 ring-1 ring-accent/40']"
-      :aria-label="clickable ? `${s.label}: ${number(s.value)}${unit ?? ''} — ${$t('components.chart.drill')}` : undefined"
+      :aria-label="clickable ? `${s.label}: ${number(s.value)}${unit ?? ''}: ${$t('components.chart.drill')}` : undefined"
       @click="clickable && emit('select', s, i)"
     >
       <div class="min-w-0">

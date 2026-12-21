@@ -29,7 +29,7 @@ const html = computed(() => renderCmsBody(body.value))
 // English page of an item without an English body: it shows the Arabic text, so it stays out of the index (the
 // Arabic page is the original) and gets its own description instead of duplicating the Arabic one.
 const untranslated = computed(() => locale.value === 'en' && /[؀-ۿ]/.test(body.value.slice(0, 400)))
-const description = computed(() => (untranslated.value ? `${title.value} — ${t('events.lead')}` : cmsExcerpt(body.value, 160)))
+const description = computed(() => (untranslated.value ? `${title.value}: ${t('events.lead')}` : cmsExcerpt(body.value, 160)))
 const cover = computed(() => event.value?.meta?.cover ?? null)
 const coverAlt = computed(() => (locale.value === 'en' && cover.value?.alt_en ? cover.value.alt_en : cover.value?.alt_ar) || title.value)
 const image = computed(() => cover.value?.url ?? firstBodyImage(body.value) ?? '/brand/og-image.jpg')
@@ -78,18 +78,9 @@ useSeo({
 
 <template>
   <div v-if="event">
-    <!-- hero: the PageHero surface with the breadcrumb above the pill label -->
-    <section class="surface-hero">
-      <OrbitBackdrop />
-      <div class="container-x relative flex flex-col items-center text-center py-20 md:py-24">
-        <nav class="text-sm text-t3 flex flex-wrap items-center justify-center gap-1.5" :aria-label="$t('news.breadcrumb')">
-          <NuxtLink :to="localePath('/')" class="hover:text-ink transition">{{ $t('nav.home') }}</NuxtLink><span aria-hidden="true">/</span>
-          <NuxtLink :to="localePath('/events')" class="hover:text-ink transition">{{ $t('events.title') }}</NuxtLink>
-        </nav>
-        <SectionLabel pill class="mt-6">{{ isPast ? $t('events.past') : $t('events.upcoming') }}</SectionLabel>
-        <h1 class="display mt-6 max-w-4xl text-ink text-balance">{{ title }}</h1>
-      </div>
-    </section>
+    <PageHead :title="title" :crumbs="[{ to: '/', label: $t('nav.home') }, { to: '/events', label: $t('events.title') }]">
+      <p><time v-if="event.starts_at" class="num font-semibold text-ink" :datetime="event.starts_at">{{ dateTime(event.starts_at) }}</time><i class="sep" aria-hidden="true" />{{ isPast ? $t('events.past') : $t('events.upcoming') }}</p>
+    </PageHead>
 
     <section class="container-x section-y grid lg:grid-cols-[1fr_20rem] gap-10 items-start">
       <div class="min-w-0">
@@ -103,7 +94,7 @@ useSeo({
 
       <aside class="card card-pad lg:sticky lg:top-24">
         <dl class="space-y-5 text-base">
-          <div><dt class="text-sm text-muted">{{ $t('events.when') }}</dt><dd class="mt-1 font-bold num"><time :datetime="event.starts_at ?? undefined">{{ dateTime(event.starts_at) }}</time><template v-if="event.ends_at"> — <time :datetime="event.ends_at">{{ dateTime(event.ends_at) }}</time></template></dd></div>
+          <div><dt class="text-sm text-muted">{{ $t('events.when') }}</dt><dd class="mt-1 font-bold num"><time :datetime="event.starts_at ?? undefined">{{ dateTime(event.starts_at) }}</time><template v-if="event.ends_at"> – <time :datetime="event.ends_at">{{ dateTime(event.ends_at) }}</time></template></dd></div>
           <div v-if="event.location"><dt class="text-sm text-muted">{{ $t('events.where') }}</dt><dd class="mt-1 font-bold">{{ event.location }}</dd></div>
         </dl>
         <AppButton v-if="event.registration_url && !isPast" :href="event.registration_url" target="_blank" rel="noopener noreferrer" variant="accent" block class="mt-6">{{ $t('events.register') }}</AppButton>

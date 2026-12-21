@@ -94,7 +94,7 @@ class AdminAgreementController extends Controller
         $this->agreements->assertDraftable($interest);
 
         return $this->ok([
-            'title' => trim($template->title.' — '.$interest->opportunity->name),
+            'title' => trim($template->title.' | '.$interest->opportunity->name),
             'placeholders' => $this->agreements->placeholderValues($interest, $template),
         ]);
     }

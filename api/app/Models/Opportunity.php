@@ -367,6 +367,12 @@ class Opportunity extends Model
         return $this->hasMany(Agreement::class);
     }
 
+    /** DIR — the directory profile of this application. */
+    public function listing(): HasOne
+    {
+        return $this->hasOne(Listing::class);
+    }
+
     // ---------------------------------------------------------------- scopes
 
     public function scopeStatus(Builder $query, OpportunityStatus ...$statuses): Builder

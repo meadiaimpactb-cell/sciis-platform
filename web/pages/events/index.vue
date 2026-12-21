@@ -30,7 +30,7 @@ useSeo({ title: t('events.metaTitle'), description: header.text('lead', 'events.
 
 <template>
   <div>
-    <PageHero :kicker="header.text('kicker', 'nav.events')" :title="header.text('title', 'events.title')" :lead="header.text('lead', 'events.lead')" :image="PAGE_PHOTOS['events']" :photo="header.photo.value" />
+    <PageHero :title="header.text('title', 'events.title')" :lead="header.text('lead', 'events.lead')" :image="PAGE_PHOTOS['events']" :photo="header.photo.value" />
 
     <section class="container-x section-y">
       <div v-if="pending && !items.length" class="text-muted">{{ $t('common.loading') }}</div>
@@ -50,7 +50,7 @@ useSeo({ title: t('events.metaTitle'), description: header.text('lead', 'events.
                     <time v-if="e.starts_at" :datetime="e.starts_at" class="shrink-0 rounded-xl border border-accent/35 bg-accent/10 text-accent-text text-center px-3 py-2 num leading-none"><span class="block text-xl font-semibold">{{ new Date(e.starts_at).getDate() }}</span><span class="block text-xs mt-1 font-medium">{{ date(e.starts_at, { month: 'short' }) }}</span></time>
                     <div class="min-w-0">
                       <h3 class="card-title leading-8"><NuxtLink :to="localePath(`/events/${e.slug}`)" class="hover:text-accent-text transition">{{ e.title ?? e.title_ar }}</NuxtLink></h3>
-                      <p class="mt-1 text-xs text-muted num">{{ dateTime(e.starts_at) }}<template v-if="e.location"> · {{ e.location }}</template></p>
+                      <p class="mt-1 text-xs text-muted num">{{ dateTime(e.starts_at) }}<template v-if="e.location"><i class="sep" aria-hidden="true" />{{ e.location }}</template></p>
                     </div>
                   </div>
                   <p class="mt-3 text-sm text-muted leading-6 line-clamp-3 flex-1">{{ cmsExcerpt(e.body ?? e.body_ar, 160) }}</p>

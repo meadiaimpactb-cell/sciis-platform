@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources;
 
 use App\Enums\ConsentType;
+use App\Enums\FocusArea;
 use App\Models\Consent;
 use App\Models\InvestorProfile;
 use App\Models\TaxonomyTerm;
@@ -40,6 +41,8 @@ class InvestorProfileResource extends JsonResource
                 'linkedin_url' => $this->linkedin_url,
                 'preferred_contact' => $this->preferred_contact,
                 'how_heard' => $term($this->howHeard),
+                'investor_kind' => $this->investor_kind?->value,
+                'investor_kind_label' => $this->investor_kind?->label(),
             ],
             'interests' => [
                 'sectors' => $this->sectors->map($term)->values()->all(),
@@ -47,6 +50,10 @@ class InvestorProfileResource extends JsonResource
                 'investment_types' => $this->investmentTypes->map($term)->values()->all(),
                 'regions' => $this->regions->map($term)->values()->all(),
                 'causes' => $this->causes->map($term)->values()->all(),
+                // Profiles filled in before the directory existed: the chips start from the sectors already chosen.
+                'focus_areas' => $this->focus_areas ?? $this->sectors->map(fn (TaxonomyTerm $t): string => FocusArea::fromSector($t->key)->value)->unique()->values()->all(),
+                'stage_preference' => $this->stage_preference?->value,
+                'annual_amount' => $this->when($isSelf || $isStaff, $this->annual_amount),
                 'risk_appetite' => $this->risk_appetite?->value,
                 'risk_appetite_label' => $this->risk_appetite?->label(),
                 'investment_range' => $this->when($isSelf || $isStaff, $term($this->investmentRange)),

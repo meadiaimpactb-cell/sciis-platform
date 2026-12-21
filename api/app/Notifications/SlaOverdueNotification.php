@@ -37,7 +37,7 @@ class SlaOverdueNotification extends Notification implements ShouldQueue
             ->line(__('notifications.sla.line'));
 
         foreach (array_slice($this->items, 0, 20) as $item) {
-            $mail->line(sprintf('• %s — %s (%s: %s)', $item['reference_no'] ?? '', $item['name'], __('notifications.sla.kinds.'.$item['kind']), $item['due_at']));
+            $mail->line(sprintf('• %s %s (%s: %s)', $item['reference_no'] ?? '', $item['name'], __('notifications.sla.kinds.'.$item['kind']), $item['due_at']));
         }
 
         return $mail->action(__('notifications.sla.action'), rtrim((string) config('app.frontend_url'), '/').'/app/admin/opportunities?overdue=1');

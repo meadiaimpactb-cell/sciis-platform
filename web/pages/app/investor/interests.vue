@@ -46,7 +46,7 @@ const messagesFor = ref<Interest | null>(null)
           <div class="flex-1 min-w-0">
             <div class="flex flex-wrap items-center gap-2"><AppBadge kind="interest" :value="i.status" size="md" /><span class="text-xs text-muted num">{{ date(i.created_at) }}</span></div>
             <h2 class="mt-2 card-title"><NuxtLink :to="$localePath(`/app/opportunities/${i.opportunity.uuid}`)" class="hover:text-accent-text transition">{{ i.opportunity.name }}</NuxtLink></h2>
-            <p class="text-sm text-muted">{{ term(i.opportunity.sector) }} · <span class="num">{{ i.opportunity.reference_no }}</span></p>
+            <p class="text-sm text-muted">{{ term(i.opportunity.sector) }}<i class="sep" aria-hidden="true" /><span class="num">{{ i.opportunity.reference_no }}</span></p>
             <StageTrack v-if="i.status !== 'closed'" class="mt-4" :stages="steps.map((s) => $t(`investor.interests.steps.${s}`))" :current="stepIdx(i.status)" :label="i.opportunity.name" />
             <p v-if="i.next_step" class="mt-3 text-sm"><span class="text-muted">{{ $t('investor.dashboard.nextStep') }}:</span> {{ i.next_step }}</p>
             <p v-if="i.closed_reason" class="mt-2 text-sm text-muted">{{ $t('common.reason') }}: {{ i.closed_reason }}</p>

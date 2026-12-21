@@ -48,7 +48,10 @@ class CmsContentRequest extends ApiRequest
             'impact_metric_ar' => ['nullable', 'string', 'max:190'],
             'impact_metric_en' => ['nullable', 'string', 'max:190'],
             'approved_for_display' => ['nullable', 'boolean'],
-            'audience' => ['nullable', 'string', 'in:investor,entrepreneur,all'],
+            // resources: investor | entrepreneur | all; events: public | members | partners (checked per type by the controller)
+            'audience' => ['nullable', 'string', 'in:investor,entrepreneur,all,public,members,partners'],
+            // news / events: the startup or opportunity the item is about
+            'listing_id' => ['nullable', 'uuid', 'exists:listings,uuid'],
             'meta.logo' => ['nullable', 'array'],
             'meta.logo.url' => ['required_with:meta.logo', 'string', 'max:500'],
             'meta.logo.path' => ['nullable', 'string', 'max:500'],
@@ -88,6 +91,12 @@ class CmsContentRequest extends ApiRequest
             'meta.nav.header.*.label_en' => ['nullable', 'string', 'max:80'],
             'meta.nav.header.*.to' => ['required', 'string', 'max:300', 'regex:'.self::NAV_LINK],
             'meta.nav.header.*.visible' => ['sometimes', 'boolean'],
+            'meta.nav.header.*.children' => ['nullable', 'array', 'max:10'],
+            'meta.nav.header.*.children.*.key' => ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9_-]+$/'],
+            'meta.nav.header.*.children.*.label_ar' => ['required', 'string', 'max:80'],
+            'meta.nav.header.*.children.*.label_en' => ['nullable', 'string', 'max:80'],
+            'meta.nav.header.*.children.*.to' => ['required', 'string', 'max:300', 'regex:'.self::NAV_LINK],
+            'meta.nav.header.*.children.*.visible' => ['sometimes', 'boolean'],
             'meta.nav.footer' => ['nullable', 'array', 'max:6'],
             'meta.nav.footer.*.key' => ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9_-]+$/'],
             'meta.nav.footer.*.title_ar' => ['required', 'string', 'max:80'],
@@ -142,7 +151,8 @@ class CmsContentRequest extends ApiRequest
 
         $out = [];
         if (is_array($nav['header'] ?? null)) {
-            $out['header'] = array_values(array_map($link, $nav['header']));
+            $out['header'] = array_values(array_map(static fn (array $l): array => $link($l) + (empty($l['children']) || ! is_array($l['children'])
+                ? [] : ['children' => array_values(array_map($link, $l['children']))]), $nav['header']));
         }
         if (is_array($nav['footer'] ?? null)) {
             $out['footer'] = array_values(array_map(static fn (array $g): array => array_filter([

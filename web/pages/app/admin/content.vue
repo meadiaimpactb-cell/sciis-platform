@@ -9,7 +9,8 @@
 import { z, type ZodType } from 'zod'
 import type { ContentItem, ContactMessage, ContactMessageStatus, ContentFile, ContentImage, HeroImage, Paginated } from '~/types/api'
 import type { PublicPageSlug } from '~/utils/pageSections'
-import { endsAfter, imageFileError, optionalNumber, optionalSlugField, optionalText, optionalUrl, parseApiError, RULES, vmsg } from '~/utils/validation'
+import { endsAfter, imageFileError, optionalNumber, optionalSlugField, optionalText, optionalUrl, RULES, vmsg } from '~/utils/validation'
+import { parseApiError } from '~/utils/apiError'
 import { confirmDialog, toastApiError, toastError, toastInfo, toastSuccess } from '~/utils/notify'
 import { CONTENT_GROUPS, CONTENT_ICONS, CONTENT_LABEL_KEYS, EDITOR_PAGE_SLUGS, contentGroupOf, isContentTab, type ContentTab } from '~/utils/adminContent'
 definePageMeta({ layout: 'portal', middleware: ['role'], roles: [] })
@@ -42,10 +43,14 @@ const entity = computed(() => t(`notify.entities.${ENTITY[contentKind.value] ?? 
 const itemName = (c: ContentItem) => c.title_ar ?? c.title ?? c.slug ?? ''
 const items = ref<ContentItem[]>([]); const messages = ref<ContactMessage[]>([]); const loading = ref(false)
 // BRD-03 / UX v4 — page photos: the home hero (up to 3, rotating) and the hero photo of every other public page (1)
-const heroSlug = ref<PublicPageSlug>(publicPageDef(String(route.query.page ?? ''))?.slug ?? 'home')
+// only pages with a hero photo (the directory and intro pages of the council specification have none)
+type PhotoPage = keyof typeof PAGE_PHOTOS
+const isPhotoPage = (s: string | undefined): s is PhotoPage => !!s && s in PAGE_PHOTOS
+const querySlug = publicPageDef(String(route.query.page ?? ''))?.slug
+const heroSlug = ref<PhotoPage>(isPhotoPage(querySlug) ? querySlug : 'home')
 const heroPage = ref<ContentItem | null>(null)
 const heroMax = computed(() => (heroSlug.value === 'home' ? RULES.heroImagesMax : 1))
-const heroPageOptions = PUBLIC_PAGE_SECTIONS.map((p) => ({ value: p.slug, label: p.label }))
+const heroPageOptions = PUBLIC_PAGE_SECTIONS.filter((p) => isPhotoPage(p.slug)).map((p) => ({ value: p.slug, label: p.label }))
 
 // ---------------------------------------------------------------- home hero images form (BRD-03)
 const altFields = { alt_ar: optionalText(RULES.titleMax), alt_en: optionalText(RULES.titleMax) }
@@ -90,7 +95,7 @@ const blank = () => ({
   slug: '', title_ar: '', title_en: '', body_ar: '', body_en: '', is_published: false, category: 'general', starts_at: '', ends_at: '', location: '', registration_url: '', author_name: '', author_title: '', author_bio: '', author_avatar_url: '', author_linkedin_url: '', cover: null as ContentImage | null,
   // growth content
   sort: 0 as number | null, link_url: '', sector_ar: '', sector_en: '', beneficiaries: null as number | null, impact_metric_ar: '', impact_metric_en: '',
-  approved_for_display: false, audience: 'all' as 'all' | 'investor' | 'entrepreneur', logo: null as ContentImage | null, file: null as ContentFile | null,
+  approved_for_display: false, audience: 'all' as string, listing_id: '', logo: null as ContentImage | null, file: null as ContentFile | null,
 })
 const titleLabel = computed(() => (contentKind.value === 'partners' ? t('admin.content.growth.nameAr') : t('admin.content.titleAr')))
 const titleEnLabel = computed(() => (contentKind.value === 'partners' ? t('admin.content.growth.nameEn') : t('admin.content.titleEn')))
@@ -127,6 +132,7 @@ const contentSchema = endsAfter(
       impact_metric_en: optionalText(RULES.titleMax),
       approved_for_display: z.boolean(),
       audience: z.string(),
+      listing_id: z.string(),
       logo: imageMeta,
       file: z.unknown(),
     }),
@@ -142,7 +148,7 @@ const contentForm = useZodForm(
 const form = contentForm.values
 const err = computed(() => contentForm.errors.value)
 const toLocal = (iso?: string | null) => (iso ? new Date(iso).toISOString().slice(0, 16) : '')
-const openNew = () => { editing.value = null; contentForm.reset(); open.value = true }
+const openNew = () => { editing.value = null; contentForm.reset(); form.audience = kind.value === 'events' ? 'public' : 'all'; open.value = true }
 const openEdit = (c: ContentItem) => {
   editing.value = c
   contentForm.reset({
@@ -152,7 +158,7 @@ const openEdit = (c: ContentItem) => {
     cover: c.meta?.cover ? { ...c.meta.cover } : null,
     sort: c.sort ?? 0, link_url: c.link_url ?? '', sector_ar: c.sector_ar ?? c.sector ?? '', sector_en: c.sector_en ?? '', beneficiaries: c.beneficiaries ?? null,
     impact_metric_ar: c.impact_metric_ar ?? c.impact_metric ?? '', impact_metric_en: c.impact_metric_en ?? '', approved_for_display: !!c.approved_for_display,
-    audience: c.audience ?? 'all', logo: c.meta?.logo ? { ...c.meta.logo } : null, file: c.meta?.file ? { ...c.meta.file } : null,
+    audience: c.audience ?? (kind.value === 'events' ? 'public' : 'all'), listing_id: c.listing?.id ?? '', logo: c.meta?.logo ? { ...c.meta.logo } : null, file: c.meta?.file ? { ...c.meta.file } : null,
   })
   open.value = true
 }
@@ -164,6 +170,8 @@ const payload = () => {
   if (k === 'faqs') base.category = form.category
   if (k === 'events') Object.assign(base, { starts_at: nullable(form.starts_at), ends_at: nullable(form.ends_at), location: nullable(form.location), registration_url: nullable(form.registration_url) })
   if (k === 'news') Object.assign(base, { author_name: nullable(form.author_name), author_title: nullable(form.author_title), author_bio: nullable(form.author_bio), author_avatar_url: nullable(form.author_avatar_url), author_linkedin_url: nullable(form.author_linkedin_url) })
+  if (k === 'events') base.audience = form.audience
+  if (k === 'news' || k === 'events') base.listing_id = form.listing_id || null
   if (k === 'news' || k === 'events') base.meta = { ...(editing.value?.meta ?? {}), cover: form.cover }
   if (GROWTH.includes(k)) Object.assign(base, { link_url: nullable(form.link_url), sort: form.sort ?? 0 })
   if (k === 'stories') {
@@ -251,6 +259,19 @@ const removeAttachment = async (field: 'cover' | 'logo' | 'file') => {
 const bodyLabel = computed(() => (isGrowth.value ? t('admin.content.growth.summaryAr') : t('admin.content.bodyAr')))
 const bodyEnLabel = computed(() => (isGrowth.value ? t('admin.content.growth.summaryEn') : t('admin.content.bodyEn')))
 const partnerBlocked = computed(() => contentKind.value === 'partners' && form.is_published && !form.approved_for_display)
+const eventAudiences = computed(() => (['public', 'members', 'partners'] as const).map((a) => ({ value: a, label: t(`ladm.content.audience.${a}`) })))
+// news / events can point to the startup or the opportunity they are about (published profiles, loaded with the form)
+const listingRows = ref<{ id: string, name: string }[] | null>(null)
+watch(open, async (v) => {
+  if (!v || listingRows.value || !['news', 'events'].includes(kind.value)) return
+  listingRows.value = await api.get<{ data: { id: string, name: string }[] }>('/admin/listings', { state: 'published', per_page: 100 }).then((r) => r.data).catch(() => [])
+})
+const listingOptions = computed(() => {
+  const rows = [...(listingRows.value ?? [])]
+  const own = editing.value?.listing
+  if (own && !rows.some((r) => r.id === own.id)) rows.unshift(own)
+  return rows.map((r) => ({ value: r.id, label: r.name }))
+})
 const audiences = computed(() => (['all', 'investor', 'entrepreneur'] as const).map((a) => ({ value: a, label: t(`resources.audience.${a}`) })))
 
 // ---------------------------------------------------------------- home hero editor (BRD-03)
@@ -303,15 +324,15 @@ const statusTone = (s: ContactMessage['status']) => (s === 'closed' ? 'approved'
       <section v-for="g in CONTENT_GROUPS" :key="g.key" :aria-labelledby="`content-group-${g.key}`">
         <h2 :id="`content-group-${g.key}`" class="font-display text-lg font-bold text-ink">{{ $t(`admin.content.hub.groups.${g.key}`) }}</h2>
         <p class="mt-1 text-sm text-muted">{{ $t(`admin.content.hub.groupSub.${g.key}`) }}</p>
-        <ul class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <ul class="mt-4 divide-y divide-border overflow-hidden rounded-[22px] border border-border bg-surface">
           <li v-for="k in g.tabs" :key="k">
-            <NuxtLink :to="{ query: { tab: k } }" class="group flex h-full items-start gap-4 rounded-2xl border border-border bg-surface p-4 transition hover:border-accent/60 hover:bg-accent/[0.05] kbd-focus">
-              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent/15 text-accent-text" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path :d="CONTENT_ICONS[k]" /></svg></span>
-              <span class="min-w-0 flex-1">
+            <NuxtLink :to="{ query: { tab: k } }" class="group flex items-center gap-4 px-5 py-4 transition hover:bg-accent/[0.06] kbd-focus">
+              <svg class="h-6 w-6 shrink-0 text-accent-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path :d="CONTENT_ICONS[k]" /></svg>
+              <span class="min-w-0 flex-1 md:grid md:grid-cols-[13rem_minmax(0,1fr)] md:items-baseline md:gap-6">
                 <span class="block font-semibold text-ink">{{ $t(CONTENT_LABEL_KEYS[k]) }}</span>
-                <span class="mt-1 block text-sm leading-relaxed text-muted">{{ $t(`admin.content.hub.desc.${k}`) }}</span>
+                <span class="mt-1 block text-[0.9375rem] leading-7 text-muted md:mt-0">{{ $t(`admin.content.hub.desc.${k}`) }}</span>
               </span>
-              <svg class="mt-3 h-4 w-4 shrink-0 text-muted transition group-hover:text-accent-text rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+              <svg class="h-4 w-4 shrink-0 text-muted transition group-hover:text-accent-text rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
             </NuxtLink>
           </li>
         </ul>
@@ -355,12 +376,12 @@ const statusTone = (s: ContactMessage['status']) => (s === 'closed' ? 'approved'
               <div class="space-y-3 min-w-0">
                 <FormField v-model="img.alt_ar" :name="`hero_images.${i}.alt_ar`" :label="$t('admin.content.hero.altAr')" :help="$t('admin.content.hero.altHelp')" :error="heroForm.errors.value[`hero_images.${i}.alt_ar`]" :maxlength="RULES.titleMax" />
                 <FormField v-model="img.alt_en" :name="`hero_images.${i}.alt_en`" :label="$t('admin.content.hero.altEn')" :error="heroForm.errors.value[`hero_images.${i}.alt_en`]" :maxlength="RULES.titleMax" ltr />
-                <p class="text-xs text-muted num ltr text-start">{{ img.width }}×{{ img.height }} · webp</p>
+                <p class="text-xs text-muted num ltr text-start">{{ img.width }}×{{ img.height }}<i class="sep" aria-hidden="true" />webp</p>
               </div>
               <div class="flex sm:flex-col gap-1">
                 <AppButton size="sm" variant="ghost" icon :disabled="i === 0" :aria-label="$t('admin.content.hero.moveUp')" @click="moveHero(i, -1)"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 15l-6-6-6 6" /></svg></AppButton>
                 <AppButton size="sm" variant="ghost" icon :disabled="i === heroImages.length - 1" :aria-label="$t('admin.content.hero.moveDown')" @click="moveHero(i, 1)"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></AppButton>
-                <AppButton size="sm" variant="ghost" icon class="!text-danger hover:!bg-danger/10" :aria-label="`${$t('common.delete')} — ${heroName(img, i)}`" @click="removeHero(i)"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></AppButton>
+                <AppButton size="sm" variant="ghost" icon class="!text-danger hover:!bg-danger/10" :aria-label="`${$t('common.delete')}: ${heroName(img, i)}`" @click="removeHero(i)"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></AppButton>
               </div>
             </li>
           </ul>
@@ -378,7 +399,7 @@ const statusTone = (s: ContactMessage['status']) => (s === 'closed' ? 'approved'
     </div>
 
     <!-- Content list (posts: news, events, stories, partners, resources, FAQs, pages & policies) -->
-    <div v-else-if="isPosts" class="card overflow-x-auto"><table class="table-base"><thead><tr><th>{{ $t('admin.content.slug') }}</th><th>{{ $t('admin.content.titleAr') }}</th><th>{{ $t('common.status') }}</th><th>{{ $t('common.date') }}</th><th></th></tr></thead><tbody><tr v-for="c in items" :key="c.id"><td class="ltr text-start text-xs num">{{ c.slug }}</td><td class="font-medium">{{ c.title_ar ?? c.title }}<span v-if="c.title_en" class="block text-xs text-muted ltr text-start">{{ c.title_en }}</span><span v-if="kind === 'news' && (c.author_name ?? c.author?.name)" class="block text-xs text-teal-text">{{ $t('news.by', { name: c.author_name ?? c.author?.name }) }}</span><span v-if="kind === 'stories' && (c.sector_ar ?? c.sector)" class="block text-xs text-teal-text">{{ c.sector_ar ?? c.sector }}<template v-if="c.beneficiaries != null"> · {{ $t('stories.beneficiaries') }}: <span class="num">{{ c.beneficiaries }}</span></template></span><span v-if="kind === 'partners'" class="mt-1 flex items-center gap-2"><img v-if="c.meta?.logo?.url" :src="c.meta.logo.url" :alt="c.meta.logo.alt_ar ?? c.title_ar" :width="c.meta.logo.width ?? 80" :height="c.meta.logo.height ?? 32" loading="lazy" decoding="async" data-theme="light" class="h-7 w-auto max-w-[5.5rem] object-contain rounded-md bg-surface px-1 py-0.5"><AppBadge kind="generic" :value="c.approved_for_display ? 'approved' : 'pending'" :label="c.approved_for_display ? $t('admin.content.growth.approvedBadge') : $t('admin.content.growth.notApprovedBadge')" /></span><span v-if="kind === 'resources'" class="block text-xs text-teal-text">{{ $t(`resources.audience.${c.audience ?? 'all'}`) }}<template v-if="c.meta?.file?.name"> · <span class="ltr">{{ c.meta.file.name }}</span></template></span></td><td><AppBadge kind="generic" :value="c.is_published ? 'approved' : 'pending'" :label="c.is_published ? $t('admin.content.published') : $t('admin.content.draft')" /></td><td class="text-muted num whitespace-nowrap">{{ date(c.published_at ?? c.starts_at) }}</td><td class="text-end whitespace-nowrap"><AppButton size="sm" variant="outline" @click="openEdit(c)">{{ $t('common.edit') }}</AppButton> <AppButton size="sm" variant="ghost" @click="togglePublish(c)">{{ c.is_published ? $t('admin.content.unpublish') : $t('admin.content.publish') }}</AppButton><AppButton v-if="isGrowth" size="sm" variant="ghost" class="!text-danger hover:!bg-danger/10" :aria-label="`${$t('common.delete')} — ${itemName(c)}`" @click="remove(c)">{{ $t('common.delete') }}</AppButton></td></tr><tr v-if="!items.length"><td colspan="5" class="text-center text-muted py-6">{{ $t('common.noData') }}</td></tr></tbody></table></div>
+    <div v-else-if="isPosts" class="card overflow-x-auto"><table class="table-base"><thead><tr><th>{{ $t('admin.content.slug') }}</th><th>{{ $t('admin.content.titleAr') }}</th><th>{{ $t('common.status') }}</th><th>{{ $t('common.date') }}</th><th></th></tr></thead><tbody><tr v-for="c in items" :key="c.id"><td class="ltr text-start text-xs num">{{ c.slug }}</td><td class="font-medium">{{ c.title_ar ?? c.title }}<span v-if="c.title_en" class="block text-xs text-muted ltr text-start">{{ c.title_en }}</span><span v-if="kind === 'news' && (c.author_name ?? c.author?.name)" class="block text-xs text-teal-text">{{ $t('news.by', { name: c.author_name ?? c.author?.name }) }}</span><span v-if="kind === 'stories' && (c.sector_ar ?? c.sector)" class="block text-xs text-teal-text">{{ c.sector_ar ?? c.sector }}<template v-if="c.beneficiaries != null"><i class="sep" aria-hidden="true" />{{ $t('stories.beneficiaries') }}: <span class="num">{{ c.beneficiaries }}</span></template></span><span v-if="kind === 'partners'" class="mt-1 flex items-center gap-2"><img v-if="c.meta?.logo?.url" :src="c.meta.logo.url" :alt="c.meta.logo.alt_ar ?? c.title_ar" :width="c.meta.logo.width ?? 80" :height="c.meta.logo.height ?? 32" loading="lazy" decoding="async" data-theme="light" class="h-7 w-auto max-w-[5.5rem] object-contain rounded-md bg-surface px-1 py-0.5"><AppBadge kind="generic" :value="c.approved_for_display ? 'approved' : 'pending'" :label="c.approved_for_display ? $t('admin.content.growth.approvedBadge') : $t('admin.content.growth.notApprovedBadge')" /></span><span v-if="kind === 'resources'" class="block text-xs text-teal-text">{{ $t(`resources.audience.${c.audience ?? 'all'}`) }}<template v-if="c.meta?.file?.name"><i class="sep" aria-hidden="true" /><span class="ltr">{{ c.meta.file.name }}</span></template></span></td><td><AppBadge kind="generic" :value="c.is_published ? 'approved' : 'pending'" :label="c.is_published ? $t('admin.content.published') : $t('admin.content.draft')" /></td><td class="text-muted num whitespace-nowrap">{{ date(c.published_at ?? c.starts_at) }}</td><td class="text-end whitespace-nowrap"><AppButton size="sm" variant="outline" @click="openEdit(c)">{{ $t('common.edit') }}</AppButton> <AppButton size="sm" variant="ghost" @click="togglePublish(c)">{{ c.is_published ? $t('admin.content.unpublish') : $t('admin.content.publish') }}</AppButton><AppButton v-if="isGrowth" size="sm" variant="ghost" class="!text-danger hover:!bg-danger/10" :aria-label="`${$t('common.delete')}: ${itemName(c)}`" @click="remove(c)">{{ $t('common.delete') }}</AppButton></td></tr><tr v-if="!items.length"><td colspan="5" class="text-center text-muted py-6">{{ $t('common.noData') }}</td></tr></tbody></table></div>
 
     <Modal :open="open" :title="editing ? $t('common.edit') : $t('admin.content.addItem')" size="lg" @close="open = false">
       <form class="space-y-3" novalidate @submit.prevent="save">
@@ -391,6 +412,11 @@ const statusTone = (s: ContactMessage['status']) => (s === 'closed' ? 'approved'
         <FormField v-model="form.title_en" name="title_en" :label="titleEnLabel" :error="err.title_en" :maxlength="RULES.titleMax" ltr />
         <FormField v-model="form.body_ar" name="body_ar" type="textarea" :label="bodyLabel" :help="isGrowth ? undefined : $t('admin.content.bodyHelp')" :error="err.body_ar" :rows="isGrowth ? 3 : 6" />
         <FormField v-model="form.body_en" name="body_en" type="textarea" :label="bodyEnLabel" :error="err.body_en" :rows="3" ltr />
+
+        <div v-if="contentKind === 'news' || contentKind === 'events'" class="grid sm:grid-cols-2 gap-3">
+          <FormField v-if="contentKind === 'events'" v-model="form.audience" name="audience" type="select" :label="$t('ladm.content.audienceLabel')" :help="$t('ladm.content.audienceHelp')" :options="eventAudiences" :error="err.audience" />
+          <FormField v-model="form.listing_id" name="listing_id" type="select" :label="$t('ladm.content.listing')" :help="$t('ladm.content.listingHelp')" :options="listingOptions" :error="err.listing_id" />
+        </div>
 
         <!-- growth content: stories / partners / resources -->
         <template v-if="isGrowth">

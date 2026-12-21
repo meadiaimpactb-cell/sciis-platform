@@ -8,7 +8,8 @@
  */
 import { z } from 'zod'
 import type { OrganizationTeam, TeamInvitation, TeamMember } from '~/types/collab'
-import { emailField, optionalText, parseApiError, RULES } from '~/utils/validation'
+import { emailField, optionalText, RULES } from '~/utils/validation'
+import { parseApiError } from '~/utils/apiError'
 import { confirmDialog, toastApiError, toastSuccess } from '~/utils/notify'
 definePageMeta({ layout: 'portal', middleware: ['auth'] })
 const { t } = useI18n()
@@ -141,7 +142,7 @@ const columns = computed(() => [
           <template #cell-can_act="{ row }">
             <span v-if="row.is_representative" class="text-xs text-muted">{{ $t('common.yes') }}</span>
             <label v-else-if="isRep" class="inline-flex items-center gap-2 text-sm cursor-pointer">
-              <input type="checkbox" class="h-4 w-4 accent-accent" :checked="row.can_act" :disabled="busy === `m-${row.id}` || row.status !== 'active'" :aria-label="`${$t('collab.team.canAct')} — ${row.name}`" @change="toggleAct(row as TeamMember)">
+              <input type="checkbox" class="h-4 w-4 accent-accent" :checked="row.can_act" :disabled="busy === `m-${row.id}` || row.status !== 'active'" :aria-label="`${$t('collab.team.canAct')}: ${row.name}`" @change="toggleAct(row as TeamMember)">
               {{ row.can_act ? $t('common.yes') : $t('common.no') }}
             </label>
             <span v-else class="text-sm">{{ row.can_act ? $t('common.yes') : $t('common.no') }}</span>
@@ -163,7 +164,7 @@ const columns = computed(() => [
             <div class="min-w-0 flex-1">
               <p class="font-medium ltr text-start truncate" dir="ltr">{{ i.email }}</p>
               <p class="text-xs text-muted">
-                <template v-if="i.name">{{ i.name }} · </template>{{ i.can_act ? $t('collab.team.canActShort') : $t('collab.team.readOnlyShort') }} ·
+                <template v-if="i.name">{{ i.name }}<i class="sep" aria-hidden="true" /></template>{{ i.can_act ? $t('collab.team.canActShort') : $t('collab.team.readOnlyShort') }}<i class="sep" aria-hidden="true" />
                 <span v-if="i.status === 'expired'" class="text-danger">{{ $t('collab.team.expired') }}</span>
                 <span v-else>{{ $t('collab.team.expiresAt') }}: <span class="num">{{ date(i.expires_at) }}</span></span>
               </p>

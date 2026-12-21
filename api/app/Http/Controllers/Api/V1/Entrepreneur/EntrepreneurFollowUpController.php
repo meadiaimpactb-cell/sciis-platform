@@ -433,7 +433,7 @@ class EntrepreneurFollowUpController extends Controller
 
     private function periodLabel(ProgressReport $report): string
     {
-        return $report->period_start->toDateString().' — '.$report->period_end->toDateString();
+        return $report->period_start->toDateString().' – '.$report->period_end->toDateString();
     }
 
     /** @return array<string, mixed> */

@@ -14,13 +14,13 @@ const { date, dateTime, percent } = useFormat()
 const id = route.params.id as string
 const failed = ref<number | null>(null)
 const { data: u, loading } = useAsyncResource(() => api.get<{ data: AdminUserFile }>(`/admin/users/${id}`).then((r) => r.data).catch((e: unknown) => { failed.value = parseApiError(e).status ?? 500; return null }))
-watch(u, (v) => v && useHead({ title: `${v.name} — ${t('admin.userFile.title')}` }))
+watch(u, (v) => v && useHead({ title: `${v.name}: ${t('admin.userFile.title')}` }))
 const isInvestor = computed(() => !!u.value?.type.startsWith('investor'))
 const isOwner = computed(() => !!u.value?.type.startsWith('entrepreneur'))
 const listPath = computed(() => (auth.canAny('users.manage') ? '/app/admin/users' : '/app/admin/memberships'))
 const listTitle = computed(() => (auth.canAny('users.manage') ? t('admin.users.title') : t('admin.memberships.title')))
 const roleLabel = (name: string) => { const l = label('role', name); return l === name ? name : l }
-const verified = (at: string | null) => (at ? `${t('common.yes')} — ${date(at)}` : t('common.no'))
+const verified = (at: string | null) => (at ? `${t('common.yes')}: ${date(at)}` : t('common.no'))
 const activityTab = ref<'all' | 'actor' | 'subject'>('all')
 const activity = computed(() => (u.value?.activity ?? []).filter((a) => activityTab.value === 'all' || a.role === activityTab.value))
 </script>
@@ -31,7 +31,7 @@ const activity = computed(() => (u.value?.activity ?? []).filter((a) => activity
     <div v-if="loading && !u" class="text-muted">{{ $t('common.loading') }}</div>
     <EmptyState v-else-if="failed" :title="failed === 403 ? $t('admin.userFile.forbidden') : $t('admin.userFile.loadFailed')" />
     <template v-else-if="u">
-      <PageHeader :title="u.name" :sub="[u.type_label ?? label('userType', u.type), u.organization?.name].filter(Boolean).join(' · ')">
+      <PageHeader :title="u.name" :sub="[u.type_label ?? label('userType', u.type), u.organization?.name].filter(Boolean).join(' | ')">
         <template #actions>
           <AppBadge kind="generic" :value="u.status" :label="u.status === 'active' ? $t('admin.listFilters.active') : $t('admin.listFilters.suspended')" size="md" />
           <AppButton v-if="u.membership && u.can.review_membership" size="sm" variant="outline" :to="$localePath(`/app/admin/memberships/${u.membership.id}`)">{{ $t('admin.userFile.openMembership') }}</AppButton>
@@ -63,7 +63,7 @@ const activity = computed(() => (u.value?.activity ?? []).filter((a) => activity
                   <AppBadge v-if="h.from" kind="membership" :value="h.from" /><span v-if="h.from" class="text-muted" aria-hidden="true">→</span><AppBadge v-if="h.to" kind="membership" :value="h.to" />
                   <span v-if="h.action === 'membership.submitted'" class="text-xs text-muted">{{ $t('admin.userFile.submittedByInvestor') }}</span>
                 </div>
-                <p class="text-xs text-muted mt-1"><span class="num">{{ dateTime(h.at) }}</span> · {{ h.actor?.name ?? $t('admin.audit.system') }}</p>
+                <p class="text-xs text-muted mt-1"><span class="num">{{ dateTime(h.at) }}</span><i class="sep" aria-hidden="true" />{{ h.actor?.name ?? $t('admin.audit.system') }}</p>
                 <p v-if="h.note" class="text-sm text-text/85 mt-1">{{ h.note }}</p>
               </li>
               <li v-if="!u.membership_history.length" class="ms-5 text-sm text-muted">{{ $t('common.noData') }}</li>
@@ -85,14 +85,14 @@ const activity = computed(() => (u.value?.activity ?? []).filter((a) => activity
             <SectionCard :title="$t('admin.interests.title')">
               <p v-if="!u.can.view_matching" class="text-sm text-muted">{{ $t('admin.userFile.noPermission') }}</p>
               <ul v-else class="space-y-2 text-sm">
-                <li v-for="i in u.interests" :key="i.id" class="rounded-xl border border-border bg-ink/[0.03] p-3 flex justify-between gap-2"><span class="min-w-0"><NuxtLink v-if="i.opportunity" :to="$localePath(`/app/admin/opportunities/${i.opportunity.uuid}`)" class="font-medium hover:text-blue">{{ i.opportunity.name }}</NuxtLink><span class="block text-xs text-muted num">{{ i.opportunity?.reference_no ?? '' }} · {{ date(i.created_at) }}</span></span><AppBadge kind="interest" :value="i.status" /></li>
+                <li v-for="i in u.interests" :key="i.id" class="rounded-xl border border-border bg-ink/[0.03] p-3 flex justify-between gap-2"><span class="min-w-0"><NuxtLink v-if="i.opportunity" :to="$localePath(`/app/admin/opportunities/${i.opportunity.uuid}`)" class="font-medium hover:text-blue">{{ i.opportunity.name }}</NuxtLink><span class="block text-xs text-muted num">{{ i.opportunity?.reference_no ?? '' }}<i class="sep" aria-hidden="true" />{{ date(i.created_at) }}</span></span><AppBadge kind="interest" :value="i.status" /></li>
                 <li v-if="!u.interests.length" class="text-muted">{{ $t('common.noData') }}</li>
               </ul>
             </SectionCard>
             <SectionCard :title="$t('admin.opportunity.tabs.nominations')">
               <p v-if="!u.can.view_matching" class="text-sm text-muted">{{ $t('admin.userFile.noPermission') }}</p>
               <ul v-else class="space-y-2 text-sm">
-                <li v-for="n in u.nominations" :key="n.id" class="rounded-xl border border-border bg-ink/[0.03] p-3"><div class="flex justify-between gap-2"><NuxtLink v-if="n.opportunity" :to="$localePath(`/app/admin/opportunities/${n.opportunity.uuid}`)" class="font-medium hover:text-blue">{{ n.opportunity.name }}</NuxtLink><AppBadge kind="generic" :value="n.response ?? 'pending'" :label="n.response ? label('nominationResponse', n.response) : $t('common.new')" /></div><p class="text-xs text-muted mt-1"><span class="num">{{ date(n.sent_at) }}</span> · {{ $t('investor.detail.matchScore', { n: n.match_score }) }}</p></li>
+                <li v-for="n in u.nominations" :key="n.id" class="rounded-xl border border-border bg-ink/[0.03] p-3"><div class="flex justify-between gap-2"><NuxtLink v-if="n.opportunity" :to="$localePath(`/app/admin/opportunities/${n.opportunity.uuid}`)" class="font-medium hover:text-blue">{{ n.opportunity.name }}</NuxtLink><AppBadge kind="generic" :value="n.response ?? 'pending'" :label="n.response ? label('nominationResponse', n.response) : $t('common.new')" /></div><p class="text-xs text-muted mt-1"><span class="num">{{ date(n.sent_at) }}</span><i class="sep" aria-hidden="true" />{{ $t('investor.detail.matchScore', { n: n.match_score }) }}</p></li>
                 <li v-if="!u.nominations.length" class="text-muted">{{ $t('common.noData') }}</li>
               </ul>
             </SectionCard>
@@ -107,7 +107,7 @@ const activity = computed(() => (u.value?.activity ?? []).filter((a) => activity
                 <span class="text-xs text-muted num whitespace-nowrap sm:w-36 shrink-0">{{ dateTime(a.at) }}</span>
                 <div class="flex-1 min-w-0">
                   <AuditAction :action="a.action" :after="a.after" :auditable-type="a.auditable_type" :auditable-id="a.auditable_id" show-subject />
-                  <p class="text-xs text-muted mt-0.5">{{ a.role === 'actor' ? $t('admin.userFile.byUser') : `${$t('admin.userFile.aboutUser')} — ${a.actor?.name ?? $t('admin.audit.system')}` }}<template v-if="a.ip"> · <span class="ltr num">{{ a.ip }}</span></template></p>
+                  <p class="text-xs text-muted mt-0.5">{{ a.role === 'actor' ? $t('admin.userFile.byUser') : `${$t('admin.userFile.aboutUser')}: ${a.actor?.name ?? $t('admin.audit.system')}` }}<template v-if="a.ip"><i class="sep" aria-hidden="true" /><span class="ltr num">{{ a.ip }}</span></template></p>
                 </div>
               </li>
               <li v-if="!activity.length" class="py-2.5 text-sm text-muted">{{ $t('common.noData') }}</li>

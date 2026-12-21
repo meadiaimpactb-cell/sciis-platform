@@ -15,7 +15,7 @@ const { dateTime } = useFormat()
         <span v-if="t.from_status" class="text-muted">→</span>
         <AppBadge kind="opportunity" :value="t.to_status" />
       </div>
-      <p class="text-xs text-muted mt-1">{{ dateTime(t.created_at) }} · {{ t.actor?.name ?? '—' }}</p>
+      <p class="text-xs text-muted mt-1">{{ dateTime(t.created_at) }}<i class="sep" aria-hidden="true" />{{ t.actor?.name ?? '—' }}</p>
       <p v-if="t.reason" class="text-sm text-text/85 mt-1">{{ t.reason }}</p>
     </li>
     <li v-if="!items.length" class="ms-5 text-sm text-muted">{{ $t('common.noData') }}</li>

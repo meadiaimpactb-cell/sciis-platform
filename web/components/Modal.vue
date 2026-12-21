@@ -1,12 +1,22 @@
+<script lang="ts">
+/** Open dialogs, oldest first: only the top one answers the keyboard, and the page scrolls again when all are closed. */
+const stack: symbol[] = []
+</script>
+
 <script setup lang="ts">
-/** Accessible modal dialog: focus trap (basic), Escape to close, aria-modal; focus returns to the opener on close (UX-04). */
-const props = withDefaults(defineProps<{ open: boolean; title?: string; size?: 'sm' | 'md' | 'lg' }>(), { size: 'md' })
+/**
+ * Accessible modal dialog: focus trap (basic), Escape to close, aria-modal; focus returns to the opener on close
+ * (UX-04). `drawer` shows it as a full-height panel at the end edge (a sheet from the bottom on phones).
+ */
+const props = withDefaults(defineProps<{ open: boolean; title?: string; size?: 'sm' | 'md' | 'lg'; drawer?: boolean }>(), { size: 'md', title: undefined, drawer: false })
 const emit = defineEmits<{ (e: 'close'): void }>()
 const panel = ref<HTMLElement | null>(null)
 const titleId = `m-${useId()}`
+const me = Symbol('modal')
 let opener: HTMLElement | null = null
 
 const onKey = (e: KeyboardEvent) => {
+  if (stack[stack.length - 1] !== me) return
   if (e.key === 'Escape') emit('close')
   if (e.key === 'Tab' && panel.value) {
     const f = panel.value.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])')
@@ -17,25 +27,35 @@ const onKey = (e: KeyboardEvent) => {
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
   }
 }
+const leave = () => {
+  const i = stack.indexOf(me)
+  if (i < 0) return
+  stack.splice(i, 1)
+  document.removeEventListener('keydown', onKey)
+  if (!stack.length) document.body.style.overflow = ''
+}
 watch(
   () => props.open,
   (v) => {
     if (!import.meta.client) return
     if (v) {
       opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+      stack.push(me)
       document.addEventListener('keydown', onKey)
       document.body.style.overflow = 'hidden'
-      nextTick(() => panel.value?.querySelector<HTMLElement>('input,textarea,select,button')?.focus())
+      nextTick(() => (panel.value?.querySelector<HTMLElement>('[data-autofocus],input,textarea,select') ?? panel.value?.querySelector<HTMLElement>('button'))?.focus())
     } else {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
+      leave()
       if (opener?.isConnected) nextTick(() => opener?.focus())
       opener = null
     }
   },
+  { immediate: true },
 )
 onBeforeUnmount(() => {
-  if (import.meta.client) { document.removeEventListener('keydown', onKey); document.body.style.overflow = '' }
+  if (!import.meta.client) return
+  leave()
+  if (opener?.isConnected) opener.focus()
 })
 const width = computed(() => ({ sm: 'max-w-md', md: 'max-w-lg', lg: 'max-w-3xl' })[props.size])
 </script>
@@ -43,14 +63,12 @@ const width = computed(() => ({ sm: 'max-w-md', md: 'max-w-lg', lg: 'max-w-3xl' 
 <template>
   <Teleport to="body">
     <Transition name="page">
-      <div v-if="open" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" role="presentation">
-        <div class="absolute inset-0 bg-overlay/55 backdrop-blur-[3px]" @click="emit('close')" />
-        <!-- v5 — a teal stripe on top and a short pop-in, like the confirmation dialogs -->
-        <div ref="panel" role="dialog" aria-modal="true" :aria-labelledby="title ? titleId : undefined" class="relative w-full overflow-hidden bg-surface rounded-t-[1.5rem] sm:rounded-[1.5rem] shadow-pop border border-border max-h-[92vh] flex flex-col animate-pop-in" :class="width">
-          <span class="absolute inset-x-0 top-0 h-1.5 bg-grad-teal" aria-hidden="true" />
+      <div v-if="open" class="fixed inset-0 z-50 flex" :class="drawer ? 'items-end justify-end sm:items-stretch' : 'items-end sm:items-center justify-center p-0 sm:p-4'" role="presentation">
+        <div class="absolute inset-0 bg-overlay/55" @click="emit('close')" />
+        <div ref="panel" role="dialog" aria-modal="true" :aria-labelledby="title ? titleId : undefined" class="relative w-full overflow-hidden bg-surface rounded-t-[1.5rem] shadow-pop border border-border max-h-[92vh] flex flex-col motion-reduce:animate-none" :class="drawer ? 'sm:max-w-2xl sm:max-h-none sm:rounded-t-none sm:rounded-s-[1.5rem] animate-fade-up-fast' : [width, 'sm:rounded-[1.5rem] animate-pop-in']">
           <div class="flex items-center justify-between gap-4 px-6 pt-6 pb-4 border-b border-border">
             <h2 v-if="title" :id="titleId" class="text-xl font-bold">{{ title }}</h2>
-            <button type="button" class="h-9 w-9 rounded-full border border-ink/15 hover:bg-ink/10 flex items-center justify-center text-ink kbd-focus" :aria-label="$t('components.modal.close')" @click="emit('close')">
+            <button type="button" class="h-11 w-11 -me-2 rounded-full hover:bg-ink/10 flex items-center justify-center text-ink kbd-focus" :aria-label="$t('components.modal.close')" @click="emit('close')">
               <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
           </div>

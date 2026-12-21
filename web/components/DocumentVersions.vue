@@ -73,7 +73,7 @@ const meta = (d: DocumentResource) => [
   date(d.uploaded_at ?? d.created_at),
   d.uploaded_by?.name ? t('components.docVersions.by', { name: d.uploaded_by.name }) : null,
   props.showSize && d.size_bytes != null ? fileSize(d.size_bytes) : null,
-].filter(Boolean).join(' · ')
+].filter(Boolean).join(' | ')
 </script>
 
 <template>
@@ -86,7 +86,7 @@ const meta = (d: DocumentResource) => [
             <td class="whitespace-nowrap">{{ label('documentKind', c.latest.kind) }}</td>
             <td class="min-w-[14rem]">
               <p class="font-medium text-ink break-words">{{ c.latest.title }}</p>
-              <p class="text-xs text-muted num">{{ meta(c.latest) }}<span v-if="c.latest.scan_result === 'pending'"> · {{ $t('entrepreneur.form.documents.scanPending') }}</span></p>
+              <p class="text-xs text-muted num">{{ meta(c.latest) }}<span v-if="c.latest.scan_result === 'pending'"><i class="sep" aria-hidden="true" />{{ $t('entrepreneur.form.documents.scanPending') }}</span></p>
               <button v-if="c.older.length" type="button" class="mt-1 text-xs link kbd-focus rounded" :aria-expanded="!!open[c.key]" :aria-controls="`dv-${c.latest.uuid}`" @click="open[c.key] = !open[c.key]">
                 {{ open[c.key] ? $t('components.docVersions.hideHistory') : $t('components.docVersions.showHistory', { n: c.older.length }) }}
               </button>

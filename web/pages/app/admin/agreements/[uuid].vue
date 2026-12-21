@@ -25,7 +25,7 @@ const { data: a, loading, refresh } = useAsyncResource(async () => {
   loadError.value = false
   try { return (await api.get<{ data: AgreementStaff }>(`/admin/agreements/${uuid}`)).data } catch { loadError.value = true; return null }
 })
-watch(a, (v) => v && useHead({ title: `${v.number} — ${v.title ?? ''}` }))
+watch(a, (v) => v && useHead({ title: `${v.number}: ${v.title ?? ''}` }))
 const can = (action: AgreementAction) => !!a.value?.allowed_actions.includes(action)
 const current = computed(() => a.value?.versions.find((v) => v.version === a.value?.current_version?.version) ?? a.value?.versions[0] ?? null)
 
@@ -67,7 +67,7 @@ const loadCompare = async () => {
 }
 watch([cmpFrom, cmpTo, tab], () => { if (tab.value === 'compare') loadCompare() })
 const compareWithPrevious = (n: number) => { cmpFrom.value = n - 1; cmpTo.value = n; tab.value = 'compare' }
-const versionOptions = computed(() => (a.value?.versions ?? []).map((v) => ({ value: v.version, label: `${t('agreements.text.version', { n: v.version })}${v.is_approved ? ` — ${t('agreements.versions.approved')}` : ''}` })))
+const versionOptions = computed(() => (a.value?.versions ?? []).map((v) => ({ value: v.version, label: `${t('agreements.text.version', { n: v.version })}${v.is_approved ? ` | ${t('agreements.versions.approved')}` : ''}` })))
 
 // ---------------------------------------------------------------- actions
 const busy = ref<string | null>(null)
@@ -198,8 +198,8 @@ const partyName = (p: 'owner' | 'investor') => (p === 'owner' ? a.value?.owner?.
       <header class="card card-pad">
         <div class="flex flex-col lg:flex-row lg:items-start gap-4">
           <div class="flex-1 min-w-0">
-            <div class="flex flex-wrap items-center gap-2"><AppBadge kind="agreement" :value="a.status" :soft="false" size="md" /><span class="text-sm text-muted num">{{ a.number }}</span><span v-if="a.current_version" class="text-sm text-muted num">· v{{ a.current_version.version }}</span></div>
-            <h1 class="mt-3 font-display text-2xl md:text-3xl font-extrabold text-ink">{{ a.title }}</h1>
+            <div class="flex flex-wrap items-center gap-2"><AppBadge kind="agreement" :value="a.status" :soft="false" size="md" /><span class="text-sm text-muted num">{{ a.number }}</span><span v-if="a.current_version" class="text-sm text-muted num"><i class="sep" aria-hidden="true" />v{{ a.current_version.version }}</span></div>
+            <h1 class="mt-3 font-display text-2xl md:text-3xl font-bold text-ink">{{ a.title }}</h1>
             <p v-if="a.opportunity" class="mt-1 text-sm text-muted"><NuxtLink :to="$localePath(`/app/admin/opportunities/${a.opportunity.uuid}`)" class="hover:text-blue"><span class="num">{{ a.opportunity.reference_no ?? '' }}</span> {{ a.opportunity.name }}</NuxtLink></p>
           </div>
           <div class="flex flex-wrap gap-2 shrink-0">
@@ -220,10 +220,10 @@ const partyName = (p: 'owner' | 'investor') => (p === 'owner' ? a.value?.owner?.
           <div><dt class="text-xs text-muted">{{ $t('enums.agreementParty.owner') }}</dt><dd class="font-medium">{{ a.owner?.name ?? '—' }}</dd></div>
           <div><dt class="text-xs text-muted">{{ $t('enums.agreementParty.investor') }}</dt><dd class="font-medium">{{ a.investor?.name ?? '—' }}</dd></div>
           <div><dt class="text-xs text-muted">{{ $t('agreements.detail.template') }}</dt><dd class="font-medium">{{ a.template ? `${a.template.title} (v${a.template.version})` : '—' }}</dd></div>
-          <div><dt class="text-xs text-muted">{{ $t('agreements.detail.createdBy') }}</dt><dd class="font-medium">{{ a.created_by?.name ?? '—' }} <span class="text-xs text-muted num">· {{ date(a.created_at) }}</span></dd></div>
-          <div v-if="a.approved_at"><dt class="text-xs text-muted">{{ $t('agreements.detail.approvedBy') }}</dt><dd class="font-medium">{{ a.approved_by?.name ?? '—' }} <span class="text-xs text-muted num">· {{ date(a.approved_at) }}</span></dd></div>
+          <div><dt class="text-xs text-muted">{{ $t('agreements.detail.createdBy') }}</dt><dd class="font-medium">{{ a.created_by?.name ?? '—' }} <span class="text-xs text-muted num"><i class="sep" aria-hidden="true" />{{ date(a.created_at) }}</span></dd></div>
+          <div v-if="a.approved_at"><dt class="text-xs text-muted">{{ $t('agreements.detail.approvedBy') }}</dt><dd class="font-medium">{{ a.approved_by?.name ?? '—' }} <span class="text-xs text-muted num"><i class="sep" aria-hidden="true" />{{ date(a.approved_at) }}</span></dd></div>
           <div v-if="a.sent_for_signature_at"><dt class="text-xs text-muted">{{ $t('agreements.detail.sentAt') }}</dt><dd class="font-medium num">{{ dateTime(a.sent_for_signature_at) }}</dd></div>
-          <div v-if="a.signed_at"><dt class="text-xs text-muted">{{ $t('agreements.detail.signedAt') }}</dt><dd class="font-medium"><span class="num">{{ dateTime(a.signed_at) }}</span> <span class="text-xs text-muted">· {{ a.signature_method ? $t(`agreements.signatures.method.${a.signature_method}`) : '' }}</span></dd></div>
+          <div v-if="a.signed_at"><dt class="text-xs text-muted">{{ $t('agreements.detail.signedAt') }}</dt><dd class="font-medium"><span class="num">{{ dateTime(a.signed_at) }}</span> <span class="text-xs text-muted"><i class="sep" aria-hidden="true" />{{ a.signature_method ? $t(`agreements.signatures.method.${a.signature_method}`) : '' }}</span></dd></div>
           <div v-if="a.archived_at"><dt class="text-xs text-muted">{{ $t('agreements.detail.archivedAt') }}</dt><dd class="font-medium num">{{ dateTime(a.archived_at) }}</dd></div>
         </dl>
         <InlineAlert v-if="a.status === 'cancelled'" tone="danger" class="mt-4" :title="$t('agreements.detail.cancelledAt', { date: dateTime(a.cancelled_at) })">{{ a.cancel_reason }}</InlineAlert>
@@ -234,7 +234,7 @@ const partyName = (p: 'owner' | 'investor') => (p === 'owner' ? a.value?.owner?.
       <Tabs v-model="tab" :tabs="tabs" class="mt-6" />
       <div class="mt-5">
         <!-- TEXT -->
-        <SectionCard v-show="tab === 'text'" :title="shown ? $t('agreements.text.version', { n: shown.version }) : $t('agreements.tabs.text')" :sub="shown ? `${dateTime(shown.created_at)}${shown.proposed_by ? ` · ${$t('agreements.versions.by', { name: shown.proposed_by.name })}` : ''}` : undefined">
+        <SectionCard v-show="tab === 'text'" :title="shown ? $t('agreements.text.version', { n: shown.version }) : $t('agreements.tabs.text')" :sub="shown ? `${dateTime(shown.created_at)}${shown.proposed_by ? ' | ' + $t('agreements.versions.by', { name: shown.proposed_by.name }) : ''}` : undefined">
           <template #actions>
             <select v-if="a.versions.length > 1" v-model.number="shownVersion" class="input w-48 text-sm" :aria-label="$t('agreements.tabs.versions')"><option v-for="o in versionOptions" :key="o.value" :value="o.value">{{ o.label }}</option></select>
           </template>
@@ -283,7 +283,7 @@ const partyName = (p: 'owner' | 'investor') => (p === 'owner' ? a.value?.owner?.
             <div class="flex flex-wrap items-end gap-3 mb-4">
               <div><label class="label" for="cmp-from">{{ $t('agreements.compare.from') }}</label><select id="cmp-from" v-model.number="cmpFrom" class="input w-44"><option v-for="o in versionOptions" :key="o.value" :value="o.value">{{ o.label }}</option></select></div>
               <div><label class="label" for="cmp-to">{{ $t('agreements.compare.to') }}</label><select id="cmp-to" v-model.number="cmpTo" class="input w-44"><option v-for="o in versionOptions" :key="o.value" :value="o.value">{{ o.label }}</option></select></div>
-              <p v-if="diff" class="text-sm pb-2"><span class="text-success font-medium num">+{{ diff.added }}</span> · <span class="text-danger font-medium num">−{{ diff.removed }}</span> <span class="text-muted">{{ $t('agreements.compare.lines') }}</span></p>
+              <p v-if="diff" class="text-sm pb-2"><span class="text-success font-medium num">+{{ diff.added }}</span><i class="sep" aria-hidden="true" /><span class="text-danger font-medium num">−{{ diff.removed }}</span> <span class="text-muted">{{ $t('agreements.compare.lines') }}</span></p>
             </div>
             <p v-if="cmpFrom === cmpTo" class="text-sm text-muted">{{ $t('agreements.compare.pickTwo') }}</p>
             <div v-else-if="comparing && !diff" class="text-sm text-muted">{{ $t('common.loading') }}</div>
@@ -299,7 +299,7 @@ const partyName = (p: 'owner' | 'investor') => (p === 'owner' ? a.value?.owner?.
           <p v-if="!a.reviews.length" class="text-sm text-muted">{{ $t('agreements.review.empty') }}</p>
           <ol v-else class="space-y-3">
             <li v-for="r in a.reviews" :key="r.id" class="rounded-xl border border-border bg-ink/[0.03] p-4">
-              <div class="flex flex-wrap items-center gap-2"><AppBadge kind="agreement" :value="r.decision === 'approved' ? 'approved' : 'changes_requested'" :label="$t(`agreements.review.decision.${r.decision}`)" /><span class="text-sm font-medium">{{ r.reviewer?.name ?? '—' }}</span><span class="text-xs text-muted num">· v{{ r.version }} · {{ dateTime(r.created_at) }}</span></div>
+              <div class="flex flex-wrap items-center gap-2"><AppBadge kind="agreement" :value="r.decision === 'approved' ? 'approved' : 'changes_requested'" :label="$t(`agreements.review.decision.${r.decision}`)" /><span class="text-sm font-medium">{{ r.reviewer?.name ?? '—' }}</span><span class="text-xs text-muted num"><i class="sep" aria-hidden="true" />v{{ r.version }}<i class="sep" aria-hidden="true" />{{ dateTime(r.created_at) }}</span></div>
               <p v-if="r.note" class="mt-2 text-sm leading-6 whitespace-pre-line">{{ r.note }}</p>
             </li>
           </ol>
@@ -315,7 +315,7 @@ const partyName = (p: 'owner' | 'investor') => (p === 'owner' ? a.value?.owner?.
             </div>
           </div>
           <SectionCard v-if="a.signed_document" :title="$t('agreements.signatures.wetTitle')">
-            <p class="text-sm"><span class="font-medium">{{ a.signed_document.title }}</span> <span class="text-xs text-muted num">· {{ fileSize(a.signed_document.size_bytes) }} · {{ dateTime(a.signed_document.uploaded_at) }}</span></p>
+            <p class="text-sm"><span class="font-medium">{{ a.signed_document.title }}</span> <span class="text-xs text-muted num"><i class="sep" aria-hidden="true" />{{ fileSize(a.signed_document.size_bytes) }}<i class="sep" aria-hidden="true" />{{ dateTime(a.signed_document.uploaded_at) }}</span></p>
             <p class="mt-1 text-xs text-muted">SHA-256: <code class="ltr inline-block break-all">{{ a.signed_document.sha256 }}</code></p>
             <AppButton class="mt-3" size="sm" variant="secondary" :loading="busy === 'download'" :disabled="!a.signed_document.downloadable" @click="downloadSigned">{{ $t('agreements.actions.downloadSigned') }}</AppButton>
           </SectionCard>
@@ -347,7 +347,7 @@ const partyName = (p: 'owner' | 'investor') => (p === 'owner' ? a.value?.owner?.
             <li v-for="e in a.audit" :key="e.id" class="ps-5 relative">
               <span class="absolute -start-[5px] top-1.5 h-2.5 w-2.5 rounded-full bg-accent-hi ring-2 ring-surface" aria-hidden="true" />
               <p class="text-sm"><span class="font-medium">{{ auditLabel(e.action) }}</span> <span class="text-muted">— {{ e.user?.name ?? $t('agreements.auditSystem') }}</span></p>
-              <p class="text-xs text-muted num">{{ dateTime(e.created_at) }}<template v-if="e.after?.version"> · v{{ e.after.version }}</template><template v-if="e.after?.party"> · {{ $t(`enums.agreementParty.${e.after.party}`) }}</template></p>
+              <p class="text-xs text-muted num">{{ dateTime(e.created_at) }}<template v-if="e.after?.version"><i class="sep" aria-hidden="true" />v{{ e.after.version }}</template><template v-if="e.after?.party"><i class="sep" aria-hidden="true" />{{ $t(`enums.agreementParty.${e.after.party}`) }}</template></p>
               <p v-if="e.after?.note || e.after?.reason" class="mt-1 text-sm text-text/85">{{ e.after.note ?? e.after.reason }}</p>
             </li>
           </ol>
@@ -394,7 +394,7 @@ const partyName = (p: 'owner' | 'investor') => (p === 'owner' ? a.value?.owner?.
       <div class="space-y-3">
         <p class="text-sm text-muted">{{ $t('agreements.upload.hint') }}</p>
         <FileUpload accept=".pdf,application/pdf" :error="uploadError" @file="pickFile" @error="(m: string) => (uploadError = m)" />
-        <p v-if="uploadFile" class="text-sm"><span class="font-medium">{{ uploadFile.name }}</span> <span class="text-xs text-muted num">· {{ fileSize(uploadFile.size) }}</span></p>
+        <p v-if="uploadFile" class="text-sm"><span class="font-medium">{{ uploadFile.name }}</span> <span class="text-xs text-muted num"><i class="sep" aria-hidden="true" />{{ fileSize(uploadFile.size) }}</span></p>
       </div>
       <template #footer><AppButton variant="ghost" @click="uploadOpen = false">{{ $t('common.cancel') }}</AppButton><AppButton :loading="busy === 'upload'" :disabled="!uploadFile" @click="upload">{{ $t('agreements.upload.submit') }}</AppButton></template>
     </Modal>

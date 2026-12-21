@@ -1,24 +1,43 @@
 <script setup lang="ts">
 /**
- * Public header (design v3): sticky translucent bar — navigation on the start side, the logo in the middle, language,
- * theme, sign in and "join the Council" on the end side. Below 1024 px the navigation moves into a menu panel.
- * The links come from the layout (useSiteNavigation — editable in admin → content → «القوائم»).
+ * Public header (council specification): navigation on the start side — about, investors, impact opportunities (a
+ * panel of categories), startups, media centre, each a short menu — the logo in the middle, then search, language,
+ * theme, sign-in and «انضم إلى المجلس» (→ /membership); after sign-in the account menu takes their place. Below
+ * 1024 px: logo, search and a full-screen menu. The links come from the layout (useSiteNavigation — editable in
+ * admin → content → «القوائم»).
  */
 import type { ResolvedNavLink } from '~/composables/useSiteNavigation'
+import { NAV_MEGA_KEY } from '~/utils/siteNavigation'
 
 defineProps<{ links: ResolvedNavLink[] }>()
 const auth = useAuthStore()
 const localePath = useLocalePath()
 const route = useRoute()
-const join = useJoinChooser()
 const open = ref(false)
+const searching = ref(false)
+const menu = ref<string | null>(null)
+const nav = ref<HTMLElement | null>(null)
+let hoverTimer: ReturnType<typeof setTimeout> | undefined
 
 const isActive = (l: ResolvedNavLink) => isNavActive(l, route.path, l.external ? l.to : localePath(l.to.split('?')[0]))
-watch(() => route.fullPath, () => (open.value = false))
+const toggle = (k: string) => { menu.value = menu.value === k ? null : k }
+const hover = (k: string | null) => {
+  if (!window.matchMedia('(hover: hover)').matches) return
+  clearTimeout(hoverTimer)
+  hoverTimer = setTimeout(() => { menu.value = k }, k ? 90 : 180)
+}
+const closeMenu = (focus?: string) => {
+  const k = menu.value
+  menu.value = null
+  if (focus && k) nav.value?.querySelector<HTMLElement>(`[data-menu="${k}"]`)?.focus()
+}
+onClickOutside(nav, () => { menu.value = null })
+watch(() => route.fullPath, () => { open.value = false; menu.value = null })
+watch(open, (v) => { if (import.meta.client) document.documentElement.classList.toggle('menu-open', v) })
 </script>
 
 <template>
-  <header class="site-header site-surface" @keydown.esc="open = false">
+  <header class="site-header site-surface" @keydown.esc="open = false; closeMenu('esc')">
     <DemoBanner />
     <div class="site-wrap site-header__bar">
       <div class="site-header__start">
@@ -32,11 +51,27 @@ watch(() => route.fullPath, () => (open.value = false))
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path v-if="!open" d="M4 7h16M4 12h16M4 17h16" /><path v-else d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
-        <nav class="site-header__nav" :aria-label="$t('nav.mainNavigation')">
-          <template v-for="item in links" :key="item.to">
-            <a v-if="item.external" :href="item.to" target="_blank" rel="noopener" class="site-header__link kbd-focus">{{ item.label }}</a>
+        <nav ref="nav" class="site-header__nav" :aria-label="$t('nav.mainNavigation')">
+          <div v-for="item in links" :key="item.to" class="site-header__item" @pointerenter="item.children.length && hover(item.to)" @pointerleave="item.children.length && hover(null)">
+            <template v-if="item.children.length">
+              <button type="button" class="site-header__link kbd-focus" :data-menu="item.to" :aria-expanded="menu === item.to" :aria-controls="`menu-${item.key ?? item.to}`" :aria-current="isActive(item) ? 'true' : undefined" @click="toggle(item.to)">
+                {{ item.label }}<svg class="site-header__caret" width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m5 8 5 5 5-5" /></svg>
+              </button>
+              <Transition name="drop">
+                <div v-show="menu === item.to" :id="`menu-${item.key ?? item.to}`" class="site-header__drop" :class="item.key === NAV_MEGA_KEY && 'site-header__drop--mega'">
+                  <SiteMegaMenu v-if="item.key === NAV_MEGA_KEY" :link="item" :open="menu === item.to" />
+                  <ul v-else class="p-2">
+                    <li v-for="c in item.children" :key="c.to">
+                      <a v-if="c.external" :href="c.to" target="_blank" rel="noopener" class="site-header__drop-link">{{ c.label }}</a>
+                      <NuxtLink v-else :to="localePath(c.to)" class="site-header__drop-link" :aria-current="route.path === localePath(c.to) ? 'page' : undefined">{{ c.label }}</NuxtLink>
+                    </li>
+                  </ul>
+                </div>
+              </Transition>
+            </template>
+            <a v-else-if="item.external" :href="item.to" target="_blank" rel="noopener" class="site-header__link kbd-focus">{{ item.label }}</a>
             <NuxtLink v-else :to="localePath(item.to)" class="site-header__link kbd-focus" :aria-current="isActive(item) ? 'page' : undefined">{{ item.label }}</NuxtLink>
-          </template>
+          </div>
         </nav>
       </div>
 
@@ -46,45 +81,58 @@ watch(() => route.fullPath, () => (open.value = false))
       </NuxtLink>
 
       <div class="site-header__end">
+        <button type="button" class="site-icon-btn kbd-focus" :aria-label="$t('nav.search.open')" :title="$t('nav.search.open')" @click="searching = true"><UiIcon name="search" /></button>
         <LangSwitch pill class="site-header__wide" />
-        <SiteThemeToggle />
+        <SiteThemeToggle class="site-header__wide" />
         <!-- Session-dependent: public pages are cached for everyone, so this renders on the client; the fallback is the
              signed-out pair (same size) so nothing shifts. -->
         <ClientOnly>
-          <NuxtLink v-if="auth.isAuthenticated" :to="localePath(auth.homePath)" class="site-btn site-btn--primary kbd-focus">{{ $t('nav.portal') }}</NuxtLink>
+          <AccountMenu v-if="auth.isAuthenticated" />
           <template v-else>
             <NuxtLink :to="localePath('/auth/login')" class="site-btn site-btn--outline site-header__wide kbd-focus">{{ $t('nav.login') }}</NuxtLink>
-            <button type="button" class="site-btn site-btn--primary site-header__join kbd-focus" aria-haspopup="dialog" @click="join.open($event)">{{ $t('nav.joinCouncil') }}</button>
+            <NuxtLink :to="localePath('/membership')" class="site-btn site-btn--primary site-header__join kbd-focus">{{ $t('nav.joinCouncil') }}</NuxtLink>
           </template>
           <template #fallback>
             <NuxtLink :to="localePath('/auth/login')" class="site-btn site-btn--outline site-header__wide">{{ $t('nav.login') }}</NuxtLink>
-            <button type="button" class="site-btn site-btn--primary site-header__join" aria-haspopup="dialog" @click="join.open($event)">{{ $t('nav.joinCouncil') }}</button>
+            <NuxtLink :to="localePath('/membership')" class="site-btn site-btn--primary site-header__join">{{ $t('nav.joinCouncil') }}</NuxtLink>
           </template>
         </ClientOnly>
       </div>
     </div>
 
-    <!-- phone / tablet menu -->
+    <!-- phone / tablet: a full-screen menu -->
     <div v-show="open" id="site-menu" class="site-header__panel">
       <nav class="site-wrap" :aria-label="$t('nav.mainNavigation')">
         <ul class="site-header__panel-list">
           <li v-for="item in links" :key="item.to">
-            <a v-if="item.external" :href="item.to" target="_blank" rel="noopener" class="site-header__panel-link">{{ item.label }}</a>
+            <details v-if="item.children.length" class="site-header__group" :open="isActive(item)">
+              <summary class="site-header__panel-link">{{ item.label }}<svg class="site-header__caret" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 8 5 5 5-5" /></svg></summary>
+              <ul class="site-header__sub">
+                <li v-for="c in item.children" :key="c.to">
+                  <a v-if="c.external" :href="c.to" target="_blank" rel="noopener" class="site-header__sub-link">{{ c.label }}</a>
+                  <NuxtLink v-else :to="localePath(c.to)" class="site-header__sub-link" :aria-current="route.path === localePath(c.to) ? 'page' : undefined"><ListingCategoryIcon v-if="c.key?.startsWith('cat_')" :category="c.key.slice(4)" size="sm" />{{ c.label }}</NuxtLink>
+                </li>
+              </ul>
+            </details>
+            <a v-else-if="item.external" :href="item.to" target="_blank" rel="noopener" class="site-header__panel-link">{{ item.label }}</a>
             <NuxtLink v-else :to="localePath(item.to)" class="site-header__panel-link" :aria-current="isActive(item) ? 'page' : undefined">{{ item.label }}</NuxtLink>
           </li>
         </ul>
         <div class="site-header__panel-actions">
           <LangSwitch pill />
+          <SiteThemeToggle />
+          <CalendarSwitch site />
           <ClientOnly>
-            <NuxtLink v-if="auth.isAuthenticated" :to="localePath(auth.homePath)" class="site-btn site-btn--primary">{{ $t('nav.portal') }}</NuxtLink>
+            <NuxtLink v-if="auth.isAuthenticated" :to="localePath(auth.homePath)" class="site-btn site-btn--primary">{{ $t('nav.account.home') }}</NuxtLink>
             <template v-else>
               <NuxtLink :to="localePath('/auth/login')" class="site-btn site-btn--outline">{{ $t('nav.login') }}</NuxtLink>
-              <button type="button" class="site-btn site-btn--primary" aria-haspopup="dialog" @click="join.open($event)">{{ $t('nav.joinCouncil') }}</button>
+              <NuxtLink :to="localePath('/membership')" class="site-btn site-btn--primary">{{ $t('nav.joinCouncil') }}</NuxtLink>
             </template>
           </ClientOnly>
         </div>
       </nav>
     </div>
+    <SiteSearch :open="searching" @close="searching = false" />
   </header>
 </template>
 
@@ -94,72 +142,107 @@ watch(() => route.fullPath, () => (open.value = false))
   top: 0;
   z-index: 40;
   /* near-opaque so it reads the same over the dark home hero and the light inner pages */
-  background: rgba(var(--bg0-rgb), 0.92);
+  background: rgba(var(--bg0-rgb), 0.94);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid rgba(var(--fg-rgb), 0.08);
 }
 .site-header__bar {
-  min-height: 80px;
-  padding-block: 14px;
+  min-height: 72px;
+  padding-block: 10px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  /* the menu and the buttons take their own width; the logo sits in what is left between them */
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 24px;
+  gap: 14px;
 }
 .site-header__start { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.site-header__nav { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 20px; min-width: 0; }
+.site-header__nav { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.site-header__item { position: relative; }
 .site-header__link {
-  padding-block: 6px;
-  font: 500 14px var(--fb);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding-inline: 6px;
+  border-radius: 10px;
+  font: 500 13.5px var(--fb);
   color: var(--t2);
   white-space: nowrap;
-  transition: color 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
 .site-header__link:hover,
-.site-header__link[aria-current='page'] { color: var(--fg); }
-.site-header__logo { display: flex; align-items: center; justify-content: center; border-radius: 6px; }
-.site-header__logo img { height: 48px; width: auto; }
-.site-header__end {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 8px;
-  min-width: 0;
+.site-header__link[aria-expanded='true'] { color: var(--fg); background: rgba(var(--fg-rgb), 0.05); }
+.site-header__link[aria-current] { color: var(--fg); box-shadow: inset 0 -2px 0 var(--accent-hi); border-radius: 10px 10px 0 0; }
+.site-header__caret { opacity: 0.7; transition: transform 0.15s ease; flex: none; }
+.site-header__link[aria-expanded='true'] .site-header__caret,
+.site-header__group[open] .site-header__caret { transform: rotate(180deg); }
+.site-header__drop {
+  position: absolute;
+  inset-inline-start: 0;
+  top: calc(100% + 10px);
+  min-width: 15rem;
+  border-radius: 18px;
+  background: var(--bg1);
+  border: 1px solid rgba(var(--fg-rgb), 0.1);
+  box-shadow: 0 24px 48px -24px rgba(var(--shadow-rgb), 0.45);
+  z-index: 50;
 }
+.site-header__drop::before { content: ''; position: absolute; inset-inline: 0; top: -12px; height: 12px; }
+.site-header__drop--mega { width: min(42rem, calc(100vw - 48px)); }
+.site-header__drop-link { display: flex; align-items: center; min-height: 44px; padding-inline: 12px; border-radius: 12px; font: 500 14.5px var(--fb); color: var(--t2); }
+.site-header__drop-link:hover,
+.site-header__drop-link[aria-current='page'] { background: rgba(var(--fg-rgb), 0.06); color: var(--fg); }
+.drop-enter-active, .drop-leave-active { transition: opacity 0.15s ease, transform 0.15s ease; }
+.drop-enter-from, .drop-leave-to { opacity: 0; transform: translateY(-4px); }
+.site-header__logo { display: flex; align-items: center; justify-content: center; border-radius: 6px; }
+.site-header__logo img { height: 44px; width: auto; object-fit: contain; }
+.site-header__end { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
 .site-header__menu { display: none; }
+/* one filled button leads; everything beside it is quiet text or a bare icon */
+.site-header__end { gap: 2px; }
+.site-header__end :deep(.site-btn--outline),
+.site-header__end :deep(.site-icon-btn) { border-color: transparent; font-size: 14px; }
+.site-header__end :deep(.site-btn--outline) { padding-inline: 12px; }
+.site-header__join { margin-inline-start: 8px; }
 
 .site-header__panel {
-  border-top: 1px solid rgba(var(--fg-rgb), 0.1);
+  position: fixed;
+  inset: 72px 0 0;
+  z-index: 45;
   background: var(--bg0);
-  max-height: calc(100svh - 80px);
   overflow-y: auto;
-  padding-block: 12px 20px;
+  overscroll-behavior: contain;
+  padding-block: 8px 32px;
 }
 .site-header__panel-list { list-style: none; margin: 0; padding: 0; }
-.site-header__panel-list li + li { border-top: 1px solid rgba(var(--fg-rgb), 0.08); }
+.site-header__panel-list > li + li { border-top: 1px solid rgba(var(--fg-rgb), 0.08); }
 .site-header__panel-link {
-  display: block;
-  padding: 14px 4px;
-  font: 500 16px var(--fb);
-  color: var(--t2);
-}
-.site-header__panel-link[aria-current='page'],
-.site-header__panel-link:hover { color: var(--fg); }
-.site-header__panel-actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 12px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(var(--fg-rgb), 0.1);
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding-inline: 4px;
+  font: 600 17px var(--fd);
+  color: var(--fg);
+  cursor: pointer;
+  list-style: none;
 }
+.site-header__panel-link::-webkit-details-marker { display: none; }
+.site-header__sub { padding: 0 0 12px; }
+.site-header__sub-link { display: flex; align-items: center; gap: 10px; min-height: 48px; padding-inline: 12px; border-radius: 12px; font: 500 15.5px var(--fb); color: var(--t2); }
+.site-header__sub-link[aria-current='page'] { background: rgba(var(--accent-rgb), 0.12); color: var(--fg); }
+.site-header__panel-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; padding-top: 18px; border-top: 1px solid rgba(var(--fg-rgb), 0.1); }
 
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .site-header__link { padding-inline: 4px; font-size: 13px; }
+  .site-header__logo img { height: 40px; }
+  .site-header__end .site-btn { padding-inline: 10px; font-size: 13px; }
+}
 @media (max-width: 1023px) {
   .site-header__nav,
   .site-header__wide { display: none; }
-  .site-header__menu { display: inline-flex; }
+  .site-header__menu { display: inline-flex; border-color: transparent; margin-inline-start: -12px; }
   .site-header__bar { min-height: 72px; gap: 12px; }
   .site-header__logo img { height: 40px; }
 }
@@ -168,5 +251,13 @@ watch(() => route.fullPath, () => (open.value = false))
 }
 @media (max-width: 480px) {
   .site-header__join { display: none; }
+  /* signed in: the avatar alone, so the logo keeps its room */
+  .site-header__bar { gap: 8px; }
+  .site-header__end { gap: 6px; }
+  .site-header__end :deep(.acct) { width: 44px; padding: 0; justify-content: center; }
+  .site-header__end :deep(.acct svg) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drop-enter-active, .drop-leave-active, .site-header__caret { transition: none; }
 }
 </style>

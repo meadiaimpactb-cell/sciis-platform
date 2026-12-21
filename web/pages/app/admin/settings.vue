@@ -3,7 +3,8 @@
 import { z } from 'zod'
 import type { SettingItem, SettingsResponse, TaxonomyTerm } from '~/types/api'
 import { TAXONOMY_GROUPS, type TaxonomyGroup } from '~/types/enums'
-import { optionalText, parseApiError, requiredString, RULES, termKeyField } from '~/utils/validation'
+import { optionalText, requiredString, RULES, termKeyField } from '~/utils/validation'
+import { parseApiError } from '~/utils/apiError'
 import { confirmDialog, toastApiError, toastError, toastSuccess } from '~/utils/notify'
 definePageMeta({ layout: 'portal', middleware: ['role'], roles: [] })
 const { t, te } = useI18n()
@@ -131,7 +132,7 @@ const renameTerm = async (x: TaxonomyTerm, ev: Event) => {
           </form>
         </SectionCard>
         <div class="card overflow-x-auto"><table class="table-base"><thead><tr><th>{{ $t('admin.settings.sort') }}</th><th>{{ $t('admin.settings.termKey') }}</th><th>{{ $t('admin.settings.labelAr') }}</th><th>{{ $t('admin.settings.labelEn') }}</th><th>{{ $t('admin.settings.active') }}</th></tr></thead>
-          <tbody><tr v-for="x in tax.groups[group] ?? []" :key="x.id" :class="!x.is_active && 'opacity-50'"><td class="num">{{ x.sort }}</td><td class="num text-xs ltr text-start">{{ x.key }}</td><td><input :value="x.label_ar" class="input text-sm" :aria-label="$t('admin.settings.labelAr')" @change="renameTerm(x, $event)" /></td><td class="text-muted ltr text-start">{{ x.label_en }}</td><td><input type="checkbox" :checked="x.is_active" class="h-4 w-4 rounded accent-accent" :aria-label="`${$t('admin.settings.active')} — ${termName(x)}`" @change="toggleTerm(x, $event)" /></td></tr></tbody></table></div>
+          <tbody><tr v-for="x in tax.groups[group] ?? []" :key="x.id" :class="!x.is_active && 'opacity-50'"><td class="num">{{ x.sort }}</td><td class="num text-xs ltr text-start">{{ x.key }}</td><td><input :value="x.label_ar" class="input text-sm" :aria-label="$t('admin.settings.labelAr')" @change="renameTerm(x, $event)" /></td><td class="text-muted ltr text-start">{{ x.label_en }}</td><td><input type="checkbox" :checked="x.is_active" class="h-4 w-4 rounded accent-accent" :aria-label="`${$t('admin.settings.active')}: ${termName(x)}`" @change="toggleTerm(x, $event)" /></td></tr></tbody></table></div>
       </div>
     </div>
     <!-- NTF-01 notification texts and the launch checklist load only when their tab opens -->

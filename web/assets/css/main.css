@@ -15,7 +15,7 @@
     @apply bg-bg text-text min-h-screen text-sm;
     font-feature-settings: "tnum" 1, "lnum" 1;
   }
-  /* headings in the display face (v5: Readex Pro, same family as the body — one clear voice) */
+  /* headings in the display face (Almarai) */
   h1, h2, h3, h4 {
     @apply font-display font-bold text-ink tracking-normal;
     text-wrap: balance;
@@ -42,68 +42,58 @@
   .num, [data-num] {
     font-variant-numeric: tabular-nums lining-nums;
     unicode-bidi: plaintext;
+    text-align: -webkit-match-parent;
     text-align: match-parent;
   }
 }
 
 @layer components {
-  /* 1280 px content frame with 32 px gutters (16 on phones) — the v3 header's frame, public pages and portals alike */
+  /* 1200 px content + 32 px gutters (16 on phones) — public pages and portals alike */
   .container-x {
-    @apply mx-auto w-full max-w-[80rem] px-4 sm:px-8;
+    @apply mx-auto w-full max-w-[79rem] px-4 sm:px-8;
   }
   /* A grid without a column template gets one shrinkable column (an implicit `auto` column grows to its widest
      content and pushes phones sideways); every grid-cols-* utility still overrides it. */
   .grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  /* Vertical rhythm of a public section: 100 px desktop / 80 px phone */
+  /* Vertical rhythm of a public section: 80 px desktop / 48 px phone */
   .section-y {
-    @apply py-20 md:py-[6.25rem];
+    @apply py-12 md:py-20;
   }
-  /* Section label — 25 px display */
+  /* Section label — 18 px display */
   .section-label {
-    @apply font-display text-2xl font-bold text-ink;
+    @apply font-display text-xl font-bold text-ink;
   }
   .card {
     @apply min-w-0 rounded-2xl border border-border bg-surface shadow-card;
   }
   /* v5 — a clickable card lifts a little and its edge takes the accent */
   .card-hover {
-    @apply transition duration-200 ease-out hover:-translate-y-0.5 hover:border-accent/60 hover:shadow-lift motion-reduce:hover:translate-y-0;
+    @apply transition duration-200 ease-out hover:-translate-y-0.5 hover:border-accent/60 motion-reduce:hover:translate-y-0;
   }
   .card-pad {
-    @apply p-5 sm:p-6;
+    @apply p-5 sm:p-7;
   }
-  /* Section label above titles (v3 SectionLabel) — accent text with a dot */
-  .eyebrow {
-    @apply inline-flex items-center gap-2 text-sm font-medium text-accent-text;
-  }
-  .eyebrow::before {
-    content: "";
-    @apply h-1.5 w-1.5 shrink-0 rounded-full bg-accent-hi;
-  }
-  .eyebrow-pill {
-    @apply h-9 rounded-full border border-accent/35 bg-accent/10 px-4;
-  }
-  /* Section title — display face, 40 px (30 on phones) */
+  /* Section title — display face, H2 27 px (21 on phones) */
   .section-title {
-    @apply font-display text-3xl leading-[2.8125rem] md:text-4xl md:leading-[3.5rem] font-extrabold text-ink tracking-normal;
+    @apply font-display text-2xl leading-[2.1rem] md:text-3xl md:leading-[2.6rem] font-bold text-ink tracking-normal;
   }
-  /* Description under a title — 16 / 30 */
+  /* Description under a title — 15 / 28 */
   .section-sub {
-    @apply mt-3 text-base leading-[1.875rem] text-muted max-w-2xl;
+    @apply mt-3 text-base leading-[1.75rem] text-muted max-w-2xl;
   }
   .text-desc {
-    @apply text-base leading-[1.875rem];
+    @apply text-base leading-[1.75rem];
   }
-  /* Hero display line — 50 px display face (30 on phones) and its 20 px lead */
+  /* Hero display line — H1 42 px display face (27 on phones) and its lead */
   .display {
-    @apply font-display text-3xl md:text-5xl md:leading-[4.25rem] font-extrabold tracking-normal;
+    @apply font-display text-3xl md:text-5xl md:leading-[3.7rem] font-bold tracking-normal;
   }
   .lead {
-    @apply text-lg md:text-xl;
+    @apply text-lg;
   }
-  /* Key figures — 50 px value, 35 px unit (28 on phones), 18 px label */
+  /* Key figures — 42 px value, 24 px unit, 17 px label */
   /* Not `.num`: its `unicode-bidi: plaintext` would align a bare number to the left inside an Arabic column. */
   .stat-value {
     @apply text-5xl font-normal;
@@ -111,22 +101,22 @@
     unicode-bidi: isolate;
   }
   .stat-unit {
-    @apply text-[1.75rem] leading-[2.1rem] md:text-[2.1875rem] md:leading-[2.625rem] font-normal;
+    @apply text-[1.25rem] leading-[2rem] md:text-[1.5rem] md:leading-[2.25rem] font-normal;
   }
   .stat-label {
     @apply text-lg;
   }
-  /* Card title — 20 px display */
+  /* Card title — H3 18 px display (17 on phones) */
   .card-title {
-    @apply font-display text-xl leading-7 font-bold text-ink;
+    @apply font-display text-[1.0625rem] leading-7 sm:text-xl font-bold text-ink;
   }
-  /* Underlined call-to-action link — 25 px bold (20 on phones) */
+  /* Underlined call-to-action link — 21 px bold (18 on phones) */
   .link-cta {
     @apply inline-block text-xl md:text-2xl font-bold text-ink border-b-2 border-current pb-2 transition hover:text-teal-text;
   }
-  /* "Read more" link — 23 px (18 on phones) with the reading-direction arrow */
+  /* "Read more" link — 18 px (17 on phones) with the reading-direction arrow */
   .link-more {
-    @apply inline-flex items-center gap-2 text-lg md:text-[1.4375rem] md:leading-[2.15rem] text-ink transition hover:text-teal-text;
+    @apply inline-flex items-center gap-2 text-lg md:text-xl text-ink transition hover:text-teal-text;
   }
   /* Filter tabs — pills, outlined; active = accent fill */
   .tab-pill {
@@ -141,6 +131,18 @@
   .input {
     /* UX-04 — outline 3:1 (--c-input-border) and a teal-700 focus border (5.3:1), WCAG 1.4.11. v5: 44 px tall. */
     @apply w-full min-h-[2.75rem] rounded-xl border border-[rgb(var(--c-input-border))] bg-field px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/80 hover:border-ink/50 focus:border-accent-text focus:ring-4 focus:ring-accent/25 focus:outline-none disabled:bg-bg disabled:text-muted transition;
+  }
+  /* one chevron for every list, clear of the field's edge */
+  select.input:not([multiple]), .select-chevron {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237681A6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: 18px;
+    background-position: right 12px center;
+    padding-inline-end: 38px;
+  }
+  [dir='rtl'] select.input:not([multiple]), [dir='rtl'] .select-chevron {
+    background-position: left 12px center;
   }
   .input-error {
     @apply border-danger focus:border-danger focus:ring-danger/15;
@@ -188,45 +190,27 @@
     @apply relative overflow-hidden text-white rounded-xl;
     background: var(--gradient-brand);
   }
-  /* Hero / call-to-action band (v3): the glow behind the emblem fading into the page colour */
+  /* Highlight band: the deeper tone of the page */
   .surface-hero {
     @apply relative overflow-hidden text-ink;
-    background: radial-gradient(1100px 640px at 50% 30%, var(--glow) 0%, var(--bg1) 52%, var(--bg0) 100%);
+    background: var(--bg-footer);
   }
-  /* Subtle dotted grid overlay for hero surfaces */
-  .brand-grid {
-    background-image: radial-gradient(rgba(var(--fg-rgb), 0.09) 1px, transparent 1px);
-    background-size: 28px 28px;
-    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent 90%);
-  }
-  .glass {
-    @apply rounded-2xl border border-ink/15 bg-glass backdrop-blur-md;
-  }
-  .text-gradient {
-    background: linear-gradient(90deg, var(--accent-hi) 0%, var(--scii-teal) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  /* v5 — icon tile: a rounded square in a tinted hue with the icon in the full hue (stat cards, section heads,
-     menus). `.tile-sm` 36 px · default 44 px · `.tile-lg` 56 px. */
+  /* Icon frame: a thin square around a one-colour icon (council specification). Navy and teal only — red, amber and
+     green stay for states. `.tile-sm` 36 px · default 44 px · `.tile-lg` 56 px. */
   .tile {
-    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl;
+    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px];
+    border: 1.5px solid color-mix(in srgb, currentColor 40%, transparent);
   }
   .tile-sm { @apply h-9 w-9 rounded-lg; }
-  .tile-lg { @apply h-14 w-14 rounded-2xl; }
-  .tile-teal { @apply bg-accent/15 text-accent-text; }
-  .tile-navy { @apply bg-indigo/10 text-indigo; }
-  .tile-sand { @apply bg-sand/20 text-sand-text; }
-  .tile-violet { @apply bg-violet/10 text-violet; }
-  .tile-sky { @apply bg-sky/10 text-sky; }
-  .tile-rose { @apply bg-rose/10 text-rose; }
-  .tile-success { @apply bg-success/10 text-success; }
-  .tile-warning { @apply bg-warning/10 text-warning; }
-  .tile-danger { @apply bg-danger/10 text-danger; }
-  .tile-solid { @apply text-white shadow-[0_10px_22px_-12px_rgba(36,48,108,0.8)]; background: var(--grad-navy); }
-  .tile-solid-teal { @apply text-on-accent shadow-[0_10px_22px_-12px_rgba(88,180,168,0.9)]; background: var(--grad-teal); }
-  /* v5 — brand band (page banners, call-to-action strips): the navy gradient with a teal glow; pair it with
+  .tile-lg { @apply h-14 w-14 rounded-xl; }
+  .tile-teal { @apply text-accent-text; }
+  .tile-navy, .tile-sand, .tile-violet, .tile-sky, .tile-rose { @apply text-ink; }
+  .tile-success { @apply text-success; }
+  .tile-warning { @apply text-warning; }
+  .tile-danger { @apply text-danger; }
+  .tile-solid { @apply text-white; background: var(--grad-navy); border-color: transparent; }
+  .tile-solid-teal { @apply text-on-accent; background: var(--grad-teal); border-color: transparent; }
+  /* v5 — brand band (page banners, call-to-action strips): solid navy; pair it with
      data-theme="dark" so the tokens inside read the dark set. */
   .brand-band {
     @apply relative overflow-hidden text-ink;
@@ -363,13 +347,13 @@
 }
 
 /* SweetAlert2 skin for utils/notify.ts (design v5). Toasts: top-centre, 360–480 px, a coloured icon disc, 16 px/700
-   title + optional 14 px line, the type colour on the inline-start edge, z-index 99999. Dialogs: a 6 px stripe in the
-   tone colour, 24 px radius, pill buttons (confirm in the tone colour), a blurred navy backdrop. swal2's CSS is
+   title + optional 14 px line, z-index 99999. Dialogs: 24 px radius, pill buttons (confirm in the tone colour), a navy
+   backdrop. swal2's CSS is
    lazy-loaded after this file, so the selectors are prefixed with the layer class (and use !important where swal2
    does) to win regardless of load order. */
 .swal2-container.sciis-swal-layer { z-index: 99999 !important; }
 /* dialogs only: a toast's container must stay see-through (body.swal2-toast-shown is set while a toast is up) */
-body:not(.swal2-toast-shown) .swal2-container.sciis-swal-layer.swal2-backdrop-show { background: rgba(10, 16, 41, 0.5) !important; backdrop-filter: blur(4px); }
+body:not(.swal2-toast-shown) .swal2-container.sciis-swal-layer.swal2-backdrop-show { background: rgba(10, 16, 41, 0.5) !important; }
 body.swal2-toast-shown .swal2-container.sciis-swal-layer {
   width: max-content;
   min-width: min(360px, calc(100vw - 24px));
@@ -380,20 +364,11 @@ body.swal2-toast-shown .swal2-container.sciis-swal-layer {
   --toast-accent: var(--info);
   padding: 16px 20px;
   border: 1px solid var(--border);
-  border-inline-start: 6px solid var(--toast-accent);
   border-radius: 16px;
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--toast-accent) 9%, transparent), transparent 55%),
-    var(--surface);
+  background: var(--surface);
   box-shadow: 0 18px 44px -14px rgba(var(--shadow-rgb), 0.38);
   font-family: inherit;
   column-gap: 14px;
-}
-[dir='rtl'] .sciis-swal-layer .swal2-popup.sciis-toast,
-.sciis-swal-layer .swal2-popup.sciis-toast[dir='rtl'] {
-  background:
-    linear-gradient(270deg, color-mix(in srgb, var(--toast-accent) 9%, transparent), transparent 55%),
-    var(--surface);
 }
 .sciis-swal-layer .swal2-popup.sciis-toast--success { --toast-accent: var(--success); }
 .sciis-swal-layer .swal2-popup.sciis-toast--error { --toast-accent: var(--danger); }
@@ -465,17 +440,10 @@ body.swal2-toast-shown .swal2-container.sciis-swal-layer {
   color: var(--text);
   box-shadow: 0 40px 80px -30px rgba(var(--shadow-rgb), 0.55);
 }
-.sciis-swal-layer .swal2-popup.sciis-dialog::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 6px;
-  background: var(--dlg-fill);
-}
 .sciis-swal-layer .swal2-popup.sciis-dialog--danger,
-.sciis-swal-layer .swal2-popup.sciis-dialog--error { --dlg-accent: var(--danger); --dlg-fill: linear-gradient(90deg, #e05252, #c42b2b); --dlg-on: #fff; }
-.sciis-swal-layer .swal2-popup.sciis-dialog--warning { --dlg-accent: var(--warning); --dlg-fill: linear-gradient(90deg, #f0b24a, #d97706); --dlg-on: #fff; }
-.sciis-swal-layer .swal2-popup.sciis-dialog--success { --dlg-accent: var(--success); --dlg-fill: linear-gradient(90deg, #4fc690, #0b7a54); --dlg-on: #fff; }
+.sciis-swal-layer .swal2-popup.sciis-dialog--error { --dlg-accent: var(--danger); --dlg-fill: #c42b2b; --dlg-on: #fff; }
+.sciis-swal-layer .swal2-popup.sciis-dialog--warning { --dlg-accent: var(--warning); --dlg-fill: #b45309; --dlg-on: #fff; }
+.sciis-swal-layer .swal2-popup.sciis-dialog--success { --dlg-accent: var(--success); --dlg-fill: #0b7a54; --dlg-on: #fff; }
 .sciis-swal-layer .sciis-dialog .swal2-icon { margin-top: 0.5rem; border-color: var(--dlg-accent) !important; color: var(--dlg-accent) !important; }
 .sciis-swal-layer .sciis-dialog .swal2-icon.swal2-success [class^='swal2-success-line'] { background-color: var(--dlg-accent) !important; }
 .sciis-swal-layer .sciis-dialog .swal2-icon.swal2-success .swal2-success-ring { border-color: color-mix(in srgb, var(--dlg-accent) 30%, transparent) !important; }
@@ -487,8 +455,8 @@ body.swal2-toast-shown .swal2-container.sciis-swal-layer {
 .sciis-swal-layer .sciis-dialog .swal2-actions { gap: 0.625rem; margin-top: 1.5rem; }
 .sciis-swal-layer .sciis-dialog .swal2-styled { margin: 0; min-height: 2.75rem; border-radius: 999px; font-weight: 600; font-size: 15px; padding: 0.625rem 1.5rem; transition: filter 0.15s ease, transform 0.1s ease; }
 .sciis-swal-layer .sciis-dialog .swal2-styled:active { transform: translateY(1px); }
-.sciis-swal-layer .sciis-dialog .swal2-styled.swal2-confirm { background: var(--dlg-fill); color: var(--dlg-on); box-shadow: 0 12px 26px -14px var(--dlg-accent); }
-.sciis-swal-layer .sciis-dialog .swal2-styled.swal2-confirm:hover { filter: brightness(1.06); background-image: var(--dlg-fill); }
+.sciis-swal-layer .sciis-dialog .swal2-styled.swal2-confirm { background: var(--dlg-fill); color: var(--dlg-on); }
+.sciis-swal-layer .sciis-dialog .swal2-styled.swal2-confirm:hover { filter: brightness(1.06); }
 .sciis-swal-layer .sciis-dialog .swal2-styled.swal2-cancel { background: transparent; color: var(--ink); border: 1px solid rgba(var(--fg-rgb), 0.25); }
 .sciis-swal-layer .sciis-dialog .swal2-styled.swal2-cancel:hover { background: rgba(var(--fg-rgb), 0.07); background-image: none; }
 .sciis-swal-layer .sciis-dialog .swal2-styled:focus-visible { box-shadow: 0 0 0 3px rgb(var(--c-teal-700) / 0.45); }
@@ -500,3 +468,21 @@ body.swal2-toast-shown .swal2-container.sciis-swal-layer {
 /* v5 — portal sidebar: the navy brand panel (layouts/portal.vue, a dark island) */
 .portal-side { background: var(--grad-side); box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.06); }
 .portal-side__scroll { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.28) transparent; }
+
+/* Company workspace — small square icon buttons (row tools) and a file picker that looks like a secondary button. */
+.icon-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; color: rgb(var(--c-muted)); transition: background-color 0.15s, color 0.15s; }
+.icon-btn:hover:not(:disabled) { background: rgb(var(--c-ink) / 0.06); color: rgb(var(--c-ink)); }
+.icon-btn:focus-visible { outline: 2px solid rgb(var(--c-accent, 88 180 168)); outline-offset: 2px; }
+.icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.btn-file { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid rgb(var(--c-ink) / 0.25); font-size: 0.875rem; font-weight: 600; color: rgb(var(--c-ink)); cursor: pointer; }
+.btn-file:hover { background: rgb(var(--c-ink) / 0.06); }
+.btn-file:focus-within { outline: 2px solid rgb(var(--c-accent, 88 180 168)); outline-offset: 2px; }
+
+/* KPI tile of the member and company dashboards (a link or a plain box). */
+.kpi { display: flex; flex-direction: column; text-align: start; gap: 4px; padding: 20px; border-radius: 22px; border: 1px solid rgb(var(--c-border)); background: rgb(var(--c-surface)); transition: border-color 0.2s; }
+:is(a, button).kpi:hover { border-color: rgb(var(--c-teal-700)); }
+.kpi__n { font: 600 1.875rem/1.3 var(--fb); color: rgb(var(--c-ink)); }
+.kpi__l { color: rgb(var(--c-muted)); font-size: 0.9375rem; }
+
+/* A thin upright rule between two facts on one line */
+.sep { display: inline-block; width: 1px; height: 0.85em; margin-inline: 0.65em; vertical-align: -0.08em; background: currentColor; opacity: 0.35; }

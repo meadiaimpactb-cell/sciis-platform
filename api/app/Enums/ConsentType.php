@@ -16,4 +16,8 @@ enum ConsentType: string
     case FullFileShare = 'full_file_share';
     case Nda = 'nda';
     case DataAccuracy = 'data_accuracy';
+    // REQ — consents of a deck / pitch / interest request (subject = the request).
+    case DeckConfidentiality = 'deck_confidentiality';
+    case IdentityShare = 'identity_share';
+    case ProfilePublication = 'profile_publication';
 }

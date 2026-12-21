@@ -20,7 +20,7 @@ const isDate = (v: string | null) => !!v && /^\d{4}-\d{2}-\d{2}T/.test(v)
         <div class="min-w-0 flex-1">
           <p class="font-medium">
             {{ $t(`admin.system.checks.${c.key}.title`) }}
-            <span class="sr-only">— {{ c.ok ? $t('admin.system.ok') : $t('admin.system.attention') }}</span>
+            <span class="sr-only">{{ c.ok ? $t('admin.system.ok') : $t('admin.system.attention') }}</span>
           </p>
           <p class="text-sm text-muted mt-0.5">{{ $t(c.ok ? `admin.system.checks.${c.key}.ok` : `admin.system.checks.${c.key}.fix`) }}</p>
           <p v-if="c.value" class="text-xs text-muted mt-1 ltr text-start num" dir="ltr">{{ isDate(c.value) ? dateTime(c.value) : c.value }}</p>

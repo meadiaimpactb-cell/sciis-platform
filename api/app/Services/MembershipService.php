@@ -35,7 +35,7 @@ class MembershipService
         $membership = $this->ensure($user);
         $profile = $user->investorProfile;
 
-        if ($profile === null || $profile->completion_percent < 70) {
+        if ($profile === null || $profile->completion_percent < $this->settings->int('membership.min_completion', 80)) {
             throw new DomainException(__('messages.membership.profile_incomplete', ['percent' => $profile?->completion_percent ?? 0]), 'profile_incomplete', 422);
         }
 
@@ -101,6 +101,7 @@ class MembershipService
                 $membership->approved_by = $actor->id;
                 $membership->approved_at = now();
                 $membership->suspended_reason = null;
+                $membership->tier ??= $membership->tier_requested;
             }
             if ($to === MembershipStatus::Suspended) {
                 $membership->suspended_reason = $note;

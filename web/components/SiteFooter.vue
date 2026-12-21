@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Public footer (design v3): the statement and contact pills on the start side, five numbered link groups on the end
+ * Public footer (design v3): the statement and contact pills on the start side, the link groups on the end
  * side, then the legal row with language, theme, calendar and "back to top". The layout renders it as
  * `<LazySiteFooter hydrate-on-visible>` — fully server-rendered (links crawlable), hydrated when it scrolls into view.
  */
@@ -11,7 +11,6 @@ defineProps<{ groups: ResolvedNavGroup[] }>()
 const localePath = useLocalePath()
 const contact = usePlatformContact()
 const year = new Date().getFullYear()
-const pad = (n: number) => String(n).padStart(2, '0')
 const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
 </script>
 
@@ -26,7 +25,7 @@ const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(pref
           <h2 class="site-footer__statement">{{ $t('landing.footer.statement') }}</h2>
           <p class="site-footer__tagline">{{ $t('landing.footer.tagline') }}</p>
           <div class="site-footer__contact">
-            <a v-if="contact.email.value" :href="`mailto:${contact.email.value}`" class="site-footer__email kbd-focus" dir="ltr"><span class="site-footer__dot" aria-hidden="true" />{{ contact.email.value }}</a>
+            <a v-if="contact.email.value" :href="`mailto:${contact.email.value}`" class="site-footer__email kbd-focus" dir="ltr">{{ contact.email.value }}</a>
             <NuxtLink :to="localePath('/contact')" class="site-btn site-btn--outline site-footer__pill kbd-focus">{{ $t('landing.footer.contact') }}</NuxtLink>
           </div>
           <SocialLinks v-if="contact.social.value.length" />
@@ -34,7 +33,7 @@ const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(pref
 
         <nav class="site-footer__groups" :aria-label="$t('footer.quickLinks')">
           <section v-for="(g, i) in groups" :key="g.key" class="site-footer__group" :aria-labelledby="`ft-${i}`">
-            <h3 :id="`ft-${i}`" class="site-footer__group-title"><span class="site-footer__group-num" aria-hidden="true">{{ pad(i + 1) }}</span>{{ g.title }}</h3>
+            <h3 :id="`ft-${i}`" class="site-footer__group-title">{{ g.title }}</h3>
             <template v-for="l in g.links" :key="l.to">
               <a v-if="l.external" :href="l.to" target="_blank" rel="noopener" class="site-footer__link">{{ l.label }}</a>
               <NuxtLink v-else :to="localePath(l.to)" class="site-footer__link">{{ l.label }}</NuxtLink>
@@ -45,7 +44,7 @@ const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(pref
 
       <div class="site-footer__legal">
         <div class="site-footer__legal-text">
-          <span class="site-footer__disclaimer"><span class="site-footer__dot site-footer__dot--accent" aria-hidden="true" />{{ $t('landing.footer.disclaimer') }}</span>
+          <span class="site-footer__disclaimer">{{ $t('landing.footer.disclaimer') }}</span>
           <span>{{ $t('footer.rights', { year }) }}</span>
         </div>
         <div class="site-footer__tools">
@@ -65,17 +64,17 @@ const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(pref
 <style scoped>
 .site-footer {
   position: relative;
-  background: var(--grad-navy);
+  background: var(--bg-footer);
   /* laid out only when it nears the viewport (first-paint cost); the size is remembered after the first render */
   content-visibility: auto;
   contain-intrinsic-size: auto 760px;
   border-top: 1px solid rgba(var(--fg-rgb), 0.08);
 }
 .site-footer__inner {
-  padding-block: 104px 36px;
+  padding-block: 64px 24px;
   display: flex;
   flex-direction: column;
-  gap: 80px;
+  gap: 48px;
 }
 .site-footer__top {
   display: grid;
@@ -87,30 +86,27 @@ const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(pref
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 26px;
-  max-width: 520px;
+  gap: 16px;
+  max-width: 440px;
 }
-.site-footer__logo { height: 56px; width: auto; }
-.site-footer__statement { font: 800 var(--fs-subtitle)/1.45 var(--fd); }
-.site-footer__tagline { margin: 0; font: 400 var(--fs-desc)/1.85 var(--fb); color: var(--t2); }
+.site-footer__logo { height: 48px; margin-bottom: 6px; width: auto; }
+.site-footer__statement { font: 700 var(--fs-card)/1.7 var(--fd); }
+.site-footer__tagline { margin: 0; font: 400 var(--fs-body)/1.8 var(--fb); color: var(--t2); }
 .site-footer__contact { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
 .site-footer__email {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  height: 48px;
-  padding-inline: 20px;
+  height: 44px;
+  padding-inline: 18px;
   border-radius: 999px;
   border: 1px solid rgba(var(--accent-rgb), 0.4);
-  background: rgba(var(--scii-teal-rgb), 0.08);
   color: var(--accent-text);
   font: 500 var(--fs-body) var(--fb);
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 .site-footer__email:hover { background: var(--scii-teal); border-color: var(--scii-teal); color: var(--scii-teal-ink); }
-.site-footer__pill { height: 48px; padding-inline: 20px; font-size: var(--fs-body); }
-.site-footer__dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
-.site-footer__dot--accent { background: var(--accent-hi); }
+.site-footer__pill { height: 44px; padding-inline: 18px; font-size: var(--fs-body); }
 
 .site-footer__groups {
   display: grid;
@@ -120,20 +116,18 @@ const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(pref
 .site-footer__group {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding-top: 18px;
-  border-top: 1px solid rgba(var(--fg-rgb), 0.14);
+  gap: 10px;
 }
 .site-footer__group-title {
   display: flex;
   align-items: baseline;
   gap: 10px;
-  font: 700 var(--fs-body) var(--fd);
+  margin-bottom: 4px;
+  font: 700 var(--fs-body)/1.6 var(--fd);
 }
-.site-footer__group-num { font: 800 var(--fs-small) var(--fd); color: var(--accent-text); }
 .site-footer__link {
-  font: 400 var(--fs-body)/1.6 var(--fb);
-  color: var(--t3);
+  font: 400 14.5px/1.7 var(--fb);
+  color: var(--t2);
   transition: color 0.15s ease;
 }
 .site-footer__link:hover { color: var(--fg); }
@@ -151,8 +145,8 @@ const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(pref
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 24px;
-  font: 400 var(--fs-body)/1.6 var(--fb);
+  gap: 8px 24px;
+  font: 400 var(--fs-small)/1.6 var(--fb);
   color: var(--t3);
 }
 .site-footer__disclaimer { display: inline-flex; align-items: center; gap: 8px; }
@@ -160,6 +154,8 @@ const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(pref
 .site-footer__top-btn:hover { background: var(--scii-teal); border-color: var(--scii-teal); color: var(--scii-teal-ink); }
 
 @media (max-width: 640px) {
-  .site-footer__inner { padding-block: 64px 28px; gap: 56px; }
+  .site-footer__inner { padding-block: 48px 24px; gap: 40px; }
+  .site-footer__top { gap: 40px; }
+  .site-footer__groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 </style>

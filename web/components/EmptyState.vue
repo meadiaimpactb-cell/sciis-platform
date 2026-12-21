@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Empty / no-result state (design v5): an icon in a glowing teal disc, a title that says what is missing, a line on
+ * Empty / no-result state: the emblem's two arcs around the subject's icon, a title that says what is missing, a line on
  * what to do next and an optional action. `icon` takes a UI_ICONS key or a path (or use the `icon` slot).
  */
 const props = withDefaults(defineProps<{ title?: string; text?: string; compact?: boolean; icon?: string }>(), { compact: false })
@@ -8,17 +8,20 @@ const path = computed(() => uiIconPath(props.icon ?? 'folder'))
 </script>
 
 <template>
-  <div class="flex flex-col items-center justify-center text-center rounded-2xl border border-dashed border-ink/20 bg-surface/60" :class="compact ? 'p-6' : 'px-6 py-12'">
-    <div class="relative mb-4" aria-hidden="true">
-      <span class="absolute inset-0 rounded-full bg-accent/25 blur-xl" />
-      <span class="relative flex items-center justify-center rounded-full bg-grad-teal text-on-accent shadow-[0_14px_30px_-14px_rgba(88,180,168,1)] ring-8 ring-accent/10" :class="compact ? 'h-12 w-12' : 'h-16 w-16'">
-        <slot name="icon">
-          <svg :class="compact ? 'h-6 w-6' : 'h-8 w-8'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path :d="path" /></svg>
-        </slot>
-      </span>
+  <div class="flex flex-col items-center justify-center rounded-2xl border border-border bg-surface text-center" :class="compact ? 'p-6' : 'px-6 py-12'">
+    <div class="empty-mark" :class="compact && 'empty-mark--sm'" aria-hidden="true">
+      <svg class="empty-mark__arcs" viewBox="0 0 100 100"><path d="M52 0A52 52 0 0 0 0 52H13A39 39 0 0 1 52 13Z" fill="rgba(var(--accent-rgb), 0.75)" /><path d="M48 100A52 52 0 0 0 100 48H87A39 39 0 0 1 48 87Z" fill="rgba(var(--fg-rgb), 0.18)" /></svg>
+      <slot name="icon"><svg class="empty-mark__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path :d="path" /></svg></slot>
     </div>
-    <p class="font-display text-lg font-bold text-ink">{{ title ?? $t('components.empty.default') }}</p>
-    <p v-if="text" class="text-sm text-muted mt-1.5 max-w-md leading-7">{{ text }}</p>
+    <p class="mt-5 font-display text-lg font-bold text-ink">{{ title ?? $t('components.empty.default') }}</p>
+    <p v-if="text" class="mt-1.5 max-w-md leading-7 text-muted">{{ text }}</p>
     <div v-if="$slots.default" class="mt-5"><slot /></div>
   </div>
 </template>
+
+<style scoped>
+.empty-mark { position: relative; display: grid; place-items: center; width: 84px; height: 84px; color: rgb(var(--c-ink)); }
+.empty-mark--sm { width: 60px; height: 60px; }
+.empty-mark__arcs { position: absolute; inset: 0; width: 100%; height: 100%; }
+.empty-mark__icon, .empty-mark :slotted(svg) { width: 36%; height: 36%; }
+</style>

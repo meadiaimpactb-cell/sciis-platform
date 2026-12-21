@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Models\Event;
 use App\Models\Faq;
 use App\Models\KnowledgeResource;
+use App\Models\Listing;
 use App\Models\NewsPost;
 use App\Models\Partner;
 use App\Models\Story;
@@ -35,6 +37,14 @@ class CmsContentResource extends JsonResource
 
         if ($isStaff) {
             $data += ['title_ar' => $this->title_ar, 'title_en' => $this->title_en, 'body_ar' => $this->body_ar, 'body_en' => $this->body_en];
+        }
+        if ($this->resource instanceof NewsPost || $this->resource instanceof Event) {
+            // The startup or opportunity this item is about (its profile lists it under «الأخبار والإعلام»).
+            $listing = $this->listing_id !== null ? Listing::query()->find($this->listing_id) : null;
+            $data['listing'] = $listing !== null && ($isStaff || $listing->isPublished()) ? ['id' => $listing->uuid, 'name' => $listing->displayName(), 'path' => $listing->path()] : null;
+            if ($isStaff && $this->resource instanceof Event) {
+                $data['audience'] = $this->audience;
+            }
         }
         if (isset($this->starts_at)) {
             $data += ['starts_at' => $this->starts_at?->toIso8601String(), 'ends_at' => $this->ends_at?->toIso8601String(), 'location' => $this->location, 'registration_url' => $this->registration_url];

@@ -169,7 +169,7 @@ const label = (q: DraftQuestion) => q.label_ar.trim() || t('platform.builder.unt
       <Tabs v-model="key" :tabs="formTabs" variant="pills" class="w-fit max-w-full" />
       <p class="mt-3 text-sm text-muted" aria-live="polite">
         <template v-if="loading">{{ $t('common.loading') }}</template>
-        <template v-else-if="schema?.version">{{ $t('platform.builder.currentVersion', { version: schema.version }) }} <span class="num">· {{ dateTime(schema.published_at) }}</span></template>
+        <template v-else-if="schema?.version">{{ $t('platform.builder.currentVersion', { version: schema.version }) }} <span class="num"><i class="sep" aria-hidden="true" />{{ dateTime(schema.published_at) }}</span></template>
         <template v-else>{{ $t('platform.builder.notPublished') }}</template>
       </p>
     </SectionCard>
@@ -261,7 +261,7 @@ const label = (q: DraftQuestion) => q.label_ar.trim() || t('platform.builder.unt
             <li v-for="v in schema.versions" :key="v.version" class="px-5 py-3 flex items-center justify-between gap-3">
               <span>
                 <span class="font-medium text-ink num">v{{ v.version }}</span>
-                <span class="block text-xs text-muted num">{{ dateTime(v.published_at) }}<template v-if="v.published_by"> · {{ v.published_by }}</template></span>
+                <span class="block text-xs text-muted num">{{ dateTime(v.published_at) }}<template v-if="v.published_by"><i class="sep" aria-hidden="true" />{{ v.published_by }}</template></span>
               </span>
               <span class="text-xs text-muted num">{{ $t('platform.builder.questionsCount', { n: v.questions_count }) }}</span>
               <AppBadge v-if="v.is_active" kind="generic" value="active" :label="$t('platform.builder.live')" />

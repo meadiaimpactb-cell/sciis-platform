@@ -83,8 +83,8 @@ return [
     ],
 
     'pdf' => [
-        'internal' => 'Confidential — internal Council use',
-        'public' => 'Published — aggregated data',
+        'internal' => 'Confidential, internal Council use',
+        'public' => 'Published, aggregated data',
         'generated' => 'Generated',
         'no_rows' => 'No matching data.',
         'truncated' => 'Showing the first :shown of :total rows.',
@@ -101,9 +101,9 @@ return [
     'periodic' => [
         'statuses' => ['draft' => 'Draft', 'approved' => 'Approved', 'published' => 'Published'],
         'audiences' => ['staff' => 'Council staff', 'public' => 'the public'],
-        'title_monthly' => 'Monthly report — :month',
-        'title_quarterly' => 'Quarterly report — Q:q :year',
-        'title_annual' => 'Annual report — :year',
+        'title_monthly' => 'Monthly report, :month',
+        'title_quarterly' => 'Quarterly report, Q:q :year',
+        'title_annual' => 'Annual report, :year',
     ],
 
     'notifications' => [
@@ -111,7 +111,7 @@ return [
             'subject' => 'Scheduled report: :name',
             'title' => 'Scheduled report sent',
             'line' => 'Attached: “:name” (:rows rows) as of :date.',
-            'truncated' => 'The file holds the first :shown of :total rows — narrow the filters to include everything.',
+            'truncated' => 'The file holds the first :shown of :total rows. Narrow the filters to include everything.',
         ],
         'periodic' => [
             'awaiting_subject' => 'Periodic report awaiting approval: :title',

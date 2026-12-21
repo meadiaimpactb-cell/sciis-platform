@@ -21,7 +21,7 @@ const { data: a, loading, refresh } = useAsyncResource(async () => {
   loadError.value = false
   try { return (await api.get<{ data: AgreementPartyFile }>(base.value)).data } catch { loadError.value = true; return null }
 })
-watch(a, (v) => v && useHead({ title: `${v.number} — ${v.title ?? ''}` }))
+watch(a, (v) => v && useHead({ title: `${v.number}: ${v.title ?? ''}` }))
 
 const shownNo = ref<number | null>(null)
 watch(a, (v) => { if (v) shownNo.value = v.version?.version ?? null }, { immediate: true })
@@ -71,9 +71,9 @@ const downloadSigned = async () => {
       <header class="card card-pad">
         <div class="flex flex-col lg:flex-row lg:items-start gap-4">
           <div class="flex-1 min-w-0">
-            <div class="flex flex-wrap items-center gap-2"><AppBadge kind="agreement" :value="a.status" :soft="false" size="md" /><span class="text-sm text-muted num">{{ a.number }}</span><span v-if="a.version" class="text-sm text-muted num">· v{{ a.version.version }}</span></div>
-            <h1 class="mt-2 font-display text-2xl md:text-3xl font-extrabold text-ink">{{ a.title }}</h1>
-            <p class="text-sm text-muted">{{ a.opportunity?.name }}<template v-if="a.my_party"> · {{ $t('agreements.party.youAre', { party: $t(`enums.agreementParty.${a.my_party}`) }) }}</template></p>
+            <div class="flex flex-wrap items-center gap-2"><AppBadge kind="agreement" :value="a.status" :soft="false" size="md" /><span class="text-sm text-muted num">{{ a.number }}</span><span v-if="a.version" class="text-sm text-muted num"><i class="sep" aria-hidden="true" />v{{ a.version.version }}</span></div>
+            <h1 class="mt-2 font-display text-2xl md:text-3xl font-bold text-ink">{{ a.title }}</h1>
+            <p class="text-sm text-muted">{{ a.opportunity?.name }}<template v-if="a.my_party"><i class="sep" aria-hidden="true" />{{ $t('agreements.party.youAre', { party: $t(`enums.agreementParty.${a.my_party}`) }) }}</template></p>
           </div>
           <div class="flex flex-wrap gap-2 shrink-0">
             <AppButton v-if="a.signed_document" variant="secondary" :loading="downloading" @click="downloadSigned">{{ $t('agreements.actions.downloadSigned') }}</AppButton>
@@ -134,7 +134,7 @@ const downloadSigned = async () => {
             </ul>
             <div v-for="s in a.signatures.filter((x) => x.party === a?.my_party && x.ip)" :key="s.id" class="mt-4 rounded-xl border border-border bg-glass p-3 text-xs text-muted space-y-1">
               <p class="font-medium text-ink">{{ $t('agreements.party.yourEvidence') }}</p>
-              <p class="num">{{ dateTime(s.signed_at) }} · <span class="ltr inline-block">{{ s.ip }}</span></p>
+              <p class="num">{{ dateTime(s.signed_at) }}<i class="sep" aria-hidden="true" /><span class="ltr inline-block">{{ s.ip }}</span></p>
               <p class="break-all"><code class="ltr inline-block">{{ s.text_hash }}</code></p>
             </div>
           </SectionCard>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ZOD_FORM_KEY } from '~/composables/useZodForm'
+import { ZOD_FORM_KEY } from '~/utils/formContext'
 import type { GlossaryKey } from '~/utils/glossary'
 /**
  * Form field wrapper with label, help, error, and a11y wiring. Supports input/textarea/select/checkbox/chips via `type`.
@@ -101,7 +101,7 @@ const charCount = computed(() => (typeof props.modelValue === 'string' ? props.m
       </div>
 
       <!-- textarea -->
-      <textarea v-if="type === 'textarea'" :id="id" :name="name" :value="(modelValue as string) ?? ''" :placeholder="placeholder" :rows="rows" :maxlength="maxlength" :disabled="disabled" :required="required" :aria-invalid="!!error" :aria-describedby="describedBy" class="input resize-y" :class="[error && 'input-error']" @input="onInput" @blur="onBlur" />
+      <textarea v-if="type === 'textarea'" :id="id" :name="name" :value="(modelValue as string) ?? ''" :placeholder="placeholder" :rows="rows" :maxlength="maxlength" :disabled="disabled" :required="required" :aria-invalid="!!error" :aria-describedby="describedBy" class="input resize-y" :class="[error && 'input-error', ltr && 'ltr text-start']" :dir="ltr ? 'ltr' : undefined" @input="onInput" @blur="onBlur" />
 
       <!-- select -->
       <select v-else-if="type === 'select'" :id="id" :name="name" :value="(modelValue as string | number) ?? ''" :disabled="disabled" :required="required" :aria-invalid="!!error" :aria-describedby="describedBy" class="input" :class="[error && 'input-error']" @change="emit('update:modelValue', ($event.target as HTMLSelectElement).value || null)" @blur="onBlur">

@@ -1,7 +1,7 @@
 /**
- * Theme for the public site and the portals: light by default (design v5), dark on request, or following the device.
- * The resolved theme lives on <html data-theme>, the choice in localStorage ('scii-theme'); nuxt.config applies it
- * before the first paint. Deliberately not managed by useHead, which would put the server default back on hydration.
+ * Theme for the public site and the portals. Without a choice each page keeps its own mode — night on the introduction
+ * pages, light elsewhere (utils/pageMode.ts). A choice (light, dark, or following the device) applies to every page: it
+ * lives on <html data-theme> and in localStorage ('scii-theme'); nuxt.config applies it before the first paint. Deliberately not managed by useHead, which would put the server default back on hydration.
  * Signed-in users keep the choice on their account too (PATCH /me/preferences), so it follows them across devices.
  */
 import type { DisplayPreferences, ThemePref } from '~/types/platform'
@@ -18,7 +18,9 @@ export function useSiteTheme() {
   const api = useApi()
 
   const sync = () => {
-    theme.value = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'
+    const el = document.documentElement
+    const chosen = el.getAttribute('data-theme')
+    theme.value = chosen ? (chosen === 'dark' ? 'dark' : 'light') : el.getAttribute('data-mode') === 'night' ? 'dark' : 'light'
     try {
       const saved = localStorage.getItem(STORAGE_KEY)
       if (saved === 'system' || saved === 'light' || saved === 'dark') pref.value = saved

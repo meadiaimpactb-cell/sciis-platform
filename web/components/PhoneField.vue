@@ -5,7 +5,7 @@
  * (utils/validation.ts) and re-checked by the API (laravel-phone). Optional verification badge.
  */
 import type { Component } from 'vue'
-import { ZOD_FORM_KEY } from '~/composables/useZodForm'
+import { ZOD_FORM_KEY } from '~/utils/formContext'
 import { RULES } from '~/utils/validation'
 
 const props = withDefaults(

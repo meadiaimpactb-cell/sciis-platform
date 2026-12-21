@@ -14,7 +14,7 @@ const other = computed(() => (locale.value === 'ar' ? 'en' : 'ar'))
     :to="switchLocalePath(other)"
     class="kbd-focus"
     :class="pill ? 'site-btn site-btn--outline' : 'inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-ink transition hover:bg-ink/10'"
-    :aria-label="$t('components.langSwitch.label')"
+    :aria-label="`${$t('components.langSwitch.switchTo')}: ${$t('components.langSwitch.label')}`"
     :lang="other"
     :dir="other === 'ar' ? 'rtl' : 'ltr'"
   >

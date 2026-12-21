@@ -106,7 +106,7 @@ const verifiedAt = computed(() => state.value?.verified_at ?? auth.me?.national_
     </div>
     <div v-else-if="pending && request" class="space-y-3" aria-live="polite">
       <p class="text-sm text-ink">{{ $t('platform.identity.pickNumber') }}</p>
-      <p class="num font-display text-5xl font-extrabold text-accent-text text-center tracking-widest">{{ request.random }}</p>
+      <p class="num font-display text-5xl font-bold text-accent-text text-center tracking-widest">{{ request.random }}</p>
       <p class="text-xs text-muted text-center num">{{ $t('platform.identity.expiresIn', { s: secondsLeft }) }}</p>
     </div>
     <form v-else class="grid sm:grid-cols-[1fr_auto] gap-3 items-start" novalidate @submit.prevent="start">

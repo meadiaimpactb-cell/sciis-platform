@@ -18,7 +18,7 @@ const subject = computed(() => (props.auditableType ? `${te(subjectKey.value) ? 
       <code class="text-xs ltr inline-block rounded-md bg-ink/5 border border-border px-1.5 py-0.5 text-muted">{{ action }}</code>
     </span>
     <span v-if="denied && after" class="text-xs text-muted ltr text-start break-all">
-      <span class="num font-medium text-danger">{{ str(after.status) ?? '403' }}</span> {{ str(after.method) }} {{ str(after.path) }}<template v-if="str(after.route)"> · {{ str(after.route) }}</template><template v-if="str(after.code) && after.code !== 'forbidden'"> · {{ str(after.code) }}</template>
+      <span class="num font-medium text-danger">{{ str(after.status) ?? '403' }}</span> {{ str(after.method) }} {{ str(after.path) }}<template v-if="str(after.route)"><i class="sep" aria-hidden="true" />{{ str(after.route) }}</template><template v-if="str(after.code) && after.code !== 'forbidden'"><i class="sep" aria-hidden="true" />{{ str(after.code) }}</template>
     </span>
     <span v-else-if="showSubject && subject" class="text-xs text-muted">{{ subject }}</span>
   </span>

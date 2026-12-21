@@ -37,5 +37,6 @@ const canEdit = computed(() => auth.isStaff && auth.canAny('settings.manage'))
     <ClientOnly><LazyAdminEditButton v-if="canEdit" /></ClientOnly>
     <LazyJoinChooserModal v-if="joinMounted" />
     <LazySiteFooter hydrate-on-visible :groups="footerGroups" :class="isHome ? '' : 'mt-16'" />
+    <AppTabBar />
   </div>
 </template>

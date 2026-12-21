@@ -38,17 +38,17 @@ const tiles = computed(() => {
         <template v-if="audience !== 'investor' && fu">
           <p v-if="fu.status_override" class="text-sm">
             <span class="font-medium text-warning">{{ $t('followUp.status.overridden') }}</span>
-            <span v-if="fu.computed_status" class="text-muted"> · {{ $t('followUp.status.computed') }}: {{ label('executionStatus', fu.computed_status) }}</span>
+            <span v-if="fu.computed_status" class="text-muted"><i class="sep" aria-hidden="true" />{{ $t('followUp.status.computed') }}: {{ label('executionStatus', fu.computed_status) }}</span>
           </p>
           <p v-if="fu.override_reason" class="text-sm"><span class="text-muted">{{ $t('followUp.status.overrideReason') }}:</span> {{ fu.override_reason }}</p>
           <p v-if="fu.override_by && fu.override_at" class="text-xs text-muted num">{{ $t('followUp.override.by', { name: fu.override_by, date: date(fu.override_at) }) }}</p>
           <p v-if="fu.delay_days" class="text-sm num" :class="fu.delay_days > (fu.stalled_after_days ?? 0) ? 'text-danger' : 'text-warning'">{{ $t('followUp.status.delay', { n: number(fu.delay_days) }) }}</p>
           <p v-if="fu.escalated_at" class="text-xs text-danger num">{{ $t('followUp.status.escalated', { date: date(fu.escalated_at) }) }}</p>
         </template>
-        <p v-if="fu?.execution_started_at" class="text-xs text-muted num">{{ $t('followUp.status.startedAt') }}: {{ date(fu.execution_started_at) }}<template v-if="fu.report_frequency"> · {{ $t('followUp.status.frequency') }}: {{ label('frequency', fu.report_frequency) }}</template></p>
+        <p v-if="fu?.execution_started_at" class="text-xs text-muted num">{{ $t('followUp.status.startedAt') }}: {{ date(fu.execution_started_at) }}<template v-if="fu.report_frequency"><i class="sep" aria-hidden="true" />{{ $t('followUp.status.frequency') }}: {{ label('frequency', fu.report_frequency) }}</template></p>
       </div>
       <dl v-if="tiles.length" class="flex-1 grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <div v-for="x in tiles" :key="x.key" class="rounded-xl border border-border bg-glass p-3"><dt class="text-xs text-muted">{{ x.label }}</dt><dd class="mt-0.5 font-display text-xl font-extrabold num" :class="x.tone ?? 'text-ink'">{{ x.value }}</dd></div>
+        <div v-for="x in tiles" :key="x.key" class="rounded-xl border border-border bg-glass p-3"><dt class="text-xs text-muted">{{ x.label }}</dt><dd class="mt-0.5 font-display text-xl font-bold num" :class="x.tone ?? 'text-ink'">{{ x.value }}</dd></div>
       </dl>
     </div>
     <p class="mt-4 text-xs text-muted leading-6">{{ $t('followUp.status.definitions', { n: number(fu?.stalled_after_days ?? 45) }) }}</p>

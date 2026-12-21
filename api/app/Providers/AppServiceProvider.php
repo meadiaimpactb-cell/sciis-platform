@@ -20,6 +20,7 @@ use App\Models\DataRequest;
 use App\Models\DeviceToken;
 use App\Models\Document;
 use App\Models\DocumentAccessLog;
+use App\Models\DocumentShare;
 use App\Models\Evaluation;
 use App\Models\EvaluationAssignment;
 use App\Models\EvaluationCriterion;
@@ -40,9 +41,21 @@ use App\Models\InvestorProfile;
 use App\Models\InvestorUpdate;
 use App\Models\Invoice;
 use App\Models\KnowledgeResource;
+use App\Models\Listing;
+use App\Models\ListingAlert;
+use App\Models\ListingBookmark;
+use App\Models\ListingDismissal;
+use App\Models\ListingDocument;
+use App\Models\ListingRequest;
+use App\Models\ListingRequestEvent;
+use App\Models\ListingRequestFeedback;
+use App\Models\ListingSubscription;
+use App\Models\ListingUpdate;
+use App\Models\ListingView;
 use App\Models\Meeting;
 use App\Models\MeetingAction;
 use App\Models\MeetingParticipant;
+use App\Models\MemberIntroduction;
 use App\Models\Membership;
 use App\Models\MessageThread;
 use App\Models\Milestone;
@@ -223,6 +236,20 @@ class AppServiceProvider extends ServiceProvider
             'thread_message' => ThreadMessage::class,
             'event_registration' => EventRegistration::class,
             'calendar_feed' => CalendarFeed::class,
+            // DIR / REQ — directory listings and investor requests
+            'listing' => Listing::class,
+            'listing_update' => ListingUpdate::class,
+            'listing_document' => ListingDocument::class,
+            'listing_request' => ListingRequest::class,
+            'listing_request_event' => ListingRequestEvent::class,
+            'listing_request_feedback' => ListingRequestFeedback::class,
+            'document_share' => DocumentShare::class,
+            'listing_bookmark' => ListingBookmark::class,
+            'listing_dismissal' => ListingDismissal::class,
+            'listing_view' => ListingView::class,
+            'listing_subscription' => ListingSubscription::class,
+            'listing_alert' => ListingAlert::class,
+            'member_introduction' => MemberIntroduction::class,
         ]);
 
         // ACC-03 — reset links open the SPA, not an (absent) server-rendered page.

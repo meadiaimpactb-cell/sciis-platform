@@ -30,11 +30,11 @@ const founders = computed(() => team.value.founders ?? [])
 const show = (s: Section) => props.sections.includes(s)
 
 const yn = (v: boolean | null | undefined) => (v == null ? t('admin.opportunity.notAnswered') : v ? t('common.yes') : t('common.no'))
-const withDesc = (v: boolean | null | undefined, desc?: string | null) => (v && desc ? `${yn(v)} — ${desc}` : yn(v))
+const withDesc = (v: boolean | null | undefined, desc?: string | null) => (v && desc ? `${yn(v)}: ${desc}` : yn(v))
 const enumOr = (group: string, v: string | null | undefined) => (v ? label(group, v) : t('admin.opportunity.notAnswered'))
 const commitment = computed(() => {
   const base = enumOr('foundersCommitment', team.value.founders_commitment)
-  return team.value.founders_commitment_note ? `${base} — ${team.value.founders_commitment_note}` : base
+  return team.value.founders_commitment_note ? `${base}: ${team.value.founders_commitment_note}` : base
 })
 const howHeard = computed(() => {
   const m = motivation.value

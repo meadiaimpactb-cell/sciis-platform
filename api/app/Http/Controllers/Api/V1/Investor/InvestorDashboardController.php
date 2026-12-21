@@ -35,6 +35,8 @@ class InvestorDashboardController extends Controller
         'nomination' => '/app/investor/nominations',
         'interest' => '/app/investor/interests',
         'meeting' => '/app/investor/meetings',
+        'listing_request' => '/app/investor/requests',
+        'introduction' => '/app/investor/network',
         'membership' => '/app/investor/dashboard',
         'payment' => '/app/investor/dashboard',
     ];
@@ -136,7 +138,7 @@ class InvestorDashboardController extends Controller
                 'id' => $n->id,
                 'title' => (string) ($data['title'] ?? ''),
                 'body' => (string) ($data['body'] ?? ''),
-                'href' => self::UPDATE_LINKS[$prefix] ?? null,
+                'href' => $data['link'] ?? self::UPDATE_LINKS[$prefix] ?? null,
                 'read_at' => $n->read_at?->toIso8601String(),
                 'created_at' => $n->created_at?->toIso8601String(),
             ] + $data;

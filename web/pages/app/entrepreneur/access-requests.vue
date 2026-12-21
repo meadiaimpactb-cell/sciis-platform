@@ -61,7 +61,7 @@ const revoke = () => revokeForm.submit(async (v) => {
           <h2 class="mt-2 card-title">{{ investorName(i) }}</h2>
           <p class="text-sm text-muted">{{ i.opportunity.name }}</p>
           <p v-if="i.note" class="mt-2 text-sm text-text">{{ i.note }}</p>
-          <p v-if="i.owner_decision" class="mt-2 text-xs text-muted">{{ $t('admin.interests.ownerDecision') }}: {{ $t(`enums.ownerDecision.${i.owner_decision}`) }} · <span class="num">{{ date(i.owner_decided_at) }}</span></p>
+          <p v-if="i.owner_decision" class="mt-2 text-xs text-muted">{{ $t('admin.interests.ownerDecision') }}: {{ $t(`enums.ownerDecision.${i.owner_decision}`) }}<i class="sep" aria-hidden="true" /><span class="num">{{ date(i.owner_decided_at) }}</span></p>
           <p v-if="i.access_active" class="mt-1 text-xs text-success">{{ $t('entrepreneur.accessRequests.accessActive') }}</p>
           <p v-else-if="i.access_revoked_at" class="mt-1 text-xs text-muted">{{ $t('entrepreneur.accessRequests.accessRevokedAt') }}: <span class="num">{{ date(i.access_revoked_at) }}</span></p>
         </div>
@@ -71,14 +71,14 @@ const revoke = () => revokeForm.submit(async (v) => {
     </div>
     <Modal :open="!!declining" :title="$t('entrepreneur.accessRequests.decline')" @close="declining = null">
       <form novalidate @submit.prevent="decline">
-        <p class="text-sm text-muted mb-3">{{ declining ? `${investorName(declining)} · ${declining.opportunity.name}` : '' }}</p>
+        <p class="text-sm text-muted mb-3">{{ declining ? `${investorName(declining)} | ${declining.opportunity.name}` : '' }}</p>
         <FormField v-model="declineForm.values.reason" name="reason" type="textarea" :label="$t('entrepreneur.accessRequests.declineReason')" :error="declineForm.errors.value.reason" :rows="3" :maxlength="RULES.noteMax" />
       </form>
       <template #footer><FormAlert :message="declineForm.formError.value" class="basis-full" /><AppButton variant="ghost" @click="declining = null">{{ $t('common.cancel') }}</AppButton><AppButton variant="danger" :loading="declineForm.submitting.value" @click="decline">{{ $t('common.decline') }}</AppButton></template>
     </Modal>
     <Modal :open="!!revoking" :title="$t('entrepreneur.accessRequests.revokeTitle')" @close="revoking = null">
       <form novalidate @submit.prevent="revoke">
-        <p class="text-sm text-muted mb-3">{{ revoking ? `${investorName(revoking)} · ${revoking.opportunity.name}` : '' }}</p>
+        <p class="text-sm text-muted mb-3">{{ revoking ? `${investorName(revoking)} | ${revoking.opportunity.name}` : '' }}</p>
         <p class="text-sm mb-3">{{ $t('entrepreneur.accessRequests.revokeHint') }}</p>
         <FormField v-model="revokeForm.values.revoke_reason" name="revoke_reason" type="textarea" :label="$t('entrepreneur.accessRequests.revokeReason')" :error="revokeForm.errors.value.revoke_reason" :rows="3" :maxlength="RULES.noteMax" />
       </form>

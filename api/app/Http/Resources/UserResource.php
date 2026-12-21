@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Resources;
 
 use App\Http\Controllers\Api\V1\Auth\PreferencesController;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * @mixin \App\Models\User
+ * @mixin User
  *
  * Self / admin view of a user. Never used to expose another party's contact data to investors/owners —
  * see PublicUserResource / contact exchange in OpportunityFullResource (MSG-01).
@@ -53,7 +54,13 @@ class UserResource extends JsonResource
                 'approved_at' => $m->approved_at?->toIso8601String(),
                 'terms_accepted_at' => $m->terms_accepted_at?->toIso8601String(),
                 'completion_note' => $m->completion_note,
+                'tier' => $m->isApproved() ? $m->effectiveTier()->value : null,
+                'tier_label' => $m->isApproved() ? $m->effectiveTier()->label() : null,
+                'tier_requested' => $m->tier_requested?->value,
+                'is_founding_partner' => (bool) $m->is_founding_partner,
             ] : null),
+            // Portal area of an entrepreneur account: startup | owner (null = the application area only).
+            'workspace' => $this->when($this->isEntrepreneur(), fn () => $this->workspace),
             'organization_access' => $this->when($isSelf, fn () => $this->organization_id !== null ? [
                 'is_representative' => $this->resource->isOrganizationRepresentative(),
                 'can_act' => $this->resource->canActForOrganization(),

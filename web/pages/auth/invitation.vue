@@ -7,7 +7,8 @@
  */
 import { z } from 'zod'
 import type { InvitationPreview } from '~/types/collab'
-import { acceptField, normalizePhone, parseApiError, passwordConfirmField, passwordField, phoneField, requiredSelect, staffNameField, vmsg } from '~/utils/validation'
+import { acceptField, normalizePhone, passwordConfirmField, passwordField, phoneField, requiredSelect, staffNameField, vmsg } from '~/utils/validation'
+import { parseApiError } from '~/utils/apiError'
 import { toastError, toastSuccess } from '~/utils/notify'
 import type { Me } from '~/types/api'
 definePageMeta({ layout: 'auth' })

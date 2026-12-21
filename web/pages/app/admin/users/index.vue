@@ -204,7 +204,7 @@ const cell = (row: ApprovalMatrixRow, role: string): 'yes' | 'excluded' | 'no' =
       <template #footer><FormAlert :message="userForm.formError.value" class="basis-full" /><AppButton variant="ghost" @click="open = false">{{ $t('common.cancel') }}</AppButton><AppButton :loading="userForm.submitting.value" @click="save">{{ $t('common.save') }}</AppButton></template>
     </Modal>
 
-    <Modal :open="roleOpen" :title="roleEditing ? `${$t('common.edit')} — ${roleLabel(roleEditing.name)}` : $t('admin.users.addRole')" @close="roleOpen = false">
+    <Modal :open="roleOpen" :title="roleEditing ? `${$t('common.edit')}: ${roleLabel(roleEditing.name)}` : $t('admin.users.addRole')" @close="roleOpen = false">
       <form class="space-y-4" novalidate @submit.prevent="saveRole">
         <FormField v-if="!roleEditing" v-model="roleForm.values.role_name" name="role_name" :label="$t('admin.users.roleName')" :error="roleForm.errors.value.role_name" ltr required autocomplete="off" />
         <fieldset>

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\DocumentKind;
+use App\Enums\InvestorKind;
+use App\Enums\ListingStage;
 use App\Enums\RiskAppetite;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -24,12 +26,19 @@ class InvestorProfile extends Model
         'risk_appetite', 'mentoring_available', 'mentoring_areas', 'impact_policy', 'accredited_declaration', 'investment_range_id',
         'annual_investment_band_id', 'preferred_contact', 'how_heard_id', 'cv_document_id', 'conflicts_disclosure',
         'commit_meetings', 'completion_percent', 'reminder_last_sent_at',
+        'investor_kind', 'focus_areas', 'annual_amount', 'stage_preference', 'directory_opt_in', 'directory_bio', 'request_privacy',
     ];
 
     protected function casts(): array
     {
         return [
             'experience_years' => 'integer',
+            'investor_kind' => InvestorKind::class,
+            'stage_preference' => ListingStage::class,
+            'focus_areas' => 'array',
+            'annual_amount' => 'float',
+            'directory_opt_in' => 'boolean',
+            'request_privacy' => 'array',
             'prior_investments_count' => 'integer',
             'has_social_investments' => 'boolean',
             'mentoring_available' => 'boolean',
@@ -136,17 +145,27 @@ class InvestorProfile extends Model
         $total = count(self::COMPLETION_FIELDS) + count(self::COMPLETION_RELATIONS);
         $filled = 0;
         foreach (self::COMPLETION_FIELDS as $field) {
-            $value = $this->getAttribute($field);
+            $value = $field === 'investment_range_id' ? ($this->investment_range_id ?? $this->annual_amount) : $this->getAttribute($field);
             if ($value !== null && $value !== '' && $value !== []) {
                 $filled++;
             }
         }
         foreach (self::COMPLETION_RELATIONS as $relation) {
-            if ($this->{$relation}()->exists()) {
+            if ($this->hasPreference($relation)) {
                 $filled++;
             }
         }
 
         return (int) round($filled / max(1, $total) * 100);
+    }
+
+    /** A taxonomy selection, or the directory answer that stands for it (chips → sectors, one stage → stages). */
+    public function hasPreference(string $relation): bool
+    {
+        return match (true) {
+            $relation === 'sectors' && ! empty($this->focus_areas) => true,
+            $relation === 'stages' && $this->stage_preference !== null => true,
+            default => $this->{$relation}()->exists(),
+        };
     }
 }

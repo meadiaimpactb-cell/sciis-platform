@@ -5,7 +5,7 @@
  *   <FormAlert :message="someOtherError" />        (explicit message)
  * Mounting it tells useZodForm the form shows its own alert, so the 429 is not also toasted.
  */
-import { ZOD_FORM_KEY } from '~/composables/useZodForm'
+import { ZOD_FORM_KEY } from '~/utils/formContext'
 
 const props = defineProps<{ message?: string | null }>()
 const form = inject(ZOD_FORM_KEY, null)

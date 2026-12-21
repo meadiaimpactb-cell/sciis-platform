@@ -27,6 +27,7 @@ class ContactRequest extends ApiRequest
             'email' => ['required', 'email', 'max:190'],
             'phone' => ['nullable', 'string', PhoneNumbers::rule()],
             'message' => ['required', 'string', 'min:10', 'max:4000'],
+            'listing' => ['nullable', 'uuid'], // sent from the profile of a company or an opportunity
             'website' => ['prohibited'], // honeypot
         ];
     }

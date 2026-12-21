@@ -17,7 +17,7 @@ const toggle = async () => {
 </script>
 
 <template>
-  <AppButton size="sm" :variant="done ? 'ghost' : 'outline'" :loading="busy" :aria-label="`${done ? $t('components.meetingActions.undo') : $t('components.meetingActions.markDone')} — ${description}`" @click="toggle">
+  <AppButton size="sm" :variant="done ? 'ghost' : 'outline'" :loading="busy" :aria-label="`${done ? $t('components.meetingActions.undo') : $t('components.meetingActions.markDone')}: ${description}`" @click="toggle">
     {{ done ? $t('components.meetingActions.undo') : $t('components.meetingActions.markDone') }}
   </AppButton>
 </template>

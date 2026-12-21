@@ -61,7 +61,7 @@ export const useFormat = () => {
     if (calendar.value === 'hijri') return fmt('islamic-umalqura', opts)
     const gregorian = fmt('gregory', opts)
     const h = calendar.value === 'both' ? hijriPart(opts) : null
-    return h ? `${gregorian} · ${fmt('islamic-umalqura', h)}` : gregorian
+    return h ? `${gregorian} | ${fmt('islamic-umalqura', h)}` : gregorian
   }
 
   const dateTime = (iso: string | null | undefined) => date(iso, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })

@@ -66,7 +66,7 @@ deploy_web() {
   "${SCP[@]}" "$TMP/web.tgz" "$HOST:~/sciis-web.tgz"
   echo "==> Publishing static site"
   # Keeps laravel.php, .htaccess, the storage symlink and anything else that is not part of the build.
-  "${SSH[@]}" "set -e; cd ~/$REMOTE/public_html; rm -rf _nuxt en auth news events legal brand; \
+  "${SSH[@]}" "set -e; cd ~/$REMOTE/public_html; rm -rf _nuxt en auth news events legal brand startups opportunities; \
     tar -xzf ~/sciis-web.tgz -C . && rm ~/sciis-web.tgz"
 }
 

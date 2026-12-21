@@ -1,0 +1,115 @@
+/*
+ * Impact directory — cards shared by startups and opportunities (components/listing/*). Flat cards on the page grey, the
+ * figures largest, one accent; the whole card opens the profile through its title link (`.lcard__link::after`).
+ */
+.lcard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  padding: 24px;
+  border-radius: 22px;
+  background: rgb(var(--c-surface));
+  border: 1px solid rgb(var(--c-border));
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.lcard:has(.lcard__link):hover { transform: translateY(-2px); border-color: rgba(var(--accent-rgb), 0.85); }
+.lcard:has(.lcard__link:focus-visible) { outline: 2px solid rgb(var(--c-teal-700)); outline-offset: 2px; }
+.lcard__link { color: inherit; outline: none; }
+.lcard__link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.lcard__cat { display: inline-flex; align-items: center; gap: 8px; font-size: 0.875rem; font-weight: 600; color: rgb(var(--c-ink)); }
+.lcard__name { font: 700 1.125rem/1.6 var(--fd); color: rgb(var(--c-ink)); overflow-wrap: anywhere; }
+.lcard__name--sm { font-size: 1rem; }
+.lcard__sub { font-size: 0.875rem; line-height: 1.5rem; color: rgb(var(--c-muted)); }
+.lcard__facts { margin-top: 18px; }
+.lcard__facts dt { font-size: 0.875rem; line-height: 1.4rem; color: rgb(var(--c-muted)); }
+.lcard__lead { padding-bottom: 14px; }
+.lcard__lead dd { margin-top: 2px; font-size: 1.375rem; line-height: 1.45; font-weight: 600; color: rgb(var(--c-ink)); }
+.lcard__fact { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-block: 9px; border-top: 1px solid rgb(var(--c-border)); }
+.lcard__fact dd { font-size: 0.9375rem; line-height: 1.5rem; font-weight: 600; color: rgb(var(--c-ink)); text-align: end; }
+.lcard__impact { padding-top: 14px; border-top: 1px solid rgb(var(--c-border)); }
+.lcard__added { margin-top: 12px; font-size: 0.9375rem; line-height: 1.6rem; color: rgb(var(--c-text)); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.lcard__foot { margin-top: auto; padding-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.lcard__meta { display: inline-flex; align-items: center; gap: 5px; font-size: 0.875rem; color: rgb(var(--c-muted)); }
+.lcard__reason { display: flex; align-items: flex-start; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgb(var(--c-border)); font-size: 0.875rem; line-height: 1.5rem; color: rgb(var(--c-teal-700)); }
+.lcard__ticket { font-size: 0.875rem; color: rgb(var(--c-muted)); }
+.lcard__ticket b { font-weight: 600; color: rgb(var(--c-ink)); }
+.lcard--mini { padding: 18px; }
+.lcard--row { flex-direction: row; align-items: center; gap: 18px; padding: 18px 22px; }
+.lcard__row-facts { display: flex; flex-wrap: wrap; gap: 10px 28px; }
+.lcard__row-facts dt { font-size: 0.78125rem; color: rgb(var(--c-muted)); }
+.lcard__row-facts dd { font-size: 1.0625rem; font-weight: 600; color: rgb(var(--c-ink)); }
+@media (max-width: 767px) { .lcard--row { flex-wrap: wrap; } .lcard__row-facts { flex-basis: 100%; order: 3; } }
+@media (max-width: 480px) { .lcard { padding: 18px; } }
+@media (prefers-reduced-motion: reduce) { .lcard:has(.lcard__link):hover { transform: none; } }
+
+/* three cards a row, two on tablets, one on phones */
+.lgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 48px 28px; }
+/* a horizontal strip of small cards that scrolls with snap points */
+.lstrip { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 4px; padding: 4px 4px 14px; margin-inline: -4px; scrollbar-width: thin; }
+.lstrip > * { flex: 0 0 min(300px, 82vw); height: auto; scroll-snap-align: start; }
+
+/* the disclaimer line shown under every action and every group of financial figures */
+.fin-note { font-size: 0.78125rem; line-height: 1.3rem; color: rgb(var(--c-muted)); }
+
+/* page frame of the directories: light head with the double arc of the emblem */
+.dir-head { position: relative; overflow: hidden; background: rgb(var(--c-surface)); border-bottom: 1px solid rgb(var(--c-border)); }
+.dir-head__arc { position: absolute; inset-inline-end: -90px; top: -60px; width: 460px; height: 460px; color: rgb(var(--c-teal-700)); opacity: 0.12; pointer-events: none; }
+.dir-head h1 { font: 700 clamp(1.5rem, 2.7vw, 2.125rem)/1.45 var(--fd); color: rgb(var(--c-ink)); }
+.dir-count { display: flex; flex-direction: column; }
+.dir-count dd { order: -1; font-size: clamp(1.375rem, 2vw, 1.6875rem); line-height: 1.3; font-weight: 600; color: rgb(var(--c-ink)); }
+.dir-count dt { font-size: 0.9375rem; color: rgb(var(--c-muted)); }
+
+/* the one closing invitation of a directory: a navy band, text at the start and one button at the end */
+:root { --header-h: 72px; }
+.cta-band {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  padding: clamp(26px, 4vw, 48px);
+  border-radius: 28px;
+  background: #1b2555;
+  color: rgb(var(--c-text));
+}
+.cta-band h2 { font: 700 clamp(1.1875rem, 1.9vw, 1.5rem)/1.55 var(--fd); color: rgb(var(--c-ink)); }
+
+/* signed-in phones: room for the tab bar; a profile's action bar sits just above it */
+@media (max-width: 767px) {
+  html:has(.tabbar) body { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+  html:has(.tabbar) .abar { bottom: calc(64px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 1023px) { html.menu-open { overflow: hidden; } }
+
+/* photo cards: the picture carries the card, the text stands on the page with no box around it */
+.pcard { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.pcard__photo { position: relative; }
+.pcard__photo .cover { border-radius: 14px; }
+.pcard__photo img { transition: transform 0.5s ease; }
+.pcard:hover .pcard__photo img { transform: scale(1.025); }
+.pcard:has(.lcard__link:focus-visible) { outline: 2px solid rgb(var(--c-teal-700)); outline-offset: 6px; border-radius: 14px; }
+.pcard .pcard__photo .pcard__save { position: absolute; z-index: 2; top: 10px; inset-inline-end: 10px; color: #24306c; background: #fff; border-color: #dde2ee; }
+.pcard .pcard__photo .pcard__save:hover, .pcard .pcard__photo .pcard__save.save--on { color: #1f6f66; }
+.pcard__state { position: absolute; z-index: 1; top: 14px; inset-inline-start: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+.pcard .pcard__name { margin-top: 14px; font: 700 1.0625rem/1.65 var(--fd); color: rgb(var(--c-ink)); overflow-wrap: anywhere; transition: color 0.15s ease; }
+.pcard:hover .pcard__name { color: rgb(var(--c-teal-700)); }
+.pcard__id { display: flex; align-items: flex-start; gap: 12px; padding-inline-start: 14px; }
+.pcard .pcard__id .pcard__name { margin-top: 8px; }
+/* the link covers the card from .pcard, so only the logo itself is positioned */
+.pcard__id .pcard__logo { position: relative; z-index: 1; margin-top: -20px; pointer-events: none; }
+.pcard__sub { font-size: 0.84375rem; line-height: 1.45rem; color: rgb(var(--c-muted)); }
+.pcard__text { margin-top: 10px; font-size: 0.90625rem; line-height: 1.6rem; color: rgb(var(--c-text)); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pcard__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgb(var(--c-border)); }
+.pcard__facts dt { font-size: 0.8125rem; line-height: 1.35rem; color: rgb(var(--c-muted)); }
+.pcard__facts dd { font-size: 0.9375rem; line-height: 1.6rem; font-weight: 600; color: rgb(var(--c-ink)); }
+@media (prefers-reduced-motion: reduce) { .pcard:hover .pcard__photo img { transform: none; } }
+
+/* the four category doors */
+.ctiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; }
+.ctile .ctile__name .cat-icon { width: 21px; height: 21px; border: 0; border-radius: 0; background: none; }
+.ctile .ctile__name .cat-icon svg { width: 100%; height: 100%; }
+@media (min-width: 1024px) { .ctiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; } }

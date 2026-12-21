@@ -18,7 +18,7 @@ const dot: Record<string, string> = { done: 'bg-success', delayed: 'bg-danger', 
             <div class="flex flex-wrap items-center gap-2">
               <FollowUpBadge group="milestone" :value="m.status" />
               <span v-if="m.due_at" class="text-xs num" :class="m.is_overdue ? 'text-danger font-medium' : 'text-muted'">{{ m.is_overdue ? $t('followUp.milestone.overdue', { date: date(m.due_at) }) : $t('followUp.milestone.due', { date: date(m.due_at) }) }}</span>
-              <span v-if="m.budget_share != null" class="text-xs text-muted num">· {{ $t('followUp.milestone.budgetShareShort', { n: number(m.budget_share) }) }}</span>
+              <span v-if="m.budget_share != null" class="text-xs text-muted num"><i class="sep" aria-hidden="true" />{{ $t('followUp.milestone.budgetShareShort', { n: number(m.budget_share) }) }}</span>
             </div>
             <h3 class="mt-1.5 text-base text-ink">{{ m.title }}</h3>
             <p v-if="m.deliverable" class="text-sm"><span class="text-muted">{{ $t('followUp.milestone.deliverable') }}:</span> {{ m.deliverable }}</p>

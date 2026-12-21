@@ -33,7 +33,7 @@ return [
     ],
 
     'wet' => [
-        'document_title' => 'النسخة الموقّعة يدويًا — :number (الإصدار :version)',
+        'document_title' => 'النسخة الموقّعة يدويًا للاتفاقية :number (الإصدار :version)',
     ],
 
     'placeholders' => [

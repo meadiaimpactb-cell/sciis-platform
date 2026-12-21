@@ -27,7 +27,7 @@ const base = computed(() => `/entrepreneur/follow-up/${uuid.value}`)
 const DOCS = '/me/documents'
 const maxMb = computed(() => tax.settings?.documents?.max_size_mb ?? 25)
 const { data, loading, refresh } = useAsyncResource(() => api.get<{ data: FollowUpDetail }>(base.value).then((r) => r.data))
-useHead(() => ({ title: data.value ? `${data.value.name} — ${t('followUp.owner.metaTitle')}` : t('followUp.owner.metaTitle') }))
+useHead(() => ({ title: data.value ? `${data.value.name}: ${t('followUp.owner.metaTitle')}` : t('followUp.owner.metaTitle') }))
 const fu = computed(() => data.value?.follow_up ?? null)
 const name = computed(() => data.value?.name ?? '')
 const planEditable = computed(() => fu.value?.plan_status === 'draft' || fu.value?.plan_status === 'changes_requested')
@@ -172,7 +172,7 @@ const saveReport = () => reportForm.submit(async (v) => {
   toastSuccess(t('notify.submitted', { item: `${ent('report')} (${period})` }))
   await refresh()
 })
-const periodOptions = computed(() => openPeriods.value.map((p) => ({ value: p.period_start, label: `${periodText(p)} · ${t('followUp.reports.dueOn')} ${date(p.due_on)}` })))
+const periodOptions = computed(() => openPeriods.value.map((p) => ({ value: p.period_start, label: `${periodText(p)} | ${t('followUp.reports.dueOn')} ${date(p.due_on)}` })))
 const selfStatusOptions = computed(() => EXECUTION_STATUSES.map((s) => ({ value: s, label: label('executionStatus', s) })))
 const msStatusOptions = computed(() => [{ value: 'planned', label: t('followUp.enums.milestone.planned') }, { value: 'in_progress', label: t('followUp.enums.milestone.in_progress') }])
 
@@ -408,8 +408,8 @@ const saveRemediation = () => remForm.submit(async (v) => {
             <p class="label">{{ $t('followUp.reports.milestoneUpdates') }}</p>
             <div v-for="(u, i) in reportForm.values.milestone_updates" :key="u.milestone_id" class="mb-2 grid grid-cols-1 sm:grid-cols-[1fr_160px_1fr] gap-2 items-start">
               <span class="text-sm pt-2.5">{{ u.title }}</span>
-              <select v-model="u.status" class="input" :aria-label="`${$t('common.status')} — ${u.title}`"><option value="">{{ $t('followUp.reports.noChange') }}</option><option v-for="o in msStatusOptions" :key="o.value" :value="o.value">{{ o.label }}</option></select>
-              <input v-model="u.note" class="input" :class="reportForm.errors.value[`milestone_updates.${i}.note`] && 'input-error'" :maxlength="R.milestoneNoteMax" :placeholder="$t('followUp.reports.milestoneNote')" :aria-label="`${$t('followUp.reports.milestoneNote')} — ${u.title}`" />
+              <select v-model="u.status" class="input" :aria-label="`${$t('common.status')}: ${u.title}`"><option value="">{{ $t('followUp.reports.noChange') }}</option><option v-for="o in msStatusOptions" :key="o.value" :value="o.value">{{ o.label }}</option></select>
+              <input v-model="u.note" class="input" :class="reportForm.errors.value[`milestone_updates.${i}.note`] && 'input-error'" :maxlength="R.milestoneNoteMax" :placeholder="$t('followUp.reports.milestoneNote')" :aria-label="`${$t('followUp.reports.milestoneNote')}: ${u.title}`" />
             </div>
           </div>
           <div>

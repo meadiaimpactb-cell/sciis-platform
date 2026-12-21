@@ -119,7 +119,7 @@ onBeforeRouteLeave(() => (dirty.value ? window.confirm(t('admin.content.texts.le
         </label>
         <label class="flex items-center gap-2 pb-3 text-sm text-ink"><input v-model="onlyEdited" type="checkbox" class="h-4 w-4 rounded accent-accent">{{ $t('admin.content.texts.onlyEdited') }}</label>
       </div>
-      <p class="mt-3 text-sm text-muted num" aria-live="polite">{{ $t('admin.content.texts.count', { n: filtered.length }) }} · {{ $t('admin.content.texts.editedCount', { n: editedCount }) }}</p>
+      <p class="mt-3 text-sm text-muted num" aria-live="polite">{{ $t('admin.content.texts.count', { n: filtered.length }) }}<i class="sep" aria-hidden="true" />{{ $t('admin.content.texts.editedCount', { n: editedCount }) }}</p>
 
       <ul v-if="shown.length" class="mt-4 space-y-3">
         <li v-for="r in shown" :key="r.key" class="rounded-xl border p-4" :class="isEdited(r) ? 'border-accent/50 bg-accent/[0.06]' : 'border-border bg-ink/[0.02]'">
@@ -134,12 +134,12 @@ onBeforeRouteLeave(() => (dirty.value ? window.confirm(t('admin.content.texts.le
             <div class="min-w-0" dir="rtl">
               <p class="text-xs text-muted">{{ $t('admin.content.texts.originalAr') }}</p>
               <p class="mt-1 text-sm text-ink whitespace-pre-line">{{ r.ar }}</p>
-              <textarea v-model="r.newAr" rows="2" class="input mt-2 resize-y" :aria-label="`${$t('admin.content.texts.newAr')} — ${r.key}`" :placeholder="$t('admin.content.texts.newAr')" />
+              <textarea v-model="r.newAr" rows="2" class="input mt-2 resize-y" :aria-label="`${$t('admin.content.texts.newAr')}: ${r.key}`" :placeholder="$t('admin.content.texts.newAr')" />
             </div>
             <div class="min-w-0" dir="ltr">
               <p class="text-xs text-muted text-start">{{ $t('admin.content.texts.originalEn') }}</p>
               <p class="mt-1 text-sm text-ink whitespace-pre-line text-start">{{ r.en || '—' }}</p>
-              <textarea v-model="r.newEn" rows="2" class="input mt-2 resize-y text-start" :aria-label="`${$t('admin.content.texts.newEn')} — ${r.key}`" :placeholder="$t('admin.content.texts.newEn')" />
+              <textarea v-model="r.newEn" rows="2" class="input mt-2 resize-y text-start" :aria-label="`${$t('admin.content.texts.newEn')}: ${r.key}`" :placeholder="$t('admin.content.texts.newEn')" />
             </div>
           </div>
           <p v-if="r.plural" class="help">{{ $t('admin.content.texts.pluralNote') }}</p>

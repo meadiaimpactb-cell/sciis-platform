@@ -15,7 +15,7 @@ const { data, loading, refresh } = useAsyncResource(() => api.get<Paginated<Inte
 const busy = ref<number | null>(null)
 const closing = ref<Interest | null>(null)
 const closeForm = useZodForm(z.object({ close_reason: requiredString('admin.interests.closeReason', RULES.noteMin, RULES.noteMax) }), { close_reason: '' }, { aliases: { reason: 'close_reason' } })
-const interestName = (i: Interest) => [i.investor?.name, i.opportunity.name].filter(Boolean).join(' · ')
+const interestName = (i: Interest) => [i.investor?.name, i.opportunity.name].filter(Boolean).join(' | ')
 
 const transition = async (i: Interest, to: InterestStatus) => {
   if (to === 'closed') { closing.value = i; closeForm.reset(); return }

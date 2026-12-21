@@ -21,8 +21,8 @@ const otherPath = props.tool === 'investor' ? '/tools/project-readiness' : '/too
 const title = t(`tools.${props.tool}.title`)
 const lead = t(`tools.${props.tool}.lead`)
 const cta = props.tool === 'investor'
-  ? { to: '/auth/register?type=investor_individual', label: t('tools.investor.cta') }
-  : { to: '/auth/register?type=entrepreneur_entity', label: t('tools.project.cta') }
+  ? { to: '/membership', label: t('tools.investor.cta') }
+  : { to: '/for-entrepreneurs', label: t('tools.project.cta') }
 const learn = props.tool === 'investor'
   ? { to: '/for-investors', label: t('tools.investor.learn') }
   : { to: '/for-entrepreneurs', label: t('tools.project.learn') }
@@ -66,27 +66,9 @@ useSeo({
 <template>
   <div>
     <!-- hero: the PageHero surface with the breadcrumb above the pill label -->
-    <section class="surface-hero">
-      <OrbitBackdrop />
-      <div class="container-x relative flex flex-col items-center text-center py-20 md:py-24">
-        <nav :aria-label="$t('tools.breadcrumb')" class="text-sm text-t3">
-          <ol class="flex flex-wrap items-center justify-center gap-1.5">
-            <li><NuxtLink :to="localePath('/')" class="hover:text-ink transition">{{ $t('nav.home') }}</NuxtLink></li>
-            <li aria-hidden="true">/</li>
-            <li><NuxtLink :to="localePath('/tools')" class="hover:text-ink transition">{{ $t('tools.title') }}</NuxtLink></li>
-          </ol>
-        </nav>
-        <SectionLabel pill class="mt-6">{{ $t('tools.eyebrow') }}</SectionLabel>
-        <h1 class="display mt-6 max-w-4xl text-ink text-balance">{{ title }}</h1>
-        <p class="lead mx-auto mt-6 max-w-3xl text-t2">{{ lead }}</p>
-        <ul class="mt-8 flex flex-wrap justify-center gap-2 text-sm text-t2" role="list">
-          <li class="rounded-full border border-ink/20 bg-ink/5 px-3.5 py-1.5 num">{{ $t(config.questions.length <= 10 ? 'tools.questionsFew' : 'tools.questionsCount', { n: config.questions.length }) }}</li>
-          <li class="rounded-full border border-ink/20 bg-ink/5 px-3.5 py-1.5 num">{{ $t('tools.minutes', { n: minutes }) }}</li>
-          <li class="rounded-full border border-ink/20 bg-ink/5 px-3.5 py-1.5">{{ $t('tools.noSignup') }}</li>
-          <li class="rounded-full border border-ink/20 bg-ink/5 px-3.5 py-1.5">{{ $t('tools.private') }}</li>
-        </ul>
-      </div>
-    </section>
+    <PageHead :title="title" :lead="lead" :crumbs="[{ to: '/', label: $t('nav.home') }, { to: '/tools', label: $t('tools.title') }]">
+      <p>{{ $t(config.questions.length <= 10 ? 'tools.questionsFew' : 'tools.questionsCount', { n: config.questions.length }) }}<i class="sep" aria-hidden="true" />{{ $t('tools.minutes', { n: minutes }) }}<i class="sep" aria-hidden="true" />{{ $t('tools.noSignup') }}<i class="sep" aria-hidden="true" />{{ $t('tools.private') }}</p>
+    </PageHead>
 
     <div class="container-x section-y grid lg:grid-cols-[minmax(0,1fr)_20rem] gap-8 items-start">
       <AssessmentQuiz :config="config" :tool-name="title" :cta="cta" :learn="learn" />
@@ -121,7 +103,7 @@ useSeo({
           </div>
         </div>
         <div class="self-end">
-          <SectionLabel>{{ $t('tools.otherTool') }}</SectionLabel>
+          <h2 class="card-title">{{ $t('tools.otherTool') }}</h2>
           <NuxtLink :to="localePath(otherPath)" class="site-glass mt-3 block p-6 transition hover:border-accent/60 kbd-focus">
             <span class="card-title block">{{ $t(`tools.${other}.title`) }}</span>
             <span class="block mt-1.5 text-sm text-muted leading-6">{{ $t(`tools.${other}.lead`) }}</span>

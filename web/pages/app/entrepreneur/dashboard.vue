@@ -71,7 +71,7 @@ const createProject = async () => {
 
 <template>
   <div>
-    <PageHeader :title="$t('entrepreneur.dashboard.welcome', { name: auth.me?.name })" :eyebrow="$t('portal.entrepreneur')">
+    <PageHeader :title="$t('entrepreneur.dashboard.welcome', { name: auth.me?.name })">
       <template #actions>
         <AppButton v-if="primary && !['connected', 'negotiating', 'in_execution', 'operating', 'closed', 'withdrawn'].includes(primary.status)" variant="ghost" size="sm" :loading="busy === 'withdraw'" @click="withdraw">{{ $t('entrepreneur.dashboard.withdraw') }}</AppButton>
         <AppButton v-if="primary" variant="secondary" size="sm" :to="`/app/entrepreneur/opportunities/${primary.uuid}/preview`">{{ $t('entrepreneur.dashboard.fullPreview') }}</AppButton>
@@ -137,7 +137,7 @@ const createProject = async () => {
         <SectionCard :title="$t('entrepreneur.dashboard.documents')" class="lg:col-span-2" flush>
           <div class="overflow-x-auto"><table class="table-base"><thead><tr><th>{{ $t('entrepreneur.form.documents.kind') }}</th><th>{{ $t('common.name') }}</th><th>{{ $t('common.status') }}</th><th>{{ $t('common.notes') }}</th></tr></thead>
             <tbody>
-              <tr v-for="d in documents" :key="d.uuid"><td>{{ label('documentKind', d.kind) }}</td><td class="font-medium text-ink">{{ d.title }}<span class="block text-xs text-muted num">v{{ d.version }} · {{ date(d.created_at ?? d.uploaded_at) }}</span></td><td><AppBadge kind="document" :value="d.status" /></td><td class="text-muted text-xs max-w-xs">{{ d.reviewer_note ?? '—' }}</td></tr>
+              <tr v-for="d in documents" :key="d.uuid"><td>{{ label('documentKind', d.kind) }}</td><td class="font-medium text-ink">{{ d.title }}<span class="block text-xs text-muted num">v{{ d.version }}<i class="sep" aria-hidden="true" />{{ date(d.created_at ?? d.uploaded_at) }}</span></td><td><AppBadge kind="document" :value="d.status" /></td><td class="text-muted text-xs max-w-xs">{{ d.reviewer_note ?? '—' }}</td></tr>
               <tr v-if="!documents.length"><td colspan="4" class="text-center text-muted py-6">{{ $t('common.noData') }}</td></tr>
             </tbody></table></div>
           <div class="px-4 py-3 border-t border-border"><AppButton size="sm" variant="outline" :to="`/app/entrepreneur/opportunities/${primary.uuid}/edit?step=documents`">{{ $t('common.upload') }}</AppButton></div>
@@ -148,7 +148,7 @@ const createProject = async () => {
           <ul class="space-y-3">
             <li v-for="i in accessRequests" :key="i.id" class="rounded-xl border border-border bg-glass p-3 text-sm">
               <div class="flex items-center justify-between gap-2"><span class="font-medium text-ink">{{ i.investor?.name ?? $t('entrepreneur.dashboard.investorLabel') }}</span><AppBadge kind="interest" :value="i.status" /></div>
-              <p class="text-xs text-muted mt-1">{{ i.opportunity.name }} · <span class="num">{{ date(i.created_at) }}</span></p>
+              <p class="text-xs text-muted mt-1">{{ i.opportunity.name }}<i class="sep" aria-hidden="true" /><span class="num">{{ date(i.created_at) }}</span></p>
               <p v-if="i.note" class="text-xs mt-1 text-text">{{ i.note }}</p>
               <div v-if="i.status === 'awaiting_owner_approval'" class="mt-2 flex gap-2"><AppButton size="sm" :loading="busy === `approve-${i.id}`" @click="decide(i, 'approve')">{{ $t('common.approve') }}</AppButton><AppButton size="sm" variant="ghost" :loading="busy === `decline-${i.id}`" @click="decide(i, 'decline')">{{ $t('common.decline') }}</AppButton></div>
             </li>

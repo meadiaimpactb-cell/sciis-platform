@@ -76,6 +76,8 @@ const groups = computed<Group[]>(() => {
         key: 'operations', label: t('portal.navGroups.operations'),
         items: allowed([
           { to: '/app/admin/opportunities', label: t('portal.nav.opportunities'), icon: 'opportunities', perms: ['opportunities.view'] },
+          { to: '/app/admin/listings', label: t('ladm.nav.listings'), icon: 'projects', perms: ['teasers.approve'] },
+          { to: '/app/admin/listing-requests', label: t('ladm.nav.requests'), icon: 'access', perms: ['nominations.manage'] },
           { to: '/app/admin/memberships', label: t('portal.nav.memberships'), icon: 'memberships', perms: ['memberships.review'] },
           { to: '/app/admin/interests', label: t('portal.nav.interests'), icon: 'interests', perms: ['nominations.manage'] },
           { to: '/app/admin/info-requests', label: t('portal.nav.infoRequests'), icon: 'info', perms: ['nominations.manage'] },
@@ -99,6 +101,32 @@ const groups = computed<Group[]>(() => {
     ].filter((g) => g.items.length)
   }
   // v5 — the member portals are grouped too, so each part of the journey has its own heading.
+  // A startup or an opportunity owner works in its company workspace; the application steps stay one group below.
+  const w = auth.me?.workspace
+  if (auth.isEntrepreneur && (w === 'startup' || w === 'owner')) {
+    const b = `/app/${w}`
+    return [
+      { key: 'main', items: [{ to: `${b}/dashboard`, label: t('portal.nav.dashboard'), icon: 'dashboard' }] },
+      { key: 'profile', label: t('ws.nav.profileGroup'), items: [
+        { to: `${b}/profile`, label: t(`ws.nav.profile.${w}`), icon: 'profile' },
+        { to: `${b}/documents`, label: t('ws.nav.documents'), icon: 'projects' },
+        { to: `${b}/updates`, label: t('ws.nav.updates'), icon: 'events' },
+      ] },
+      { key: 'engagement', label: t('portal.navGroups.engagement'), items: [
+        { to: `${b}/requests`, label: t('ws.nav.requests'), icon: 'interests' },
+        { to: `${b}/meetings`, label: t('portal.nav.meetings'), icon: 'meetings' },
+        { to: `${b}/insights`, label: t('ws.nav.insights'), icon: 'reports' },
+        { to: '/app/messages', label: t('portal.nav.messages'), icon: 'messages' },
+        ...teamItem.value,
+      ] },
+      { key: 'application', label: t('ws.nav.applicationGroup'), items: [
+        { to: '/app/entrepreneur/dashboard', label: t('ws.nav.application'), icon: 'criteria' },
+        { to: '/app/entrepreneur/info-requests', label: t('portal.nav.infoRequests'), icon: 'info' },
+        { to: '/app/entrepreneur/follow-up', label: t('portal.nav.myFollowUp'), icon: 'impact' },
+        { to: '/app/entrepreneur/agreements', label: t('agreements.nav'), icon: 'agreements' },
+      ] },
+    ]
+  }
   if (auth.isEntrepreneur) {
     return [
       { key: 'main', items: [{ to: '/app/entrepreneur/dashboard', label: t('portal.nav.dashboard'), icon: 'dashboard' }] },
@@ -106,6 +134,11 @@ const groups = computed<Group[]>(() => {
         { to: '/app/entrepreneur/opportunities/new', label: t('portal.nav.newOpportunity'), icon: 'projects' },
         { to: '/app/entrepreneur/follow-up', label: t('portal.nav.myFollowUp'), icon: 'impact' },
         { to: '/app/entrepreneur/agreements', label: t('agreements.nav'), icon: 'agreements' },
+      ] },
+      // an older account has not chosen its area yet: creating a profile in either one settles it
+      { key: 'directory', label: t('ws.nav.profileGroup'), items: [
+        { to: '/app/startup/profile', label: t('ws.nav.profile.startup'), icon: 'profile' },
+        { to: '/app/owner/profile', label: t('ws.nav.profile.owner'), icon: 'profile' },
       ] },
       { key: 'engagement', label: t('portal.navGroups.engagement'), items: [
         { to: '/app/entrepreneur/access-requests', label: t('portal.nav.accessRequests'), icon: 'access' },
@@ -119,27 +152,34 @@ const groups = computed<Group[]>(() => {
   return [
     { key: 'main', items: [{ to: '/app/investor/dashboard', label: t('portal.nav.dashboard'), icon: 'dashboard' }] },
     { key: 'discover', label: t('portal.navGroups.discover'), items: [
-      { to: '/app/opportunities', label: t('portal.nav.opportunities'), icon: 'opportunities' },
-      { to: '/app/investor/nominations', label: t('portal.nav.nominations'), icon: 'nominations' },
+      { to: '/app/investor/matches', label: t('iw.nav.matches'), icon: 'nominations' },
       { to: '/app/investor/saved', label: t('portal.nav.saved'), icon: 'saved' },
+      { to: '/app/investor/nominations', label: t('portal.nav.nominations'), icon: 'criteria' },
     ] },
     { key: 'engagement', label: t('portal.navGroups.engagement'), items: [
-      { to: '/app/investor/interests', label: t('portal.nav.interests'), icon: 'interests' },
-      { to: '/app/investor/info-requests', label: t('portal.nav.infoRequests'), icon: 'info' },
+      { to: '/app/investor/requests', label: t('iw.nav.requests'), icon: 'interests' },
       { to: '/app/investor/meetings', label: t('portal.nav.meetings'), icon: 'meetings' },
+      { to: '/app/investor/network', label: t('iw.nav.network'), icon: 'users' },
+      { to: '/app/investor/events', label: t('iw.nav.events'), icon: 'events' },
       { to: '/app/messages', label: t('portal.nav.messages'), icon: 'messages' },
+      { to: '/app/investor/interests', label: t('portal.nav.interests'), icon: 'access' },
+      { to: '/app/investor/info-requests', label: t('portal.nav.infoRequests'), icon: 'info' },
     ] },
     { key: 'investments', label: t('portal.navGroups.investments'), items: [
-      { to: '/app/investor/portfolio', label: t('portal.nav.portfolio'), icon: 'impact' },
+      { to: '/app/investor/impact', label: t('iw.nav.impact'), icon: 'impact' },
+      { to: '/app/investor/portfolio', label: t('portal.nav.portfolio'), icon: 'reports' },
       { to: '/app/investor/agreements', label: t('agreements.nav'), icon: 'agreements' },
+    ] },
+    { key: 'account', label: t('iw.nav.accountGroup'), items: [
       { to: '/app/investor/profile', label: t('portal.nav.profile'), icon: 'profile' },
+      { to: '/app/investor/settings', label: t('iw.nav.settings'), icon: 'settings' },
       ...teamItem.value,
     ] },
   ]
 })
 /** Link of an item: the content editors are tabs of /app/admin/content (`?tab=menus` …). */
 const itemLink = (it: Item) => localePath(it.tab && it.tab !== 'all' ? contentLink(it.tab) : it.to)
-const portalTitle = computed(() => (auth.isStaff ? t('portal.admin') : auth.isEntrepreneur ? t('portal.entrepreneur') : t('portal.investor')))
+const portalTitle = computed(() => (auth.isStaff ? t('portal.admin') : auth.me?.workspace === 'startup' || auth.me?.workspace === 'owner' ? t(`ws.portal.${auth.me.workspace}`) : auth.isEntrepreneur ? t('portal.entrepreneur') : t('portal.investor')))
 const isActive = (to: string) => route.path === localePath(to) || route.path.startsWith(localePath(to) + '/')
 const itemActive = (it: Item) => {
   if (!it.tab) return isActive(it.to)
@@ -179,11 +219,11 @@ const roleLabel = computed(() => (auth.isStaff ? auth.roles.map((r) => enumLabel
         <DemoBanner />
         <NuxtLink :to="localePath('/')" class="flex items-center gap-3 px-5 h-[4.5rem] border-b border-white/10 kbd-focus">
           <BrandLogo variant="mark" size="sm" />
-          <span class="flex flex-col leading-tight"><span class="font-display text-[1.0625rem] font-bold tracking-wide text-white">{{ config.public.platformShortName }}</span><span class="text-xs font-medium text-accent-text">{{ portalTitle }}</span></span>
+          <span class="flex flex-col leading-tight"><span class="font-display text-[1.0625rem] font-bold text-white">{{ config.public.platformShortName }}</span><span class="text-xs font-medium text-accent-text">{{ portalTitle }}</span></span>
         </NuxtLink>
       </div>
-      <div class="relative mx-3 mt-3 mb-1 rounded-2xl bg-white/[0.06] ring-1 ring-white/10 px-3 py-3 flex items-center gap-3">
-        <NuxtLink :to="localePath('/app/account')" class="shrink-0 rounded-full kbd-focus" :aria-label="$t('topbar.profile')"><UserAvatar :name="auth.me?.name" :src="auth.me?.avatar_url" size="md" /></NuxtLink>
+      <div class="relative mx-3 mt-3 mb-1 px-2.5 py-3 flex items-center gap-3">
+        <NuxtLink :to="localePath('/app/account')" class="shrink-0 rounded-full kbd-focus" :data-tip="$t('topbar.profile')"><span class="sr-only">{{ $t('topbar.profile') }}</span><UserAvatar :name="auth.me?.name" :src="auth.me?.avatar_url" size="md" /></NuxtLink>
         <div class="min-w-0">
           <p class="font-semibold text-white truncate">{{ auth.me?.name }}</p>
           <p class="text-xs text-t3 truncate">{{ roleLabel }}</p>
@@ -192,11 +232,10 @@ const roleLabel = computed(() => (auth.isStaff ? auth.roles.map((r) => enumLabel
       </div>
       <nav ref="navEl" class="relative flex-1 min-h-0 overflow-y-auto portal-side__scroll px-3 py-3 space-y-4">
         <div v-for="g in groups" :key="g.key" class="space-y-1" role="group" :aria-labelledby="g.label ? `nav-group-${g.key}` : undefined">
-          <p v-if="g.label" :id="`nav-group-${g.key}`" class="flex items-center gap-2 px-3 pb-1 text-xs font-semibold text-accent-text"><span class="h-px w-3 bg-accent-text/60" aria-hidden="true" />{{ g.label }}</p>
-          <NuxtLink v-for="it in g.items" :key="`${it.to}|${it.tab ?? ''}`" :to="itemLink(it)" class="group relative flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm transition kbd-focus" :class="itemActive(it) ? 'bg-white/[0.11] text-white font-semibold ring-1 ring-white/10' : 'text-white/80 hover:bg-white/[0.07] hover:text-white'" :aria-current="itemActive(it) ? 'page' : undefined">
-            <span v-if="itemActive(it)" class="absolute -start-3 inset-y-2 w-1 rounded-e-full bg-accent-text" aria-hidden="true" />
-            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition" :class="itemActive(it) ? 'bg-grad-teal text-on-accent shadow-[0_8px_18px_-10px_rgba(88,180,168,1)]' : 'bg-white/[0.07] text-white/85 group-hover:bg-white/[0.12]'" aria-hidden="true">
-              <svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path :d="icons[it.icon]" /></svg>
+          <p v-if="g.label" :id="`nav-group-${g.key}`" class="px-3 pb-1 text-sm font-medium text-t3">{{ g.label }}</p>
+          <NuxtLink v-for="it in g.items" :key="`${it.to}|${it.tab ?? ''}`" :to="itemLink(it)" class="group relative flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm transition kbd-focus" :class="itemActive(it) ? 'bg-white/[0.11] text-white font-semibold' : 'text-white/80 hover:bg-white/[0.07] hover:text-white'" :aria-current="itemActive(it) ? 'page' : undefined">
+            <span class="flex h-8 w-7 shrink-0 items-center justify-center" :class="itemActive(it) ? 'text-accent-text' : 'text-white/70'" aria-hidden="true">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path :d="icons[it.icon]" /></svg>
             </span>
             <span class="min-w-0 truncate">{{ it.label }}</span>
             <span v-if="it.icon === 'messages' && unreadMessages.count.value" class="ms-auto min-w-5 h-5 px-1.5 rounded-full bg-sand text-[#2a1c05] text-xs font-bold flex items-center justify-center num" :aria-label="$t('collab.messages.unreadCount', { n: unreadMessages.count.value })">{{ unreadMessages.count.value > 99 ? '99+' : unreadMessages.count.value }}</span>
@@ -205,10 +244,10 @@ const roleLabel = computed(() => (auth.isStaff ? auth.roles.map((r) => enumLabel
       </nav>
       <div class="relative px-3 py-3 border-t border-white/10 space-y-1">
         <NuxtLink :to="localePath('/app/account')" class="group flex items-center gap-3 rounded-xl px-2.5 py-1.5 text-sm transition kbd-focus" :class="isActive('/app/account') ? 'bg-white/[0.11] text-white font-semibold' : 'text-white/80 hover:bg-white/[0.07] hover:text-white'" :aria-current="isActive('/app/account') ? 'page' : undefined">
-          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg" :class="isActive('/app/account') ? 'bg-grad-teal text-on-accent' : 'bg-white/[0.07]'" aria-hidden="true"><svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path :d="icons.profile" /></svg></span>{{ $t('topbar.profile') }}
+          <span class="flex h-8 w-7 shrink-0 items-center justify-center" :class="isActive('/app/account') ? 'text-accent-text' : 'text-white/70'" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path :d="icons.profile" /></svg></span>{{ $t('topbar.profile') }}
         </NuxtLink>
         <NuxtLink :to="localePath('/app/security')" class="group flex items-center gap-3 rounded-xl px-2.5 py-1.5 text-sm transition kbd-focus" :class="isActive('/app/security') ? 'bg-white/[0.11] text-white font-semibold' : 'text-white/80 hover:bg-white/[0.07] hover:text-white'" :aria-current="isActive('/app/security') ? 'page' : undefined">
-          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg" :class="isActive('/app/security') ? 'bg-grad-teal text-on-accent' : 'bg-white/[0.07]'" aria-hidden="true"><svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path :d="shield" /></svg></span>{{ $t('portal.nav.security') }}
+          <span class="flex h-8 w-7 shrink-0 items-center justify-center" :class="isActive('/app/security') ? 'text-accent-text' : 'text-white/70'" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path :d="shield" /></svg></span>{{ $t('portal.nav.security') }}
           <span v-if="auth.me && !auth.me.two_factor_enabled" class="ms-auto h-2 w-2 rounded-full bg-sand" :title="$t('security.off')" aria-hidden="true" />
         </NuxtLink>
       </div>
@@ -222,5 +261,6 @@ const roleLabel = computed(() => (auth.isStaff ? auth.roles.map((r) => enumLabel
         <slot />
       </main>
     </div>
+    <AppTabBar />
   </div>
 </template>

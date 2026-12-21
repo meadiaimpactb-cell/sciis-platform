@@ -28,10 +28,10 @@ useSeo({
 
 <template>
   <div>
-    <PageHero :kicker="header.text('kicker', 'stories.eyebrow')" :title="header.text('title', 'stories.title')" :lead="header.text('lead', 'stories.lead')" :image="PAGE_PHOTOS['stories']" :photo="header.photo.value" />
+    <PageHero :title="header.text('title', 'stories.title')" :lead="header.text('lead', 'stories.lead')" :image="PAGE_PHOTOS['stories']" :photo="header.photo.value" />
 
     <section class="container-x section-y">
-      <div v-if="stories.length" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div v-if="stories.length" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-12">
         <StoryCard v-for="s in stories" :key="s.id" :story="s" heading-level="h2" />
       </div>
       <EmptyState v-else :title="$t('stories.empty')" :text="$t('stories.emptyText')" class="max-w-xl mx-auto">

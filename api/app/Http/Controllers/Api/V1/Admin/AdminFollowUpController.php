@@ -165,7 +165,7 @@ class AdminFollowUpController extends Controller
 
         $this->audit->log($accept ? 'progress_report.accepted' : 'progress_report.changes_requested', $report, ['status' => 'submitted'], ['status' => $report->status->value, 'note' => $note], $request->user());
         $this->followUps->notifyOwner($opportunity, $accept ? 'report_accepted' : 'report_changes_requested', [
-            'period' => $report->period_start->toDateString().' — '.$report->period_end->toDateString(), 'note' => $note,
+            'period' => $report->period_start->toDateString().' – '.$report->period_end->toDateString(), 'note' => $note,
         ]);
         $this->followUps->refreshStatus($opportunity, $followUp, $request->user());
 

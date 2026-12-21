@@ -7,12 +7,12 @@
  */
 import type { ContentItem } from '~/types/api'
 import {
-  DEFAULT_FOOTER, DEFAULT_HEADER, NAV_DEFAULT_LABELS, NAV_LIMITS, NAV_LINK_RE, NAV_PAGE_SUGGESTIONS,
+  DEFAULT_FOOTER, DEFAULT_HEADER, NAV_DEFAULT_LABELS, NAV_LIMITS, NAV_LINK_RE, NAV_MEGA_KEY, NAV_PAGE_SUGGESTIONS,
   type NavGroup, type NavLink,
 } from '~/utils/siteNavigation'
 import { confirmDialog, toastApiError, toastError, toastInfo, toastSuccess } from '~/utils/notify'
 
-type EditLink = Required<Pick<NavLink, 'to'>> & { key: string | null; label_ar: string; label_en: string; visible: boolean; uid: number }
+type EditLink = Required<Pick<NavLink, 'to'>> & { key: string | null; label_ar: string; label_en: string; visible: boolean; uid: number; children: EditLink[] }
 type EditGroup = { key: string | null; title_ar: string; title_en: string; visible: boolean; links: EditLink[]; uid: number }
 
 const { t } = useI18n()
@@ -33,7 +33,7 @@ const builtIn = (key: string | null | undefined, lang: 'ar' | 'en') => (key && N
 const toEditLink = (l: NavLink): EditLink => ({
   uid: ++seq, key: l.key ?? null, to: l.to,
   label_ar: l.label_ar?.trim() || builtIn(l.key, 'ar'), label_en: l.label_en?.trim() || builtIn(l.key, 'en'),
-  visible: l.visible !== false,
+  visible: l.visible !== false, children: (l.children ?? []).map(toEditLink),
 })
 const toEditGroup = (g: NavGroup): EditGroup => ({
   uid: ++seq, key: g.key ?? null,
@@ -60,7 +60,8 @@ onMounted(load)
 
 // ---------------------------------------------------------------- editing
 const move = <T,>(arr: T[], i: number, dir: -1 | 1) => { const j = i + dir; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]] }
-const blankLink = (): EditLink => ({ uid: ++seq, key: null, to: '/', label_ar: '', label_en: '', visible: true })
+const blankLink = (): EditLink => ({ uid: ++seq, key: null, to: '/', label_ar: '', label_en: '', visible: true, children: [] })
+const addChild = (l: EditLink) => (l.children.length >= NAV_LIMITS.children ? toastError(t('admin.content.menus.maxLinks', { n: NAV_LIMITS.children })) : l.children.push(blankLink()))
 const addHeaderLink = () => (header.value.length >= NAV_LIMITS.header ? toastError(t('admin.content.menus.maxHeader', { n: NAV_LIMITS.header })) : header.value.push(blankLink()))
 const addGroupLink = (g: EditGroup) => (g.links.length >= NAV_LIMITS.links ? toastError(t('admin.content.menus.maxLinks', { n: NAV_LIMITS.links })) : g.links.push(blankLink()))
 const addGroup = () => (footer.value.length >= NAV_LIMITS.groups
@@ -89,9 +90,9 @@ const groupError = (g: EditGroup) => {
   if (g.title_ar.trim().length > NAV_LIMITS.title || g.title_en.trim().length > NAV_LIMITS.title) return t('admin.content.menus.tooLong', { n: NAV_LIMITS.title })
   return g.links.length ? '' : t('admin.content.menus.groupEmpty')
 }
-const hasErrors = computed(() => !header.value.length || header.value.some((l) => linkError(l)) || footer.value.some((g) => groupError(g) || g.links.some((l) => linkError(l))))
+const hasErrors = computed(() => !header.value.length || header.value.some((l) => linkError(l) || l.children.some((c) => linkError(c))) || footer.value.some((g) => groupError(g) || g.links.some((l) => linkError(l))))
 
-const pack = (l: EditLink): NavLink => ({ ...(l.key ? { key: l.key } : {}), label_ar: l.label_ar.trim(), label_en: l.label_en.trim() || null, to: l.to.trim(), visible: l.visible })
+const pack = (l: EditLink): NavLink => ({ ...(l.key ? { key: l.key } : {}), label_ar: l.label_ar.trim(), label_en: l.label_en.trim() || null, to: l.to.trim(), visible: l.visible, ...(l.children.length ? { children: l.children.map(pack) } : {}) })
 const save = async () => {
   showErrors.value = true
   if (hasErrors.value) return toastError(t('admin.content.menus.fixErrors'))
@@ -118,21 +119,42 @@ const linkName = (l: EditLink, i: number) => l.label_ar || `${t('admin.content.m
     <template v-else>
       <!-- header -->
       <SectionCard :title="$t('admin.content.menus.header')" :sub="$t('admin.content.menus.headerSub', { n: NAV_LIMITS.header })">
-        <ol class="space-y-3">
+        <ol class="space-y-5">
           <li v-for="(l, i) in header" :key="l.uid" class="nav-row" :class="!l.visible && 'opacity-60'">
             <span class="nav-row__num num" aria-hidden="true">{{ i + 1 }}</span>
             <div class="nav-row__fields">
-              <input v-model="l.label_ar" class="input" :class="showErrors && !l.label_ar.trim() && 'input-error'" :maxlength="NAV_LIMITS.label" :aria-label="`${$t('admin.content.menus.labelAr')} — ${i + 1}`" :placeholder="$t('admin.content.menus.labelAr')">
-              <input v-model="l.label_en" class="input ltr text-start" dir="ltr" :maxlength="NAV_LIMITS.label" :aria-label="`${$t('admin.content.menus.labelEn')} — ${i + 1}`" :placeholder="$t('admin.content.menus.labelEn')">
-              <input v-model="l.to" class="input ltr text-start num" dir="ltr" list="nav-pages" :maxlength="NAV_LIMITS.link" :class="showErrors && !NAV_LINK_RE.test(l.to.trim()) && 'input-error'" :aria-label="`${$t('admin.content.menus.link')} — ${i + 1}`" :placeholder="$t('admin.content.menus.link')">
+              <input v-model="l.label_ar" class="input" :class="showErrors && !l.label_ar.trim() && 'input-error'" :maxlength="NAV_LIMITS.label" :aria-label="`${$t('admin.content.menus.labelAr')}: ${i + 1}`" :placeholder="$t('admin.content.menus.labelAr')">
+              <input v-model="l.label_en" class="input ltr text-start" dir="ltr" :maxlength="NAV_LIMITS.label" :aria-label="`${$t('admin.content.menus.labelEn')}: ${i + 1}`" :placeholder="$t('admin.content.menus.labelEn')">
+              <input v-model="l.to" class="input ltr text-start num" dir="ltr" list="nav-pages" :maxlength="NAV_LIMITS.link" :class="showErrors && !NAV_LINK_RE.test(l.to.trim()) && 'input-error'" :aria-label="`${$t('admin.content.menus.link')}: ${i + 1}`" :placeholder="$t('admin.content.menus.link')">
             </div>
             <label class="nav-row__toggle"><input v-model="l.visible" type="checkbox" class="h-4 w-4 rounded accent-accent"> {{ $t('admin.content.menus.visible') }}</label>
             <div class="nav-row__actions">
-              <AppButton size="sm" variant="ghost" icon :disabled="i === 0" :aria-label="`${$t('admin.content.menus.moveUp')} — ${linkName(l, i)}`" @click="move(header, i, -1)"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 15l-6-6-6 6" /></svg></AppButton>
-              <AppButton size="sm" variant="ghost" icon :disabled="i === header.length - 1" :aria-label="`${$t('admin.content.menus.moveDown')} — ${linkName(l, i)}`" @click="move(header, i, 1)"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></AppButton>
-              <AppButton size="sm" variant="ghost" icon class="!text-danger hover:!bg-danger/10" :disabled="header.length === 1" :aria-label="`${$t('admin.content.menus.removeLink')} — ${linkName(l, i)}`" @click="removeAt(header, i, linkName(l, i))"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></AppButton>
+              <AppButton size="sm" variant="ghost" icon :disabled="i === 0" :aria-label="`${$t('admin.content.menus.moveUp')}: ${linkName(l, i)}`" @click="move(header, i, -1)"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 15l-6-6-6 6" /></svg></AppButton>
+              <AppButton size="sm" variant="ghost" icon :disabled="i === header.length - 1" :aria-label="`${$t('admin.content.menus.moveDown')}: ${linkName(l, i)}`" @click="move(header, i, 1)"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></AppButton>
+              <AppButton size="sm" variant="ghost" icon class="!text-danger hover:!bg-danger/10" :disabled="header.length === 1" :aria-label="`${$t('admin.content.menus.removeLink')}: ${linkName(l, i)}`" @click="removeAt(header, i, linkName(l, i))"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></AppButton>
             </div>
             <p v-if="showErrors && linkError(l)" class="error-text nav-row__error" role="alert">{{ linkError(l) }}</p>
+            <div class="nav-row__children">
+              <p class="text-sm text-muted">{{ l.key === NAV_MEGA_KEY ? $t('admin.content.menus.megaHelp') : $t('admin.content.menus.childrenHelp') }}</p>
+              <ol v-if="l.children.length" class="mt-2 space-y-2 border-s-2 border-accent/30 ps-3">
+                <li v-for="(c, ci) in l.children" :key="c.uid" class="nav-row" :class="!c.visible && 'opacity-60'">
+                  <span class="nav-row__num num" aria-hidden="true">{{ ci + 1 }}</span>
+                  <div class="nav-row__fields">
+                    <input v-model="c.label_ar" class="input" :class="showErrors && !c.label_ar.trim() && 'input-error'" :maxlength="NAV_LIMITS.label" :aria-label="`${$t('admin.content.menus.labelAr')}: ${l.label_ar} ${ci + 1}`" :placeholder="$t('admin.content.menus.labelAr')">
+                    <input v-model="c.label_en" class="input ltr text-start" dir="ltr" :maxlength="NAV_LIMITS.label" :aria-label="`${$t('admin.content.menus.labelEn')}: ${l.label_ar} ${ci + 1}`" :placeholder="$t('admin.content.menus.labelEn')">
+                    <input v-model="c.to" class="input ltr text-start num" dir="ltr" list="nav-pages" :maxlength="NAV_LIMITS.link" :class="showErrors && !NAV_LINK_RE.test(c.to.trim()) && 'input-error'" :aria-label="`${$t('admin.content.menus.link')}: ${l.label_ar} ${ci + 1}`" :placeholder="$t('admin.content.menus.link')">
+                  </div>
+                  <label class="nav-row__toggle"><input v-model="c.visible" type="checkbox" class="h-4 w-4 rounded accent-accent"> {{ $t('admin.content.menus.visible') }}</label>
+                  <div class="nav-row__actions">
+                    <AppButton size="sm" variant="ghost" icon :disabled="ci === 0" :aria-label="`${$t('admin.content.menus.moveUp')}: ${linkName(c, ci)}`" @click="move(l.children, ci, -1)"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 15l-6-6-6 6" /></svg></AppButton>
+                    <AppButton size="sm" variant="ghost" icon :disabled="ci === l.children.length - 1" :aria-label="`${$t('admin.content.menus.moveDown')}: ${linkName(c, ci)}`" @click="move(l.children, ci, 1)"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></AppButton>
+                    <AppButton size="sm" variant="ghost" icon class="!text-danger hover:!bg-danger/10" :aria-label="`${$t('admin.content.menus.removeLink')}: ${linkName(c, ci)}`" @click="removeAt(l.children, ci, linkName(c, ci))"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></AppButton>
+                  </div>
+                  <p v-if="showErrors && linkError(c)" class="error-text nav-row__error" role="alert">{{ linkError(c) }}</p>
+                </li>
+              </ol>
+              <AppButton class="mt-2" variant="ghost" size="sm" :disabled="l.children.length >= NAV_LIMITS.children" @click="addChild(l)">+ {{ $t('admin.content.menus.addChild') }}</AppButton>
+            </div>
           </li>
         </ol>
         <AppButton class="mt-4" variant="outline" size="sm" :disabled="header.length >= NAV_LIMITS.header" @click="addHeaderLink">+ {{ $t('admin.content.menus.addLink') }}</AppButton>
@@ -150,9 +172,9 @@ const linkName = (l: EditLink, i: number) => l.label_ar || `${t('admin.content.m
               <label class="min-w-[12rem] flex-1"><span class="label">{{ $t('admin.content.menus.groupTitleEn') }}</span><input v-model="g.title_en" class="input ltr text-start" dir="ltr" :maxlength="NAV_LIMITS.title"></label>
               <label class="nav-row__toggle pb-2.5"><input v-model="g.visible" type="checkbox" class="h-4 w-4 rounded accent-accent"> {{ $t('admin.content.menus.visible') }}</label>
               <div class="nav-row__actions pb-1">
-                <AppButton size="sm" variant="ghost" icon :disabled="gi === 0" :aria-label="`${$t('admin.content.menus.moveUp')} — ${g.title_ar}`" @click="move(footer, gi, -1)"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 15l-6-6-6 6" /></svg></AppButton>
-                <AppButton size="sm" variant="ghost" icon :disabled="gi === footer.length - 1" :aria-label="`${$t('admin.content.menus.moveDown')} — ${g.title_ar}`" @click="move(footer, gi, 1)"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></AppButton>
-                <AppButton size="sm" variant="ghost" icon class="!text-danger hover:!bg-danger/10" :aria-label="`${$t('admin.content.menus.removeGroup')} — ${g.title_ar}`" @click="removeAt(footer, gi, g.title_ar || `${$t('admin.content.menus.group')} ${gi + 1}`)"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></AppButton>
+                <AppButton size="sm" variant="ghost" icon :disabled="gi === 0" :aria-label="`${$t('admin.content.menus.moveUp')}: ${g.title_ar}`" @click="move(footer, gi, -1)"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 15l-6-6-6 6" /></svg></AppButton>
+                <AppButton size="sm" variant="ghost" icon :disabled="gi === footer.length - 1" :aria-label="`${$t('admin.content.menus.moveDown')}: ${g.title_ar}`" @click="move(footer, gi, 1)"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></AppButton>
+                <AppButton size="sm" variant="ghost" icon class="!text-danger hover:!bg-danger/10" :aria-label="`${$t('admin.content.menus.removeGroup')}: ${g.title_ar}`" @click="removeAt(footer, gi, g.title_ar || `${$t('admin.content.menus.group')} ${gi + 1}`)"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></AppButton>
               </div>
             </div>
             <p v-if="showErrors && groupError(g)" class="error-text" role="alert">{{ groupError(g) }}</p>
@@ -160,15 +182,15 @@ const linkName = (l: EditLink, i: number) => l.label_ar || `${t('admin.content.m
               <li v-for="(l, i) in g.links" :key="l.uid" class="nav-row" :class="!l.visible && 'opacity-60'">
                 <span class="nav-row__num num" aria-hidden="true">{{ i + 1 }}</span>
                 <div class="nav-row__fields">
-                  <input v-model="l.label_ar" class="input" :class="showErrors && !l.label_ar.trim() && 'input-error'" :maxlength="NAV_LIMITS.label" :aria-label="`${$t('admin.content.menus.labelAr')} — ${g.title_ar} ${i + 1}`" :placeholder="$t('admin.content.menus.labelAr')">
-                  <input v-model="l.label_en" class="input ltr text-start" dir="ltr" :maxlength="NAV_LIMITS.label" :aria-label="`${$t('admin.content.menus.labelEn')} — ${g.title_ar} ${i + 1}`" :placeholder="$t('admin.content.menus.labelEn')">
-                  <input v-model="l.to" class="input ltr text-start num" dir="ltr" list="nav-pages" :maxlength="NAV_LIMITS.link" :class="showErrors && !NAV_LINK_RE.test(l.to.trim()) && 'input-error'" :aria-label="`${$t('admin.content.menus.link')} — ${g.title_ar} ${i + 1}`" :placeholder="$t('admin.content.menus.link')">
+                  <input v-model="l.label_ar" class="input" :class="showErrors && !l.label_ar.trim() && 'input-error'" :maxlength="NAV_LIMITS.label" :aria-label="`${$t('admin.content.menus.labelAr')}: ${g.title_ar} ${i + 1}`" :placeholder="$t('admin.content.menus.labelAr')">
+                  <input v-model="l.label_en" class="input ltr text-start" dir="ltr" :maxlength="NAV_LIMITS.label" :aria-label="`${$t('admin.content.menus.labelEn')}: ${g.title_ar} ${i + 1}`" :placeholder="$t('admin.content.menus.labelEn')">
+                  <input v-model="l.to" class="input ltr text-start num" dir="ltr" list="nav-pages" :maxlength="NAV_LIMITS.link" :class="showErrors && !NAV_LINK_RE.test(l.to.trim()) && 'input-error'" :aria-label="`${$t('admin.content.menus.link')}: ${g.title_ar} ${i + 1}`" :placeholder="$t('admin.content.menus.link')">
                 </div>
                 <label class="nav-row__toggle"><input v-model="l.visible" type="checkbox" class="h-4 w-4 rounded accent-accent"> {{ $t('admin.content.menus.visible') }}</label>
                 <div class="nav-row__actions">
-                  <AppButton size="sm" variant="ghost" icon :disabled="i === 0" :aria-label="`${$t('admin.content.menus.moveUp')} — ${linkName(l, i)}`" @click="move(g.links, i, -1)"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 15l-6-6-6 6" /></svg></AppButton>
-                  <AppButton size="sm" variant="ghost" icon :disabled="i === g.links.length - 1" :aria-label="`${$t('admin.content.menus.moveDown')} — ${linkName(l, i)}`" @click="move(g.links, i, 1)"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></AppButton>
-                  <AppButton size="sm" variant="ghost" icon class="!text-danger hover:!bg-danger/10" :aria-label="`${$t('admin.content.menus.removeLink')} — ${linkName(l, i)}`" @click="removeAt(g.links, i, linkName(l, i))"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></AppButton>
+                  <AppButton size="sm" variant="ghost" icon :disabled="i === 0" :aria-label="`${$t('admin.content.menus.moveUp')}: ${linkName(l, i)}`" @click="move(g.links, i, -1)"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 15l-6-6-6 6" /></svg></AppButton>
+                  <AppButton size="sm" variant="ghost" icon :disabled="i === g.links.length - 1" :aria-label="`${$t('admin.content.menus.moveDown')}: ${linkName(l, i)}`" @click="move(g.links, i, 1)"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></AppButton>
+                  <AppButton size="sm" variant="ghost" icon class="!text-danger hover:!bg-danger/10" :aria-label="`${$t('admin.content.menus.removeLink')}: ${linkName(l, i)}`" @click="removeAt(g.links, i, linkName(l, i))"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></AppButton>
                 </div>
                 <p v-if="showErrors && linkError(l)" class="error-text nav-row__error" role="alert">{{ linkError(l) }}</p>
               </li>
@@ -213,6 +235,7 @@ const linkName = (l: EditLink, i: number) => l.label_ar || `${t('admin.content.m
 .nav-row__toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: rgb(var(--c-ink)); white-space: nowrap; cursor: pointer; }
 .nav-row__actions { display: flex; gap: 2px; }
 .nav-row__error { grid-column: 2 / -1; margin-top: 0; }
+.nav-row__children { grid-column: 2 / -1; padding-bottom: 6px; }
 @media (max-width: 900px) {
   .nav-row { grid-template-columns: auto minmax(0, 1fr); }
   .nav-row__fields { grid-template-columns: minmax(0, 1fr); }

@@ -27,7 +27,7 @@ const sample = (ca: 'gregory' | 'islamic-umalqura') => new Intl.DateTimeFormat(`
 const calendarOpts = computed(() => [
   { value: 'gregorian', label: t('platform.calendar.gregorian'), hint: sample('gregory') },
   { value: 'hijri', label: t('platform.calendar.hijri'), hint: sample('islamic-umalqura') },
-  { value: 'both', label: t('platform.calendar.both'), hint: `${sample('gregory')} · ${sample('islamic-umalqura')}` },
+  { value: 'both', label: t('platform.calendar.both'), hint: `${sample('gregory')} | ${sample('islamic-umalqura')}` },
 ])
 const themeOpts = computed(() => (['system', 'light', 'dark'] as ThemePref[]).map((v) => ({ value: v, label: t(`platform.theme.${v}`) })))
 

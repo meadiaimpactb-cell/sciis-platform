@@ -5,13 +5,17 @@ declare(strict_types=1);
 namespace App\Http\Requests\Auth;
 
 use App\Enums\InstitutionType;
+use App\Enums\InvestorKind;
 use App\Enums\LegalForm;
+use App\Enums\ListingCategory;
+use App\Enums\MembershipTier;
 use App\Enums\ProjectStage;
 use App\Enums\UserType;
 use App\Http\Requests\ApiRequest;
 use App\Http\Requests\Concerns\NormalizesPhone;
 use App\Http\Requests\Investor\UpdateProfileRequest;
 use App\Support\PhoneNumbers;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 /**
@@ -23,10 +27,25 @@ class RegisterRequest extends ApiRequest
 {
     use NormalizesPhone;
 
-    /** Phone → E.164 before `unique:users,phone` runs (standard verification layer). */
+    /**
+     * Phone → E.164 before `unique:users,phone` runs (standard verification layer), and the four public registration
+     * types of the site (`investor_partner`, `investor_affiliate`, `startup`, `opportunity_owner`) → account type.
+     */
     protected function prepareForValidation(): void
     {
         $this->normalizePhoneFields('phone');
+
+        $type = (string) $this->input('type');
+        if (in_array($type, ['investor_partner', 'investor_affiliate'], true)) {
+            $kind = InvestorKind::tryFrom((string) $this->input('account_kind')) ?? InvestorKind::Individual;
+            $this->merge([
+                'type' => ($kind === InvestorKind::Individual ? UserType::InvestorIndividual : UserType::InvestorInstitutional)->value,
+                'tier_requested' => $type === 'investor_partner' ? MembershipTier::Partner->value : MembershipTier::Affiliate->value,
+                'investor_kind' => $kind->value,
+            ]);
+        } elseif (in_array($type, ['startup', 'opportunity_owner'], true)) {
+            $this->merge(['type' => UserType::EntrepreneurEntity->value, 'workspace' => $type === 'startup' ? 'startup' : 'owner']);
+        }
     }
 
     /** @return array<string, mixed> */
@@ -50,7 +69,8 @@ class RegisterRequest extends ApiRequest
             'organization' => ['nullable', 'array'],
             'organization.institution_type' => ['nullable', 'string', $this->enumRule(InstitutionType::class)],
             'organization.legal_form' => ['nullable', 'string', $this->enumRule(LegalForm::class)],
-            'organization.cr_number' => ['nullable', 'string', 'max:50'],
+            // Commercial register or licence number: asked for when a startup or an opportunity owner registers.
+            'organization.cr_number' => [Rule::requiredIf(filled($this->input('workspace'))), 'nullable', 'string', 'max:50'],
             'organization.city' => ['nullable', 'string', 'max:100'],
             'consents' => ['required', 'array', 'min:2'],
             'consents.*' => ['string', 'in:privacy_policy,terms,data_accuracy'],
@@ -58,6 +78,13 @@ class RegisterRequest extends ApiRequest
 
             'profile' => ['nullable', 'array'],
             ...$profileRules,
+
+            // Member tier asked for and kind of investor; workspace of a startup / opportunity owner.
+            'account_kind' => ['nullable', 'string', $this->enumRule(InvestorKind::class)],
+            'investor_kind' => ['nullable', 'string', $this->enumRule(InvestorKind::class)],
+            'tier_requested' => ['nullable', 'string', $this->enumRule(MembershipTier::class)],
+            'workspace' => ['nullable', 'string', 'in:startup,owner'],
+            'category' => [Rule::requiredIf($this->input('workspace') === 'owner'), 'nullable', 'string', $this->enumRule(ListingCategory::class)],
 
             'project' => ['nullable', 'array'],
             'project.name' => ['required_with:project', 'string', 'min:3', 'max:190'],

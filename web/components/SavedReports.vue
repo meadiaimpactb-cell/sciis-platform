@@ -74,8 +74,8 @@ const columns = computed(() => [
       <template #cell-created_by="{ value }">{{ value?.name ?? '—' }}</template>
       <template #cell-schedule="{ row }">
         <template v-if="row.schedule.frequency">
-          <AppBadge kind="generic" value="approved" :label="`${$t(`admin.savedReports.frequencies.${row.schedule.frequency}`)} · ${row.schedule.format.toUpperCase()}`" />
-          <span class="block text-xs text-muted mt-1">{{ $t('admin.savedReports.nextRun', { date: date(row.schedule.next_run_at) }) }} · {{ row.schedule.recipients.map((x) => x.name).filter(Boolean).join('، ') }}</span>
+          <AppBadge kind="generic" value="approved" :label="`${$t(`admin.savedReports.frequencies.${row.schedule.frequency}`)} | ${row.schedule.format.toUpperCase()}`" />
+          <span class="block text-xs text-muted mt-1">{{ $t('admin.savedReports.nextRun', { date: date(row.schedule.next_run_at) }) }}<i class="sep" aria-hidden="true" />{{ row.schedule.recipients.map((x) => x.name).filter(Boolean).join('، ') }}</span>
         </template>
         <span v-else class="text-muted">—</span>
       </template>

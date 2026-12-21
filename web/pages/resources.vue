@@ -39,7 +39,7 @@ useSeo({
 
 <template>
   <div>
-    <PageHero :kicker="header.text('kicker', 'tools.eyebrow')" :title="header.text('title', 'resources.title')" :lead="header.text('lead', 'resources.lead')" :image="PAGE_PHOTOS['resources']" :photo="header.photo.value" />
+    <PageHero :title="header.text('title', 'resources.title')" :lead="header.text('lead', 'resources.lead')" :image="PAGE_PHOTOS['resources']" :photo="header.photo.value" />
 
     <section class="container-x section-y">
       <template v-if="resources.length">
@@ -48,12 +48,12 @@ useSeo({
           <li v-for="r in list" :key="r.id" class="card card-hover card-pad flex flex-col">
             <div class="flex items-center justify-between gap-2">
               <span class="rounded-full border border-accent/35 bg-accent/10 px-2.5 py-0.5 text-xs font-medium text-accent-text">{{ $t(`resources.audience.${r.audience ?? 'all'}`) }}</span>
-              <span v-if="r.file?.name" class="text-xs font-semibold text-muted num ltr">{{ fileType(r) }}<template v-if="r.file?.size"> · {{ size(r.file.size) }}</template></span>
+              <span v-if="r.file?.name" class="text-xs font-semibold text-muted num ltr">{{ fileType(r) }}<template v-if="r.file?.size"><i class="sep" aria-hidden="true" />{{ size(r.file.size) }}</template></span>
             </div>
             <h2 class="card-title mt-3 leading-8">{{ title(r) }}</h2>
             <p v-if="body(r)" class="mt-2 text-sm text-muted leading-6 line-clamp-4 flex-1">{{ cmsExcerpt(body(r), 240) }}</p>
             <a v-if="href(r)" :href="href(r)!" target="_blank" rel="noopener" class="mt-4 w-fit inline-flex items-center gap-1.5 text-sm font-medium link">
-              {{ r.file?.name && !r.link_url ? $t('common.download') : $t('resources.open') }}<span class="sr-only"> — {{ title(r) }} {{ $t('stories.newTab') }}</span>
+              {{ r.file?.name && !r.link_url ? $t('common.download') : $t('resources.open') }}<span class="sr-only">: {{ title(r) }} {{ $t('stories.newTab') }}</span>
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path v-if="r.file?.name && !r.link_url" d="M12 4v12M6 10l6 6 6-6M4 20h16" /><path v-else d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1h5" /></svg>
             </a>
           </li>

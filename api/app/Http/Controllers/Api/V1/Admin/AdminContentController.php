@@ -11,6 +11,7 @@ use App\Models\ContactMessage;
 use App\Models\Event;
 use App\Models\Faq;
 use App\Models\KnowledgeResource;
+use App\Models\Listing;
 use App\Models\NewsPost;
 use App\Models\Page;
 use App\Models\Partner;
@@ -269,9 +270,20 @@ class AdminContentController extends Controller
         if ($type !== 'partners') {
             unset($data['approved_for_display']);
         }
-        if ($type !== 'resources') {
+        if (in_array($type, ['news', 'events'], true)) {
+            if (array_key_exists('listing_id', $data)) {
+                $data['listing_id'] = $data['listing_id'] !== null ? Listing::query()->where('uuid', $data['listing_id'])->value('id') : null;
+            }
+        } else {
+            unset($data['listing_id']);
+        }
+        if ($type === 'events') {
+            if (array_key_exists('audience', $data) && ! in_array($data['audience'], ['public', 'members', 'partners'], true)) {
+                $data['audience'] = 'public';
+            }
+        } elseif ($type !== 'resources') {
             unset($data['audience']);
-        } elseif (array_key_exists('audience', $data) && $data['audience'] === null) {
+        } elseif (array_key_exists('audience', $data) && ! in_array($data['audience'], ['investor', 'entrepreneur', 'all'], true)) {
             $data['audience'] = 'all';
         }
         if ($type !== 'events') {

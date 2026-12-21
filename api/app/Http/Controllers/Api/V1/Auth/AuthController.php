@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Auth;
 
 use App\Enums\ConsentType;
+use App\Enums\ListingCategory;
+use App\Enums\ListingType;
 use App\Enums\MembershipStatus;
 use App\Enums\OpportunityStatus;
 use App\Enums\OtpChannel;
@@ -26,6 +28,7 @@ use App\Models\Organization;
 use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\InvestorProfileService;
+use App\Services\Listings\ListingEditor;
 use App\Services\OtpService;
 use App\Services\SettingsService;
 use App\Support\TwoFactorState;
@@ -65,6 +68,7 @@ class AuthController extends Controller
                 'password' => $data['password'],
                 'locale' => $data['locale'] ?? 'ar',
                 'preferred_contact' => $data['preferred_contact'] ?? null,
+                'workspace' => in_array($type, [UserType::EntrepreneurIndividual, UserType::EntrepreneurEntity], true) ? ($data['workspace'] ?? null) : null,
             ]);
 
             if (in_array($type, [UserType::InvestorInstitutional, UserType::EntrepreneurEntity], true)) {
@@ -75,8 +79,8 @@ class AuthController extends Controller
             }
 
             if ($user->isInvestor()) {
-                $profile = $user->investorProfile()->create(['preferred_contact' => $data['preferred_contact'] ?? null]);
-                Membership::query()->create(['user_id' => $user->id, 'status' => MembershipStatus::Registered]);
+                $profile = $user->investorProfile()->create(['preferred_contact' => $data['preferred_contact'] ?? null, 'investor_kind' => $data['investor_kind'] ?? null]);
+                Membership::query()->create(['user_id' => $user->id, 'status' => MembershipStatus::Registered, 'tier_requested' => $data['tier_requested'] ?? null]);
 
                 // Same code path as PUT /investor/profile — nothing collected by the wizard is lost.
                 if (! empty($data['profile'])) {
@@ -92,6 +96,14 @@ class AuthController extends Controller
                     'status' => OpportunityStatus::Draft,
                 ]);
                 $this->audit->log('opportunity.created', $opportunity, null, ['name' => $opportunity->name], $user);
+            }
+
+            // A startup or an opportunity owner starts with its application and the draft of its directory profile.
+            if ($user->isEntrepreneur() && $user->workspace !== null) {
+                $opportunity ??= Opportunity::query()->create([
+                    'name' => $data['organization_name'] ?? $data['name'], 'owner_user_id' => $user->id, 'organization_id' => $user->organization_id, 'status' => OpportunityStatus::Draft,
+                ]);
+                app(ListingEditor::class)->createFor($opportunity, $user->workspace === 'startup' ? ListingType::Startup : ListingType::Opportunity, ListingCategory::tryFrom((string) ($data['category'] ?? '')), $user);
             }
 
             $version = $data['consents_version'] ?? (string) $this->settings->get('legal.terms_version', '1.0');

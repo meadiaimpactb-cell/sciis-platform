@@ -39,12 +39,16 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         apiPrefix: 'api',
-        // Static hosting only: existence check for news/event pages built after the last site build (no middleware).
+        // Static hosting only: existence check for pages published after the last site build (no middleware).
         then: function (): void {
             Route::get('{locale}/{kind}/{slug}', SiteShellController::class)
-                ->where(['locale' => 'en', 'kind' => 'news|events', 'slug' => '[A-Za-z0-9\-_]+']);
+                ->where(['locale' => 'en', 'kind' => 'news|events|startups', 'slug' => '[A-Za-z0-9\-_]+']);
             Route::get('{kind}/{slug}', SiteShellController::class)
-                ->where(['kind' => 'news|events', 'slug' => '[A-Za-z0-9\-_]+']);
+                ->where(['kind' => 'news|events|startups', 'slug' => '[A-Za-z0-9\-_]+']);
+            Route::get('{locale}/{kind}/{category}/{slug}', SiteShellController::class)
+                ->where(['locale' => 'en', 'kind' => 'opportunities', 'category' => '[a-z\-]+', 'slug' => '[A-Za-z0-9\-_]+']);
+            Route::get('{kind}/{category}/{slug}', SiteShellController::class)
+                ->where(['kind' => 'opportunities', 'category' => '[a-z\-]+', 'slug' => '[A-Za-z0-9\-_]+']);
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {

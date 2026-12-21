@@ -78,7 +78,7 @@ const copy = async (text: string, msg = t('notify.copied')) => {
 }
 const downloadCodes = () => {
   if (!recoveryCodes.value?.length) return
-  const body = `${t('security.recoveryTitle')} — ${auth.me?.email ?? ''}\n${new Date().toISOString().slice(0, 10)}\n\n${recoveryCodes.value.join('\n')}\n`
+  const body = `${t('security.recoveryTitle')}: ${auth.me?.email ?? ''}\n${new Date().toISOString().slice(0, 10)}\n\n${recoveryCodes.value.join('\n')}\n`
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([body], { type: 'text/plain;charset=utf-8' }))
   a.download = 'sciis-recovery-codes.txt'

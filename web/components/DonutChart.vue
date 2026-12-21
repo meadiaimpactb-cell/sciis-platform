@@ -43,12 +43,12 @@ const pick = (i: number) => { if (props.clickable) emit('select', props.series[i
           :type="clickable ? 'button' : undefined"
           class="flex w-full items-center gap-2 rounded-md px-1.5 py-0.5 text-start"
           :class="clickable && ['kbd-focus hover:bg-navy-50', selectedKey === keyOf(s) && 'bg-navy-50']"
-          :aria-label="clickable ? `${s.label}: ${number(s.value)} — ${$t('components.chart.drill')}` : undefined"
+          :aria-label="clickable ? `${s.label}: ${number(s.value)}: ${$t('components.chart.drill')}` : undefined"
           @click="pick(s.i)"
         >
           <span class="h-2.5 w-2.5 rounded-full shrink-0" :style="{ backgroundColor: s.color }" aria-hidden="true" />
           <span class="truncate text-ink/90 flex-1">{{ s.label }}</span>
-          <span class="num text-muted shrink-0">{{ number(s.value) }} · {{ percent(s.share) }}</span>
+          <span class="num text-muted shrink-0">{{ number(s.value) }}<i class="sep" aria-hidden="true" />{{ percent(s.share) }}</span>
         </component>
       </li>
     </ul>

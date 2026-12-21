@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Enums\FocusArea;
+use App\Enums\ListingStage;
 use App\Enums\UserType;
 use App\Models\InvestorProfile;
+use App\Models\TaxonomyTerm;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -48,7 +51,7 @@ class InvestorProfileService
             ));
             $profile->save();
 
-            $interests = (array) ($data['interests'] ?? []);
+            $interests = $this->withDirectoryPreferences($profile, (array) ($data['interests'] ?? []));
             foreach (self::RELATIONS as $key => $relation) {
                 if (array_key_exists($key, $interests)) {
                     $profile->{$relation}()->sync((array) ($interests[$key] ?? []));
@@ -71,6 +74,34 @@ class InvestorProfileService
     }
 
     /**
+     * The directory asks for sector chips, a yearly amount and one stage. The council's matching still works with the
+     * taxonomy lists, so the same answers are copied there unless the payload names the terms itself.
+     *
+     * @param  array<string, mixed>  $interests
+     * @return array<string, mixed>
+     */
+    private function withDirectoryPreferences(InvestorProfile $profile, array $interests): array
+    {
+        $ids = fn (string $group, array $keys): array => TaxonomyTerm::query()->group($group)->whereIn('key', $keys)->pluck('id')->all();
+
+        if (! empty($interests['focus_areas']) && ! array_key_exists('sector_ids', $interests)) {
+            $keys = collect($interests['focus_areas'])->flatMap(fn (string $f): array => FocusArea::from($f)->sectorKeys())->unique()->all();
+            $interests['sector_ids'] = $ids('sectors', $keys);
+        }
+        if (! empty($interests['stage_preference']) && ! array_key_exists('stage_ids', $interests)) {
+            $interests['stage_ids'] = $ids('project_stages', ListingStage::from($interests['stage_preference'])->projectStages());
+        }
+        if (isset($interests['annual_amount']) && ! array_key_exists('investment_range_id', $interests)) {
+            $amount = (float) $interests['annual_amount'];
+            $range = TaxonomyTerm::query()->group('investment_ranges')->orderBy('sort')->get()
+                ->last(fn (TaxonomyTerm $t): bool => $amount >= (float) ($t->meta['min'] ?? 0));
+            $profile->forceFill(['investment_range_id' => $range?->id])->save();
+        }
+
+        return $interests;
+    }
+
+    /**
      * Keys of the completion items that are still empty (same universe as `computeCompletion()`).
      *
      * @return list<string>
@@ -80,12 +111,15 @@ class InvestorProfileService
         $missing = [];
         foreach (InvestorProfile::COMPLETION_FIELDS as $field) {
             $value = $profile->getAttribute($field);
+            if ($field === 'investment_range_id' && $profile->annual_amount !== null) {
+                continue;
+            }
             if ($value === null || $value === '' || $value === [] || $value === false) {
                 $missing[] = $field === 'investment_range_id' ? 'investment_range' : ($field === 'how_heard_id' ? 'how_heard' : $field);
             }
         }
         foreach (InvestorProfile::COMPLETION_RELATIONS as $relation) {
-            if (! $profile->{$relation}()->exists()) {
+            if (! $profile->hasPreference($relation)) {
                 $missing[] = $relation === 'investmentTypes' ? 'investment_types' : $relation;
             }
         }

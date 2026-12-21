@@ -41,7 +41,7 @@ const raise = async () => {
   const recs = panel.value?.assignments.map((a) => a.evaluation?.recommendation).filter(Boolean)
   const result = recs?.every((r) => r === 'eligible') ? 'eligible' : recs?.some((r) => r === 'not_eligible_now') ? 'not_eligible_now' : 'eligible_with_conditions'
   // The evaluation decision is final → explicit consent, naming the opportunity and the result.
-  const name = `${data.value.evaluation_focus.opportunity.name} — ${label('evaluationResult', result)}`
+  const name = `${data.value.evaluation_focus.opportunity.name}: ${label('evaluationResult', result)}`
   if (!(await confirmDialog(t('notify.finalTitle'), t('notify.finalText', { name }), t('notify.finalConfirm')))) return
   busy.value = 'raise'
   try {
@@ -77,7 +77,7 @@ const criteria5: MatchFlagKey[] = ['sector', 'stage', 'region', 'type', 'range']
 
 <template>
   <div>
-    <PageHeader :title="$t('admin.dashboard.title')" :eyebrow="$t('portal.admin')" :sub="auth.roles.map((r) => label('role', r)).join('، ')">
+    <PageHeader :title="$t('admin.dashboard.title')" :sub="auth.roles.map((r) => label('role', r)).join('، ')">
       <template #actions><AppButton variant="secondary" size="sm" @click="exportExcel"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3" /></svg>{{ $t('admin.dashboard.export') }}</AppButton></template>
     </PageHeader>
     <InlineAlert v-if="route.query.gate === 'role'" tone="warning" :title="$t('portal.roleGate.title')" class="mb-6">{{ $t('portal.roleGate.text') }}</InlineAlert>
@@ -87,7 +87,7 @@ const criteria5: MatchFlagKey[] = ['sector', 'stage', 'region', 'type', 'range']
     <div v-else-if="data" class="space-y-6">
       <!-- today counters -->
       <section>
-        <SectionLabel as="h2" class="mb-3">{{ $t('admin.dashboard.today') }} · <span class="num">{{ date(new Date().toISOString()) }}</span></SectionLabel>
+        <h2 class="card-title mb-3">{{ $t('admin.dashboard.today') }}<i class="sep" aria-hidden="true" /><span class="num">{{ date(new Date().toISOString()) }}</span></h2>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard :label="$t('admin.dashboard.counters.new')" :value="number(data.today?.new ?? 0)" tone="blue" icon="inbox" to="/app/admin/opportunities?status=new" />
           <StatCard :label="$t('admin.dashboard.counters.overdue')" :value="number(data.today?.overdue ?? 0)" :tone="data.today?.overdue ? 'danger' : 'default'" icon="clock" to="/app/admin/opportunities?overdue=1" />
@@ -95,6 +95,8 @@ const criteria5: MatchFlagKey[] = ['sector', 'stage', 'region', 'type', 'range']
           <StatCard :label="$t('admin.dashboard.counters.interest_rate')" :value="`${number(data.today?.interest_rate ?? 0)}%`" tone="success" icon="percent" to="/app/admin/reports" />
         </div>
       </section>
+
+      <LadmStrip />
 
       <!-- v5 — the journey at a glance: one tile per stage, each opening the list on that stage -->
       <SectionCard :title="$t('admin.dashboard.pipeline')" :sub="$t('admin.dashboard.pipelineSub')" icon="layers">
@@ -117,14 +119,14 @@ const criteria5: MatchFlagKey[] = ['sector', 'stage', 'region', 'type', 'range']
         <div class="overflow-x-auto"><table class="table-base">
           <thead><tr><th>{{ $t('admin.opportunities.columns.ref') }}</th><th>{{ $t('admin.opportunities.columns.name') }}</th><th>{{ $t('common.status') }}</th><th>{{ $t('admin.dashboard.owner') }}</th><th>{{ $t('admin.dashboard.assignee') }}</th><th>{{ $t('admin.dashboard.sla') }}</th><th>{{ $t('common.updatedAt') }}</th></tr></thead>
           <tbody>
-            <tr v-for="q in queue" :key="q.uuid"><td class="num text-muted">{{ q.reference_no ?? '—' }}</td><td><NuxtLink :to="$localePath(`/app/admin/opportunities/${q.uuid}`)" class="font-medium hover:text-blue">{{ q.name }}</NuxtLink><span class="block text-xs text-muted">{{ sectorName(q.sector) }}</span></td><td><AppBadge kind="opportunity" :value="q.status" /></td><td class="text-muted">{{ ownerName(q) }}</td><td class="text-muted">{{ assigneeName(q) }}</td><td :class="slaClass(q)">{{ q.sla_days_left == null ? '—' : q.is_overdue ? $t('common.overdueBy', { n: Math.abs(q.sla_days_left) }) : $t('common.daysLeft', { n: q.sla_days_left }) }}</td><td class="text-muted whitespace-nowrap">{{ relative(q.updated_at) }}</td></tr>
+            <tr v-for="q in queue" :key="q.uuid"><td class="num text-muted">{{ q.reference_no ?? '—' }}</td><td><NuxtLink :to="$localePath(`/app/admin/opportunities/${q.uuid}`)" class="font-medium hover:text-blue">{{ q.name }}</NuxtLink><span v-if="q.sector" class="block text-xs text-muted">{{ sectorName(q.sector) }}</span></td><td><AppBadge kind="opportunity" :value="q.status" /></td><td class="text-muted">{{ ownerName(q) }}</td><td class="text-muted">{{ assigneeName(q) }}</td><td :class="slaClass(q)">{{ q.sla_days_left == null ? '—' : q.is_overdue ? $t('common.overdueBy', { n: Math.abs(q.sla_days_left) }) : $t('common.daysLeft', { n: q.sla_days_left }) }}</td><td class="text-muted whitespace-nowrap">{{ relative(q.updated_at) }}</td></tr>
             <tr v-if="!queue.length"><td colspan="7" class="text-center text-muted py-6">{{ $t('common.noData') }}</td></tr>
           </tbody></table></div>
       </SectionCard>
 
       <div class="grid xl:grid-cols-2 gap-6">
         <!-- evaluation panel -->
-        <SectionCard :title="$t('admin.dashboard.evaluationPanel')" icon="target" :sub="data.evaluation_focus ? `${data.evaluation_focus.opportunity.name} · ${data.evaluation_focus.opportunity.reference_no ?? ''}` : undefined">
+        <SectionCard :title="$t('admin.dashboard.evaluationPanel')" icon="target" :sub="data.evaluation_focus ? `${data.evaluation_focus.opportunity.name} | ${data.evaluation_focus.opportunity.reference_no ?? ''}` : undefined">
           <template #actions><AppButton v-if="data.evaluation_focus" variant="ghost" size="sm" :to="`/app/admin/opportunities/${data.evaluation_focus.opportunity.uuid}?tab=evaluation`">{{ $t('common.details') }}</AppButton></template>
           <template v-if="panel && panel.assignments?.length === 2">
             <div class="overflow-x-auto"><table class="table-base text-sm">
@@ -135,21 +137,21 @@ const criteria5: MatchFlagKey[] = ['sector', 'stage', 'region', 'type', 'range']
                 <tr><td class="font-medium">{{ $t('admin.dashboard.recommendation') }}</td><td v-for="a in panel.assignments" :key="a.id"><AppBadge v-if="a.evaluation" kind="eval" :value="a.evaluation.recommendation" /><span v-else class="text-xs text-muted">{{ label('assignmentStatus', a.status) }}</span></td><td /></tr>
               </tbody></table></div>
             <ul v-if="panel.diffs?.length" class="mt-3 text-xs text-warning space-y-1"><li v-for="d in panel.diffs" :key="d.criterion_key">{{ $t('admin.opportunity.diff') }} ≥ 2: {{ criterionName(d.criterion_key) }}</li></ul>
-            <div v-if="panel.decision" class="mt-4"><AppBadge kind="eval" :value="panel.decision.result" size="md" /> <span class="text-xs text-muted">{{ panel.decision.decided_by?.name ?? '' }} · {{ date(panel.decision.decided_at) }}</span></div>
+            <div v-if="panel.decision" class="mt-4"><AppBadge kind="eval" :value="panel.decision.result" size="md" /> <span class="text-xs text-muted">{{ panel.decision.decided_by?.name ?? '' }}<i class="sep" aria-hidden="true" />{{ date(panel.decision.decided_at) }}</span></div>
             <div v-else-if="panel.assignments.every((a) => a.evaluation)" class="mt-4 flex flex-wrap gap-2"><AppButton :loading="busy === 'raise'" @click="raise">{{ $t('admin.dashboard.raiseForApproval') }}</AppButton><AppButton variant="secondary" :loading="busy === 'completion'" @click="requestCompletion">{{ $t('admin.dashboard.requestCompletion') }}</AppButton></div>
           </template>
           <p v-else class="text-sm text-muted">{{ $t('admin.opportunity.noEvaluation') }}</p>
         </SectionCard>
 
         <!-- candidates -->
-        <SectionCard :title="$t('admin.dashboard.candidates')" :sub="data.candidates_focus ? `${data.candidates_focus.opportunity.name} — ${$t('admin.dashboard.candidatesSub')}` : $t('admin.dashboard.candidatesSub')">
+        <SectionCard :title="$t('admin.dashboard.candidates')" :sub="data.candidates_focus ? `${data.candidates_focus.opportunity.name}: ${$t('admin.dashboard.candidatesSub')}` : $t('admin.dashboard.candidatesSub')">
           <ul v-if="data.candidates_focus && candidates.length" class="divide-y divide-border">
             <li v-for="c in candidates" :key="c.investor.uuid" class="py-3 flex flex-col sm:flex-row sm:items-center gap-3">
               <div class="flex-1 min-w-0">
-                <p class="font-medium">{{ c.investor.name }} <span class="text-xs text-muted">· {{ label('userType', c.investor.type) }}</span></p>
+                <p class="font-medium">{{ c.investor.name }} <span class="text-xs text-muted"><i class="sep" aria-hidden="true" />{{ label('userType', c.investor.type) }}</span></p>
                 <ul class="mt-1 flex flex-wrap gap-1"><li v-for="k in criteria5" :key="k" class="text-xs rounded-full px-2.5 py-0.5 border" :class="flags(c)[k] ? 'bg-success/10 text-success border-success/30' : 'text-muted border-ink/15'">{{ $t(`investor.nominations.criteria.${k}`) }}</li></ul>
               </div>
-              <div class="flex items-center gap-3 shrink-0"><span class="num font-display text-xl font-extrabold text-accent-text">{{ c.match_score }}/5</span><AppButton v-if="!c.already_nominated" size="sm" :loading="busy === c.investor.uuid" @click="sendSummary(c)">{{ $t('admin.dashboard.sendSummary') }}</AppButton><AppBadge v-else kind="generic" value="approved" :label="$t('admin.dashboard.summarySent')" /></div>
+              <div class="flex items-center gap-3 shrink-0"><span class="num font-display text-xl font-bold text-accent-text">{{ c.match_score }}/5</span><AppButton v-if="!c.already_nominated" size="sm" :loading="busy === c.investor.uuid" @click="sendSummary(c)">{{ $t('admin.dashboard.sendSummary') }}</AppButton><AppBadge v-else kind="generic" value="approved" :label="$t('admin.dashboard.summarySent')" /></div>
             </li>
           </ul>
           <p v-else class="text-sm text-muted">{{ $t('common.noData') }}</p>

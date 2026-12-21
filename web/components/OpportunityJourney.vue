@@ -55,7 +55,7 @@ const dotClass: Record<Exclude<JourneyEvent['kind'], 'status'>, string> = { comp
           <svg v-if="e.transition.from_status" class="h-3.5 w-3.5 text-muted rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           <AppBadge kind="opportunity" :value="e.transition.to_status" />
         </div>
-        <p class="text-xs text-muted mt-1"><span class="num">{{ dateTime(e.at) }}</span> · {{ e.transition.actor_name ?? e.transition.actor?.name ?? $t('entrepreneur.journey.council') }}</p>
+        <p class="text-xs text-muted mt-1"><span class="num">{{ dateTime(e.at) }}</span><i class="sep" aria-hidden="true" />{{ e.transition.actor_name ?? e.transition.actor?.name ?? $t('entrepreneur.journey.council') }}</p>
         <p v-if="e.transition.reason" class="text-sm text-text/85 mt-1">{{ e.transition.reason }}</p>
       </template>
       <!-- completion requested / completed -->
@@ -63,7 +63,7 @@ const dotClass: Record<Exclude<JourneyEvent['kind'], 'status'>, string> = { comp
         <p class="text-sm font-medium">{{ $t(e.kind === 'completion' ? 'entrepreneur.journey.completionRequested' : 'entrepreneur.journey.completionDone') }}</p>
         <p class="text-xs text-muted mt-1">
           <span class="num">{{ dateTime(e.at) }}</span>
-          <template v-if="e.kind === 'completion' && e.request.due_at"> · {{ $t('entrepreneur.journey.dueAt') }}: <span class="num">{{ date(e.request.due_at) }}</span></template>
+          <template v-if="e.kind === 'completion' && e.request.due_at"><i class="sep" aria-hidden="true" />{{ $t('entrepreneur.journey.dueAt') }}: <span class="num">{{ date(e.request.due_at) }}</span></template>
         </p>
         <ul v-if="e.kind === 'completion' && e.request.items.length" class="mt-2 space-y-1 text-sm">
           <li v-for="(it, i) in e.request.items" :key="i" class="flex flex-wrap gap-x-2"><span class="font-medium">{{ itemLabel(it) }}</span><span v-if="it.note" class="text-muted">— {{ it.note }}</span></li>

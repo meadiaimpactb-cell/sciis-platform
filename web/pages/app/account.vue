@@ -5,7 +5,8 @@
  * (with their verification state).
  */
 import { z } from 'zod'
-import { currentPasswordField, imageFileError, nameField, parseApiError, requiredChoice, withPasswordConfirmation } from '~/utils/validation'
+import { currentPasswordField, imageFileError, nameField, requiredChoice, withPasswordConfirmation } from '~/utils/validation'
+import { parseApiError } from '~/utils/apiError'
 import { confirmDialog, toastApiError, toastError, toastSuccess } from '~/utils/notify'
 import type { Me } from '~/types/api'
 definePageMeta({ layout: 'portal', middleware: ['auth'] })
@@ -118,11 +119,11 @@ const goVerify = () => router.push(localePath('/auth/verify'))
 
 <template>
   <div>
-    <PageHeader :title="$t('account.title')" :sub="$t('account.sub')" :eyebrow="$t('topbar.profile')" />
+    <PageHeader :title="$t('account.title')" :sub="$t('account.sub')" />
 
     <div class="grid gap-6 lg:grid-cols-3">
       <!-- identity card -->
-      <SectionCard class="lg:col-span-1">
+      <SectionCard class="lg:col-span-1 self-start">
         <div class="flex flex-col items-center text-center">
           <UserAvatar :name="auth.me?.name" :src="auth.me?.avatar_url" size="xl" />
           <p class="mt-4 card-title">{{ auth.me?.name }}</p>
@@ -183,11 +184,9 @@ const goVerify = () => router.push(localePath('/auth/verify'))
         <SectionCard :title="$t('account.password.title')" :sub="$t('account.password.sub')">
           <form class="grid gap-4 sm:grid-cols-3 sm:items-start" novalidate @submit.prevent="savePassword">
             <FormField v-model="pwd.values.current_password" name="current_password" type="password" :label="$t('account.password.current')" :error="pwd.errors.value.current_password" required autocomplete="current-password" ltr />
-            <div>
-              <FormField v-model="pwd.values.password" name="password" type="password" :label="$t('account.password.new')" :error="pwd.errors.value.password" required autocomplete="new-password" ltr />
-              <PasswordChecklist :password="pwd.values.password" />
-            </div>
+            <FormField v-model="pwd.values.password" name="password" type="password" :label="$t('account.password.new')" :error="pwd.errors.value.password" required autocomplete="new-password" ltr />
             <FormField v-model="pwd.values.password_confirmation" name="password_confirmation" type="password" :label="$t('account.password.confirm')" :error="pwd.errors.value.password_confirmation" required autocomplete="new-password" ltr />
+            <PasswordChecklist :password="pwd.values.password" class="sm:col-span-3" />
             <FormAlert :message="pwd.formError.value" class="sm:col-span-3" />
             <div class="sm:col-span-3 flex justify-end">
               <AppButton type="submit" :loading="pwd.submitting.value">{{ $t('account.password.submit') }}</AppButton>
@@ -205,13 +204,13 @@ const goVerify = () => router.push(localePath('/auth/verify'))
               <tbody>
                 <tr v-for="p in prefs" :key="p.category">
                   <td class="font-medium text-ink">{{ prefLabel(p.category) }}</td>
-                  <td class="text-center"><input type="checkbox" checked disabled class="h-4 w-4 accent-accent" :aria-label="`${prefLabel(p.category)} — ${$t('account.notifications.inApp')}`"></td>
-                  <td class="text-center"><input v-model="p.mail" type="checkbox" class="h-4 w-4 accent-accent" :aria-label="`${prefLabel(p.category)} — ${$t('account.notifications.email')}`"></td>
+                  <td class="text-center"><input type="checkbox" checked disabled class="h-4 w-4 accent-accent" :aria-label="`${prefLabel(p.category)}: ${$t('account.notifications.inApp')}`"></td>
+                  <td class="text-center"><input v-model="p.mail" type="checkbox" class="h-4 w-4 accent-accent" :aria-label="`${prefLabel(p.category)}: ${$t('account.notifications.email')}`"></td>
                   <!-- OPP-07 alerts / MSG-03 digest: in-app + e-mail only -->
                   <template v-if="EMAIL_ONLY.includes(p.category)"><td class="text-center text-muted">—</td><td class="text-center text-muted">—</td></template>
                   <template v-else>
-                    <td class="text-center"><input v-model="p.sms" type="checkbox" class="h-4 w-4 accent-accent" :aria-label="`${prefLabel(p.category)} — ${$t('account.notifications.sms')}`"></td>
-                    <td class="text-center"><input v-model="p.whatsapp" type="checkbox" class="h-4 w-4 accent-accent disabled:opacity-40" :disabled="!whatsappOn" :aria-label="`${prefLabel(p.category)} — ${$t('account.notifications.whatsapp')}`"></td>
+                    <td class="text-center"><input v-model="p.sms" type="checkbox" class="h-4 w-4 accent-accent" :aria-label="`${prefLabel(p.category)}: ${$t('account.notifications.sms')}`"></td>
+                    <td class="text-center"><input v-model="p.whatsapp" type="checkbox" class="h-4 w-4 accent-accent disabled:opacity-40" :disabled="!whatsappOn" :aria-label="`${prefLabel(p.category)}: ${$t('account.notifications.whatsapp')}`"></td>
                   </template>
                 </tr>
               </tbody>

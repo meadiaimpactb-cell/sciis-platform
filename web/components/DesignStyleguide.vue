@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Live styleguide (design v5; internal tester page /prototype): the colour tokens of both palettes, the type scale,
+ * Live styleguide (design v7; internal tester page /prototype): the colour tokens of both palettes, the type scale,
  * and the shared components rendered with sample data. Nothing here talks to the API; the sample labels are short
  * Arabic literals on purpose (tester page only).
  */
@@ -12,22 +12,22 @@ const { label } = useEnumLabel()
 const nav = [
   { id: 'sg-colors', t: 'الألوان' }, { id: 'sg-type', t: 'الخطوط' }, { id: 'sg-buttons', t: 'الأزرار' }, { id: 'sg-badges', t: 'الشارات' },
   { id: 'sg-forms', t: 'النماذج' }, { id: 'sg-chips', t: 'الرقائق والتبويبات' }, { id: 'sg-cards', t: 'البطاقات' }, { id: 'sg-data', t: 'الجداول والرسوم' },
-  { id: 'sg-v3', t: 'مكوّنات v3' }, { id: 'sg-notify', t: 'التنبيهات والتأكيد' }, { id: 'sg-brand', t: 'الهوية' },
+  { id: 'sg-copy', t: 'قوالب النصوص' }, { id: 'sg-parts', t: 'المكوّنات المشتركة' }, { id: 'sg-notify', t: 'التنبيهات والتأكيد' }, { id: 'sg-brand', t: 'الهوية' },
 ]
 
-// v5 — notification samples (SweetAlert2 through utils/notify.ts; nothing is sent anywhere)
+// v5، notification samples (SweetAlert2 through utils/notify.ts; nothing is sent anywhere)
 const demoConfirm = async (tone: 'danger' | 'warning' | 'primary') => {
-  const ok = await confirmDialog(tone === 'danger' ? 'حذف «خبر تجريبي»؟' : tone === 'warning' ? 'إغلاق «طلب تجريبي»؟' : 'اعتماد «تقييم تجريبي»؟', 'هذا مثال فقط — لن يُرسل شيء إلى الخادم.', tone === 'danger' ? 'نعم، احذف' : tone === 'warning' ? 'نعم، أغلق' : 'اعتماد', tone)
+  const ok = await confirmDialog(tone === 'danger' ? 'حذف «خبر تجريبي»؟' : tone === 'warning' ? 'إغلاق «طلب تجريبي»؟' : 'اعتماد «تقييم تجريبي»؟', 'هذا مثال فقط، لن يُرسل شيء إلى الخادم.', tone === 'danger' ? 'نعم، احذف' : tone === 'warning' ? 'نعم، أغلق' : 'اعتماد', tone)
   if (ok) await toastSuccess(tone === 'danger' ? 'تم حذف «خبر تجريبي»' : tone === 'warning' ? 'تم إغلاق «طلب تجريبي»' : 'تم اعتماد «تقييم تجريبي»')
 }
 const demoConfirmFail = async () => {
-  if (await confirmDialog('إرسال «طلب تجريبي»؟', 'مثال على تأكيد يفشل تنفيذه.', 'إرسال')) await toastError('تعذّر الإرسال — تحقّق من الاتصال ثم أعد المحاولة')
+  if (await confirmDialog('إرسال «طلب تجريبي»؟', 'مثال على تأكيد يفشل تنفيذه.', 'إرسال')) await toastError('تعذّر الإرسال، تحقّق من الاتصال ثم أعد المحاولة')
 }
 
-// Colour tokens (assets/css/tokens.css → tailwind.config.ts): swatch class · what to use it for
+// Colour tokens (assets/css/tokens.css → tailwind.config.ts): swatch class، what to use it for
 const swatches = [
   { name: 'bg0', cls: 'bg-bg0', use: 'bg-bg' },
-  { name: 'bg1', cls: 'bg-bg1', use: 'bg-surface · .card' },
+  { name: 'bg1', cls: 'bg-bg1', use: 'bg-surface، .card' },
   { name: 'deep', cls: 'bg-deep', use: 'bg-deep' },
   { name: 'field', cls: 'bg-field', use: '.input' },
   { name: 'fg', cls: 'bg-fg', use: 'text-ink' },
@@ -53,11 +53,11 @@ const themes = [{ key: 'light', t: 'اللوحة الفاتحة (الافترا�
 const typeScale = [
   { name: 'display', cls: 'display text-ink', px: '50 / 30', code: '.display' },
   { name: 'title', cls: 'section-title', px: '40 / 30', code: '.section-title' },
-  { name: 'subtitle', cls: 'font-display text-3xl font-extrabold text-ink', px: '30', code: 'text-3xl' },
-  { name: 'heading', cls: 'section-label', px: '25', code: '.section-label · text-2xl' },
-  { name: 'card', cls: 'card-title', px: '20', code: '.card-title · text-xl' },
+  { name: 'subtitle', cls: 'font-display text-3xl font-bold text-ink', px: '30', code: 'text-3xl' },
+  { name: 'heading', cls: 'section-label', px: '25', code: '.section-label، text-2xl' },
+  { name: 'card', cls: 'card-title', px: '20', code: '.card-title، text-xl' },
   { name: 'lead', cls: 'text-lg text-t2', px: '18', code: 'text-lg' },
-  { name: 'desc', cls: 'text-desc text-t2', px: '16 (30)', code: '.text-desc · text-base' },
+  { name: 'desc', cls: 'text-desc text-t2', px: '16 (30)', code: '.text-desc، text-base' },
   { name: 'body', cls: 'text-sm text-t2', px: '14', code: 'text-sm' },
   { name: 'small', cls: 'text-xs text-t3', px: '13', code: 'text-xs' },
 ]
@@ -104,8 +104,7 @@ const consentDone: Pair = [{ label: 'المستثمر', done: true }, { label: '
     <section class="surface-hero rounded-2xl border border-border">
       <OrbitBackdrop />
       <div class="relative flex flex-col items-center px-6 py-12 text-center md:py-14">
-        <SectionLabel pill>نظام التصميم v3</SectionLabel>
-        <h2 id="sg-title" class="section-title mt-5">دليل الأنماط الحي</h2>
+        <h2 id="sg-title" class="section-title">دليل الأنماط الحي</h2>
         <p class="section-sub mx-auto">كل ما في هذا الدليل مكوّنات المنصة الفعلية ورموز ألوانها، معروضة ببيانات تجريبية.</p>
         <div class="mt-6 flex flex-wrap items-center justify-center gap-3 text-sm text-t2">
           <SiteThemeToggle />
@@ -118,7 +117,7 @@ const consentDone: Pair = [{ label: 'المستثمر', done: true }, { label: '
     </section>
 
     <!-- colours: both palettes side by side (nested data-theme) -->
-    <SectionCard id="sg-colors" class="scroll-mt-24" title="الألوان" sub="رموز tokens.css — تتبدّل تلقائيًا مع السمة؛ لا ألوان حرفية في القوالب.">
+    <SectionCard id="sg-colors" class="scroll-mt-24" title="الألوان" sub="رموز tokens.css، تتبدّل تلقائيًا مع السمة؛ لا ألوان حرفية في القوالب.">
       <div class="grid gap-4 xl:grid-cols-2">
         <div v-for="th in themes" :key="th.key" :data-theme="th.key" class="rounded-2xl border border-border bg-bg p-4 text-text">
           <p class="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm font-semibold text-ink">{{ th.t }} <code class="ltr text-xs font-normal text-t3">data-theme="{{ th.key }}"</code></p>
@@ -143,7 +142,7 @@ const consentDone: Pair = [{ label: 'المستثمر', done: true }, { label: '
     <SectionCard id="sg-type" class="scroll-mt-24" title="مقياس الخطوط" sub="نسب falak.sa: الحد الأعلى 50px والأدنى 13px (المقاس الثاني للجوال، وبين القوسين ارتفاع السطر).">
       <ul class="divide-y divide-border" role="list">
         <li v-for="s in typeScale" :key="s.name" class="grid items-baseline gap-2 py-4 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-6">
-          <span class="text-xs text-t3 ltr text-start"><b class="font-semibold text-ink">{{ s.name }}</b> · <span class="num">{{ s.px }}</span> px · {{ s.code }}</span>
+          <span class="text-xs text-t3 ltr text-start"><b class="font-semibold text-ink">{{ s.name }}</b>، <span class="num">{{ s.px }}</span> px، {{ s.code }}</span>
           <p class="min-w-0" :class="s.cls">استثمار يصنع أثرًا يُقاس</p>
         </li>
       </ul>
@@ -169,9 +168,9 @@ const consentDone: Pair = [{ label: 'المستثمر', done: true }, { label: '
           <button type="button" class="site-btn site-btn--primary">أساسي</button>
           <button type="button" class="site-btn site-btn--secondary">ثانوي</button>
           <button type="button" class="site-btn site-btn--outline">محدّد</button>
-          <button type="button" class="site-btn site-btn--primary site-btn--lg site-btn--glow">كبير متوهّج</button>
+          <button type="button" class="site-btn site-btn--primary site-btn--lg">كبير</button>
           <button type="button" class="site-icon-btn" aria-label="قائمة"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button>
-          <a href="#sg-buttons" class="site-link">رابط بسهم <span class="inline-block rtl:rotate-180" aria-hidden="true">→</span></a>
+          <a href="#sg-buttons" class="site-link">رابط قسم</a>
           <a href="#sg-buttons" class="link">.link</a>
         </div>
       </div>
@@ -183,7 +182,7 @@ const consentDone: Pair = [{ label: 'المستثمر', done: true }, { label: '
         <div class="flex flex-wrap items-center gap-2"><code class="w-20 shrink-0 text-xs text-t3 ltr text-start">opportunity</code><AppBadge v-for="s in oppStatuses" :key="s" kind="opportunity" :value="s" /></div>
         <div class="flex flex-wrap items-center gap-2"><code class="w-20 shrink-0 text-xs text-t3 ltr text-start">solid</code><AppBadge v-for="s in oppStatuses" :key="s" kind="opportunity" :value="s" :soft="false" /></div>
         <div class="flex flex-wrap items-center gap-2"><code class="w-20 shrink-0 text-xs text-t3 ltr text-start">membership</code><AppBadge v-for="s in memberStatuses" :key="s" kind="membership" :value="s" size="md" /></div>
-        <div class="flex flex-wrap items-center gap-2"><code class="w-20 shrink-0 text-xs text-t3 ltr text-start">solid · md</code><AppBadge v-for="s in memberStatuses" :key="s" kind="membership" :value="s" size="md" :soft="false" /></div>
+        <div class="flex flex-wrap items-center gap-2"><code class="w-20 shrink-0 text-xs text-t3 ltr text-start">solid، md</code><AppBadge v-for="s in memberStatuses" :key="s" kind="membership" :value="s" size="md" :soft="false" /></div>
       </div>
     </SectionCard>
 
@@ -203,7 +202,7 @@ const consentDone: Pair = [{ label: 'المستثمر', done: true }, { label: '
     </SectionCard>
 
     <!-- chips & tabs -->
-    <SectionCard id="sg-chips" class="scroll-mt-24" title="الرقائق والتبويبات" sub=".chip / .chip-active · .tab-pill / .tab-pill-active · Tabs (خط سفلي وأقراص).">
+    <SectionCard id="sg-chips" class="scroll-mt-24" title="الرقائق والتبويبات" sub=".chip / .chip-active، .tab-pill / .tab-pill-active، Tabs (خط سفلي وأقراص).">
       <div class="space-y-5">
         <div class="flex flex-wrap gap-2">
           <button v-for="c in chips" :key="c.key" type="button" class="chip" :class="chip === c.key && 'chip-active'" :aria-pressed="chip === c.key" @click="chip = c.key">{{ c.t }}</button>
@@ -217,20 +216,17 @@ const consentDone: Pair = [{ label: 'المستثمر', done: true }, { label: '
     </SectionCard>
 
     <!-- cards -->
-    <SectionCard id="sg-cards" class="scroll-mt-24" title="البطاقات" sub=".card · SectionCard · GlassCard · StatCard · EmptyState.">
+    <SectionCard id="sg-cards" class="scroll-mt-24" title="البطاقات" sub="‎.card، SectionCard، StatCard، EmptyState.">
       <div class="grid gap-4 lg:grid-cols-3">
         <div class="card card-pad">
           <p class="card-title">.card</p>
-          <p class="mt-2 text-sm text-muted">بطاقة أساسية بحواف 20px وظل خفيف.</p>
+          <p class="mt-2 text-sm text-muted">بطاقة أساسية بحواف 22px وبلا ظل.</p>
         </div>
         <SectionCard title="SectionCard" sub="عنوان وشرح وإجراء">
           <template #actions><AppButton size="sm" variant="secondary">إجراء</AppButton></template>
           <p class="text-sm">محتوى القسم.</p>
         </SectionCard>
-        <GlassCard>
-          <p class="card-title">GlassCard</p>
-          <p class="mt-2 text-sm text-t2">بطاقة زجاجية بحواف 22px للأبطال والإبرازات.</p>
-        </GlassCard>
+        <div class="card card-pad"><p class="card-title">كثافة أقل</p><p class="mt-2 text-sm text-t2">إن كان المحتوى صفوفًا قصيرة فاستخدم ‎.drows‎ بدل بطاقات متطابقة.</p></div>
       </div>
       <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="الفرص المنشورة" value="128" hint="+12 هذا الشهر" />
@@ -244,7 +240,7 @@ const consentDone: Pair = [{ label: 'المستثمر', done: true }, { label: '
     </SectionCard>
 
     <!-- table & charts -->
-    <SectionCard id="sg-data" class="scroll-mt-24" title="الجداول والرسوم" sub="DataTable · CompletionRing · BarChart · DonutChart.">
+    <SectionCard id="sg-data" class="scroll-mt-24" title="الجداول والرسوم" sub="DataTable، CompletionRing، BarChart، DonutChart.">
       <DataTable :columns="columns" :rows="rows">
         <template #cell-name="{ value }"><span class="font-semibold text-ink">{{ value }}</span></template>
         <template #cell-score="{ value }"><span class="num">{{ value }}%</span></template>
@@ -257,8 +253,8 @@ const consentDone: Pair = [{ label: 'المستثمر', done: true }, { label: '
       </div>
     </SectionCard>
 
-    <!-- v4 — photos, tooltips, plain-language help -->
-    <SectionCard id="sg-v4" class="scroll-mt-24" title="مكوّنات v4: الصور والشرح المبسّط" sub="SitePhoto · Term · HelpTip · FormField tip-key · لون الرمل (sand) · التلميح المشترك لكل أيقونة.">
+    <!-- v4، photos, tooltips, plain-language help -->
+    <SectionCard id="sg-v4" class="scroll-mt-24" title="الصور والشرح المبسّط" sub="SitePhoto، Term، HelpTip، FormField tip-key، لون الرمل (sand)، التلميح المشترك لكل أيقونة.">
       <div class="grid gap-5 lg:grid-cols-2">
         <div class="aspect-[16/10] overflow-hidden rounded-2xl [border-start-start-radius:120px] [border-end-end-radius:120px]"><SitePhoto name="riyadh-golden" sizes="560px" /></div>
         <div class="space-y-4 text-desc text-ink">
@@ -267,7 +263,7 @@ const consentDone: Pair = [{ label: 'المستثمر', done: true }, { label: '
           <p class="flex items-center gap-2 text-sm text-t2">عمود في جدول<HelpTip text="شرح حر لأي حقل ليس في دليل المصطلحات." title="شرح مخصّص" /></p>
           <div class="flex flex-wrap gap-2">
             <span class="rounded-full bg-sand/15 px-3 py-1 text-sm font-semibold text-sand-text">sand / sand-text</span>
-            <button type="button" class="site-icon-btn" aria-label="زر بأيقونة فقط — يظهر اسمه عند المرور أو التركيز">
+            <button type="button" class="site-icon-btn" aria-label="زر بأيقونة فقط، يظهر اسمه عند المرور أو التركيز">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
             </button>
           </div>
@@ -275,21 +271,29 @@ const consentDone: Pair = [{ label: 'المستثمر', done: true }, { label: '
       </div>
     </SectionCard>
 
-    <!-- v3 components -->
-    <SectionCard id="sg-v3" class="scroll-mt-24" title="مكوّنات v3 الجديدة" sub="SectionLabel · OrbitBackdrop · ImpactMeter · IndicatorCard · StageTrack · DualConsent.">
+    <!-- copy blocks of the public pages -->
+    <SectionCard id="sg-copy" class="scroll-mt-24" title="قوالب النصوص" sub="theme-site.css: أعمدة نص تحت خط واحد، وصفوف اسم وشرح، وخطوات متصلة لتسلسل حقيقي فقط.">
+      <div class="space-y-10">
+        <div class="tcols"><div v-for="k in ['المشكلة', 'الحل', 'النموذج']" :key="k"><h3>{{ k }}</h3><p>نص قصير يشرح {{ k }} في سطرين أو ثلاثة بلا أيقونات.</p></div></div>
+        <dl class="drows"><div v-for="k in ['الأثر أولًا', 'أرقام بمصدرها']" :key="k"><dt>{{ k }}</dt><dd>الاسم في عمود وشرحه في العمود المقابل.</dd></div></dl>
+        <ul class="q-list"><li>قائمة قصيرة علامتها ربع حلقة الشعار.</li><li>بند ثانٍ.</li></ul>
+        <EmblemWindow class="mx-auto w-full max-w-md" style="height: 300px"><SitePhoto name="riyadh-golden" sizes="448px" /></EmblemWindow>
+      </div>
+    </SectionCard>
+
+    <!-- shared components -->
+    <SectionCard id="sg-parts" class="scroll-mt-24" title="المكوّنات المشتركة" sub="OrbitBackdrop، ImpactMeter، IndicatorCard، StageTrack، DualConsent.">
       <div class="grid gap-5 lg:grid-cols-2">
         <div class="flex flex-col items-start gap-4">
-          <SectionLabel>تسمية قسم</SectionLabel>
-          <SectionLabel pill>تسمية بإطار (للأبطال)</SectionLabel>
           <div class="surface-hero flex h-48 w-full items-center justify-center rounded-2xl border border-border">
             <OrbitBackdrop />
-            <p class="relative font-display text-2xl font-extrabold text-ink">surface-hero + OrbitBackdrop</p>
+            <p class="relative font-display text-2xl font-bold text-ink">surface-hero + OrbitBackdrop</p>
           </div>
         </div>
-        <GlassCard class="space-y-6">
+        <div class="card card-pad space-y-6">
           <ImpactMeter label="نسبة إتمام البرنامج" :value="31" :target="45" :baseline="12" percent />
           <ImpactMeter label="عدد المستفيدين" :value="1200" :target="2000" hint="منذ بداية العام" />
-        </GlassCard>
+        </div>
         <IndicatorCard :sample="false" name="نسبة الطلاب المتمّين للبرنامج" badge="التعليم" :baseline="18" :target="60" :current="42" source="تقارير المشروع" frequency="ربع سنوي" :arc="false" />
         <div class="space-y-4">
           <DualConsent title="مشاركة بيانات التواصل" :parties="consentPending" />
@@ -303,7 +307,7 @@ const consentDone: Pair = [{ label: 'المستثمر', done: true }, { label: '
     </SectionCard>
 
     <!-- brand -->
-    <SectionCard id="sg-notify" class="scroll-mt-24" title="التنبيهات والتأكيد" sub="utils/notify.ts — إشعار أعلى الشاشة بعد كل عملية، وتأكيد ملوّن حسب نوع الإجراء ثم نتيجة واضحة في الوسط.">
+    <SectionCard id="sg-notify" class="scroll-mt-24" title="التنبيهات والتأكيد" sub="utils/notify.ts، إشعار أعلى الشاشة بعد كل عملية، وتأكيد ملوّن حسب نوع الإجراء ثم نتيجة واضحة في الوسط.">
       <div class="flex flex-wrap gap-2">
         <AppButton size="sm" variant="secondary" @click="toastSuccess('تم حفظ «الملف التعريفي»', 'ستظهر التعديلات للمستثمرين فورًا.')">إشعار نجاح</AppButton>
         <AppButton size="sm" variant="secondary" @click="toastError('تعذّر رفع «الوثيقة»')">إشعار خطأ</AppButton>
@@ -317,7 +321,7 @@ const consentDone: Pair = [{ label: 'المستثمر', done: true }, { label: '
       </div>
     </SectionCard>
 
-    <SectionCard id="sg-brand" class="scroll-mt-24" title="الهوية" sub="BrandMark (يتبع السمة) · BrandLogo (أبيض على الداكن، كحلي على الفاتح).">
+    <SectionCard id="sg-brand" class="scroll-mt-24" title="الهوية" sub="BrandMark (يتبع السمة)، BrandLogo (أبيض على الداكن، كحلي على الفاتح).">
       <div class="flex flex-wrap items-center gap-8">
         <BrandMark :width="44" />
         <BrandMark :width="44" :framed="false" />

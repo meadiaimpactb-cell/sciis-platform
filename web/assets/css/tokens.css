@@ -1,71 +1,85 @@
 /*
- * SCII design tokens (identity v5 "vivid") — the single source of colour for the public site and the portals.
+ * SCII design tokens — the single source of colour for the public site and the portals (council specification, v6).
  *
- * Light is the default (v5); [data-theme="dark"] switches the palette. The theme sits on <html> (the visitor's choice is
- * kept in localStorage 'scii-theme' and applied by an inline script before the first paint, see nuxt.config), and the
- * same attribute on any element makes that subtree follow the other palette (print pages, QR codes, previews).
+ * Two modes:
+ *  - light «نمط العرض»: directories, category pages, profiles, details, forms and every workspace — the default;
+ *  - night «مساء الرياض»: home banner, introduction pages, membership, footer and sign-in. Pages switch it on with
+ *    `data-mode="night"` on <html> (utils/pageMode.ts, app.vue). A visitor's own choice of theme
+ *    (localStorage 'scii-theme' → <html data-theme>, applied before the first paint by nuxt.config) always wins.
+ * `data-theme` on any element makes that subtree follow the other palette (footer, banners, print pages, QR codes).
  *
  * Two notations of one palette:
- *  - the v3 names (--bg0, --fg, --t2, --accent-text …) read by the public pieces (theme-site.css, Site* components);
+ *  - the named values (--bg0, --fg, --t2, --accent-text …) read by the public pieces (theme-site.css, Site* components);
  *  - RGB channels (--c-*) read by Tailwind (`rgb(var(--c-x) / <alpha-value>)`, tailwind.config.ts), so every utility
  *    (bg-surface, text-ink, border-border …) and its opacity modifiers follow the theme.
  *
- * AA contrast (WCAG 2.1, text ≥ 4.5:1, controls ≥ 3:1), light on white / dark on the card colour #17214F:
- *  ink 17.6 / 15.4 · text 11.2 / 11.6 · muted 5.7 / 7.0 · accent text 5.3 / 9.3 · success 5.4 / 8.9 · warning 5.0 / 9.5 ·
- *  danger 5.6 / 6.6 · on-accent #07102A on #58B4A8 7.4 · input outline 3.0 / 3.6.
- *
- * Brand surfaces that stay navy in both themes (portal sidebar, page banners, footer, CTA bands) are dark islands:
- * `data-theme="dark"` on the element plus a `--grad-*` background below, so every token inside reads the dark set.
+ * Contrast (WCAG 2.2 AA, text ≥ 4.5:1): the specification's deep teal #2A7F78 gives 4.4:1 on the page grey #F6F7FB and
+ * on the mint band #E3F1F0, so text uses #277770 (5.4:1 on white, 4.9:1 on the grey, 4.6:1 on the mint); its amber
+ * #B7791F (3.6:1) stays for icons and borders while amber text uses #8A5A12.
  */
-/* ------------------------------------------------------------------ light — the default palette (design v5) */
+/* ------------------------------------------------------------------ light «نمط العرض» — the default palette */
 :root,
 [data-theme='light'] {
   color-scheme: light;
 
-  --bg0: #f1f4fb;
-  --bg0-rgb: 241, 244, 251;
+  --bg0: #f6f7fb;
+  --bg0-rgb: 246, 247, 251;
   --bg1: #fff;
   --bg1-rgb: 255, 255, 255;
-  --bg-footer: #e8edf7;
+  --bg-footer: #eef1f8;
   --glow: #d6e2fa;
-  --fg: #101a45;
-  --fg-rgb: 16, 26, 69;
+  --fg: #182455;
+  --fg-rgb: 24, 36, 85;
   --t2: #2d3766;
-  --t3: #5b6591;
-  --accent-text: #1e7b70;
+  --t3: #5b6482;
+  --accent-text: #277770;
   --accent-hi: #3fa597;
-  --accent-rgb: 88, 180, 168;
+  --accent-rgb: 88, 176, 168;
   --btn2-bg: #24306c;
   --btn2-fg: #fff;
   --btn2-hover: #1b2555;
   --mark-2: #24306c;
-  --shadow-rgb: 16, 26, 69;
+  --shadow-rgb: 24, 36, 85;
   --tint2: rgba(36, 48, 108, 0.1);
   --stars: 0.35;
   --show-dark: none;
   --show-light: block;
 
-  --c-bg: 241 244 251;
+  --c-bg: 246 247 251;
   --c-surface: 255 255 255;
-  --c-deep: 232 237 247;
+  --c-deep: 238 241 248;
   --c-field: 255 255 255;
-  --c-ink: 16 26 69;
+  --c-ink: 24 36 85;
   --c-text: 45 55 102;
-  --c-muted: 91 101 145;
-  --c-border: 218 225 239;
-  --c-navy-50: 243 246 252;
-  --c-navy-100: 230 235 247;
-  --c-teal-50: 235 247 245;
-  --c-teal-100: 213 239 235;
-  --c-teal-700: 30 123 112;
+  --c-muted: 91 100 130;
+  --c-border: 221 226 238;
+  --c-navy-50: 238 241 248;
+  --c-navy-100: 226 232 246;
+  --c-teal-50: 227 241 240;
+  --c-teal-100: 205 232 229;
+  --c-teal-700: 39 119 112;
   --c-accent-hi: 63 165 151;
   --c-input-border: 140 150 184;
   --c-link: 36 48 108;
-  --c-ok: 11 122 84;
-  --c-warn: 180 83 9;
-  --c-bad: 196 43 43;
+  --c-ok: 39 119 112;
+  --c-warn: 138 90 18;
+  --c-bad: 180 35 24;
   --c-on-status: 255 255 255;
   --c-overlay: 14 19 48;
+  /* status chips (StateChip, StatusTracker): the specification's amber, red and grey on their own tints */
+  --chip-ok: #277770;
+  --chip-ok-bg: #e3f1f0;
+  --chip-wait: #8a5a12;
+  --chip-wait-icon: #b7791f;
+  --chip-wait-bg: #fdf3dc;
+  --chip-bad: #b42318;
+  --chip-bad-bg: #fdecea;
+  --chip-off: #5b6482;
+  --chip-off-bg: #eef1f8;
+  /* data series: navy, teal, mid blue — three at most per chart */
+  --series-1: #24306c;
+  --series-2: #58b0a8;
+  --series-3: #6c7bc4;
   /* v5 — extra hues for icon tiles and charts (text ≥ 4.5:1 on white) */
   --c-violet: 104 72 204;
   --c-sky: 22 113 189;
@@ -78,7 +92,7 @@
   --hue-green: #047857;
   --hue-emerald: #0b7a54;
   --hue-teal: #0f766e;
-  --hue-teal-deep: #1e7b70;
+  --hue-teal-deep: #277770;
   --hue-blue: #2f55d4;
   --hue-navy: #24306c;
   --hue-indigo: #3d55b5;
@@ -91,7 +105,7 @@
   --badge-ink: #000;
   --badge-tint: #fff;
   --badge-text-pct: 62%;
-  --shadow-card: 0 1px 2px rgba(16, 26, 69, 0.06), 0 10px 28px -14px rgba(16, 26, 69, 0.16);
+  --shadow-card: 0 0 transparent; /* cards are flat; only floating layers carry a shadow */
   --shadow-pop: 0 26px 52px -18px rgba(16, 26, 69, 0.32);
   --shadow-lift: 0 22px 44px -20px rgba(36, 48, 108, 0.38);
 
@@ -101,36 +115,33 @@
   --sand-text: #8a5a12;
   --c-sand: 226 168 75;
   --c-sand-text: 138 90 18;
-  --tip-bg: #101a45;
+  --tip-bg: #182455;
   --tip-fg: #fff;
-  /* mesh behind heroes: teal (start), sand (end), a soft navy light in the middle */
-  --mesh:
-    radial-gradient(900px 520px at 85% 0%, rgba(88, 180, 168, 0.32), transparent 60%),
-    radial-gradient(800px 600px at 10% 100%, rgba(226, 168, 75, 0.2), transparent 60%),
-    radial-gradient(1100px 700px at 50% 40%, #d9e3fa 0%, #eef2fb 60%, #f1f4fb 100%);
+  --mesh: var(--bg0);         /* hero surface: flat, the emblem and the photographs carry the page */
   --photo-veil: linear-gradient(180deg, rgba(14, 19, 48, 0) 40%, rgba(14, 19, 48, 0.72) 100%);
 }
 
-/* ------------------------------------------------------------------- dark — on request (design v5: deeper base,
-   brighter cards and text, so the layers read apart) */
-[data-theme='dark'] {
+/* ------------------------------------------------------------------- night «مساء الرياض» — by page, on brand islands,
+   or on request */
+[data-theme='dark'],
+:root[data-mode='night']:not([data-theme]) {
   color-scheme: dark;
 
-  --bg0: #0d1433;
-  --bg0-rgb: 13, 20, 51;
-  --bg1: #17214f;
-  --bg1-rgb: 23, 33, 79;
-  --bg-footer: #0a1029;
-  --glow: #2b3f8c;
+  --bg0: #182455;
+  --bg0-rgb: 24, 36, 85;
+  --bg1: #202d66;
+  --bg1-rgb: 32, 45, 102;
+  --bg-footer: #131c4a;
+  --glow: #2f4290;
   --fg: #fff;
   --fg-rgb: 255, 255, 255;
-  --t2: rgba(255, 255, 255, 0.86);
-  --t3: rgba(255, 255, 255, 0.68);
-  --accent-text: #74dacb;
-  --accent-hi: #74dacb;
-  --accent-rgb: 116, 218, 203;
+  --t2: #dfe4f3;
+  --t3: #c9d0e6;
+  --accent-text: #7fd3c9;
+  --accent-hi: #7fd3c9;
+  --accent-rgb: 127, 211, 201;
   --btn2-bg: #fff;
-  --btn2-fg: #17214f;
+  --btn2-fg: #182455;
   --btn2-hover: #e3f4f1;
   --mark-2: #fff;
   --shadow-rgb: 0, 0, 0;
@@ -139,26 +150,38 @@
   --show-dark: block;
   --show-light: none;
 
-  --c-bg: 13 20 51;            /* bg0 — page */
-  --c-surface: 23 33 79;       /* bg1 — cards, panels */
-  --c-deep: 10 16 41;          /* footer */
-  --c-field: 18 27 69;         /* form controls (inset on a card) */
+  --c-bg: 24 36 85;            /* bg0 — page */
+  --c-surface: 32 45 102;      /* bg1 — cards, panels */
+  --c-deep: 19 28 74;          /* highlight band, footer */
+  --c-field: 24 36 85;         /* form controls (inset on a card) */
   --c-ink: 255 255 255;        /* fg — headings, strong text */
-  --c-text: 216 221 238;       /* t2 — body text */
-  --c-muted: 165 174 206;      /* t3 — secondary text */
-  --c-border: 47 60 115;       /* line */
-  --c-navy-50: 30 42 94;       /* raised rows, table heads */
-  --c-navy-100: 37 51 110;     /* soft tint */
-  --c-teal-50: 20 50 76;
-  --c-teal-100: 25 62 88;
-  --c-teal-700: 116 218 203;   /* accent text */
-  --c-accent-hi: 116 218 203;
-  --c-input-border: 112 124 172;
-  --c-link: 116 218 203;       /* text-navy / text-blue: brand emphasis on the dark palette */
+  --c-text: 223 228 243;       /* t2 — body text */
+  --c-muted: 201 208 230;      /* t3 — secondary text */
+  --c-border: 56 67 109;       /* line */
+  --c-navy-50: 38 52 112;      /* raised rows, table heads */
+  --c-navy-100: 46 61 126;     /* soft tint */
+  --c-teal-50: 28 62 100;
+  --c-teal-100: 32 74 110;
+  --c-teal-700: 127 211 201;   /* accent text */
+  --c-accent-hi: 127 211 201;
+  --c-input-border: 128 140 188;
+  --c-link: 127 211 201;       /* text-navy / text-blue: brand emphasis on the dark palette */
   --c-ok: 94 217 160;
   --c-warn: 245 190 90;
   --c-bad: 255 133 133;
   --c-on-status: 7 16 42;      /* text on a solid success / warning / danger fill */
+  --chip-ok: #7fd3c9;
+  --chip-ok-bg: rgba(127, 211, 201, 0.14);
+  --chip-wait: #f5cf8a;
+  --chip-wait-icon: #f0b24a;
+  --chip-wait-bg: rgba(240, 178, 74, 0.15);
+  --chip-bad: #ffa8a0;
+  --chip-bad-bg: rgba(255, 133, 133, 0.15);
+  --chip-off: #c9d0e6;
+  --chip-off-bg: rgba(255, 255, 255, 0.09);
+  --series-1: #d5dcfa;
+  --series-2: #4aa99c;
+  --series-3: #7a8cf5;
   --c-overlay: 4 8 26;
   --c-violet: 186 160 255;
   --c-sky: 125 196 255;
@@ -183,9 +206,9 @@
   --hue-neutral: #aab1c8;
 
   --badge-ink: #fff;
-  --badge-tint: rgb(23 33 79);
+  --badge-tint: rgb(32 45 102);
   --badge-text-pct: 40%;
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 28px -14px rgb(0 0 0 / 0.6);
+  --shadow-card: 0 0 transparent; /* cards are flat; only floating layers carry a shadow */
   --shadow-pop: 0 26px 56px -20px rgb(0 0 0 / 0.75);
   --shadow-lift: 0 22px 44px -20px rgb(0 0 0 / 0.7);
 
@@ -198,10 +221,7 @@
   /* tooltip: the inverted surface (light on the dark palette) */
   --tip-bg: #f4f6fa;
   --tip-fg: #0e1330;
-  --mesh:
-    radial-gradient(900px 520px at 85% 0%, rgba(88, 180, 168, 0.3), transparent 60%),
-    radial-gradient(800px 600px at 10% 100%, rgba(240, 192, 112, 0.16), transparent 60%),
-    radial-gradient(1100px 700px at 50% 40%, #2b3f8c 0%, #17214f 55%, #0d1433 100%);
+  --mesh: var(--bg0);
   --photo-veil: linear-gradient(180deg, rgba(14, 19, 48, 0) 40%, rgba(14, 19, 48, 0.78) 100%);
 }
 
@@ -248,8 +268,8 @@
   --teal-600: #3f9a8f;
 
   /* v3 accent: fills (primary buttons, active states) with dark ink on top */
-  --scii-teal: #58b4a8;
-  --scii-teal-rgb: 88, 180, 168;
+  --scii-teal: #58b0a8;
+  --scii-teal-rgb: 88, 176, 168;
   --scii-teal-ink: #07102a;
   --mark-1: #7fd3c9;          /* light end of the emblem's teal arc */
 
@@ -257,42 +277,38 @@
   --badge-shade: #000;
   --badge-on-solid: #fff;
 
-  --gradient-brand: linear-gradient(135deg, #58b4a8 0%, #3c6e8e 45%, #24306c 100%);
-  /* v5 brand surfaces (dark islands): sidebar, page banners, footer, call-to-action bands */
-  --grad-navy: linear-gradient(135deg, #1b2555 0%, #24306c 48%, #34479e 100%);
-  --grad-side: linear-gradient(180deg, #1b2555 0%, #202c64 55%, #24306c 100%);
-  --grad-banner:
-    radial-gradient(600px 260px at 12% 0%, rgba(88, 180, 168, 0.42), transparent 62%),
-    radial-gradient(520px 260px at 100% 110%, rgba(226, 168, 75, 0.2), transparent 60%),
-    linear-gradient(120deg, #1b2555 0%, #24306c 50%, #33469c 100%);
-  --grad-teal: linear-gradient(135deg, #63c3b6 0%, #4aa99c 100%);
-  --grad-teal-hover: linear-gradient(135deg, #74d0c3 0%, #55b5a8 100%);
+  --gradient-brand: linear-gradient(#24306c, #24306c);
+  /* brand fills — solid colours (kept as images so they can sit in `background-image`): sidebar, banners, buttons */
+  --grad-navy: linear-gradient(#24306c, #24306c);
+  --grad-side: linear-gradient(#1b2555, #1b2555);
+  --grad-banner: linear-gradient(#24306c, #24306c);
+  --grad-teal: linear-gradient(#58b4a8, #58b4a8);
+  --grad-teal-hover: linear-gradient(#6fc6bb, #6fc6bb);
 
-  /* type (v5): one face for body and headings, Arabic and Latin — Readex Pro, variable 160–700 */
-  --font-sans: 'Readex Pro Variable', 'Segoe UI', Tahoma, Arial, sans-serif;
-  --fb: 'Readex Pro Variable', 'Segoe UI', Tahoma, system-ui, sans-serif;
-  --fd: 'Readex Pro Variable', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  /* type: Almarai for headings (Arabic and Latin), IBM Plex Sans Arabic for text — its Latin letters are IBM Plex Sans */
+  --font-sans: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
+  --fb: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --fd: 'Almarai', 'Segoe UI', Tahoma, system-ui, sans-serif;
 
-  /* Type scale — falak.sa's proportions, with a 15 px body in v5 for clarity: nothing above 50 px.
-     display 50 · title 40 · subtitle 30 · heading 25 · card 20 · lead 18 · description 16 · body 15 · small 13 */
-  --fs-display: clamp(30px, 4.2vw, 50px);
-  --fs-title: clamp(28px, 3.2vw, 40px);
-  --fs-subtitle: clamp(24px, 2.4vw, 30px);
-  --fs-heading: clamp(21px, 2vw, 25px);
-  --fs-card: 20px;
-  --fs-lead: 18px;
+  /* Type scale: home H1 42 · page title 34 · H2 27 · H3 18 · lead 17 · body 15 · small 13.5 (phones step down) */
+  --fs-display: clamp(27px, 3.3vw, 42px);
+  --fs-title: clamp(21px, 2.1vw, 27px);
+  --fs-subtitle: clamp(19px, 1.7vw, 22px);
+  --fs-heading: clamp(18px, 1.5vw, 20px);
+  --fs-card: 18px;
+  --fs-lead: 17px;
   --fs-desc: 16px;
   --fs-body: 15px;
-  --fs-small: 13px;
+  --fs-small: 13.5px;
 
-  --radius-xl: 0.875rem;
-  --radius-2xl: 1.25rem;
-  --shadow-glow: 0 0 0 1px rgba(var(--scii-teal-rgb), 0.4), 0 18px 40px -16px rgba(var(--scii-teal-rgb), 0.7);
+  --radius-xl: 0.875rem;   /* 14 px — fields, small tiles */
+  --radius-2xl: 1.375rem;  /* 22 px — cards */
 }
 
 /* Printing is always on the light palette. */
 @media print {
   :root,
+  :root[data-mode='night']:not([data-theme]),
   [data-theme] {
     color-scheme: light;
     --bg0: #fff;

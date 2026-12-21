@@ -79,7 +79,7 @@ const pendingTitle = (r: FollowUpSummary) => (r.pending ? t('followUp.admin.pend
       <DataTable :columns="columns" :rows="rows" row-key="uuid" :loading="loading && !rows.length" :empty-text="$t('followUp.admin.noProjects')">
         <template #cell-name="{ row }">
           <NuxtLink :to="$localePath(`/app/admin/follow-up/${row.uuid}`)" class="font-medium hover:text-blue">{{ row.name }}</NuxtLink>
-          <span class="block text-xs text-muted"><span class="num">{{ row.reference_no ?? '—' }}</span><template v-if="row.owner?.name"> · {{ row.owner.name }}</template></span>
+          <span class="block text-xs text-muted"><span class="num">{{ row.reference_no ?? '—' }}</span><template v-if="row.owner?.name"><i class="sep" aria-hidden="true" />{{ row.owner.name }}</template></span>
         </template>
         <template #cell-status="{ value }"><AppBadge kind="opportunity" :value="value" /></template>
         <template #cell-execution_status="{ row }">

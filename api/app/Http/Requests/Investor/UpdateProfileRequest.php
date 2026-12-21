@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Investor;
 
+use App\Enums\FocusArea;
+use App\Enums\InvestorKind;
+use App\Enums\ListingStage;
 use App\Enums\RiskAppetite;
 use App\Http\Requests\ApiRequest;
 use App\Rules\FormAnswers;
@@ -24,7 +27,14 @@ class UpdateProfileRequest extends ApiRequest
             'basics.preferred_contact' => ['nullable', 'string', 'in:email,phone,whatsapp'],
             'basics.how_heard_id' => ['nullable', 'integer', 'exists:taxonomy_terms,id'],
 
+            'basics.investor_kind' => ['nullable', 'string', $this->enumRule(InvestorKind::class)],
+
             'interests' => ['sometimes', 'array'],
+            // Investment profile of the directory: sector chips, yearly amount and one preferred stage.
+            'interests.focus_areas' => ['nullable', 'array', 'max:6'],
+            'interests.focus_areas.*' => ['string', 'distinct', $this->enumRule(FocusArea::class)],
+            'interests.annual_amount' => ['nullable', 'numeric', 'min:0', 'max:9999999999999'],
+            'interests.stage_preference' => ['nullable', 'string', $this->enumRule(ListingStage::class)],
             'interests.sector_ids' => ['nullable', 'array'],
             'interests.sector_ids.*' => ['integer', 'exists:taxonomy_terms,id'],
             'interests.stage_ids' => ['nullable', 'array'],

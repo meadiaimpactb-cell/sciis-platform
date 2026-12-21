@@ -428,7 +428,3 @@ export function toTypedSchema<S extends z.ZodType>(schema: S): TypedSchema<z.inp
     },
   }
 }
-
-// ───────────────────────────── server errors ─────────────────────────────
-/** Kept here for existing imports; lives in utils/apiError.ts so the always-loaded API client doesn't pull in zod. */
-export { parseApiError } from '~/utils/apiError'

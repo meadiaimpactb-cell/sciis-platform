@@ -71,7 +71,7 @@ class FollowUpRemindersCommand extends Command
             }
 
             $followUps->notifyOwner($opportunity, $notice, [
-                'period' => $start.' — '.$period['end']->toDateString(),
+                'period' => $start.' – '.$period['end']->toDateString(),
                 'date' => $period['due_on']->toDateString(),
                 'days' => abs($daysLeft),
             ]);

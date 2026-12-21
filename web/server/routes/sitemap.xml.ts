@@ -1,9 +1,9 @@
 /**
- * Dynamic sitemap: static public pages in both locales + published news/events from the API, and the
+ * Dynamic sitemap: static public pages in both locales + published news/events, startups and opportunities from the API, and the
  * stories / resources list pages only once they have published items (they are noindex while empty).
  * Cached for 10 minutes. Portal/auth routes are intentionally excluded (see public/robots.txt).
  */
-const STATIC = ['/', '/about', '/impact-investing', '/for-investors', '/for-entrepreneurs', '/tools', '/tools/investor-readiness', '/tools/project-readiness', '/faq', '/glossary', '/contact', '/news', '/events', '/legal/privacy', '/legal/terms', '/legal/disclaimer']
+const STATIC = ['/', '/about', '/impact-investing', '/membership', '/opportunities', '/startups', '/for-investors', '/for-startups', '/for-opportunity-owners', '/for-entrepreneurs', '/tools', '/tools/investor-readiness', '/tools/project-readiness', '/faq', '/glossary', '/contact', '/news', '/events', '/legal/privacy', '/legal/terms', '/legal/disclaimer']
 /** List pages that are listed only when the API returns at least one published item. */
 const LISTS = [{ path: '/stories', api: 'stories' }, { path: '/resources', api: 'resources' }] as const
 
@@ -29,6 +29,25 @@ export default defineCachedEventHandler(
         /* API unavailable → static pages only */
       }
     }
+
+    // The directory: every profile a visitor may open (the API leaves out what is for members only), and the categories
+    // that hold at least one opportunity.
+    const categories = new Set<string>()
+    for (const kind of ['startups', 'opportunities'] as const) {
+      try {
+        for (let page = 1, last = 1; page <= last; page++) {
+          const res = await $fetch<{ data: { path: string, updated_at?: string | null }[], meta: { last_page: number } }>(`${apiBase}/directory/${kind}?per_page=48&page=${page}`, { headers: { Accept: 'application/json' } })
+          last = res.meta.last_page
+          for (const it of res.data) {
+            dynamic.push({ path: it.path, lastmod: it.updated_at?.slice(0, 10) })
+            if (kind === 'opportunities') categories.add(it.path.split('/').slice(0, 3).join('/'))
+          }
+        }
+      } catch {
+        /* API unavailable or the directory is closed to visitors → skip */
+      }
+    }
+    for (const path of categories) dynamic.push({ path, lastmod: today })
 
     for (const list of LISTS) {
       try {

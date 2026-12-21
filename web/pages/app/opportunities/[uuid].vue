@@ -5,7 +5,8 @@
  */
 import { z } from 'zod'
 import type { OpportunityDetail, DocumentResource, NdaText } from '~/types/api'
-import { optionalText, parseApiError, requiredString, RULES } from '~/utils/validation'
+import { optionalText, requiredString, RULES } from '~/utils/validation'
+import { parseApiError } from '~/utils/apiError'
 import { toastApiError, toastInfo, toastSuccess, toastWarning } from '~/utils/notify'
 import { renderCmsBody } from '~/utils/cmsBody'
 definePageMeta({ layout: 'portal', middleware: ['member'] })
@@ -157,10 +158,10 @@ const indicators = computed(() => {
           <span class="chip chip-active text-xs !py-0.5">{{ term(o.sector) }}</span>
           <span class="chip text-xs !py-0.5">{{ label('stage', o.stage) }}</span>
           <span v-for="r in o.regions" :key="r.id" class="chip text-xs !py-0.5">{{ term(r) }}</span>
-          <span v-if="o.my_nomination" class="ms-auto text-xs rounded-full border border-accent/35 bg-accent/10 text-accent-text px-2.5 py-1 font-medium">{{ $t('investor.detail.nominatedFor') }} · {{ $t('investor.detail.matchScore', { n: o.my_nomination.match_score }) }}</span>
+          <span v-if="o.my_nomination" class="ms-auto text-xs rounded-full border border-accent/35 bg-accent/10 text-accent-text px-2.5 py-1 font-medium">{{ $t('investor.detail.nominatedFor') }}<i class="sep" aria-hidden="true" />{{ $t('investor.detail.matchScore', { n: o.my_nomination.match_score }) }}</span>
         </div>
-        <h1 class="mt-3 font-display text-2xl md:text-3xl font-extrabold text-ink">{{ o.name }}</h1>
-        <p v-if="o.organization_name" class="text-muted">{{ o.organization_name }}<span v-if="o.founded_year" class="num"> · {{ $t('investor.detail.founded') }} {{ o.founded_year }}</span></p>
+        <h1 class="mt-3 font-display text-2xl md:text-3xl font-bold text-ink">{{ o.name }}</h1>
+        <p v-if="o.organization_name" class="text-muted">{{ o.organization_name }}<span v-if="o.founded_year" class="num"><i class="sep" aria-hidden="true" />{{ $t('investor.detail.founded') }} {{ o.founded_year }}</span></p>
         <p class="mt-3 text-desc text-text max-w-3xl">{{ o.teaser_summary }}</p>
         <ul v-if="o.teaser_highlights?.length" class="mt-3 flex flex-wrap gap-2"><li v-for="h in o.teaser_highlights" :key="h" class="text-xs rounded-full bg-glass border border-ink/15 px-3 py-1 text-ink">{{ h }}</li></ul>
       </header>
@@ -223,9 +224,9 @@ const indicators = computed(() => {
                 <p class="text-sm leading-7 text-text/85">{{ o.risks_summary ?? '—' }}</p>
                 <template v-if="o.risks_full">
                   <KeyValue class="mt-4" :items="[
-                    { label: $t('entrepreneur.form.financials.priorFunding'), value: o.risks_full.prior_funding?.has ? `${$t('common.yes')} — ${o.risks_full.prior_funding.desc ?? ''}` : $t('common.no') },
-                    { label: $t('entrepreneur.form.disclosures.legalDisputes'), value: o.risks_full.legal_disputes?.has ? `${$t('common.yes')} — ${o.risks_full.legal_disputes.desc ?? ''}` : $t('common.no') },
-                    { label: $t('entrepreneur.form.disclosures.licenseRequired'), value: o.risks_full.license?.required ? `${$t('common.yes')} — ${o.risks_full.license.status ?? ''}` : $t('common.no') },
+                    { label: $t('entrepreneur.form.financials.priorFunding'), value: o.risks_full.prior_funding?.has ? `${$t('common.yes')}: ${o.risks_full.prior_funding.desc ?? ''}` : $t('common.no') },
+                    { label: $t('entrepreneur.form.disclosures.legalDisputes'), value: o.risks_full.legal_disputes?.has ? `${$t('common.yes')}: ${o.risks_full.legal_disputes.desc ?? ''}` : $t('common.no') },
+                    { label: $t('entrepreneur.form.disclosures.licenseRequired'), value: o.risks_full.license?.required ? `${$t('common.yes')}: ${o.risks_full.license.status ?? ''}` : $t('common.no') },
                     { label: $t('entrepreneur.form.disclosures.operationalRisks'), value: o.risks_full.operational_risks },
                   ]" :cols="1" />
                 </template>
@@ -255,7 +256,7 @@ const indicators = computed(() => {
         <aside class="lg:sticky lg:top-20 space-y-4">
           <div class="card card-pad">
             <dl class="space-y-3 text-sm">
-              <div><dt class="text-xs text-muted">{{ $t('investor.detail.need') }}</dt><dd class="mt-0.5 font-display text-2xl font-extrabold text-ink num">{{ funding }}</dd></div>
+              <div><dt class="text-xs text-muted">{{ $t('investor.detail.need') }}</dt><dd class="mt-0.5 font-display text-2xl font-bold text-ink num">{{ funding }}</dd></div>
               <div><dt class="text-xs text-muted">{{ $t('investor.detail.type') }}</dt><dd class="font-medium">{{ investmentTypes.map((k) => label('investmentType', k)).join('، ') || '—' }}</dd></div>
               <div><dt class="text-xs text-muted">{{ $t('investor.detail.stage') }}</dt><dd class="font-medium">{{ label('stage', o.stage) }}</dd></div>
               <div><dt class="text-xs text-muted">{{ $t('investor.detail.beneficiaries') }}</dt><dd class="font-medium num">{{ number(o.beneficiaries_target) }}</dd></div>

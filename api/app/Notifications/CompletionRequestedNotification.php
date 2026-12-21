@@ -36,7 +36,7 @@ class CompletionRequestedNotification extends Notification implements ShouldQueu
 
         foreach ((array) $this->request->items as $item) {
             $label = $item['field'] ?? ($item['document_kind'] ?? '');
-            $mail->line('• '.$label.(isset($item['note']) ? ' — '.$item['note'] : ''));
+            $mail->line('• '.$label.(isset($item['note']) ? ': '.$item['note'] : ''));
         }
 
         if ($this->request->due_at) {

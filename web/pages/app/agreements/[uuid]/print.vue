@@ -36,7 +36,7 @@ const setLang = (v: string) => router.replace({ query: { ...route.query, lang: v
 const signatures = computed(() => (doc.value?.signatures ?? []).filter((s) => s.version === versionNo.value))
 const wetCopy = computed(() => (doc.value?.signatureMethod === 'wet' && version.value?.version === doc.value?.defaultVersion ? doc.value?.signedDocument : null))
 const generatedAt = new Date().toISOString()
-watch(doc, (d) => d && useHead({ title: `${d.number} — ${d.title ?? ''}` }))
+watch(doc, (d) => d && useHead({ title: `${d.number}: ${d.title ?? ''}` }))
 const print = () => window.print()
 </script>
 
@@ -83,7 +83,7 @@ const print = () => window.print()
               <th class="py-2 text-start font-medium w-36">{{ $t(`enums.agreementParty.${p}`) }}</th>
               <td class="py-2">{{ (p === 'owner' ? doc.owner?.name : doc.investor?.name) ?? '—' }}</td>
               <td class="py-2 text-end num">
-                <template v-if="signatures.find((s) => s.party === p)">{{ $t('agreements.signatures.signedAt', { date: dateTime(signatures.find((s) => s.party === p)!.signed_at) }) }} · {{ $t('agreements.signatures.method.electronic') }}</template>
+                <template v-if="signatures.find((s) => s.party === p)">{{ $t('agreements.signatures.signedAt', { date: dateTime(signatures.find((s) => s.party === p)!.signed_at) }) }}<i class="sep" aria-hidden="true" />{{ $t('agreements.signatures.method.electronic') }}</template>
                 <template v-else-if="wetCopy">{{ $t('agreements.signatures.method.wet') }}</template>
                 <template v-else>{{ $t('agreements.print.unsigned') }}</template>
               </td>
@@ -92,7 +92,7 @@ const print = () => window.print()
         </table>
         <p class="mt-3 text-xs text-muted">{{ $t('agreements.text.hash') }}: <span class="ltr inline-block break-all num">{{ version.text_hash }}</span></p>
         <p v-if="version.approved_at" class="mt-1 text-xs text-muted">{{ $t('agreements.party.approvedOn', { date: dateTime(version.approved_at) }) }}</p>
-        <p v-if="wetCopy" class="mt-1 text-xs text-muted">{{ $t('agreements.print.wetCopy', { name: wetCopy.title }) }} — SHA-256 <span class="ltr inline-block break-all">{{ wetCopy.sha256 }}</span></p>
+        <p v-if="wetCopy" class="mt-1 text-xs text-muted">{{ $t('agreements.print.wetCopy', { name: wetCopy.title }) }}: SHA-256 <span class="ltr inline-block break-all">{{ wetCopy.sha256 }}</span></p>
         <p class="mt-1 text-xs text-muted">{{ $t('agreements.print.councilNote') }}</p>
         <p class="mt-1 text-xs text-muted num">{{ $t('agreements.print.generatedAt', { date: dateTime(generatedAt) }) }}</p>
       </section>

@@ -33,7 +33,7 @@ it('lets the admin edit a notification text and restore the default (NTF-01)', f
 
     $this->putJson('/api/v1/admin/notification-templates', ['locale' => 'ar', 'key' => 'otp.subject', 'value' => null])->assertOk();
     app('translator')->setLoaded([]);
-    expect(__('notifications.otp.subject', ['app' => 'المنصة']))->toBe('رمز التحقق — المنصة');
+    expect(__('notifications.otp.subject', ['app' => 'المنصة']))->toBe('رمز التحقق (المنصة)');
 });
 
 it('rejects unknown keys and placeholders the notification does not provide', function (): void {

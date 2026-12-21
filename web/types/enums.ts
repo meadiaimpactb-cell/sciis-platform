@@ -225,6 +225,7 @@ export const TAXONOMY_GROUPS = [
   'investment_ranges',
   'decline_reasons',
   'how_heard',
+  'causes',
 ] as const
 export type TaxonomyGroup = (typeof TAXONOMY_GROUPS)[number]
 

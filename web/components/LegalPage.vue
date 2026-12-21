@@ -30,23 +30,21 @@ const sections = computed(() => (fromCms.value ? [] : (tm(`legal.sections.${prop
 
 <template>
   <div>
-    <!-- hero: the PageHero surface; the version line sits in the pill label -->
-    <section class="surface-hero">
-      <OrbitBackdrop />
-      <div class="container-x relative flex flex-col items-center text-center py-20 md:py-24">
-        <SectionLabel pill class="num">
-          <template v-if="updatedAt">{{ $t('legal.versionLabel', { v: version, date: date(updatedAt) }) }}</template>
-          <template v-else>{{ $t('legal.versionOnly', { v: version }) }}</template>
-        </SectionLabel>
-        <h1 class="display mt-6 max-w-4xl text-ink text-balance">{{ page?.title || $t(`legal.${kind}.title`) }}</h1>
-      </div>
-    </section>
+    <PageHead :title="page?.title || $t(`legal.${kind}.title`)" :crumbs="[{ to: '/', label: $t('nav.home') }]">
+      <p class="num"><template v-if="updatedAt">{{ $t('legal.versionLabel', { v: version, date: date(updatedAt) }) }}</template><template v-else>{{ $t('legal.versionOnly', { v: version }) }}</template></p>
+    </PageHead>
     <section class="container-x section-y max-w-3xl">
       <InlineAlert v-if="pending" tone="warning" :title="$t('app.pendingLegal')">{{ $t('legal.pendingNote') }}</InlineAlert>
       <!-- eslint-disable-next-line vue/no-v-html -- body is sanitized/escaped by renderCmsBody -->
       <article v-if="fromCms" class="mt-6 prose-basic text-base" v-html="html" />
       <article v-else class="mt-6 prose-basic text-base">
         <template v-for="s in sections" :key="s.h"><h2>{{ s.h }}</h2><p>{{ s.p }}</p></template>
+      </article>
+      <!-- the texts the request form refers to (pitch decks, identity, meetings) -->
+      <article v-if="kind === 'terms'" id="requests" class="prose-basic mt-10 scroll-mt-28 border-t border-border pt-8 text-base">
+        <h2>{{ $t('legal.requests.title') }}</h2>
+        <p class="text-sm text-muted">{{ $t('legal.requests.pending') }}</p>
+        <template v-for="k in ['confidentiality', 'identity', 'meetings']" :key="k"><h3>{{ $t(`legal.requests.${k}.h`) }}</h3><p>{{ $t(`legal.requests.${k}.p`) }}</p></template>
       </article>
       <p class="mt-4 text-xs text-muted num">{{ $t('legal.lastUpdated', { v: version, date: updatedAt ? date(updatedAt) : $t('legal.draftDate') }) }}</p>
     </section>
