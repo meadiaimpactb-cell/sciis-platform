@@ -157,7 +157,7 @@ const today = computed(() => date(new Date().toISOString(), { weekday: 'long', d
         </div>
 
         <!-- direct logout -->
-        <button type="button" class="site-btn site-btn--outline !border-danger/40 !text-danger hover:!bg-danger/10 kbd-focus max-md:!hidden" @click="logout">
+        <button type="button" class="site-btn site-btn--outline !border-danger/40 !text-danger hover:!bg-danger/10 kbd-focus max-[859px]:!hidden" @click="logout">
           <svg class="h-4 w-4 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" /></svg>
           {{ $t('common.logout') }}
         </button>

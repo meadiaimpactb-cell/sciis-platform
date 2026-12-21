@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\V1\Admin\AdminCallController;
+use App\Http\Controllers\Api\V1\Admin\AdminCallGuideController;
 use App\Http\Controllers\Api\V1\Admin\AdminListingController;
 use App\Http\Controllers\Api\V1\Admin\AdminListingRequestController;
 use App\Http\Controllers\Api\V1\Directory\DirectoryController;
@@ -153,4 +155,30 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'verified.fu
     Route::get('introductions', [AdminListingRequestController::class, 'introductions'])->name('introductions.index');
     Route::patch('introductions/{introduction}', [AdminListingRequestController::class, 'updateIntroduction'])->name('introductions.update');
     Route::patch('memberships/{membership}/tier', [AdminListingRequestController::class, 'tier'])->name('memberships.tier');
+});
+
+// ---------------------------------------------------------------------- call desk (CALL)
+Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'verified.full', '2fa.enforced', 'staff', 'can:calls.manage'])->group(function (): void {
+    Route::prefix('calls')->name('calls.')->group(function (): void {
+        Route::get('/', [AdminCallController::class, 'index'])->name('index');
+        Route::post('/', [AdminCallController::class, 'store'])->name('store');
+        Route::get('investors', [AdminCallController::class, 'investors'])->name('investors');
+        Route::post('import', [AdminCallController::class, 'import'])->middleware('throttle:uploads')->name('import');
+        Route::get('template.xlsx', [AdminCallController::class, 'template'])->middleware('throttle:downloads')->name('template');
+        Route::get('export.xlsx', [AdminCallController::class, 'export'])->middleware('throttle:downloads')->name('export');
+        Route::prefix('{lead}')->whereUuid('lead')->withoutScopedBindings()->group(function (): void {
+            Route::get('/', [AdminCallController::class, 'show'])->name('show');
+            Route::patch('/', [AdminCallController::class, 'update'])->name('update');
+            Route::delete('/', [AdminCallController::class, 'destroy'])->name('destroy');
+            Route::put('fields', [AdminCallController::class, 'updateFields'])->name('fields');
+            Route::put('mark', [AdminCallController::class, 'mark'])->name('mark');
+            Route::post('attempts', [AdminCallController::class, 'attempt'])->name('attempts.store');
+            Route::delete('attempts/{attempt}', [AdminCallController::class, 'undoAttempt'])->whereNumber('attempt')->name('attempts.destroy');
+        });
+    });
+    Route::prefix('call-guide')->name('call-guide.')->middleware('can:settings.manage')->group(function (): void {
+        Route::get('/', [AdminCallGuideController::class, 'show'])->name('show');
+        Route::put('/', [AdminCallGuideController::class, 'update'])->name('update');
+        Route::post('restore', [AdminCallGuideController::class, 'restore'])->name('restore');
+    });
 });

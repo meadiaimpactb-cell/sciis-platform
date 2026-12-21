@@ -44,6 +44,7 @@ const icons: Record<string, string> = {
   back: 'M10 19l-7-7 7-7M3 12h18',
   agreements: 'M7 3h7l5 5v13H7V3zM14 3v5h5M10 12h6M10 16h3M15 18.5l1.5 1.5 3-3',
   messages: 'M4 5h16v11H8l-4 4V5zM8 9h8M8 12h5',
+  calls: UI_ICONS.phone,
   team: 'M8 11a3 3 0 100-6 3 3 0 000 6zM16 11a3 3 0 100-6 3 3 0 000 6zM2 20a6 6 0 0112 0M12 20a6 6 0 0110 0',
   events: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 14h2v2H9z',
   ...Object.fromEntries(Object.entries(CONTENT_ICONS).map(([k, d]) => [`content-${k}`, d])),
@@ -78,6 +79,7 @@ const groups = computed<Group[]>(() => {
           { to: '/app/admin/opportunities', label: t('portal.nav.opportunities'), icon: 'opportunities', perms: ['opportunities.view'] },
           { to: '/app/admin/listings', label: t('ladm.nav.listings'), icon: 'projects', perms: ['teasers.approve'] },
           { to: '/app/admin/listing-requests', label: t('ladm.nav.requests'), icon: 'access', perms: ['nominations.manage'] },
+          { to: '/app/admin/calls', label: t('calls.title'), icon: 'calls', perms: ['calls.manage'] },
           { to: '/app/admin/memberships', label: t('portal.nav.memberships'), icon: 'memberships', perms: ['memberships.review'] },
           { to: '/app/admin/interests', label: t('portal.nav.interests'), icon: 'interests', perms: ['nominations.manage'] },
           { to: '/app/admin/info-requests', label: t('portal.nav.infoRequests'), icon: 'info', perms: ['nominations.manage'] },
@@ -209,11 +211,11 @@ const roleLabel = computed(() => (auth.isStaff ? auth.roles.map((r) => enumLabel
 </script>
 
 <template>
-  <div class="min-h-screen bg-bg lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
+  <div class="min-h-screen bg-bg lg:grid print:!block print:bg-white lg:grid-cols-[272px_minmax(0,1fr)]">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:start-2 focus:z-50 bg-surface text-ink px-3 py-2 rounded-lg shadow">{{ $t('app.skipToContent') }}</a>
 
     <!-- sidebar — v5: a navy brand panel in both themes (a dark island: the tokens inside read the dark set) -->
-    <aside id="portal-sidebar" data-theme="dark" class="portal-side text-ink lg:sticky lg:top-0 lg:h-screen flex flex-col relative overflow-hidden" :class="open ? 'block fixed inset-0 top-16 z-40 overflow-y-auto' : 'hidden lg:flex'" :aria-label="$t('nav.portalNavigation')">
+    <aside id="portal-sidebar" data-theme="dark" class="portal-side print:hidden text-ink lg:sticky lg:top-0 lg:h-screen flex flex-col relative overflow-hidden" :class="open ? 'block fixed inset-0 top-16 z-40 overflow-y-auto' : 'hidden lg:flex'" :aria-label="$t('nav.portalNavigation')">
       <div class="absolute -end-12 -bottom-14 opacity-[0.07] pointer-events-none select-none" aria-hidden="true"><BrandMark :width="190" :framed="false" /></div>
       <div class="hidden lg:block relative">
         <DemoBanner />
@@ -256,11 +258,11 @@ const roleLabel = computed(() => (auth.isStaff ? auth.roles.map((r) => enumLabel
     <!-- UX-04 — the header sits outside <main>, so the skip link lands on the page content -->
     <div class="min-w-0">
       <DemoBanner class="lg:hidden" />
-      <PortalTopbar :portal-title="portalTitle" :role-label="roleLabel" :menu-open="open" @toggle-menu="open = !open" />
+      <PortalTopbar class="print:hidden" :portal-title="portalTitle" :role-label="roleLabel" :menu-open="open" @toggle-menu="open = !open" />
       <main id="main" tabindex="-1" class="container-x py-6 lg:py-8 max-w-8xl focus:outline-none">
         <slot />
       </main>
     </div>
-    <AppTabBar />
+    <AppTabBar class="print:hidden" />
   </div>
 </template>

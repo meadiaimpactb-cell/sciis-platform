@@ -13,6 +13,10 @@ use App\Models\AgreementTemplate;
 use App\Models\AgreementVersion;
 use App\Models\AuditLog;
 use App\Models\CalendarFeed;
+use App\Models\CallAttempt;
+use App\Models\CallGuide;
+use App\Models\CallLead;
+use App\Models\CallMark;
 use App\Models\CompletionRequest;
 use App\Models\Consent;
 use App\Models\ContactMessage;
@@ -250,6 +254,11 @@ class AppServiceProvider extends ServiceProvider
             'listing_subscription' => ListingSubscription::class,
             'listing_alert' => ListingAlert::class,
             'member_introduction' => MemberIntroduction::class,
+            // CALL — the call desk
+            'call_guide' => CallGuide::class,
+            'call_lead' => CallLead::class,
+            'call_attempt' => CallAttempt::class,
+            'call_mark' => CallMark::class,
         ]);
 
         // ACC-03 — reset links open the SPA, not an (absent) server-rendered page.

@@ -35,9 +35,12 @@ let dialogOpen: Promise<unknown> | null = null
 let confirmedAt = 0
 
 function loadSwal(): Promise<SwalModule> {
-  swalPromise ??= Promise.all([import('sweetalert2'), import('sweetalert2/dist/sweetalert2.min.css')]).then(([m]) => m.default)
+  swalPromise ??= Promise.all([import('sweetalert2'), import('sweetalert2/dist/sweetalert2.min.css')]).then(([m]) => m.default, (e: unknown) => { swalPromise = null; throw e }) // a failed download is tried again next time
   return swalPromise
 }
+
+/** Loads the dialogs ahead of time, for screens that must still be able to warn after the connection drops. */
+export const warmDialogs = () => { void loadSwal().catch(() => {}) }
 
 function isRtl(): boolean {
   if (typeof document === 'undefined') return true

@@ -20,6 +20,7 @@ class RolePermissionSeeder extends Seeder
         'agreements.manage', 'agreements.approve', 'impact.verify',
         'reports.view', 'reports.export',
         'reports.approve', // journey 11.10 — approve & publish periodic reports (super_admin via '*')
+        'calls.manage', // CALL — the call desk holds contact details of applicants (super_admin; others from the roles screen)
         'settings.manage', 'users.manage', 'audit.view',
     ];
 

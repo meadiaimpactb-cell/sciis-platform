@@ -1,0 +1,1229 @@
+{
+ "sections": [
+  {
+   "id": "qualify",
+   "title": "التأهيل السريع",
+   "note": "If any answer here is a blocker, close politely and save the time.",
+   "axis": "readiness",
+   "questions": [
+    {
+     "id": "dec",
+     "text": "من يملك قرار إدخال شريك أو مستثمر في هذا الأصل؟ وهل ناقشتم الفكرة معه؟",
+     "note": "Who can approve an investor, and have they discussed it?",
+     "type": "one",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": "options",
+     "options": [
+      {
+       "id": "approved",
+       "label": "نوقش القرار وتوجد موافقة مبدئية",
+       "points": 2,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "open",
+       "label": "نوقش ولم يُحسم",
+       "points": 1,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "not_yet",
+       "label": "لم يُناقش بعد",
+       "points": 0,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "refused",
+       "label": "صاحب القرار يرفض",
+       "points": 0,
+       "stop": true,
+       "solo": false,
+       "required": false
+      }
+     ],
+     "show": null
+    },
+    {
+     "id": "decn",
+     "text": "ما اسم صاحب القرار وصفته، إن لم تكن أنت؟",
+     "note": "Name and role of the decision maker",
+     "type": "text",
+     "required": false,
+     "active": true,
+     "judge": false,
+     "scoring": null,
+     "options": [],
+     "show": null
+    },
+    {
+     "id": "asset",
+     "text": "لو عرضنا أصلًا واحدًا فقط على المستثمر الآن، أي أصل تختارون؟ وهل ما زال متاحًا؟",
+     "note": "One asset only. Record type, district and city.",
+     "type": "text",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": null,
+     "options": [],
+     "show": null
+    },
+    {
+     "id": "title",
+     "text": "ما وضع ملكية الأصل؟ هل الصك إلكتروني وباسم الجهة؟",
+     "note": "Title status. This is the first thing an investor checks.",
+     "type": "one",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": "options",
+     "options": [
+      {
+       "id": "electronic",
+       "label": "صك إلكتروني باسم الجهة",
+       "points": 2,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "waqf",
+       "label": "صك وقفية",
+       "points": 2,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "update",
+       "label": "صك يحتاج تحديثًا أو نقلًا",
+       "points": 1,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "usufruct",
+       "label": "حق انتفاع أو عقد إدارة",
+       "points": 1,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "none",
+       "label": "لا يوجد مستند ملكية",
+       "points": 0,
+       "stop": true,
+       "solo": false,
+       "required": false
+      }
+     ],
+     "show": null
+    },
+    {
+     "id": "enc",
+     "text": "هل على الأصل رهن أو نزاع أو عقد قائم يمنع دخول مستثمر؟",
+     "note": "Mortgage, dispute or existing contract?",
+     "type": "many",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": "options",
+     "options": [
+      {
+       "id": "none",
+       "label": "لا يوجد",
+       "points": 2,
+       "stop": false,
+       "solo": true,
+       "required": false
+      },
+      {
+       "id": "mortgage",
+       "label": "رهن أو تمويل قائم",
+       "points": 1,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "lease",
+       "label": "عقد إيجار سارٍ",
+       "points": 1,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "dispute",
+       "label": "نزاع قانوني",
+       "points": 0,
+       "stop": true,
+       "solo": false,
+       "required": false
+      }
+     ],
+     "show": null
+    },
+    {
+     "id": "encd",
+     "text": "ما التفاصيل؟ الجهة الممولة والمبلغ المتبقي، أو تاريخ انتهاء العقد",
+     "note": "Lender and balance, or lease end date",
+     "type": "text",
+     "required": false,
+     "active": true,
+     "judge": false,
+     "scoring": null,
+     "options": [],
+     "show": {
+      "question": "enc",
+      "options": [
+       "mortgage",
+       "lease",
+       "dispute"
+      ],
+      "when_empty": false
+     }
+    },
+    {
+     "id": "appr",
+     "text": "ما الموافقات المطلوبة قبل توقيع أي شراكة؟ وأين وصلتم فيها؟",
+     "note": "Board, general assembly, nazir, Awqaf authority, NCNP: which apply, and status?",
+     "type": "one",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": "options",
+     "options": [
+      {
+       "id": "complete",
+       "label": "مكتملة",
+       "points": 2,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "known",
+       "label": "معروفة ولم تكتمل",
+       "points": 1,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "unknown",
+       "label": "غير معروفة لديهم",
+       "points": 0,
+       "stop": false,
+       "solo": false,
+       "required": false
+      }
+     ],
+     "show": null
+    },
+    {
+     "id": "apprd",
+     "text": "اذكر الموافقات المتبقية",
+     "note": "List what is outstanding",
+     "type": "text",
+     "required": false,
+     "active": true,
+     "judge": false,
+     "scoring": null,
+     "options": [],
+     "show": {
+      "question": "appr",
+      "options": [
+       "known",
+       "unknown"
+      ],
+      "when_empty": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "asset",
+   "title": "الأصل",
+   "note": "",
+   "axis": "feasibility",
+   "questions": [
+    {
+     "id": "reg",
+     "text": "في أي منطقة يقع الأصل نفسه؟",
+     "note": "Region of the asset, which may differ from the head office",
+     "type": "select",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": null,
+     "options": [
+      {
+       "id": "riyadh",
+       "label": "الرياض",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "makkah",
+       "label": "مكة المكرمة",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "madinah",
+       "label": "المدينة المنورة",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "qassim",
+       "label": "القصيم",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "eastern",
+       "label": "الشرقية",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "asir",
+       "label": "عسير",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "tabuk",
+       "label": "تبوك",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "hail",
+       "label": "حائل",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "northern_borders",
+       "label": "الحدود الشمالية",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "jazan",
+       "label": "جازان",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "najran",
+       "label": "نجران",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "bahah",
+       "label": "الباحة",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "jouf",
+       "label": "الجوف",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      }
+     ],
+     "show": null
+    },
+    {
+     "id": "loc",
+     "text": "أرسلوا لي رابط الموقع على الخريطة. وما المساحة وعرض الشارع؟",
+     "note": "Map link, area in m², street width",
+     "type": "text",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": null,
+     "options": [],
+     "show": null
+    },
+    {
+     "id": "use",
+     "text": "ما الاستخدام النظامي المعتمد للأرض؟ سكني، تجاري، أم غير ذلك؟",
+     "note": "Approved land use or zoning",
+     "type": "text",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": null,
+     "options": [],
+     "show": {
+      "question": "stage",
+      "options": [
+       "land",
+       "unfinished",
+       "operating",
+       "idle"
+      ],
+      "when_empty": true
+     }
+    },
+    {
+     "id": "stage",
+     "text": "ما وضع الأصل اليوم؟",
+     "note": "Stage. The next questions depend on this.",
+     "type": "one",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": null,
+     "options": [
+      {
+       "id": "land",
+       "label": "أرض فضاء",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "unfinished",
+       "label": "بناء غير مكتمل",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "operating",
+       "label": "مبنى قائم مؤجر أو مشغّل",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "idle",
+       "label": "مبنى قائم غير مستغل",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "none",
+       "label": "لا يوجد أصل بعد",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      }
+     ],
+     "show": null
+    },
+    {
+     "id": "l1",
+     "text": "هل لديكم رخصة بناء أو مخطط أو دراسة جدوى؟",
+     "note": "Land: permit, design or feasibility study?",
+     "type": "many",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": "best",
+     "options": [
+      {
+       "id": "permit",
+       "label": "رخصة بناء",
+       "points": 2,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "design",
+       "label": "مخطط هندسي",
+       "points": 1,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "study",
+       "label": "دراسة جدوى",
+       "points": 1,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "nothing",
+       "label": "لا شيء",
+       "points": 0,
+       "stop": false,
+       "solo": true,
+       "required": false
+      }
+     ],
+     "show": {
+      "question": "stage",
+      "options": [
+       "land"
+      ],
+      "when_empty": false
+     }
+    },
+    {
+     "id": "u1",
+     "text": "كم نسبة الإنجاز؟ ولماذا توقف البناء؟",
+     "note": "Unfinished: % complete and why it stopped",
+     "type": "text",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": null,
+     "options": [],
+     "show": {
+      "question": "stage",
+      "options": [
+       "unfinished"
+      ],
+      "when_empty": false
+     }
+    },
+    {
+     "id": "u2",
+     "text": "كم تكلفة الإكمال؟ وهل لديكم عرض سعر من مقاول؟",
+     "note": "Cost to finish, backed by a contractor quote?",
+     "type": "text",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": null,
+     "options": [],
+     "show": {
+      "question": "stage",
+      "options": [
+       "unfinished"
+      ],
+      "when_empty": false
+     }
+    },
+    {
+     "id": "o1",
+     "text": "كم الدخل السنوي الفعلي بالريال؟",
+     "note": "Existing building: actual annual income in SAR (0 if none)",
+     "type": "number",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": null,
+     "options": [],
+     "show": {
+      "question": "stage",
+      "options": [
+       "operating"
+      ],
+      "when_empty": false
+     }
+    },
+    {
+     "id": "o2",
+     "text": "كم نسبة الإشغال؟ ومتى تنتهي العقود؟ وما حالة المبنى؟",
+     "note": "Occupancy, lease ends, building condition",
+     "type": "text",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": null,
+     "options": [],
+     "show": {
+      "question": "stage",
+      "options": [
+       "operating"
+      ],
+      "when_empty": false
+     }
+    },
+    {
+     "id": "o3",
+     "text": "لماذا المبنى غير مستغل؟ وماذا يحتاج ليعمل؟",
+     "note": "Idle building: why, and what would make it usable?",
+     "type": "text",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": null,
+     "options": [],
+     "show": {
+      "question": "stage",
+      "options": [
+       "idle"
+      ],
+      "when_empty": false
+     }
+    },
+    {
+     "id": "n1",
+     "text": "ماذا تريدون شراءه أو إنشاءه؟ وماذا لديكم حتى الآن؟",
+     "note": "No asset yet: what is the target and what is in hand?",
+     "type": "text",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": null,
+     "options": [],
+     "show": {
+      "question": "stage",
+      "options": [
+       "none"
+      ],
+      "when_empty": false
+     }
+    },
+    {
+     "id": "val",
+     "text": "كم قيمة هذا الأصل تحديدًا بالريال؟",
+     "note": "Value of this one asset, not the whole portfolio",
+     "type": "number",
+     "required": false,
+     "active": true,
+     "judge": false,
+     "scoring": null,
+     "options": [],
+     "show": {
+      "question": "stage",
+      "options": [
+       "land",
+       "unfinished",
+       "operating",
+       "idle"
+      ],
+      "when_empty": true
+     }
+    },
+    {
+     "id": "valb",
+     "text": "على ماذا بُنيت القيمة؟",
+     "note": "Basis of the valuation",
+     "type": "one",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": "options",
+     "options": [
+      {
+       "id": "certified",
+       "label": "تقييم معتمد خلال سنة",
+       "points": 2,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "older",
+       "label": "تقييم أقدم أو قيمة الصك",
+       "points": 1,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "estimate",
+       "label": "تقدير شخصي",
+       "points": 0,
+       "stop": false,
+       "solo": false,
+       "required": false
+      }
+     ],
+     "show": {
+      "question": "stage",
+      "options": [
+       "land",
+       "unfinished",
+       "operating",
+       "idle"
+      ],
+      "when_empty": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "deal",
+   "title": "الفرصة الاستثمارية",
+   "note": "",
+   "axis": "feasibility",
+   "questions": [
+    {
+     "id": "idea",
+     "text": "ما المشروع الذي تتصورونه على هذا الأصل؟ في جملة واحدة",
+     "note": "The project in one sentence",
+     "type": "text",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": null,
+     "options": [],
+     "show": null
+    },
+    {
+     "id": "amt",
+     "text": "كم المبلغ المطلوب من المستثمر بالريال؟",
+     "note": "Ticket size in SAR. If unknown, leave blank and it is listed as missing.",
+     "type": "number",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": "answered",
+     "options": [],
+     "show": null
+    },
+    {
+     "id": "uses",
+     "text": "على ماذا سيُصرف المبلغ؟",
+     "note": "Use of funds",
+     "type": "text",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": "answered",
+     "options": [],
+     "show": null
+    },
+    {
+     "id": "type",
+     "text": "أي صيغ التعاون يقبلها أصحاب القرار؟",
+     "note": "Accepted deal types. Tick everything they accept.",
+     "type": "many",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": "answered",
+     "options": [
+      {
+       "id": "lease",
+       "label": "تأجير طويل أو حق انتفاع (BOT)",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "partnership",
+       "label": "شراكة في المشروع والعائد",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "loan",
+       "label": "تمويل يُسدَّد",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "grant",
+       "label": "منحة أو دعم غير مسترد",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "operator",
+       "label": "مشغّل يدير الأصل",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "sale",
+       "label": "بيع الأصل أو جزء منه",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      }
+     ],
+     "show": null
+    },
+    {
+     "id": "give",
+     "text": "بماذا ستساهم الجهة؟ وهل لديها سيولة لهذا المشروع، وكم؟",
+     "note": "Their contribution: land, cash (amount), management",
+     "type": "text",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": null,
+     "options": [],
+     "show": null
+    },
+    {
+     "id": "rev",
+     "text": "من أين سيأتي الدخل؟ وكم تتوقعون سنويًا؟ وما أساس التقدير؟",
+     "note": "Revenue source, yearly estimate, and evidence",
+     "type": "area",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": null,
+     "options": [],
+     "show": null
+    },
+    {
+     "id": "revb",
+     "text": "ما قوة أساس الدخل؟",
+     "note": "Your judgement, do not ask aloud",
+     "type": "one",
+     "required": true,
+     "active": true,
+     "judge": true,
+     "scoring": "options",
+     "options": [
+      {
+       "id": "actual",
+       "label": "عقود أو أرقام فعلية",
+       "points": 2,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "study",
+       "label": "دراسة أو أسعار مقارنة",
+       "points": 1,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "guess",
+       "label": "تخمين أو غير معروف",
+       "points": 0,
+       "stop": false,
+       "solo": false,
+       "required": false
+      }
+     ],
+     "show": null
+    },
+    {
+     "id": "red",
+     "text": "ما الشروط التي لا تتنازلون عنها؟ مثل مدة العقد أو نوع النشاط",
+     "note": "Non-negotiables: term, activity, control",
+     "type": "text",
+     "required": false,
+     "active": true,
+     "judge": false,
+     "scoring": null,
+     "options": [],
+     "show": null
+    },
+    {
+     "id": "oth",
+     "text": "هل تتفاوضون حاليًا مع مستثمر أو ممول آخر؟",
+     "note": "Any other investor or funder in talks?",
+     "type": "text",
+     "required": false,
+     "active": true,
+     "judge": false,
+     "scoring": null,
+     "options": [],
+     "show": null
+    }
+   ]
+  },
+  {
+   "id": "impact",
+   "title": "الأثر الاجتماعي",
+   "note": "",
+   "axis": "impact",
+   "questions": [
+    {
+     "id": "ben",
+     "text": "من سيستفيد من المشروع؟ وكم عددهم سنويًا؟",
+     "note": "Who benefits, and how many a year?",
+     "type": "text",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": "answered",
+     "options": [],
+     "show": null
+    },
+    {
+     "id": "how",
+     "text": "كيف يصل الأثر إليهم؟",
+     "note": "Through the asset itself, or only through its income?",
+     "type": "one",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": "options",
+     "options": [
+      {
+       "id": "service",
+       "label": "الأصل نفسه يقدم الخدمة",
+       "points": 2,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "both",
+       "label": "الأصل والدخل معًا",
+       "points": 2,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "income",
+       "label": "الدخل فقط يمول البرامج",
+       "points": 1,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "unclear",
+       "label": "غير واضح",
+       "points": 0,
+       "stop": false,
+       "solo": false,
+       "required": false
+      }
+     ],
+     "show": null
+    },
+    {
+     "id": "kpi",
+     "text": "ما الرقم الذي سيثبت نجاحكم؟ كم هو اليوم، وكم تستهدفون؟",
+     "note": "One indicator: baseline, target, data source",
+     "type": "text",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": null,
+     "options": [],
+     "show": null
+    },
+    {
+     "id": "kpib",
+     "text": "هل المؤشر قابل للقياس؟",
+     "note": "Your judgement, do not ask aloud",
+     "type": "one",
+     "required": true,
+     "active": true,
+     "judge": true,
+     "scoring": "options",
+     "options": [
+      {
+       "id": "full",
+       "label": "له خط أساس ومستهدف ومصدر",
+       "points": 2,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "target",
+       "label": "له مستهدف فقط",
+       "points": 1,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "none",
+       "label": "لا يوجد مؤشر",
+       "points": 0,
+       "stop": false,
+       "solo": false,
+       "required": false
+      }
+     ],
+     "show": null
+    }
+   ]
+  },
+  {
+   "id": "next",
+   "title": "المستندات والخطوة التالية",
+   "note": "",
+   "axis": "readiness",
+   "questions": [
+    {
+     "id": "docs",
+     "text": "أي هذه المستندات جاهز لديكم اليوم؟",
+     "note": "The first four are required by SCIIS. The rest are property documents investors usually want.",
+     "type": "many",
+     "required": false,
+     "active": true,
+     "judge": false,
+     "scoring": "required",
+     "options": [
+      {
+       "id": "licence",
+       "label": "الترخيص أو السجل التجاري",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": true
+      },
+      {
+       "id": "deck",
+       "label": "العرض التعريفي",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": true
+      },
+      {
+       "id": "cvs",
+       "label": "السير الذاتية للفريق",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": true
+      },
+      {
+       "id": "mandate",
+       "label": "خطاب التفويض",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": true
+      },
+      {
+       "id": "deed",
+       "label": "صك الملكية أو الوقفية",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "valuation",
+       "label": "تقرير التقييم العقاري",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "plans",
+       "label": "رخصة البناء أو المخططات",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "financials",
+       "label": "القوائم المالية",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "study",
+       "label": "دراسة الجدوى أو خطة العمل",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "impact",
+       "label": "تقارير الأثر",
+       "points": null,
+       "stop": false,
+       "solo": false,
+       "required": false
+      }
+     ],
+     "show": null
+    },
+    {
+     "id": "own",
+     "text": "من سيتابع معنا الملف؟ الاسم والجوال",
+     "note": "Named person for follow-up",
+     "type": "text",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": null,
+     "options": [],
+     "show": null
+    },
+    {
+     "id": "when",
+     "text": "متى تصلنا المستندات الناقصة؟",
+     "note": "Agree a real date",
+     "type": "date",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": null,
+     "options": [],
+     "show": null
+    },
+    {
+     "id": "cons",
+     "text": "هل توافقون على عرض ملخص بدون اسم الجهة على مستثمرين مناسبين؟",
+     "note": "Consent to share an anonymous summary",
+     "type": "one",
+     "required": true,
+     "active": true,
+     "judge": false,
+     "scoring": "options",
+     "options": [
+      {
+       "id": "yes",
+       "label": "نعم",
+       "points": 2,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "after_review",
+       "label": "بعد مراجعة الملخص",
+       "points": 2,
+       "stop": false,
+       "solo": false,
+       "required": false
+      },
+      {
+       "id": "no",
+       "label": "لا",
+       "points": 0,
+       "stop": true,
+       "solo": false,
+       "required": false
+      }
+     ],
+     "show": null
+    }
+   ]
+  }
+ ],
+ "statuses": [
+  {
+   "id": "new",
+   "label": "لم يُتصل بعد"
+  },
+  {
+   "id": "no_answer",
+   "label": "لم يرد"
+  },
+  {
+   "id": "callback",
+   "label": "معاودة الاتصال"
+  },
+  {
+   "id": "done",
+   "label": "اكتملت المكالمة"
+  },
+  {
+   "id": "waiting_docs",
+   "label": "بانتظار المستندات"
+  },
+  {
+   "id": "not_fit",
+   "label": "غير مناسبة حاليًا"
+  }
+ ],
+ "weights": {
+  "feasibility": 45,
+  "readiness": 35,
+  "impact": 20
+ },
+ "ready_at": 60,
+ "application_weights": {
+  "asset": 20,
+  "value": 20,
+  "commercial": 15,
+  "partnership": 15,
+  "market": 10,
+  "uplift": 10,
+  "commitment": 10
+ },
+ "texts": {
+  "intro": "السلام عليكم، أستاذ/ة {contact}؟ معك {caller} من المجلس السعودي للمستثمرين الاجتماعيين. أتصل بخصوص طلب {organization} في برنامج العقار الاجتماعي. قرأت طلبكم، وأحتاج ربع ساعة تقريبًا لأسئلة تساعدنا على إيجاد المستثمر المناسب لأصلكم. هل الوقت مناسب؟",
+  "promise": "سأدوّن إجاباتكم، ولن نذكر اسم الجهة لأي مستثمر قبل موافقتكم.",
+  "closing": "شكرًا لكم. سأرسل اليوم رسالة فيها المستندات الناقصة ورابط التقديم. وبعد اكتمالها نراجع الفرصة ونعود إليكم بالخطوة التالية.",
+  "follow_up": "السلام عليكم أستاذ/ة {contact}\nشكرًا لوقتكم اليوم. هذا ملخص ما اتفقنا عليه بخصوص {organization}\nالأصل: {asset}\n\nالمستندات المتبقية:{documents}\n\nموعد الإرسال المتفق عليه: {date}\n\nالتقديم في المنصة: https://sciis.org/for-opportunity-owners\nلن نذكر اسم الجهة لأي مستثمر قبل موافقتكم.\n\n{caller}\nالمجلس السعودي للمستثمرين الاجتماعيين",
+  "summary_title": "فرصة استثمار اجتماعي عقاري",
+  "summary_note": "المعلومات من الجهة ولم يتحقق منها المجلس بعد. هذا الملخص ليس توصية استثمارية."
+ },
+ "faq": [
+  {
+   "question": "هل ستمولوننا؟",
+   "answer": "لا. المجلس يربطكم بمستثمرين، ولا يجمع أموالًا ولا يقدم توصيات استثمارية."
+  },
+  {
+   "question": "هل المستثمر مضمون؟",
+   "answer": "لا يوجد ضمان. دورنا تجهيز الفرصة وعرضها على من تناسبه."
+  },
+  {
+   "question": "من يرى بياناتنا؟",
+   "answer": "فريق المجلس والمقيّمون. لا يرى المستثمر الملف الكامل إلا بعد موافقتكم وقبوله اتفاقية عدم الإفصاح."
+  },
+  {
+   "question": "كم تستغرق المراجعة؟",
+   "answer": "بعد التقديم في المنصة: الفرز خلال 5 أيام عمل، ثم التقييم خلال 10 أيام عمل تقريبًا."
+  },
+  {
+   "question": "هل توجد رسوم؟",
+   "answer": "لا تجب من عندك. قل: سأتأكد وأعود لكم."
+  }
+ ]
+}
