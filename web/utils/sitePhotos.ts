@@ -4,6 +4,7 @@
  * `pos` is the focal point for object-position when a frame crops the photo.
  */
 export const SITE_PHOTOS = {
+  'riyadh-kingdom': { w: 1920, h: 1317, pos: '50% 74%' },
   'riyadh-golden': { w: 1600, h: 1066, pos: '42% 50%' },
   'riyadh-dusk': { w: 1600, h: 1262, pos: '50% 55%' },
   'riyadh-aerial': { w: 1600, h: 1066, pos: '50% 50%' },
@@ -37,7 +38,7 @@ export type SitePhotoName = keyof typeof SITE_PHOTOS
 
 /** Default photo of each public page's hero (replaced by the page photo uploaded in admin → content → page photos). */
 export const PAGE_PHOTOS = {
-  home: 'riyadh-golden',
+  home: 'riyadh-kingdom',
   about: 'riyadh-faisaliah',
   'impact-investing': 'impact-solar',
   'for-investors': 'riyadh-aerial',

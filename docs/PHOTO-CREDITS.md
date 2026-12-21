@@ -6,7 +6,8 @@
 
 | الملف | المصدر | الاستخدام |
 |---|---|---|
-| `riyadh-golden-{480,800,1600}.webp` | https://images.unsplash.com/photo-1694018359679-49465b4c0d61 | برج المملكة وقت الغروب — الصفحة الرئيسية |
+| `riyadh-golden-{480,800,1600}.webp` | https://images.unsplash.com/photo-1694018359679-49465b4c0d61 | برج المملكة وقت الغروب — دليل التصميم |
+| `riyadh-kingdom-{480,800,1600}.webp` | https://images.unsplash.com/photo-1778846266217-6a7783e6eabd | برج المملكة مساءً، قص عريض (1920 بكسل) — بانر الصفحة الرئيسية |
 | `riyadh-dusk-{480,800,1600}.webp` | https://images.unsplash.com/photo-1778846266217-6a7783e6eabd | برج المملكة مساءً — الأسئلة الشائعة |
 | `riyadh-aerial-{480,800,1600}.webp` | https://images.unsplash.com/photo-1586724237569-f3d0c1dee8c6 | منظر جوي للرياض — الأخبار، بطاقات الإسكان والنقل |
 | `riyadh-faisaliah-{480,800,1600}.webp` | https://images.unsplash.com/photo-1784637729389-f24e1d2a8b22 | برج الفيصلية — عن المجلس |
