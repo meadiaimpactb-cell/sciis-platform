@@ -36,7 +36,7 @@ watch(locale, () => { if (data.value) load() })
       <div v-else-if="!data && !failed" class="skeleton mt-10 block aspect-[2/1] w-full !rounded-[18px]" aria-hidden="true" />
       <p v-if="failed" class="mt-6 text-t2">{{ $t('homeDir.failed') }} <button type="button" class="link" @click="load">{{ $t('common.tryAgain') }}</button></p>
 
-      <div v-if="data" class="ctiles mt-20"><ListingCategoryTile v-for="c in data.summary.categories" :key="c.key" :item="c" /></div>
+      <div v-if="data" class="ctiles" :class="lead ? 'mt-20' : 'mt-10'"><ListingCategoryTile v-for="c in data.summary.categories" :key="c.key" :item="c" /></div>
 
       <template v-if="data && data.opportunities.length > 1">
         <div class="hdir__bar"><h3>{{ $t('homeDir.featuredOpportunities') }}</h3><NuxtLink :to="localePath('/opportunities')" class="link text-sm">{{ $t('homeDir.allOpportunities') }}</NuxtLink></div>

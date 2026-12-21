@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** Category door: a photo of the field, its name, open opportunities and the lowest minimum ticket. */
+/** Category door: a photo of the field, its name, open opportunities and the lowest minimum ticket (what the field covers while it has none). */
 import type { CategorySummary } from '~/types/directory'
 
 defineProps<{ item: CategorySummary, eager?: boolean }>()
@@ -9,7 +9,7 @@ defineProps<{ item: CategorySummary, eager?: boolean }>()
   <NuxtLink :to="$localePath(`/opportunities/${item.slug}`)" class="ctile kbd-focus">
     <span class="ctile__photo"><SitePhoto :name="CATEGORY_PHOTOS[item.key] ?? 'planning'" alt="" sizes="(min-width: 1024px) 290px, 50vw" :priority="eager" /></span>
     <span class="ctile__name"><ListingCategoryIcon :category="item.key" size="sm" />{{ item.label }}</span>
-    <span class="ctile__facts">{{ $t('directory.openCount', { n: item.open_count }, item.open_count) }}</span>
+    <span class="ctile__facts">{{ item.open_count ? $t('directory.openCount', { n: item.open_count }, item.open_count) : $t(`directory.category.${item.key}.text`) }}</span>
     <span v-if="item.lowest_ticket != null" class="ctile__facts">{{ $t('directory.fromTicket') }} <Money :value="item.lowest_ticket" class="ctile__money" /></span>
   </NuxtLink>
 </template>
