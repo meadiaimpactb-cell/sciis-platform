@@ -117,6 +117,59 @@ it('updates settings through PUT {settings:{key:value}} and surfaces is_public',
     expect(collect($this->getJson('/api/v1/admin/settings')->json('data.settings'))->firstWhere('key', 'sla.review_days')['value'])->toBe(7);
 });
 
+it('gives the settings screen the staff and the roles it offers as choices', function (): void {
+    $officer = $this->staff('matching_officer');
+    $investor = $this->approvedInvestor();
+    $this->actingAs($this->admin, 'api');
+
+    $data = $this->getJson('/api/v1/admin/settings')->assertOk()->json('data');
+    $ids = collect($data['staff'])->pluck('id')->all();
+    expect($ids)->toContain($officer->id)->toContain($this->admin->id)->not->toContain($investor->id)
+        ->and($data['staff'][0])->toHaveKeys(['id', 'name'])->not->toHaveKey('email')
+        ->and($data['roles'])->toContain('super_admin')->toContain('reports_viewer');
+
+    // a kind of contact message goes to a member of staff, never to an investor or an id that does not exist
+    $this->putJson('/api/v1/admin/settings', ['settings' => ['contact.routing.media' => $officer->id]])->assertOk();
+    $this->putJson('/api/v1/admin/settings', ['settings' => ['contact.routing.media' => $investor->id]])->assertUnprocessable();
+    $this->putJson('/api/v1/admin/settings', ['settings' => ['contact.routing.media' => 999999]])->assertUnprocessable();
+    $this->putJson('/api/v1/admin/settings', ['settings' => ['contact.routing.media' => null]])->assertOk();
+
+    // report downloads are given to roles that exist, and to at least one
+    $this->putJson('/api/v1/admin/settings', ['settings' => ['reports.allowed_export_roles' => ['super_admin', 'impact_officer']]])->assertOk();
+    $this->putJson('/api/v1/admin/settings', ['settings' => ['reports.allowed_export_roles' => ['nobody']]])->assertUnprocessable();
+    $this->putJson('/api/v1/admin/settings', ['settings' => ['reports.allowed_export_roles' => []]])->assertUnprocessable();
+
+    // file types are real media types, and the list is never emptied
+    $this->putJson('/api/v1/admin/settings', ['settings' => ['documents.allowed_mimes' => ['application/pdf', 'image/png']]])->assertOk();
+    $this->putJson('/api/v1/admin/settings', ['settings' => ['documents.allowed_mimes' => ['<script>']]])->assertUnprocessable();
+    $this->putJson('/api/v1/admin/settings', ['settings' => ['documents.allowed_mimes' => []]])->assertUnprocessable();
+});
+
+it('explains a refused setting without its technical key, in the language of the screen', function (): void {
+    $this->actingAs($this->admin, 'api');
+
+    $ar = $this->withHeader('Accept-Language', 'ar')->putJson('/api/v1/admin/settings', ['settings' => ['sla.review_days' => 0]])
+        ->assertUnprocessable()->json('errors');
+    expect($ar)->toHaveKey('settings.sla.review_days')
+        ->and($ar['settings.sla.review_days'][0])->toContain('هذا الإعداد')->not->toContain('settings')->not->toContain('sla');
+
+    config(['sciis.features.english' => true]);
+    $en = $this->withHeader('Accept-Language', 'en')->putJson('/api/v1/admin/settings', ['settings' => ['sla.completion_reminder_days' => [5, 99]]])
+        ->assertUnprocessable()->json('errors');
+    expect(collect($en)->flatten()->implode(' '))->toContain('setting')->not->toContain('settings.')->not->toContain('sla');
+
+    // names and official channels of the platform cannot be emptied or mistyped
+    foreach ([
+        'platform.name_ar' => '', 'platform.official_email' => 'not-an-email', 'platform.official_phone' => 'call us',
+        'notifications.sms_sender' => 'المجلس', 'legal.terms_version' => str_repeat('1', 30), 'privacy.retention_days.inactive' => 5,
+    ] as $key => $value) {
+        $this->putJson('/api/v1/admin/settings', ['settings' => [$key => $value]])->assertUnprocessable();
+    }
+    $this->putJson('/api/v1/admin/settings', ['settings' => [
+        'platform.official_phone' => '+966 50 000 0000', 'platform.whatsapp' => null, 'notifications.sms_sender' => 'SCII', 'legal.terms_version' => '1.1',
+    ]])->assertOk();
+});
+
 it('returns evaluation criteria with float weights and the current version', function (): void {
     $this->actingAs($this->admin, 'api');
     $response = $this->getJson('/api/v1/admin/evaluation-criteria')->assertOk()->assertJsonStructure(['data', 'version']);

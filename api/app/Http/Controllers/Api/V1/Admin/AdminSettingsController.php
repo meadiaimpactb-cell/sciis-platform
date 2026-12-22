@@ -10,6 +10,7 @@ use App\Http\Requests\Admin\UpdateSettingsRequest;
 use App\Http\Resources\TaxonomyTermResource;
 use App\Models\Setting;
 use App\Models\TaxonomyTerm;
+use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\SettingsService;
 use App\Services\WhatsApp\WhatsAppSender;
@@ -19,6 +20,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Spatie\Permission\Models\Role;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /** ADM-03 (settings) + FRM-04 (taxonomies) — super_admin / settings.manage. */
@@ -26,7 +28,11 @@ class AdminSettingsController extends Controller
 {
     public function __construct(private readonly SettingsService $settings, private readonly AuditLogger $audit) {}
 
-    /** GET /admin/settings */
+    /**
+     * GET /admin/settings — every stored setting, the read-only feature flags of the environment, and what the screen
+     * needs to offer a choice instead of an id: the active staff (who receives a kind of contact message) and the
+     * role names (who may download reports).
+     */
     public function index(Request $request): JsonResponse
     {
         $this->assertCan($request);
@@ -35,7 +41,12 @@ class AdminSettingsController extends Controller
             'key' => $s->key, 'value' => $s->value, 'group' => $s->group, 'description' => $s->description, 'is_public' => $s->is_public, 'updated_at' => $s->updated_at?->toIso8601String(),
         ]);
 
-        return $this->ok(['settings' => $rows->all(), 'features' => config('sciis.features')]);
+        return $this->ok([
+            'settings' => $rows->all(),
+            'features' => config('sciis.features'),
+            'staff' => User::query()->staff()->active()->orderBy('name')->get(['id', 'name'])->map(fn (User $u): array => ['id' => $u->id, 'name' => $u->name])->all(),
+            'roles' => Role::query()->orderBy('id')->pluck('name')->all(),
+        ]);
     }
 
     /** PUT /admin/settings */

@@ -2255,34 +2255,411 @@
       "planAdd": "Add item",
       "diffThreshold": "Flagged at {n} or more"
     },
-    "settingKeys": {
-      "matching_weight_sector": "Sector fit weight in the smart ranking (points)",
-      "matching_weight_stage": "Stage fit weight (points)",
-      "matching_weight_region": "Region fit weight (points)",
-      "matching_weight_type": "Investment type fit weight (points)",
-      "matching_weight_range": "Funding range fit weight (points)",
-      "matching_weight_impact": "Impact fit weight: SDGs and beneficiary groups (points)",
-      "matching_decline_penalty": "Deduction per past decline of a similar opportunity for a related reason (percentage points, max twice)",
-      "matching_engagement_bonus": "Bonus for past interest in opportunities of the same sector (percentage points)",
-      "matching_alert_min_score": "Minimum fit (1-100) to alert an investor to a new opportunity matching their profile",
-      "investor_profile_reminder_days": "Remind investors to update their profile after this many days without an update (0 = off)",
-      "notifications_weekly_digest": "Send the weekly e-mail digest to approved investors (true / false)",
-      "sla_review_days": "Initial screening (days)",
-      "sla_completion_days": "Information completion (days)",
-      "sla_evaluation_days": "Evaluation (days)",
-      "sla_owner_decision_days": "Owner decision on an access request (days)",
-      "sla_matching_days": "Matching and connection after the opportunity is approved (days)",
-      "sla_connection_days": "From connection to negotiation (days)",
-      "sla_negotiation_days": "Negotiation before execution starts (days)",
-      "sla_completion_reminder_days": "Remind the owner this many days before the completion due date, e.g. [3, 0] (0 = on the due date)",
-      "sla_completion_auto_close_days": "Close the opportunity automatically this many days after the completion due date (0 = off)",
-      "evaluation_score_diff_threshold": "Score difference between the two evaluators that triggers an alert (1 to 4)",
-      "follow_up_report_frequency": "Progress report frequency for projects starting execution: monthly, quarterly, semiannual or annual",
-      "follow_up_report_grace_days": "Days after a period ends to submit its progress report (0 to 90)",
-      "follow_up_report_reminder_days": "Remind the owner this many days before a report is due, e.g. [7, 0] (0 = on the due date)",
-      "follow_up_report_overdue_reminder_days": "Remind the owner again this many days after a missed due date, e.g. [3, 10]",
-      "follow_up_stalled_after_days": "A project is “stalled” and escalated once a milestone or report is late by more than this many days",
-      "follow_up_updates_require_review": "Council review of owner updates before they reach investors (true or false)"
+    "settingText": {
+      "platform_name_ar": {
+        "name": "Platform name in Arabic",
+        "help": "Shown at the top of the site and in the messages the platform sends."
+      },
+      "platform_name_en": {
+        "name": "Platform name in English",
+        "help": "Shown on the English version of the site."
+      },
+      "platform_short_name": {
+        "name": "Short name",
+        "help": "The platform abbreviation in Latin letters, for example SCII."
+      },
+      "platform_official_email": {
+        "name": "Official email",
+        "help": "The address visitors see on the contact page and in the footer."
+      },
+      "platform_official_phone": {
+        "name": "Official phone",
+        "help": "Shown on the contact page. Write it with the country code."
+      },
+      "platform_whatsapp": {
+        "name": "WhatsApp number",
+        "help": "When set, a WhatsApp link appears on the contact page. Write it with the country code."
+      },
+      "platform_email_investors": {
+        "name": "Email for investors",
+        "help": "Shown on the contact page for investor enquiries. Leave it empty if there is none."
+      },
+      "platform_email_entrepreneurs": {
+        "name": "Email for project owners",
+        "help": "Shown on the contact page for project owners. Leave it empty if there is none."
+      },
+      "platform_social_x": {
+        "name": "X account",
+        "help": "Paste the full link. Left empty, its icon does not appear on the site."
+      },
+      "platform_social_linkedin": {
+        "name": "LinkedIn page",
+        "help": "Paste the full link. Left empty, its icon does not appear on the site."
+      },
+      "platform_social_instagram": {
+        "name": "Instagram account",
+        "help": "Paste the full link. Left empty, its icon does not appear on the site."
+      },
+      "platform_social_youtube": {
+        "name": "YouTube channel",
+        "help": "Paste the full link. Left empty, its icon does not appear on the site."
+      },
+      "modules_opportunities": {
+        "name": "Impact opportunities",
+        "help": "When off, the opportunities page and its categories leave the site."
+      },
+      "modules_startups": {
+        "name": "Startup directory",
+        "help": "When off, the startup directory leaves the site."
+      },
+      "modules_membership": {
+        "name": "Membership page",
+        "help": "When off, the membership page and its two tiers leave the site."
+      },
+      "modules_requests": {
+        "name": "Investor requests",
+        "help": "Lets an investor ask for the pitch deck, a 10-minute pitch, or express interest."
+      },
+      "modules_network": {
+        "name": "Member directory and meetings",
+        "help": "Lets members browse the member directory and ask for a one-to-one meeting."
+      },
+      "directory_startups_public": {
+        "name": "Startup names visible to visitors",
+        "help": "When off, only members see startup names and profiles."
+      },
+      "public_featured_public": {
+        "name": "Featured opportunities for visitors",
+        "help": "Shows visitors the latest 6 approved opportunities without signing in."
+      },
+      "membership_founding_free": {
+        "name": "Free membership during the founding phase",
+        "help": "While on, affiliate investors are not asked for the annual fee."
+      },
+      "membership_affiliate_fee": {
+        "name": "Affiliate investor annual fee",
+        "help": "The amount shown on the membership page."
+      },
+      "membership_partner_minimum": {
+        "name": "Partner investor minimum contribution",
+        "help": "The smallest contribution accepted from a partner investor, shown on the membership page."
+      },
+      "membership_fee_sar": {
+        "name": "Membership fee for online payment",
+        "help": "The amount charged when the membership fee is paid online. Write 0 if it is free."
+      },
+      "membership_founding_seats": {
+        "name": "Founding partner seats",
+        "help": "How many founding partner seats exist, shown on the membership page."
+      },
+      "membership_founding_seats_min": {
+        "name": "Seats needed to complete founding",
+        "help": "How many founding partners are needed for the founding to count as complete."
+      },
+      "membership_min_completion": {
+        "name": "Profile completion before applying",
+        "help": "An investor cannot send a membership application before the investment profile reaches this level."
+      },
+      "membership_requires_prior_investments": {
+        "name": "Preferred number of prior investments",
+        "help": "With fewer than this, the reviewer sees a note; the application is not blocked. Write 0 to drop the note."
+      },
+      "membership_benefits_approved": {
+        "name": "Membership benefits approved",
+        "help": "Turn it on once the benefits are officially approved. Until then the membership page says they are proposed."
+      },
+      "network_affiliate_limit": {
+        "name": "Members an affiliate investor sees",
+        "help": "How many members an affiliate investor sees in the directory. Partner investors see everyone. 0 means no limit."
+      },
+      "investor_profile_reminder_days": {
+        "name": "Reminder to update the investor profile",
+        "help": "Sent when an investor has not updated the profile for this long. 0 turns the reminder off."
+      },
+      "opportunity_access_policy": {
+        "name": "How investors reach opportunities",
+        "help": "Whether an investor sees only nominated opportunities or browses all of them. Do not change it before the legal opinion.",
+        "options": {
+          "nomination_only": "By nomination only",
+          "browse_all": "Browse all opportunities",
+          "both": "Nomination and browsing"
+        }
+      },
+      "opportunity_funding_display": {
+        "name": "Funding amount display",
+        "help": "How the requested funding appears on the opportunity card.",
+        "options": {
+          "band": "Approximate band",
+          "exact": "Exact amount",
+          "hidden": "Hidden"
+        }
+      },
+      "directory_early_access_days": {
+        "name": "Early access for partner investors",
+        "help": "Partner investors see new opportunities this long before other members. 0 turns early access off."
+      },
+      "directory_closing_soon_days": {
+        "name": "“Closing soon” label",
+        "help": "The label appears on an opportunity when this long or less remains before it closes."
+      },
+      "directory_stale_after_days": {
+        "name": "Outdated data notice",
+        "help": "When a company has not updated its data for this long, a notice appears and the company is reminded. 0 turns it off."
+      },
+      "directory_updates_require_review": {
+        "name": "Review company news before publishing",
+        "help": "When on, a company update appears on its profile only after the council approves it."
+      },
+      "requests_pitch_review": {
+        "name": "Review of 10-minute pitch requests",
+        "help": "Whether the council coordinator reviews a request before it reaches the company.",
+        "options": {
+          "all": "All requests",
+          "affiliate": "Affiliate investors only",
+          "none": "No review"
+        }
+      },
+      "requests_reply_working_days": {
+        "name": "Time for the company to reply",
+        "help": "Working days a company has to answer an investor request."
+      },
+      "requests_rerequest_days": {
+        "name": "Asking again after a decline",
+        "help": "How long an investor waits before sending the same request again after a decline. 0 allows it at once."
+      },
+      "requests_affiliate_deck_quota": {
+        "name": "Pitch deck requests",
+        "help": "Pitch deck requests an affiliate investor may send each month. 0 means no limit."
+      },
+      "requests_affiliate_pitch_quota": {
+        "name": "10-minute pitch requests",
+        "help": "10-minute pitch requests an affiliate investor may send each month. 0 means no limit."
+      },
+      "requests_deck_access_days": {
+        "name": "Access to the pitch deck",
+        "help": "The deck stays open to the investor this long after the request is accepted."
+      },
+      "requests_pitch_minutes": {
+        "name": "Length of the short pitch",
+        "help": "How long the company presents within the meeting."
+      },
+      "requests_slot_minutes": {
+        "name": "Length of the whole slot",
+        "help": "The booked slot, questions included."
+      },
+      "requests_slots_days_ahead": {
+        "name": "Slots offered for booking",
+        "help": "Free slots are offered across this many coming days."
+      },
+      "requests_reschedule_hours": {
+        "name": "Last moment to change a meeting",
+        "help": "A meeting cannot be moved or cancelled once less than this remains before it starts."
+      },
+      "requests_consent_version": {
+        "name": "Version of the two request consents",
+        "help": "Raise the number whenever the confidentiality or identity-sharing text changes, for example 1.1."
+      },
+      "opportunity_max_nominations_per_opportunity": {
+        "name": "Most nominees per opportunity",
+        "help": "The largest number of investors that can be nominated for one opportunity."
+      },
+      "matching_alert_min_score": {
+        "name": "Lowest fit that alerts an investor",
+        "help": "An investor is alerted to a new opportunity when its fit with the profile reaches this level."
+      },
+      "matching_weight_sector": {
+        "name": "Sector",
+        "help": "When the opportunity sector is one the investor cares about."
+      },
+      "matching_weight_stage": {
+        "name": "Project stage",
+        "help": "When the project stage is one the investor prefers."
+      },
+      "matching_weight_region": {
+        "name": "Region",
+        "help": "When the opportunity is in a region the investor cares about."
+      },
+      "matching_weight_type": {
+        "name": "Investment type",
+        "help": "When the type of investment sought is one the investor offers."
+      },
+      "matching_weight_range": {
+        "name": "Funding range",
+        "help": "When the amount sought is within what the investor usually invests."
+      },
+      "matching_weight_impact": {
+        "name": "Impact",
+        "help": "When the development goals and beneficiary groups match what the investor cares about."
+      },
+      "matching_engagement_bonus": {
+        "name": "Bonus for past interest",
+        "help": "Added when the investor has shown interest in opportunities of the same sector."
+      },
+      "matching_decline_penalty": {
+        "name": "Deduction for past declines",
+        "help": "Taken off for each past decline of a similar opportunity, up to twice this number."
+      },
+      "sla_review_days": {
+        "name": "Initial screening",
+        "help": "Time a reviewer has to finish the initial screening."
+      },
+      "sla_completion_days": {
+        "name": "Completing the information",
+        "help": "Time the project owner has to supply what was asked for."
+      },
+      "sla_evaluation_days": {
+        "name": "Evaluation",
+        "help": "Time the evaluators have to finish their evaluation."
+      },
+      "sla_matching_days": {
+        "name": "Nomination and connection",
+        "help": "Time to nominate investors and connect them once the opportunity is approved."
+      },
+      "sla_owner_decision_days": {
+        "name": "Project owner decision",
+        "help": "Time the project owner has to answer an access request."
+      },
+      "sla_connection_days": {
+        "name": "From connection to negotiation",
+        "help": "Time to move from connection to the start of negotiation."
+      },
+      "sla_negotiation_days": {
+        "name": "Negotiation",
+        "help": "Time for negotiation before execution starts."
+      },
+      "sla_completion_reminder_days": {
+        "name": "Reminder before the completion date",
+        "help": "How many days before the date the owner is reminded. Several numbers may be written, separated by commas. 0 means on the day."
+      },
+      "sla_completion_auto_close_days": {
+        "name": "Closing when the information never arrives",
+        "help": "The opportunity closes by itself this long after the date if the information is still missing. 0 turns it off."
+      },
+      "assignment_auto_assign_reviewer": {
+        "name": "Assign new projects automatically",
+        "help": "When on, every new project goes to a reviewer as soon as it is submitted."
+      },
+      "assignment_reviewer_strategy": {
+        "name": "How the reviewer is chosen",
+        "help": "Used while automatic assignment is on.",
+        "options": {
+          "least_workload": "Least busy",
+          "round_robin": "In turn"
+        }
+      },
+      "evaluation_score_diff_threshold": {
+        "name": "Score gap that raises an alert",
+        "help": "When two evaluators differ on a criterion by this much or more, the supervisors are alerted."
+      },
+      "follow_up_report_frequency": {
+        "name": "Progress report frequency",
+        "help": "How often a project owner hands in the progress report. Applies to projects that start execution after the change.",
+        "options": {
+          "monthly": "Monthly",
+          "quarterly": "Quarterly",
+          "semiannual": "Twice a year",
+          "annual": "Yearly"
+        }
+      },
+      "follow_up_report_grace_days": {
+        "name": "Time to hand in the report",
+        "help": "Days allowed to hand in the report after the period ends."
+      },
+      "follow_up_report_reminder_days": {
+        "name": "Reminder before the report is due",
+        "help": "How many days before the date the owner is reminded. Several numbers may be written, separated by commas. 0 means on the day."
+      },
+      "follow_up_report_overdue_reminder_days": {
+        "name": "Reminder after the date has passed",
+        "help": "How many days after the date the owner is reminded again. Several numbers may be written, separated by commas."
+      },
+      "follow_up_stalled_after_days": {
+        "name": "When a project counts as stalled",
+        "help": "A project is marked stalled and escalated once a milestone or report is late by more than this."
+      },
+      "follow_up_updates_require_review": {
+        "name": "Review project owner updates",
+        "help": "When on, an owner update reaches investors only after the council team approves it."
+      },
+      "contact_routing_investor": {
+        "name": "Messages from investors"
+      },
+      "contact_routing_entrepreneur": {
+        "name": "Messages from project owners"
+      },
+      "contact_routing_partnership": {
+        "name": "Partnership messages"
+      },
+      "contact_routing_media": {
+        "name": "Media messages"
+      },
+      "contact_routing_other": {
+        "name": "Other messages"
+      },
+      "notifications_weekly_digest": {
+        "name": "Weekly email digest",
+        "help": "Reaches approved investors every week. Each investor can turn it off in their preferences."
+      },
+      "notifications_sms_sender": {
+        "name": "Text message sender name",
+        "help": "The name the recipient sees instead of a number. Latin letters and digits, 11 at most, registered with the provider."
+      },
+      "documents_allowed_mimes": {
+        "name": "File types that can be uploaded",
+        "help": "The types the document upload fields accept."
+      },
+      "documents_max_size_mb": {
+        "name": "Largest file size",
+        "help": "A file above this size is refused."
+      },
+      "reports_allowed_export_roles": {
+        "name": "Who may download reports",
+        "help": "Roles that can download reports as Excel or PDF, provided they hold the reports permission."
+      },
+      "reports_max_export_rows": {
+        "name": "Most rows in a report",
+        "help": "The largest number of rows in a custom report file."
+      },
+      "security_idle_timeout_minutes": {
+        "name": "Automatic sign-out when idle",
+        "help": "A user is signed out of the dashboard after this long without activity. 0 turns it off."
+      },
+      "privacy_retention_days_inactive": {
+        "name": "Inactive accounts",
+        "help": "How long the data of an account nobody uses is kept."
+      },
+      "privacy_retention_days_rejected": {
+        "name": "Rejected applications",
+        "help": "How long the data of an application is kept after it is rejected."
+      },
+      "privacy_retention_days_withdrawn": {
+        "name": "Withdrawn opportunities",
+        "help": "How long the data of an opportunity is kept after it is withdrawn."
+      },
+      "legal_terms_version": {
+        "name": "Terms and conditions",
+        "help": "The current version number. Raise it after every change to the text, for example 1.1."
+      },
+      "legal_privacy_policy_version": {
+        "name": "Privacy policy",
+        "help": "The current version number. Raise it after every change to the text."
+      },
+      "legal_nda_version": {
+        "name": "Non-disclosure agreement",
+        "help": "The current version number. Raise it after every change to the agreement text in the site content."
+      },
+      "analytics_ga4_measurement_id": {
+        "name": "Google Analytics ID",
+        "help": "Starts with G- and comes from the Google Analytics account. Statistics load only after the visitor accepts cookies."
+      },
+      "directory_visibility_limits": {
+        "name": "Visibility limits of public profile fields",
+        "help": "The widest visibility of each company profile field: public, members, or request."
+      },
+      "workflow_transition_permissions": {
+        "name": "Permissions for changing a project status",
+        "help": "The permission a staff member needs to move a project to each status. Statuses not listed need only the general one."
+      }
     },
     "meetings": {
       "metaTitle": "Meetings",
@@ -2339,55 +2716,214 @@
     "settings": {
       "metaTitle": "Settings",
       "title": "Settings",
-      "sub": "System keys and taxonomies editable without code.",
+      "sub": "Everything the council sets on the platform without a developer.",
       "tabs": {
-        "keys": "Setting keys",
+        "keys": "General settings",
         "taxonomies": "Taxonomies",
         "templates": "Notification texts",
         "system": "System status"
       },
-      "groups": {
-        "platform": "Platform",
-        "matching": "Smart matching & alerts",
-        "investor": "Investors",
-        "opportunity": "Opportunities",
-        "sla": "SLA",
-        "documents": "Documents",
-        "privacy": "Privacy",
-        "features": "Features",
-        "membership": "Membership",
-        "notifications": "Notifications",
-        "reports": "Reports",
-        "legal": "Legal texts",
-        "public": "Public site",
-        "contact": "Contact routing",
-        "security": "Security",
-        "analytics": "Analytics",
-        "evaluation": "Evaluation",
-        "workflow": "Project workflow permissions",
-        "follow_up": "Follow-up & impact",
-        "modules": "Site modules",
-        "directory": "Startup and opportunity directory",
-        "requests": "Investor requests",
-        "network": "Member directory"
-      },
-      "key": "Key",
-      "value": "Value",
-      "description": "Description",
       "saveKey": "Save",
-      "taxonomyGroup": "Group",
       "addTerm": "Add term",
       "labelAr": "Label (Arabic)",
       "labelEn": "Label (English)",
-      "termKey": "Key",
+      "termKey": "Code (in English)",
       "active": "Active",
       "sort": "Sort",
-      "isPublic": "Public",
-      "isPublicHint": "Exposed through /settings/public",
-      "features": "Feature flags (from the environment, read-only)",
       "termActivated": "“{name}” activated",
       "termDeactivated": "“{name}” deactivated",
-      "valueRequired": "Enter a value"
+      "sectionsNav": "Settings sections",
+      "pickSection": "Section",
+      "search": "Search a setting, for example: fee or reminder",
+      "searchLabel": "Search the settings",
+      "clearSearch": "Clear the search",
+      "noMatch": "No setting by that name",
+      "noMatchSub": "Try another word, or clear the search to browse the sections.",
+      "on": "On",
+      "off": "Off",
+      "optional": "Optional",
+      "undo": "Undo",
+      "saved": "“{name}” saved",
+      "turnedOn": "“{name}” turned on",
+      "turnedOff": "“{name}” turned off",
+      "loadFailed": "The settings could not be loaded",
+      "confirm": {
+        "onTitle": "Turn on “{name}”?",
+        "offTitle": "Turn off “{name}”?",
+        "changeTitle": "Change “{name}”?",
+        "changeText": "New value: {value}. The change shows on the site as soon as it is saved.",
+        "text": "The change shows on the site as soon as it is saved.",
+        "yesOn": "Turn on",
+        "yesOff": "Turn off",
+        "yesChange": "Change"
+      },
+      "leave": {
+        "title": "You have unsaved changes",
+        "text": "If you leave the page, the changes you have not saved are lost.",
+        "yes": "Leave without saving"
+      },
+      "error": {
+        "required": "This field is required",
+        "number": "Write a whole number",
+        "range": "Write a number between {min} and {max}",
+        "min": "The lowest value allowed is {min}",
+        "email": "Write a valid email address",
+        "url": "Write the full link, starting with https://",
+        "phone": "Write the number with the country code, digits only",
+        "tooLong": "{max} characters at most",
+        "format": "The format is not right. See the note beside the field",
+        "days": "Write numbers separated by commas, for example 7, 0",
+        "daysRange": "Each number between {min} and {max}",
+        "daysMax": "{max} numbers at most",
+        "pickOne": "Choose at least one",
+        "json": "The format is not valid. Check with the technical team before saving"
+      },
+      "daysPlaceholder": "e.g. 7, 0",
+      "staffNone": "Unassigned",
+      "staffGone": "A staff member no longer on the team",
+      "otherFileType": "Other type: {type}",
+      "technicalKey": "Technical name",
+      "env": {
+        "title": "Features switched on by the technical team",
+        "hint": "For reference only. They are switched in the server configuration, not on this page.",
+        "flags": {
+          "payments": {
+            "name": "Online payment",
+            "help": "Collecting membership and service fees through the platform."
+          },
+          "english": {
+            "name": "English language",
+            "help": "Offering the English version of the site."
+          },
+          "watermark": {
+            "name": "Watermark on documents",
+            "help": "Printing the reader’s name across document pages."
+          }
+        }
+      },
+      "taxNav": "Choice lists",
+      "termKeyHelp": "A short internal name in lowercase Latin letters. Users never see it and it cannot change later.",
+      "sections": {
+        "platform": {
+          "title": "Platform details",
+          "hint": "The platform name, contact addresses and accounts that visitors see."
+        },
+        "site": {
+          "title": "Site sections",
+          "hint": "Turn a section on or off. A section that is off leaves the site and its menus."
+        },
+        "membership": {
+          "title": "Membership",
+          "hint": "Fees, founding seats and the conditions for joining."
+        },
+        "directory": {
+          "title": "Company and opportunity directory",
+          "hint": "How opportunities and company data are shown, and when they count as outdated."
+        },
+        "requests": {
+          "title": "Investor requests",
+          "hint": "Pitch deck and 10-minute pitch requests: who reviews them, how long a company has, how long a slot lasts."
+        },
+        "matching": {
+          "title": "Matching and nomination",
+          "hint": "How the platform ranks the best-fitting investors for an opportunity, and when it alerts them."
+        },
+        "sla": {
+          "title": "Working times",
+          "hint": "The time allowed for each stage of a project journey. After it, the item shows as late."
+        },
+        "review": {
+          "title": "Review and evaluation",
+          "hint": "Assigning new projects to reviewers and tuning the evaluation."
+        },
+        "follow_up": {
+          "title": "Follow-up and impact",
+          "hint": "The progress reports project owners hand in once execution starts."
+        },
+        "messages": {
+          "title": "Messages and notifications",
+          "hint": "Who receives contact messages, and what the platform sends to investors."
+        },
+        "files": {
+          "title": "Files and reports",
+          "hint": "Which files may be uploaded, and who may download reports."
+        },
+        "privacy": {
+          "title": "Privacy and security",
+          "hint": "How long data is kept, automatic sign-out, and the versions of the legal documents."
+        },
+        "advanced": {
+          "title": "Technical settings",
+          "hint": "Set by the technical team. Change them only when the team asks."
+        },
+        "other": {
+          "title": "Other settings",
+          "hint": "Settings added recently and not yet placed in a section."
+        }
+      },
+      "heads": {
+        "names": "Name",
+        "reach": "Contact",
+        "social": "Social accounts",
+        "fees": "Fees",
+        "founding": "Founding partners",
+        "joining": "Conditions for joining",
+        "members": "After joining",
+        "handling": "Handling a request",
+        "quota": "Affiliate investor allowance",
+        "slots": "Meeting slots",
+        "consent": "Consents",
+        "nomination": "Nomination and alerts",
+        "weights": "Fit weights",
+        "history": "The investor’s past activity",
+        "stages": "Time for each stage",
+        "completion": "Completing the information",
+        "routing": "Who receives contact messages",
+        "sending": "What the platform sends",
+        "uploads": "Uploads",
+        "exports": "Report downloads",
+        "session": "Session",
+        "retention": "How long data is kept",
+        "versions": "Versions of the legal documents",
+        "stats": "Visit statistics"
+      },
+      "headHints": {
+        "weights": "The points each criterion adds when ranking candidate investors. The more points, the more it counts.",
+        "routing": "For each kind of message, choose the staff member it is assigned to and who is notified. With no choice, the message stays in the inbox unassigned.",
+        "versions": "The texts themselves are edited under “Site content”. Only the version number is set here."
+      },
+      "unit": {
+        "days": "days",
+        "workdays": "working days",
+        "hours": "hours",
+        "minutes": "minutes",
+        "sar": "SAR",
+        "percent": "%",
+        "points": "points",
+        "mb": "MB",
+        "perMonth": "per month"
+      },
+      "fileTypes": {
+        "pdf": "PDF",
+        "word": "Word document",
+        "excel": "Excel sheet",
+        "powerpoint": "PowerPoint deck",
+        "jpeg": "JPEG image",
+        "png": "PNG image"
+      },
+      "taxGroups": {
+        "sectors": "Sectors",
+        "regions": "Regions",
+        "investment_types": "Investment types",
+        "beneficiary_groups": "Beneficiary groups",
+        "sdgs": "Sustainable development goals",
+        "project_stages": "Project stages",
+        "investment_ranges": "Funding ranges",
+        "decline_reasons": "Reasons for declining",
+        "how_heard": "How people heard of the platform",
+        "causes": "Impact areas"
+      },
+      "unsavedIn": "Has an unsaved change"
     },
     "system": {
       "title": "System status before launch",

@@ -344,4 +344,9 @@ return [
         'regenerated' => 'أُنشئ رابط تقويم جديد؛ الرابط السابق لم يعد يعمل.',
         'revoked' => 'أُلغي رابط اشتراك التقويم.',
     ],
+
+    // ADM-03 — the settings screen shows a validation message under the field it belongs to
+    'settings' => [
+        'attribute' => 'هذا الإعداد',
+    ],
 ];

@@ -313,4 +313,9 @@ return [
         'regenerated' => 'A new calendar link was created; the previous link no longer works.',
         'revoked' => 'The calendar subscription link was revoked.',
     ],
+
+    // ADM-03 — the settings screen shows a validation message under the field it belongs to
+    'settings' => [
+        'attribute' => 'setting',
+    ],
 ];

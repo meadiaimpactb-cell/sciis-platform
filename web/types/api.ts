@@ -1146,10 +1146,15 @@ export interface SettingItem {
   pending_legal?: boolean
 }
 
-/** GET /admin/settings (Laravel): `{ data: { settings, features } }`. The page also accepts a bare array. */
+/**
+ * GET /admin/settings (Laravel): `{ data: { settings, features, staff, roles } }`. The screen also accepts a bare array.
+ * `staff` and `roles` let a setting offer names to choose from instead of an id or a role key.
+ */
 export interface SettingsResponse {
   settings: SettingItem[]
   features: Record<string, boolean>
+  staff?: { id: number; name: string }[]
+  roles?: string[]
 }
 
 export interface StaffUser {
