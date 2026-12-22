@@ -1,7 +1,10 @@
-import type { CallAnswer, CallLead } from '~/utils/calls'
+import type { CallAnswer, CallLead, CallOutcome } from '~/utils/calls'
 import { toastApiError } from '~/utils/notify'
 
-interface Patch { answers?: Record<string, CallAnswer>, status?: string, next_on?: string | null, notes?: string | null }
+interface Patch {
+  answers?: Record<string, CallAnswer>, status?: string, next_on?: string | null, notes?: string | null
+  outcome?: CallOutcome | null, exceptional?: boolean, account_manager?: string | null, meeting_notes?: string | null
+}
 const DELAY = 600
 const RETRY = 5000
 
@@ -13,7 +16,7 @@ export const useCallLead = (onSaved: (lead: CallLead) => void) => {
   const api = useApi()
   const lead = ref<CallLead | null>(null)
   const answers = ref<Record<string, CallAnswer>>({})
-  const call = reactive({ status: '', next_on: '', notes: '' })
+  const call = reactive({ status: '', next_on: '', notes: '', outcome: null as CallOutcome | null, exceptional: false, account_manager: '', meeting_notes: '' })
   const loading = ref(false)
   const error = ref(false)
   const state = ref<'idle' | 'saving' | 'saved' | 'failed'>('idle')
@@ -34,6 +37,10 @@ export const useCallLead = (onSaved: (lead: CallLead) => void) => {
     call.status = pending.status ?? next.status
     call.next_on = (pending.next_on !== undefined ? pending.next_on : next.next_on) ?? ''
     call.notes = (pending.notes !== undefined ? pending.notes : same ? keep(call.notes, next.notes ?? '') : next.notes) ?? ''
+    call.outcome = pending.outcome !== undefined ? pending.outcome : next.outcome
+    call.exceptional = pending.exceptional ?? next.exceptional
+    call.account_manager = (pending.account_manager !== undefined ? pending.account_manager : same ? keep(call.account_manager, next.account_manager ?? '') : next.account_manager) ?? ''
+    call.meeting_notes = (pending.meeting_notes !== undefined ? pending.meeting_notes : next.meeting_notes) ?? ''
     lead.value = next
     onSaved(next)
   }
@@ -84,9 +91,15 @@ export const useCallLead = (onSaved: (lead: CallLead) => void) => {
     answers.value = { ...answers.value, [id]: value }
     change({ answers: { [id]: value } })
   }
-  const setCall = (key: 'status' | 'next_on' | 'notes', value: string) => {
+  const setCall = (key: 'status' | 'next_on' | 'notes' | 'account_manager' | 'meeting_notes', value: string) => {
     call[key] = value
     change(key === 'status' ? { status: value } : { [key]: value || null })
+  }
+  /** A conclusion is one press, not typing: it is sent at once, with whatever else was waiting. */
+  const classify = (patch: { outcome?: CallOutcome | null, exceptional?: boolean }) => {
+    Object.assign(call, patch)
+    change(patch)
+    return flush()
   }
 
   const load = async (id: string) => {
@@ -108,5 +121,5 @@ export const useCallLead = (onSaved: (lead: CallLead) => void) => {
   onMounted(() => window.addEventListener('beforeunload', warn))
   onBeforeUnmount(() => { window.removeEventListener('beforeunload', warn); void flush() })
 
-  return { lead, answers, call, loading, error, state, take, flush, answer, setCall, load, open, dirty }
+  return { lead, answers, call, loading, error, state, take, flush, answer, setCall, classify, load, open, dirty }
 }

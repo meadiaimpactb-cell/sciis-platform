@@ -43,7 +43,9 @@ const save = async () => {
     emit('done')
   } catch (e) { void toastApiError(e) } finally { busy.value = false }
 }
-const FACTS: Record<Preview['kind'], (keyof Preview)[]> = { leads: ['new', 'existing', 'skipped'], answers: ['total', 'answers', 'skipped'] }
+const FACTS: Record<Preview['kind'], (keyof Preview)[]> = { leads: ['new', 'existing', 'skipped'], answers: ['total', 'answers', 'new', 'skipped'] }
+// a backup says how many opportunities the team had added by hand only when it holds some
+const facts = computed(() => (preview.value ? FACTS[preview.value.kind].filter((k) => preview.value!.kind === 'leads' || k !== 'new' || preview.value!.new > 0) : []))
 </script>
 
 <template>
@@ -58,7 +60,7 @@ const FACTS: Record<Preview['kind'], (keyof Preview)[]> = { leads: ['new', 'exis
     <p v-if="error" class="error-text !text-sm" role="alert">{{ error }}</p>
     <span v-if="busy && !preview" class="skeleton mt-5 block h-32 rounded-2xl" aria-busy="true" />
     <div v-if="preview" class="mt-5 border-t border-border pt-5" role="status">
-      <dl class="flex flex-wrap gap-x-10 gap-y-3"><div v-for="k in FACTS[preview.kind]" :key="k" class="flex flex-col-reverse"><dt class="text-sm text-muted">{{ $t(`calls.import.facts.${preview.kind}.${k}`) }}</dt><dd class="num text-2xl font-semibold text-ink">{{ number(preview[k] as number) }}</dd></div></dl>
+      <dl class="flex flex-wrap gap-x-10 gap-y-3"><div v-for="k in facts" :key="k" class="flex flex-col-reverse"><dt class="text-sm text-muted">{{ $t(`calls.import.facts.${preview.kind}.${k}`) }}</dt><dd class="num text-2xl font-semibold text-ink">{{ number(preview[k] as number) }}</dd></div></dl>
       <div class="mt-4 overflow-x-auto rounded-xl border border-border"><table class="table-base"><thead><tr><th>{{ $t('calls.fields.organisation') }}</th><th>{{ $t('calls.fields.city') }}</th><th>{{ $t('calls.fields.sector') }}</th><th>{{ $t('calls.fields.contact') }}</th></tr></thead><tbody><tr v-for="(r, i) in preview.sample" :key="i"><td class="min-w-[180px]">{{ r.name }}</td><td>{{ r.city }}</td><td>{{ r.sector }}</td><td>{{ r.contact_name }}</td></tr></tbody></table></div>
       <p v-if="preview.total > preview.sample.length" class="help">{{ $t('calls.import.sample', { n: preview.sample.length, total: number(preview.total) }) }}</p>
       <label v-if="preview.kind === 'leads' && preview.existing" class="mt-4 flex cursor-pointer items-start gap-3 text-sm leading-6 text-ink"><input v-model="update" type="checkbox" class="mt-1 h-4 w-4 shrink-0 accent-navy"><span>{{ $t('calls.import.update') }}<span class="block text-xs text-muted">{{ $t('calls.import.updateHelp') }}</span></span></label>

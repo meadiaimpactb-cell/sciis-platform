@@ -6867,7 +6867,7 @@
     "copyFailed": "This browser could not copy it",
     "print": "Print",
     "tabs": {
-      "calls": "Calls",
+      "calls": "All opportunities",
       "match": "Match with an investor",
       "shortlist": "Shortlist"
     },
@@ -6878,7 +6878,7 @@
     },
     "empty": {
       "title": "No organisations yet",
-      "text": "Import the file of organisations that applied to the programme, or add the first one yourself."
+      "text": "Import the file of organisations that applied to the programme, or add the first opportunity yourself."
     },
     "fields": {
       "organisation": "Organisation",
@@ -6946,11 +6946,11 @@
       "inList": "On my shortlist",
       "exclude": "Exclude",
       "restore": "Bring back",
-      "edit": "Edit the organisation",
-      "delete": "Delete the organisation",
-      "deleteTitle": "Delete the organisation?",
-      "deleteText": "“{name}” is deleted with all its answers and call attempts. This cannot be undone.",
-      "deleted": "Organisation deleted",
+      "edit": "Edit the opportunity",
+      "delete": "Delete the opportunity",
+      "deleteTitle": "Delete this opportunity?",
+      "deleteText": "“{name}” will be deleted for good, with all its answers, notes and call attempts. This cannot be undone.",
+      "deleted": "Opportunity deleted",
       "watch": "Watch for this in the call",
       "known": "What the application already says (do not ask again)",
       "faq": "If they ask you",
@@ -7034,12 +7034,51 @@
       "how": "How is the score worked out?",
       "howPost": "Feasibility {feasibility}%, readiness {readiness}% and impact {impact}%, from the call answers. Unanswered questions lower the score. An organisation with a blocker is hidden, unless it is on your list, where the blocker is shown with it.",
       "howPre": "From the application only: available asset {asset}, value of assets {value}, commercial location or activity {commercial}, open to partnership {partnership}, main market {market}, room for better use {uplift}, committed to the team and data {commitment}.",
-      "howNote": "The score only orders your review. It is not the council’s evaluation or investment advice."
+      "howNote": "The score only orders your review. It is not the council’s evaluation or investment advice.",
+      "todo": "Quick note",
+      "todoPh": "What should we do with this opportunity?"
     },
     "form": {
-      "add": "Add an organisation",
-      "added": "Organisation added",
-      "updated": "Organisation updated"
+      "add": "Add an opportunity",
+      "added": "Opportunity added. Source: {source}",
+      "updated": "Changes saved",
+      "addTitle": "Add a new opportunity",
+      "editTitle": "Edit the opportunity",
+      "submitAdd": "Add the opportunity",
+      "submitEdit": "Save changes",
+      "intro": "Fields marked * are required.",
+      "choose": "Choose",
+      "other": "Other (type it)",
+      "otherPh": "Type the answer",
+      "otherOf": "{field}: another answer",
+      "required": "This field is required",
+      "labels": {
+        "name": "Organisation name",
+        "entity_type": "Type of organisation",
+        "sector": "Sector",
+        "licence_no": "Licence number",
+        "founded_on": "Founded on",
+        "region": "Region",
+        "city": "City",
+        "contact_name": "Contact person",
+        "contact_role": "Role of the contact",
+        "phone": "Mobile",
+        "email": "Email",
+        "ownership": "Does the organisation have a property asset?",
+        "asset_types": "Asset types",
+        "asset_count": "Number of assets",
+        "total_value": "Estimated value of all assets",
+        "utilisation": "Current use of the assets",
+        "solvency": "Financial capacity",
+        "partnership": "Readiness to partner with an investor",
+        "team_commitment": "Provides a team of two",
+        "data_commitment": "Provides data and attends",
+        "goals": "What they hope for",
+        "top_asset": "Main asset to develop (description)",
+        "description": "Description of the properties",
+        "reason": "Why they are a fit",
+        "team": "Team"
+      }
     },
     "import": {
       "title": "Import organisations",
@@ -7047,7 +7086,7 @@
       "kinds": {
         "sheet": "The sheet of applications, as Excel or CSV",
         "page": "The council’s call guide page (HTML), as the administration sent it",
-        "backup": "The backup of that page (JSON), to bring over the answers recorded in it"
+        "backup": "The JSON backup of that page, to bring over its answers, classifications, notes and hand-added opportunities"
       },
       "choose": "Choose the file",
       "another": "Choose another file",
@@ -7061,7 +7100,8 @@
         "answers": {
           "total": "organisations with data",
           "answers": "answers to add",
-          "skipped": "not found here"
+          "skipped": "not found here",
+          "new": "Opportunities the team added"
         }
       },
       "sample": "The first {n} of {total}",
@@ -7196,13 +7236,95 @@
       "leaveYes": "Leave"
     },
     "origin": {
-      "label": "Source of the organisation",
-      "all": "All sources",
-      "site": "Asked for a call on the site",
-      "file": "From an imported file",
-      "manual": "Added by the team",
+      "label": "Source of the opportunity",
+      "all": "All",
+      "site": "Requested on the site",
+      "file": "Social housing",
+      "manual": "Internal team",
       "asked": "Asked for a call {date}",
-      "askedRef": "Site request {ref}"
+      "askedRef": "Site request {ref}",
+      "count": "{name} ({n})",
+      "source": "Source: {name}",
+      "added": "Added {date} by {name}",
+      "addedOn": "Added {date}"
+    },
+    "triage": {
+      "label": "Classification of the opportunity",
+      "filterLabel": "Filter by classification",
+      "legend": "Classification colours",
+      "info": "Needs more information",
+      "ready": "Ready for investment",
+      "exc": "Exceptional opportunity",
+      "short": {
+        "info": "Needs information",
+        "ready": "Ready for investment",
+        "exc": "Exceptional"
+      },
+      "filter": {
+        "info": "Needs more information",
+        "ready": "Ready for investment",
+        "exc": "Exceptional opportunities"
+      },
+      "cat": {
+        "exc": "Exceptional opportunity",
+        "ready": "Ready for investment",
+        "info": "Needs more information",
+        "star": "On the shortlist",
+        "rej": "Excluded"
+      },
+      "none": "No organisations are classified: {what}. Press again to show all.",
+      "set": "Classified: {what}",
+      "cleared": "Classification removed",
+      "excOn": "Marked as an exceptional opportunity. Name its dedicated account manager.",
+      "excOff": "No longer marked as exceptional",
+      "fast": "Fast track",
+      "fastWith": "Fast track: {name}",
+      "manager": "Dedicated account manager",
+      "managerPh": "Name and mobile",
+      "managerOf": "Account manager: {name}"
+    },
+    "notes": {
+      "title": "Meeting notes",
+      "placeholder": "Write your notes and comments on this opportunity here...",
+      "last": "Last edited: {when}",
+      "lastBy": "Last edited: {when}, {name}",
+      "toolbar": "Formatting of the meeting notes",
+      "font": "Font",
+      "size": "Font size",
+      "sizeShort": "Size",
+      "sizes": {
+        "1": "Very small",
+        "2": "Small",
+        "3": "Normal",
+        "4": "Medium",
+        "5": "Large",
+        "6": "Very large",
+        "7": "Huge"
+      },
+      "block": "Paragraph type",
+      "blockShort": "Paragraph",
+      "blocks": {
+        "p": "Normal text",
+        "h3": "Heading",
+        "h4": "Subheading",
+        "blockquote": "Quote"
+      },
+      "bold": "Bold",
+      "italic": "Italic",
+      "underline": "Underline",
+      "strikeThrough": "Strikethrough",
+      "color": "Text colour",
+      "highlight": "Highlight colour",
+      "bullets": "Bulleted list",
+      "numbers": "Numbered list",
+      "right": "Align right",
+      "center": "Centre",
+      "left": "Align left",
+      "rule": "Dividing line",
+      "stamp": "Insert date and time",
+      "undo": "Undo",
+      "redo": "Redo",
+      "clear": "Remove formatting"
     }
   },
   "requestCall": {

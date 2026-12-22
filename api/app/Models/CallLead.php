@@ -29,16 +29,29 @@ class CallLead extends Model
         'contact_name' => 150, 'contact_role' => 150, 'phone' => 40, 'email' => 190,
     ];
 
+    /**
+     * The two halves of `liquidity`, which the form for an opportunity added by hand asks one by one. They are kept beside
+     * the answer they make up, so the form opens again as it was filled.
+     */
+    public const PARTS = ['solvency' => 190, 'partnership' => 190];
+
     public const TEXT_MAX = 5000;
+
+    /** What the team concluded about an opportunity; «exceptional» is a mark of its own beside either. */
+    public const OUTCOMES = ['info', 'ready'];
 
     protected $fillable = [
         'source_key', 'source_row', 'origin', 'reference_no', 'name', 'licence_no', 'founded_on', 'region', 'city', 'entity_type', 'sector', 'contact_name',
         'contact_role', 'phone', 'email', 'application', 'status', 'next_on', 'notes', 'answers', 'worked_by', 'worked_at',
+        'outcome', 'exceptional', 'account_manager', 'meeting_notes', 'meeting_notes_at', 'meeting_notes_by', 'todo', 'created_by',
     ];
 
     protected function casts(): array
     {
-        return ['application' => 'array', 'answers' => 'array', 'next_on' => 'date', 'worked_at' => 'datetime', 'source_row' => 'integer'];
+        return [
+            'application' => 'array', 'answers' => 'array', 'next_on' => 'date', 'worked_at' => 'datetime', 'source_row' => 'integer',
+            'exceptional' => 'boolean', 'meeting_notes_at' => 'datetime',
+        ];
     }
 
     /** @var array{0: mixed, 1: array<string, mixed>}|null the stored form and its decoded fields */
@@ -57,6 +70,18 @@ class CallLead extends Model
     public function worker(): BelongsTo
     {
         return $this->belongsTo(User::class, 'worked_by');
+    }
+
+    /** Who added it by hand. */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /** Who last wrote in the meeting notes. */
+    public function noteWriter(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'meeting_notes_by');
     }
 
     /** A field of the application form, wherever it is stored ('' when it was left empty). */
@@ -78,12 +103,12 @@ class CallLead extends Model
     public function fillFields(array $fields): static
     {
         $long = (array) $this->application;
-        foreach (array_intersect_key($fields, self::FIELDS) as $key => $value) {
+        foreach (array_intersect_key($fields, self::FIELDS + self::PARTS) as $key => $value) {
             $value = trim((string) $value) === '' ? null : trim((string) $value);
             if (isset(self::COLUMNS[$key])) {
                 $this->setAttribute($key, $value === null ? null : mb_substr($value, 0, self::COLUMNS[$key]));
             } else {
-                $long[$key] = $value === null ? null : mb_substr($value, 0, self::TEXT_MAX);
+                $long[$key] = $value === null ? null : mb_substr($value, 0, self::PARTS[$key] ?? self::TEXT_MAX);
             }
         }
         $this->application = $long;

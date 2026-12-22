@@ -1,6 +1,7 @@
 /**
  * RPT-02/04/06, ADM-08 — binary report downloads (xlsx / PDF). The API answers with an attachment, so the file opens
- * in a new tab carrying the Sanctum cookie session; the server checks the export rule and audits every download.
+ * in a new tab carrying the Sanctum cookie session; the server checks the export rule and audits every download. The tab
+ * sends the computer's language, so the interface language goes in the address and the file comes out in it.
  * `query` values: arrays become repeated `key[]=` params, nested objects `key[sub]=`.
  */
 import { toastApiError, toastInfo } from '~/utils/notify'
@@ -9,7 +10,7 @@ type QueryValue = string | number | boolean | null | undefined | QueryValue[] | 
 
 export const useReportDownload = () => {
   const api = useApi()
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
 
   const appendParams = (qs: URLSearchParams, key: string, value: QueryValue) => {
     if (value == null || value === '') return
@@ -23,8 +24,8 @@ export const useReportDownload = () => {
       if (api.mock) { toastInfo(t('notify.preparing')); return }
       const qs = new URLSearchParams()
       for (const [k, v] of Object.entries(query)) appendParams(qs, k, v)
-      const s = qs.toString()
-      window.open(`${api.baseURL}${path}${s ? `?${s}` : ''}`, '_blank', 'noopener')
+      qs.set('lang', locale.value)
+      window.open(`${api.baseURL}${path}?${qs.toString()}`, '_blank', 'noopener')
       toastInfo(t('notify.preparing'))
     } catch (e) { toastApiError(e) }
   }

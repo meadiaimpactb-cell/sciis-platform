@@ -14,7 +14,9 @@ use App\Models\InvestorProfile;
 use App\Services\AuditLogger;
 use App\Services\Calls\CallDesk;
 use App\Services\Calls\CallGuideService;
+use App\Services\Calls\LeadForm;
 use App\Services\Calls\LeadImporter;
+use App\Support\RichText;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -34,15 +36,21 @@ class AdminCallController extends Controller
 
     private const SECTOR_OTHER = 'اجتماعي وتنموي';
 
-    public function __construct(private readonly CallDesk $desk, private readonly CallGuideService $guide, private readonly AuditLogger $audit) {}
+    public function __construct(
+        private readonly CallDesk $desk,
+        private readonly CallGuideService $guide,
+        private readonly LeadForm $form,
+        private readonly AuditLogger $audit,
+    ) {}
 
-    /** GET /admin/calls — the guide in use and every lead. */
+    /** GET /admin/calls — the guide in use, every lead, and the choices of the form that adds one. */
     public function index(Request $request): JsonResponse
     {
         return $this->ok([
             'guide' => $this->guide->current(),
             'leads' => $this->desk->rows($request->user()),
             'fields' => array_map(fn (string $key): array => ['key' => $key, 'label' => __('calls.fields.'.$key), 'max' => CallLead::COLUMNS[$key] ?? CallLead::TEXT_MAX, 'long' => ! isset(CallLead::COLUMNS[$key])], array_keys(CallLead::FIELDS)),
+            'form' => $this->form->describe(),
             'can_edit_guide' => $request->user()->can('settings.manage'),
         ]);
     }
@@ -55,10 +63,10 @@ class AdminCallController extends Controller
         return $this->lead($request, $lead);
     }
 
-    /** POST /admin/calls {name, …fields} — an organisation that did not come through a file. */
+    /** POST /admin/calls {name, …fields} — an opportunity the team adds itself, not one that came through a file. */
     public function store(Request $request): JsonResponse
     {
-        $lead = (new CallLead(['status' => 'new', 'origin' => 'manual']))->fillFields($this->fields($request));
+        $lead = (new CallLead(['status' => 'new', 'origin' => 'manual', 'created_by' => $request->user()->id]))->fillFields($this->fields($request, true, true));
         $lead->save();
         $this->audit->log('call_lead.created', $lead, null, ['name' => $lead->name], $request->user());
 
@@ -68,7 +76,7 @@ class AdminCallController extends Controller
     /** PUT /admin/calls/{lead}/fields {…fields} — corrects what the application form said. */
     public function updateFields(Request $request, CallLead $lead): JsonResponse
     {
-        $lead->fillFields($this->fields($request));
+        $lead->fillFields($this->fields($request, false, $lead->origin === 'manual'));
         $changed = array_keys($lead->getDirty());
         $lead->save();
         $this->audit->log('call_lead.updated', $lead, null, ['fields' => $changed], $request->user());
@@ -76,7 +84,10 @@ class AdminCallController extends Controller
         return $this->lead($request, $lead);
     }
 
-    /** PATCH /admin/calls/{lead} {answers?: {question: value}, status?, next_on?, notes?} — only what changed, so two people can work on one lead. */
+    /**
+     * PATCH /admin/calls/{lead} {answers?: {question: value}, status?, next_on?, notes?, outcome?, exceptional?, account_manager?,
+     * meeting_notes?, todo?} — only what changed, so two people can work on one lead.
+     */
     public function update(Request $request, CallLead $lead): JsonResponse
     {
         $data = $request->validate([
@@ -84,7 +95,16 @@ class AdminCallController extends Controller
             'status' => ['sometimes', 'required', Rule::in(array_column($this->guide->current()['statuses'], 'id'))],
             'next_on' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
             'notes' => ['sometimes', 'nullable', 'string', 'max:'.CallLead::TEXT_MAX],
+            'outcome' => ['sometimes', 'nullable', Rule::in(CallLead::OUTCOMES)],
+            'exceptional' => ['sometimes', 'boolean'],
+            'account_manager' => ['sometimes', 'nullable', 'string', 'max:150'],
+            'meeting_notes' => ['sometimes', 'nullable', 'string', 'max:100000'],
+            'todo' => ['sometimes', 'nullable', 'string', 'max:2000'],
         ], [], (array) __('calls.attributes'));
+        if (array_key_exists('meeting_notes', $data)) {
+            // formatted text one member of staff typed is shown as HTML to the others, so only what the editor makes is kept
+            $data = ['meeting_notes' => RichText::clean($data['meeting_notes']), 'meeting_notes_at' => now(), 'meeting_notes_by' => $request->user()->id] + $data;
+        }
         $questions = array_column($this->guide->questions(), null, 'id');
         $changes = [];
         foreach ($data['answers'] ?? [] as $id => $value) {
@@ -94,7 +114,7 @@ class AdminCallController extends Controller
             $changes[$id] = $this->guide->clean($questions[$id], $value);
         }
 
-        $before = $lead->only(['status']);
+        $before = $lead->only(['status', 'outcome', 'exceptional']);
         $lead = DB::transaction(function () use ($lead, $data, $changes, $request): CallLead {
             $fresh = CallLead::query()->lockForUpdate()->findOrFail($lead->id);
             $fresh->fill(array_diff_key($data, ['answers' => 1]));
@@ -105,9 +125,13 @@ class AdminCallController extends Controller
 
             return $fresh;
         });
+        $class = ['outcome' => $before['outcome'], 'exceptional' => (bool) $before['exceptional']];
+        if ($class !== $lead->only(['outcome', 'exceptional'])) {
+            $this->audit->log('call_lead.classified', $lead, $class, $lead->only(['outcome', 'exceptional']), $request->user());
+        }
         if ($before['status'] !== $lead->status) {
-            $this->audit->log('call_lead.status_changed', $lead, $before, $lead->only(['status']), $request->user());
-        } else {
+            $this->audit->log('call_lead.status_changed', $lead, ['status' => $before['status']], $lead->only(['status']), $request->user());
+        } elseif ($class === $lead->only(['outcome', 'exceptional'])) {
             $this->audit->logThrottled('call_lead.answered', $lead, $request->user());
         }
 
@@ -181,18 +205,23 @@ class AdminCallController extends Controller
     {
         $questions = $this->guide->questions();
         $columns = [];
-        foreach (['name', 'contact_name', 'phone', 'email', 'sector', 'city'] as $key) {
-            $columns[] = ['key' => $key, 'label' => __('calls.fields.'.$key)];
+        foreach (['name', 'source', 'contact_name', 'phone', 'email', 'sector', 'city'] as $key) {
+            $columns[] = ['key' => $key, 'label' => $key === 'source' ? __('calls.export.source') : __('calls.fields.'.$key)];
         }
-        foreach (['priority', 'status', 'next_on', 'attempts', 'worked_by', 'verdict', 'readiness', 'feasibility', 'impact', 'score', 'application_score', 'blockers'] as $key) {
+        foreach ([
+            'priority', 'status', 'next_on', 'attempts', 'worked_by', 'classification', 'exceptional', 'account_manager',
+            'verdict', 'readiness', 'feasibility', 'impact', 'score', 'application_score', 'blockers',
+        ] as $key) {
             $columns[] = ['key' => $key, 'label' => __('calls.export.'.$key)];
         }
         foreach ($questions as $q) {
             $columns[] = ['key' => 'q_'.$q['id'], 'label' => $q['text']];
         }
-        $columns[] = ['key' => 'notes', 'label' => __('calls.export.notes')];
+        foreach (['notes', 'meeting_notes', 'todo'] as $key) {
+            $columns[] = ['key' => $key, 'label' => __('calls.export.'.$key)];
+        }
 
-        $leads = CallLead::query()->get(['uuid', 'answers', 'notes'])->keyBy('uuid');
+        $leads = CallLead::query()->get(['uuid', 'answers', 'notes', 'meeting_notes'])->keyBy('uuid');
         $rows = array_map(function (array $row) use ($leads, $questions): array {
             $lead = $leads[$row['id']];
             $answers = (array) $lead->answers;
@@ -203,6 +232,11 @@ class AdminCallController extends Controller
                 'verdict' => $row['verdict_label'],
                 'blockers' => implode('، ', $row['blockers']),
                 'notes' => $lead->notes,
+                'source' => __('calls.origins.'.$row['origin']),
+                'classification' => $row['outcome'] !== null ? __('calls.outcomes.'.$row['outcome']) : null,
+                'exceptional' => $row['exceptional'] ? __('calls.export.yes') : null,
+                'account_manager' => $row['exceptional'] ? $row['account_manager'] : null,
+                'meeting_notes' => RichText::text($lead->meeting_notes) ?: null,
             ];
             foreach ($questions as $q) {
                 $line['q_'.$q['id']] = CallGuideService::visible($q, $answers) ? CallGuideService::words($q, $answers[$q['id']] ?? null) : null;
@@ -235,16 +269,9 @@ class AdminCallController extends Controller
     }
 
     /** @return array<string, ?string> */
-    private function fields(Request $request): array
+    private function fields(Request $request, bool $adding, bool $strict): array
     {
-        $rules = [];
-        foreach (array_keys(CallLead::FIELDS) as $key) {
-            $rules[$key] = ['sometimes', 'nullable', 'string', 'max:'.(CallLead::COLUMNS[$key] ?? CallLead::TEXT_MAX)];
-        }
-        $rules['name'] = [$request->isMethod('POST') ? 'required' : 'sometimes', 'required', 'string', 'min:2', 'max:'.CallLead::COLUMNS['name']];
-        $rules['email'][] = 'email';
-
-        return $request->validate($rules, [], (array) __('calls.fields'));
+        return LeadForm::compose($request->validate(LeadForm::rules($adding, $strict), [], (array) __('calls.fields')));
     }
 
     private function worked(CallLead $lead, Request $request): void

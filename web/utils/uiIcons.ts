@@ -47,6 +47,17 @@ export const UI_ICONS = {
   phone: 'M5 4h3.6l1.7 4.4-2.2 1.5a12 12 0 006 6l1.5-2.2L20 15.4V19a1.5 1.5 0 01-1.6 1.5A15.5 15.5 0 013.5 5.6 1.5 1.5 0 015 4z',
   copy: 'M9 9V5.5A1.5 1.5 0 0110.5 4h8A1.5 1.5 0 0120 5.5v8a1.5 1.5 0 01-1.5 1.5H15M5.5 9h8A1.5 1.5 0 0115 10.5v8a1.5 1.5 0 01-1.5 1.5h-8A1.5 1.5 0 014 18.5v-8A1.5 1.5 0 015.5 9z',
   print: 'M7 9V4h10v5M7 17H5.5A1.5 1.5 0 014 15.5v-5A1.5 1.5 0 015.5 9h13a1.5 1.5 0 011.5 1.5v5a1.5 1.5 0 01-1.5 1.5H17M7 14h10v6H7z',
+  bolt: 'M13 2L4 14h7l-1 8 9-12h-7l1-8z',
+  minus: 'M5 12h14',
+  // a small text editor
+  list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
+  listNumbers: 'M10 6h10M10 12h10M10 18h10M4 5l1.5-1v4.5M3.8 14.3c.3-1.2 2.4-1.1 2.4.2 0 1-2.4 1.8-2.4 3h2.6',
+  alignRight: 'M3 6h18M9 12h12M7 18h14',
+  alignCenter: 'M3 6h18M7 12h10M5 18h14',
+  alignLeft: 'M3 6h18M3 12h12M3 18h14',
+  undo: 'M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 010 11H11',
+  redo: 'M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 000 11H13',
+  eraser: 'M4 7V4h16v3M5 20h6M13 4L8 20M15 15l5 5M20 15l-5 5',
 } as const
 
 export type UiIconKey = keyof typeof UI_ICONS

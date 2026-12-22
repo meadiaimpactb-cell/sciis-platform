@@ -14,14 +14,20 @@ return [
         'total_value' => 'القيمة التقديرية لكل الأصول', 'description' => 'وصف العقارات', 'liquidity' => 'الملاءة والاستعداد للمشاركة',
         'utilisation' => 'الاستفادة الحالية', 'top_asset' => 'أبرز أصل للتطوير', 'goals' => 'التطلعات', 'team_commitment' => 'توفير فريق من شخصين',
         'data_commitment' => 'توفير البيانات والحضور', 'reason' => 'سبب المناسبة',
+        // the two halves of «الملاءة والاستعداد للمشاركة», asked one by one when an opportunity is added by hand
+        'solvency' => 'الملاءة المالية', 'partnership' => 'الاستعداد للمشاركة مع مستثمر',
     ],
+
+    // where an opportunity came from: the programme's applications, the team itself, or a request on the site
+    'origins' => ['file' => 'الإسكان الاجتماعي', 'manual' => 'الفريق الداخلي', 'site' => 'طلب من الموقع'],
+    'outcomes' => ['info' => 'تحتاج معلومات إضافية', 'ready' => 'جاهزة للاستثمار'],
 
     'flags' => [
         'site' => 'طلبت الجهة هذا الاتصال من الموقع، والوقت الأنسب لها: :time. الإجابات المعبأة أدناه كتبتها بنفسها، فأكّدها أثناء المكالمة.',
         'duplicate' => 'الجهة مسجلة أكثر من مرة: :names. اتصل مرة واحدة وتأكد أي الطلبات هو الصحيح.',
         'same_phone' => 'رقم الجوال نفسه مسجل لجهة أخرى: :names. تأكد مع من تتحدث.',
         'phone' => 'رقم الجوال المسجل غير صحيح. ابدأ بالبريد: :email',
-        'no_phone' => 'لا يوجد رقم جوال صحيح ولا بريد لهذه الجهة. أضفهما من «تعديل بيانات الجهة».',
+        'no_phone' => 'لا يوجد رقم جوال صحيح ولا بريد لهذه الجهة. أضفهما من «تعديل بيانات الفرصة».',
         'no_asset' => 'لا يظهر في الطلب أصل متاح. تأكد أولًا مما لديهم قبل بقية الأسئلة.',
         'unfinished' => 'يبدو أن هناك بناء غير مكتمل. اطلب نسبة الإنجاز وتكلفة الإكمال وعرض المقاول.',
         'waqf' => 'قد يكون الأصل وقفًا. اسأل عن شرط الواقف وموافقة الناظر.',
@@ -67,10 +73,14 @@ return [
         'title' => 'مكالمات المجلس', 'priority' => 'الأولوية', 'status' => 'الحالة', 'next_on' => 'المتابعة القادمة', 'attempts' => 'محاولات الاتصال',
         'worked_by' => 'آخر من عمل عليها', 'verdict' => 'النتيجة', 'readiness' => 'الجاهزية %', 'feasibility' => 'الجدوى %', 'impact' => 'الأثر %',
         'score' => 'النقاط بعد المكالمة', 'application_score' => 'نقاط الطلب', 'blockers' => 'العوائق', 'notes' => 'ملاحظات',
+        'source' => 'مصدر الفرصة', 'classification' => 'التصنيف', 'exceptional' => 'فرصة استثنائية', 'account_manager' => 'مدير الحساب المخصص',
+        'meeting_notes' => 'ملاحظات الاجتماع', 'todo' => 'ملاحظة سريعة', 'yes' => 'نعم',
     ],
 
     'attributes' => [
         'file' => 'الملف', 'status' => 'حالة الاتصال', 'next_on' => 'موعد المتابعة', 'notes' => 'الملاحظات', 'answers' => 'الإجابات',
+        'outcome' => 'التصنيف', 'exceptional' => 'الفرصة الاستثنائية', 'account_manager' => 'مدير الحساب المخصص', 'meeting_notes' => 'ملاحظات الاجتماع',
+        'todo' => 'الملاحظة السريعة',
         'sections' => 'الأقسام', 'sections.*.title' => 'عنوان القسم', 'sections.*.note' => 'ملاحظة القسم', 'sections.*.axis' => 'محور القسم',
         'sections.*.questions' => 'أسئلة القسم', 'sections.*.questions.*.text' => 'نص السؤال', 'sections.*.questions.*.note' => 'ملاحظة السؤال',
         'sections.*.questions.*.type' => 'نوع الإجابة', 'sections.*.questions.*.options' => 'خيارات السؤال',

@@ -478,6 +478,20 @@ body.swal2-toast-shown .swal2-container.sciis-swal-layer {
 .btn-file:hover { background: rgb(var(--c-ink) / 0.06); }
 .btn-file:focus-within { outline: 2px solid rgb(var(--c-accent, 88 180 168)); outline-offset: 2px; }
 
+/* CALL — the colour of what the team concluded about an opportunity (and of where it came from): `cat-*` / `src-*` set the
+   pair, `cat-chip` wears it as a label, `cat-row` as the tint and edge of a row. The words always say it too. */
+.cat-exc { --cc: var(--cat-exc); --cb: var(--cat-exc-bg); }
+.cat-ready { --cc: var(--cat-ready); --cb: var(--cat-ready-bg); }
+.cat-info { --cc: var(--cat-info); --cb: var(--cat-info-bg); }
+.cat-star { --cc: var(--cat-star); --cb: var(--cat-star-bg); }
+.cat-rej { --cc: var(--cat-rej); --cb: var(--cat-rej-bg); }
+.src-file { --cc: var(--src-file); --cb: var(--src-file-bg); }
+.src-manual { --cc: var(--src-manual); --cb: var(--src-manual-bg); }
+.src-site { --cc: var(--chip-off); --cb: var(--chip-off-bg); }
+.cat-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 2px 10px; border-radius: 999px; background: var(--cb); color: var(--cc); font-size: 0.78125rem; line-height: 1.25rem; font-weight: 500; white-space: nowrap; }
+.cat-row { background: var(--cb); box-shadow: inset 3px 0 0 var(--cc); }
+[dir='rtl'] .cat-row { box-shadow: inset -3px 0 0 var(--cc); }
+
 /* KPI tile of the member and company dashboards (a link or a plain box). */
 .kpi { display: flex; flex-direction: column; text-align: start; gap: 4px; padding: 20px; border-radius: 22px; border: 1px solid rgb(var(--c-border)); background: rgb(var(--c-surface)); transition: border-color 0.2s; }
 :is(a, button).kpi:hover { border-color: rgb(var(--c-teal-700)); }

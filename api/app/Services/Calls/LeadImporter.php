@@ -7,6 +7,7 @@ namespace App\Services\Calls;
 use App\Http\Middleware\LatinDigits;
 use App\Models\CallLead;
 use App\Models\User;
+use App\Support\RichText;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -142,8 +143,9 @@ final class LeadImporter
     }
 
     /**
-     * The earlier tool's backup, {rec: {row: {a, status, next, notes, log}}, star: {row: 1|-1}}: fills only what is still
-     * empty here.
+     * The earlier tool's backup, {rec: {row: {a, status, next, notes, log, out, exc, am, mnotes, mnAt, todo}}, star: {row: 1|-1},
+     * custom: [{r, B…Y, S1, S2, added, by}]}: fills only what is still empty here, and brings the opportunities that were
+     * added by hand in that tool.
      *
      * @return array<string, mixed>
      */
@@ -158,11 +160,12 @@ final class LeadImporter
         $questions = array_column(array_merge(...array_column($guide['sections'], 'questions')), null, 'id');
         $statuses = array_column($guide['statuses'], 'id', 'label');
         $leads = CallLead::query()->whereNotNull('source_row')->get()->keyBy('source_row');
-        $matched = $skipped = $answers = 0;
+        $matched = $skipped = $answers = $added = 0;
         $sample = [];
-        DB::transaction(function () use ($backup, $stars, $questions, $statuses, $leads, $actor, $save, &$matched, &$skipped, &$answers, &$sample): void {
+        DB::transaction(function () use ($backup, $stars, $questions, $statuses, $leads, $actor, $save, &$matched, &$skipped, &$answers, &$added, &$sample): void {
+            $own = $this->custom((array) ($backup['custom'] ?? []), $actor, $save, $added);
             foreach ($backup['rec'] + array_fill_keys(array_keys($stars), []) as $row => $rec) {
-                $lead = $leads[(int) $row] ?? null;
+                $lead = $leads[(int) $row] ?? $own[(int) $row] ?? null;
                 if ($lead === null) {
                     $skipped++;
 
@@ -178,18 +181,25 @@ final class LeadImporter
                     continue;
                 }
                 $next = (string) ($rec['next'] ?? '');
-                $notes = LatinDigits::toLatin(trim((string) ($rec['notes'] ?? '')));
+                $said = fn (string $key, int $max): ?string => ($text = LatinDigits::toLatin(trim((string) ($rec[$key] ?? '')))) === '' ? null : mb_substr($text, 0, $max);
                 $lead->fill([
                     'answers' => (array) $lead->answers + $given,
                     'status' => $lead->status === 'new' ? ($statuses[(string) ($rec['status'] ?? '')] ?? 'new') : $lead->status,
                     'next_on' => $lead->next_on ?? (preg_match('/^\d{4}-\d{2}-\d{2}$/', $next) === 1 ? $next : null),
-                    'notes' => $lead->notes ?: ($notes === '' ? null : mb_substr($notes, 0, CallLead::TEXT_MAX)),
+                    'notes' => $lead->notes ?: $said('notes', CallLead::TEXT_MAX),
+                    'outcome' => $lead->outcome ?? (in_array($rec['out'] ?? null, CallLead::OUTCOMES, true) ? $rec['out'] : null),
+                    'exceptional' => $lead->exceptional || ! empty($rec['exc']),
+                    'account_manager' => $lead->account_manager ?: $said('am', 150),
+                    'todo' => $lead->todo ?: $said('todo', 2000),
                 ]);
+                if ($lead->meeting_notes === null && ($written = RichText::clean(LatinDigits::toLatin((string) ($rec['mnotes'] ?? '')))) !== null) {
+                    $lead->fill(['meeting_notes' => $written, 'meeting_notes_at' => self::moment($rec['mnAt'] ?? null) ?? now(), 'meeting_notes_by' => $actor->id]);
+                }
                 if ($lead->isDirty()) {
                     $lead->fill(['worked_by' => $lead->worked_by ?? $actor->id, 'worked_at' => $lead->worked_at ?? now()])->save();
                 }
                 foreach ((array) ($rec['log'] ?? []) as $at) {
-                    $at = rescue(fn (): Carbon => Carbon::parse((string) $at)->setTimezone(config('app.timezone'))->startOfSecond(), null, false);
+                    $at = self::moment($at);
                     if ($at !== null) {
                         $lead->attempts()->firstOrCreate(['created_at' => $at], ['user_id' => $actor->id]);
                     }
@@ -199,11 +209,53 @@ final class LeadImporter
                 }
             }
         });
-        if ($matched === 0) {
+        if ($matched + $added === 0) {
             $this->fail('no_match');
         }
 
-        return ['kind' => 'answers', 'total' => $matched, 'new' => 0, 'existing' => $matched, 'skipped' => $skipped, 'answers' => $answers, 'sample' => $sample];
+        return ['kind' => 'answers', 'total' => $matched, 'new' => $added, 'existing' => $matched, 'skipped' => $skipped, 'answers' => $answers, 'sample' => $sample];
+    }
+
+    /**
+     * Opportunities added by hand in that tool, by the row number it gave them. One already here (same licence, mobile and
+     * name) is found again, not added twice.
+     *
+     * @param  array<int, mixed>  $custom
+     * @return array<int, CallLead>
+     */
+    private function custom(array $custom, User $actor, bool $save, int &$added): array
+    {
+        $own = [];
+        foreach (array_slice($custom, 0, self::MAX_ROWS) as $c) {
+            $fields = is_array($c) ? array_map(fn (string $letter): ?string => isset($c[$letter]) && is_scalar($c[$letter]) ? LatinDigits::toLatin((string) $c[$letter]) : null, CallLead::FIELDS + ['solvency' => 'S1', 'partnership' => 'S2']) : [];
+            $name = trim((string) ($fields['name'] ?? ''));
+            if (mb_strlen($name) < 2 || ! is_numeric($c['r'] ?? null)) {
+                continue;
+            }
+            $key = sha1(implode('|', ['manual', preg_replace('/\D/', '', (string) $fields['licence_no']), preg_replace('/\D/', '', (string) $fields['phone']), $name]));
+            $lead = CallLead::query()->where('source_key', $key)->first();
+            if ($lead === null) {
+                $added++;
+                $lead = (new CallLead(['source_key' => $key, 'status' => 'new', 'origin' => 'manual', 'created_by' => $actor->id]))->fillFields($fields);
+                $by = LatinDigits::toLatin(trim((string) (is_scalar($c['by'] ?? null) ? $c['by'] : '')));
+                $lead->application = [...(array) $lead->application, 'added_by' => $by === '' ? null : mb_substr($by, 0, 150)];
+                if ($save) {
+                    $lead->created_at = self::moment($c['added'] ?? null) ?? now();
+                    $lead->save();
+                }
+            }
+            $own[(int) $c['r']] = $lead;
+        }
+
+        return $own;
+    }
+
+    /** A moment as that tool wrote it («2026-12-20 10:15»), null when it is not one. */
+    private static function moment(mixed $at): ?Carbon
+    {
+        return is_scalar($at) && trim((string) $at) !== ''
+            ? rescue(fn (): Carbon => Carbon::parse(LatinDigits::toLatin((string) $at))->setTimezone(config('app.timezone'))->startOfSecond(), null, false)
+            : null;
     }
 
     /**

@@ -13,14 +13,20 @@ return [
         'total_value' => 'Estimated value of all assets', 'description' => 'Description of the properties', 'liquidity' => 'Liquidity and readiness to take part',
         'utilisation' => 'Current use', 'top_asset' => 'Main asset to develop', 'goals' => 'What they hope for', 'team_commitment' => 'Provides a team of two',
         'data_commitment' => 'Provides data and attends', 'reason' => 'Why they are a fit',
+        // the two halves of “Liquidity and readiness to take part”, asked one by one when an opportunity is added by hand
+        'solvency' => 'Financial capacity', 'partnership' => 'Readiness to partner with an investor',
     ],
+
+    // where an opportunity came from: the programme's applications, the team itself, or a request on the site
+    'origins' => ['file' => 'Social housing', 'manual' => 'Internal team', 'site' => 'Requested on the site'],
+    'outcomes' => ['info' => 'Needs more information', 'ready' => 'Ready for investment'],
 
     'flags' => [
         'site' => 'The organisation asked for this call on the site. Best time: :time. It typed the answers filled in below itself, so confirm them during the call.',
         'duplicate' => 'This organisation is registered more than once: :names. Call once and confirm which application is right.',
         'same_phone' => 'The same mobile number is registered for another organisation: :names. Confirm who you are speaking to.',
         'phone' => 'The registered mobile number is not valid. Start with email: :email',
-        'no_phone' => 'There is no valid mobile number or email for this organisation. Add them under “Edit the organisation”.',
+        'no_phone' => 'There is no valid mobile number or email for this organisation. Add them under “Edit the opportunity”.',
         'no_asset' => 'The application shows no available asset. Find out what they have before the other questions.',
         'unfinished' => 'There seems to be an unfinished building. Ask for the share completed, the cost to finish and the contractor’s quote.',
         'waqf' => 'The asset may be an endowment (waqf). Ask about the founder’s condition and the nazir’s approval.',
@@ -60,10 +66,14 @@ return [
         'title' => 'Council calls', 'priority' => 'Priority', 'status' => 'Status', 'next_on' => 'Next follow-up', 'attempts' => 'Call attempts',
         'worked_by' => 'Last worked on by', 'verdict' => 'Result', 'readiness' => 'Readiness %', 'feasibility' => 'Feasibility %', 'impact' => 'Impact %',
         'score' => 'Score after the call', 'application_score' => 'Application score', 'blockers' => 'Blockers', 'notes' => 'Notes',
+        'source' => 'Source of the opportunity', 'classification' => 'Classification', 'exceptional' => 'Exceptional opportunity', 'account_manager' => 'Dedicated account manager',
+        'meeting_notes' => 'Meeting notes', 'todo' => 'Quick note', 'yes' => 'Yes',
     ],
 
     'attributes' => [
         'file' => 'file', 'status' => 'call status', 'next_on' => 'follow-up date', 'notes' => 'notes', 'answers' => 'answers',
+        'outcome' => 'classification', 'exceptional' => 'exceptional opportunity', 'account_manager' => 'dedicated account manager', 'meeting_notes' => 'meeting notes',
+        'todo' => 'quick note',
         'sections' => 'sections', 'sections.*.title' => 'section title', 'sections.*.note' => 'section note', 'sections.*.axis' => 'section axis',
         'sections.*.questions' => 'section questions', 'sections.*.questions.*.text' => 'question text', 'sections.*.questions.*.note' => 'question note',
         'sections.*.questions.*.type' => 'answer type', 'sections.*.questions.*.options' => 'question options',

@@ -2,10 +2,11 @@
  * SCII design tokens — the single source of colour for the public site and the portals (council specification, v6).
  *
  * Two modes:
- *  - light «نمط العرض»: directories, category pages, profiles, details, forms and every workspace — the default;
- *  - night «مساء الرياض»: home banner, introduction pages, membership, footer and sign-in. Pages switch it on with
- *    `data-mode="night"` on <html> (utils/pageMode.ts, app.vue). A visitor's own choice of theme
- *    (localStorage 'scii-theme' → <html data-theme>, applied before the first paint by nuxt.config) always wins.
+ *  - light «نمط العرض»: the default on every page of the site and the portals;
+ *  - night «مساء الرياض»: the visitor's own choice with the theme switch (localStorage 'scii-theme' → <html data-theme>,
+ *    applied before the first paint by nuxt.config), and the pieces that are night in both themes (home banner,
+ *    closing band, footer, sign-in side panel). A page can still open at night with `data-mode="night"` on <html>
+ *    (utils/pageMode.ts, app.vue); none does since 2026-12-22, when the council asked for light everywhere.
  * `data-theme` on any element makes that subtree follow the other palette (footer, banners, print pages, QR codes).
  *
  * Two notations of one palette:
@@ -76,6 +77,21 @@
   --chip-bad-bg: #fdecea;
   --chip-off: #5b6482;
   --chip-off-bg: #eef1f8;
+  /* call desk — what the team concluded about an opportunity, and where it came from: text (5:1 or more on its tint) and tint */
+  --cat-exc: #8a5a12;
+  --cat-exc-bg: #fdf1d3;
+  --cat-ready: #277770;
+  --cat-ready-bg: #e3f1f0;
+  --cat-info: #a9400c;
+  --cat-info-bg: #fdebdd;
+  --cat-star: #2f4aa8;
+  --cat-star-bg: #e8edfb;
+  --cat-rej: #5b6482;
+  --cat-rej-bg: #eef1f8;
+  --src-file: #0f6f7a;
+  --src-file-bg: #e1f2f5;
+  --src-manual: #5b3fb0;
+  --src-manual-bg: #eee9fb;
   /* data series: navy, teal, mid blue — three at most per chart */
   --series-1: #24306c;
   --series-2: #58b0a8;
@@ -179,6 +195,20 @@
   --chip-bad-bg: rgba(255, 133, 133, 0.15);
   --chip-off: #c9d0e6;
   --chip-off-bg: rgba(255, 255, 255, 0.09);
+  --cat-exc: #f5cf8a;
+  --cat-exc-bg: rgba(240, 178, 74, 0.15);
+  --cat-ready: #7fd3c9;
+  --cat-ready-bg: rgba(127, 211, 201, 0.14);
+  --cat-info: #ffb38a;
+  --cat-info-bg: rgba(255, 150, 90, 0.15);
+  --cat-star: #a9bcff;
+  --cat-star-bg: rgba(140, 165, 255, 0.16);
+  --cat-rej: #c9d0e6;
+  --cat-rej-bg: rgba(255, 255, 255, 0.09);
+  --src-file: #8fd8e3;
+  --src-file-bg: rgba(120, 210, 225, 0.14);
+  --src-manual: #c4b5fd;
+  --src-manual-bg: rgba(170, 150, 255, 0.16);
   --series-1: #d5dcfa;
   --series-2: #4aa99c;
   --series-3: #7a8cf5;
@@ -340,6 +370,20 @@
     --c-on-status: 255 255 255;
     --c-sand-text: 143 95 23;
     --sand-text: #8f5f17;
+    --cat-exc: #8a5a12;
+    --cat-exc-bg: #fdf1d3;
+    --cat-ready: #277770;
+    --cat-ready-bg: #e3f1f0;
+    --cat-info: #a9400c;
+    --cat-info-bg: #fdebdd;
+    --cat-star: #2f4aa8;
+    --cat-star-bg: #e8edfb;
+    --cat-rej: #5b6482;
+    --cat-rej-bg: #eef1f8;
+    --src-file: #0f6f7a;
+    --src-file-bg: #e1f2f5;
+    --src-manual: #5b3fb0;
+    --src-manual-bg: #eee9fb;
     --badge-ink: #000;
     --badge-tint: #fff;
     --badge-text-pct: 60%;

@@ -32,7 +32,7 @@ final class CallDesk
      */
     public function rows(User $viewer): array
     {
-        $leads = CallLead::query()->with(['marks', 'worker:id,name'])->withCount('attempts')->withMax('attempts', 'created_at')->orderBy('source_row')->orderBy('id')->get();
+        $leads = CallLead::query()->with(['marks', 'worker:id,name', 'creator:id,name'])->withCount('attempts')->withMax('attempts', 'created_at')->orderBy('source_row')->orderBy('id')->get();
         $this->index = self::index($leads);
 
         return $leads->map(fn (CallLead $lead): array => $this->row($lead, $viewer))->sortBy('priority')->values()->all();
@@ -41,7 +41,7 @@ final class CallDesk
     /** @return array<string, mixed> */
     public function row(CallLead $lead, User $viewer): array
     {
-        $lead->loadMissing(['marks', 'worker:id,name']);
+        $lead->loadMissing(['marks', 'worker:id,name', 'creator:id,name']);
         if ($lead->attempts_count === null) {
             $lead->loadCount('attempts')->loadMax('attempts', 'created_at');
         }
@@ -62,6 +62,11 @@ final class CallDesk
             'asset' => mb_substr($lead->field('top_asset'), 0, 150),
             'priority' => ApplicationReader::priority($lead), 'status' => $lead->status, 'next_on' => $lead->next_on?->format('Y-m-d'),
             'origin' => $lead->origin ?? 'file', 'reference_no' => $lead->reference_no, 'requested_at' => $lead->origin === 'site' ? $lead->created_at?->toIso8601String() : null,
+            // an opportunity the team added itself says when and by whom (a name typed in the earlier tool, when it came from its backup)
+            'added_at' => $lead->origin === 'manual' ? $lead->created_at?->toIso8601String() : null,
+            'added_by' => $lead->origin === 'manual' ? ($lead->field('added_by') ?: $lead->creator?->name) : null,
+            // what the team concluded: shared by everyone, unlike each caller's own shortlist
+            'outcome' => $lead->outcome, 'exceptional' => (bool) $lead->exceptional, 'account_manager' => $lead->account_manager, 'todo' => $lead->todo,
             'mark' => (int) ($marks->firstWhere('user_id', $viewer->id)?->value ?? 0),
             'team_marks' => $marks->where('value', 1)->where('user_id', '!=', $viewer->id)->count(),
             'attempts' => (int) $lead->attempts_count, 'last_attempt' => $this->iso($lead->attempts_max_created_at),
@@ -82,9 +87,10 @@ final class CallDesk
         $a = (array) $lead->answers;
 
         return $this->row($lead, $viewer) + [
-            'fields' => array_map($lead->field(...), array_combine(array_keys(CallLead::FIELDS), array_keys(CallLead::FIELDS))),
+            'fields' => array_map($lead->field(...), array_combine($keys = array_keys(CallLead::FIELDS + CallLead::PARTS), $keys)),
             'flags' => ApplicationReader::flags($lead, $this->twins($lead)),
             'answers' => (object) $a, 'notes' => $lead->notes,
+            'meeting_notes' => $lead->meeting_notes, 'meeting_notes_at' => $lead->meeting_notes_at?->toIso8601String(), 'meeting_notes_by' => $lead->noteWriter?->name,
             'attempt_log' => $lead->attempts()->with('user:id,name')->get()->map(fn (CallAttempt $t): array => ['id' => $t->id, 'at' => $t->created_at?->toIso8601String(), 'by' => $t->user?->name, 'mine' => $t->user_id === $viewer->id])->all(),
             'texts' => ['intro' => $this->messages->intro($lead), 'follow_up' => $this->messages->followUp($lead, $a), 'summary' => $this->messages->summary($lead, $a)],
             'account' => $this->account($lead, $viewer),

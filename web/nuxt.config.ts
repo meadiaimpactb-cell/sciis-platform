@@ -79,11 +79,11 @@ export default defineNuxtConfig({
         { rel: 'manifest', href: '/site.webmanifest' },
       ],
       // Theme (site and portals): the saved choice is applied before the first paint, so a reload never flashes the
-      // default palette. No attribute = the page's own mode (tokens.css, utils/pageMode.ts); 'system' follows the device.
-      // Sign-in and registration are served from the client-only shell, so their night mode is set here too.
+      // default palette. No attribute = light, the default on every page (tokens.css, utils/pageMode.ts); 'system'
+      // follows the device only for a visitor who chose that in the account's display settings.
       script: [
         {
-          innerHTML: "try{var t=localStorage.getItem('scii-theme');if(t==='system')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);if(/^\\/(en\\/)?auth(\\/|$)/.test(location.pathname))document.documentElement.setAttribute('data-mode','night')}catch(e){}",
+          innerHTML: "try{var t=localStorage.getItem('scii-theme');if(t==='system')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}",
           tagPosition: 'head',
         },
       ],
