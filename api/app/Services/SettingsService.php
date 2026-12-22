@@ -260,6 +260,14 @@ class SettingsService
                 'consent_version' => (string) $this->get('requests.consent_version', '1.0'),
             ],
             'featured_public' => $this->bool('public.featured_public', false),
+            // Periods the public copy quotes («الفرز خلال 5 أيام عمل»): the site fills them in from here, so a change in
+            // the settings shows wherever the period is mentioned.
+            'sla' => [
+                'review_days' => $this->slaDays('review'),
+                'completion_days' => $this->slaDays('completion'),
+                'evaluation_days' => $this->slaDays('evaluation'),
+                'owner_decision_days' => $this->slaDays('owner_decision'),
+            ],
         ];
     }
 }

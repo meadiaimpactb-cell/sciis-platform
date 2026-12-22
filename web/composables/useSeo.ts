@@ -16,24 +16,21 @@ export interface SeoOptions {
   modifiedTime?: string
 }
 
-/** Brand name used as the <title> suffix and og:site_name. */
-export const brandName = (locale: string) => (locale === 'en' ? 'Saudi Council for Impact Investors (SCII)' : 'المجلس السعودي للمستثمرين الاجتماعيين')
-
 /** Search results show ~60 characters of a title; longer ones are cut mid-word. */
 const MAX_TITLE = 60
 
 /**
- * "Page | Brand" unless the title already carries the brand (home page). When that would be too long for search
- * results, the short brand ("SCII") is used, and a title that is long on its own stays unsuffixed.
+ * "Page | Brand" unless the title already carries the brand (home page). The brand is the council's name from
+ * admin → settings (usePlatformContact). When that would be too long for search results, the short name is used,
+ * and a title that is long on its own stays unsuffixed.
  */
-export const withBrand = (title: string | undefined, locale: string) => {
-  const brand = brandName(locale)
+export const withBrand = (title: string | undefined, brand: string, short: string) => {
   if (!title) return brand
-  if (title.includes(brand) || title.includes('SCII')) return title
+  if (title.includes(brand) || title.includes(short)) return title
   const full = `${title} | ${brand}`
   if (full.length <= MAX_TITLE) return full
-  const short = `${title} | SCII`
-  return short.length <= MAX_TITLE ? short : title
+  const brief = `${title} | ${short}`
+  return brief.length <= MAX_TITLE ? brief : title
 }
 
 export function useSiteUrl() {
@@ -52,7 +49,8 @@ export function useSeo(opts: SeoOptions) {
     return v.startsWith('http') ? v : `${siteUrl}${v.startsWith('/') ? '' : '/'}${v}`
   }
   const canonical = `${siteUrl}${route.path === '/' ? '' : route.path.replace(/\/$/, '')}` || siteUrl
-  const fullTitle = withBrand(opts.title, locale.value)
+  const { name: brand, shortName } = usePlatformContact()
+  const fullTitle = () => withBrand(opts.title, brand.value, shortName.value)
   const isDefaultImage = !opts.image
 
   useSeoMeta({
@@ -63,10 +61,10 @@ export function useSeo(opts: SeoOptions) {
     ogImage: abs(opts.image),
     ogImageWidth: isDefaultImage ? 1200 : undefined,
     ogImageHeight: isDefaultImage ? 630 : undefined,
-    ogImageAlt: opts.imageAlt ?? brandName(locale.value),
+    ogImageAlt: () => opts.imageAlt ?? brand.value,
     ogUrl: canonical,
     ogType: opts.type ?? 'website',
-    ogSiteName: brandName(locale.value),
+    ogSiteName: () => brand.value,
     ogLocale: locale.value === 'ar' ? 'ar_SA' : 'en_US',
     ogLocaleAlternate: locale.value === 'ar' ? 'en_US' : 'ar_SA',
     twitterCard: 'summary_large_image',

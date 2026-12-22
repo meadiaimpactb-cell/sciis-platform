@@ -252,7 +252,7 @@ return [
         'round_closed' => 'أُغلقت الجولة الحالية',
     ],
     'contact_message' => 'رسالة عبر ملف :name',
-    'meeting_title' => 'عرض في :minutes دقائق: :name',
+    'meeting_title' => 'عرض في :duration: :name',
     'follow_up_title' => 'اجتماع متابعة: :name',
     'tiers' => [
         'visitor' => 'زائر',

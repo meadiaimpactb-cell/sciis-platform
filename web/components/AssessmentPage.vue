@@ -20,9 +20,10 @@ const other = props.tool === 'investor' ? 'project' : 'investor'
 const otherPath = props.tool === 'investor' ? '/tools/project-readiness' : '/tools/investor-readiness'
 const title = t(`tools.${props.tool}.title`)
 const lead = t(`tools.${props.tool}.lead`)
-const cta = props.tool === 'investor'
-  ? { to: '/membership', label: t('tools.investor.cta') }
-  : { to: '/for-entrepreneurs', label: t('tools.project.cta') }
+const { joinPath } = usePlatformContact()
+const cta = computed(() => (props.tool === 'investor'
+  ? { to: joinPath.value, label: t('tools.investor.cta') }
+  : { to: '/for-entrepreneurs', label: t('tools.project.cta') }))
 const learn = props.tool === 'investor'
   ? { to: '/for-investors', label: t('tools.investor.learn') }
   : { to: '/for-entrepreneurs', label: t('tools.project.learn') }

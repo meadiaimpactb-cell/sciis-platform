@@ -100,7 +100,6 @@ export default defineNuxtConfig({
       apiBase: process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:8000/api/v1',
       // Mock mode: Nitro routes under /api/v1 serve synthetic data (SPEC §11). Overridden by NUXT_PUBLIC_API_MOCK.
       apiMock: 'true',
-      platformShortName: 'SCII',
       // Public site URL used for canonical/OG/sitemap links. Overridden by NUXT_PUBLIC_SITE_URL.
       siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'http://localhost:3000',
       // 'true' in the static hosting build (see isStatic above). Overridden by NUXT_PUBLIC_STATIC_MODE.

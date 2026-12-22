@@ -9,6 +9,9 @@ const props = defineProps<{ open: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 const api = useApi()
 const localePath = useLocalePath()
+const { moduleOpen } = usePlatformContact()
+/** The directories the council keeps open (admin → settings → «أقسام الموقع»). */
+const kinds = computed(() => (['startups', 'opportunities'] as const).filter((k) => moduleOpen(`/${k}`)))
 const q = ref('')
 const busy = ref(false)
 const found = ref<{ startups: ListingCard[], opportunities: ListingCard[] } | null>(null)
@@ -21,7 +24,7 @@ const run = async () => {
   if (words.length < 2) { found.value = null; return }
   const mine = ++seq
   busy.value = true
-  const get = (kind: string) => api.get<{ data: ListingCard[] }>(`/directory/${kind}`, { q: words, per_page: 4 }).then((r) => r.data).catch(() => [])
+  const get = (kind: 'startups' | 'opportunities') => (kinds.value.includes(kind) ? api.get<{ data: ListingCard[] }>(`/directory/${kind}`, { q: words, per_page: 4 }).then((r) => r.data).catch(() => []) : Promise.resolve([]))
   const [startups, opportunities] = await Promise.all([get('startups'), get('opportunities')])
   if (mine !== seq) return
   found.value = { startups, opportunities }
@@ -42,7 +45,7 @@ const total = computed(() => (found.value ? found.value.startups.length + found.
 
 <template>
   <Modal :open="open" :title="$t('nav.search.title')" size="md" @close="emit('close')">
-    <form role="search" @submit.prevent="go('startups')">
+    <form role="search" @submit.prevent="kinds[0] && go(kinds[0])">
       <label class="sr-only" for="site-search">{{ $t('nav.search.label') }}</label>
       <div class="relative">
         <UiIcon name="search" class="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-muted" />
@@ -53,7 +56,7 @@ const total = computed(() => (found.value ? found.value.startups.length + found.
       <p v-if="busy" class="text-sm text-muted">{{ $t('components.results.searching') }}</p>
       <template v-else-if="found">
         <p v-if="!total" class="text-sm text-muted">{{ $t('nav.search.none') }}</p>
-        <section v-for="kind in (['startups', 'opportunities'] as const)" v-show="found[kind].length" :key="kind" class="mt-3">
+        <section v-for="kind in kinds" v-show="found[kind].length" :key="kind" class="mt-3">
           <h3 class="mb-2 text-sm font-semibold text-muted">{{ $t(`nav.search.${kind}`) }}</h3>
           <ul class="divide-y divide-border rounded-2xl border border-border">
             <li v-for="i in found[kind]" :key="i.id"><NuxtLink :to="$localePath(i.path ?? `/${kind}`)" class="flex items-center gap-3 px-4 py-3 hover:bg-ink/5" @click="emit('close')"><ListingLogo :src="i.logo_url" :name="openValue(i.name)" :size="36" /><span class="min-w-0"><span class="block truncate font-medium text-ink">{{ openValue(i.name) ?? $t('directory.hiddenName') }}</span><span class="block truncate text-sm text-muted">{{ i.tagline }}</span></span></NuxtLink></li>
@@ -63,8 +66,8 @@ const total = computed(() => (found.value ? found.value.startups.length + found.
       <p v-else class="text-sm text-muted">{{ $t('nav.search.hint') }}</p>
     </div>
     <template #footer>
-      <AppButton variant="secondary" @click="go('opportunities')">{{ $t('nav.search.allOpportunities') }}</AppButton>
-      <AppButton @click="go('startups')">{{ $t('nav.search.allStartups') }}</AppButton>
+      <AppButton v-if="kinds.includes('opportunities')" :variant="kinds.length > 1 ? 'secondary' : 'primary'" @click="go('opportunities')">{{ $t('nav.search.allOpportunities') }}</AppButton>
+      <AppButton v-if="kinds.includes('startups')" @click="go('startups')">{{ $t('nav.search.allStartups') }}</AppButton>
     </template>
   </Modal>
 </template>

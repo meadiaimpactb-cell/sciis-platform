@@ -4,6 +4,8 @@
  */
 export function useWorkspace() {
   const auth = useAuthStore()
+  // A directory the council closed (admin → settings → «أقسام الموقع») leaves the bar.
+  const { moduleOpen } = usePlatformContact()
   const base = computed(() => {
     if (auth.isInvestor) return '/app/investor'
     const w = auth.me?.workspace
@@ -17,7 +19,7 @@ export function useWorkspace() {
       { key: 'opportunities', to: '/opportunities', icon: 'layers' },
       { key: 'startups', to: '/startups', icon: 'rocket' },
       ...(requestsPath.value ? [{ key: 'requests', to: requestsPath.value, icon: 'inbox' }] : []),
-    ]
+    ].filter((tab) => moduleOpen(tab.to))
   })
   return { base, requestsPath, tabs }
 }

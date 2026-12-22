@@ -7,14 +7,14 @@
 const { isOpen, close } = useJoinChooser()
 const localePath = useLocalePath()
 const route = useRoute()
-const { callRequest } = usePlatformContact()
+const { callRequest, joinPath } = usePlatformContact()
 watch(() => route.fullPath, () => { if (isOpen.value) close(false) })
 
-const paths = [
-  { key: 'investor', to: '/membership', alt: '/auth/register?type=investor_affiliate', icon: 'users' },
+const paths = computed(() => [
+  { key: 'investor', to: joinPath.value, alt: '/auth/register?type=investor_affiliate', icon: 'users' },
   { key: 'startup', to: '/auth/register?type=startup', alt: '/for-startups', icon: 'rocket' },
   { key: 'owner', to: '/auth/register?type=opportunity_owner', alt: '/for-opportunity-owners', icon: 'layers' },
-] as const
+])
 </script>
 
 <template>

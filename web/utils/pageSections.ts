@@ -58,6 +58,7 @@ export const PUBLIC_PAGE_SECTIONS: PublicPageDef[] = [
       { group: 'القسم الرئيسي', key: 'headline_lead', label: 'النص التعريفي', type: 'textarea', i18nKey: 'landing.hero.lead' },
       { group: 'القسم الرئيسي', key: 'investors_cta', label: 'الزر الأول', type: 'text', i18nKey: 'landing.hero.aCta' },
       { group: 'القسم الرئيسي', key: 'projects_cta', label: 'الزر الثاني', type: 'text', i18nKey: 'landing.hero.bCta' },
+      { group: 'القسم الرئيسي', key: 'hero_facts', label: 'السطور الثلاثة تحت الأزرار', type: 'list', i18nKey: 'landing.hero.facts' },
       { group: 'شريط المراحل', key: 'stages_label', label: 'العنوان', type: 'text', i18nKey: 'landing.stages.label' },
       { group: 'شريط المراحل', key: 'stages_list', label: 'المراحل', type: 'list', i18nKey: 'landing.stages.items' },
       { group: 'من أين أبدأ', key: 'start_heading', label: 'العنوان', type: 'text', i18nKey: 'landing.start.title' },

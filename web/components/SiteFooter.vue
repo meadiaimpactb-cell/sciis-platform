@@ -20,8 +20,8 @@ const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(pref
     <div class="site-wrap site-footer__inner">
       <div class="site-footer__top">
         <div class="site-footer__brand">
-          <img class="on-dark site-footer__logo" src="/brand/logo-white.webp" :alt="$t('app.name')" width="165" height="56" loading="lazy" decoding="async">
-          <img class="on-light site-footer__logo" src="/brand/logo.webp" :alt="$t('app.name')" width="165" height="56" loading="lazy" decoding="async">
+          <img class="on-dark site-footer__logo" src="/brand/logo-white.webp" :alt="contact.name.value" width="165" height="56" loading="lazy" decoding="async">
+          <img class="on-light site-footer__logo" src="/brand/logo.webp" :alt="contact.name.value" width="165" height="56" loading="lazy" decoding="async">
           <h2 class="site-footer__statement">{{ $t('landing.footer.statement') }}</h2>
           <p class="site-footer__tagline">{{ $t('landing.footer.tagline') }}</p>
           <div class="site-footer__contact">

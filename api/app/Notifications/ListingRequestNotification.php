@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
+use App\Enums\ListingRequestType;
 use App\Models\ListingRequest;
 use App\Notifications\Concerns\RespectsPreferences;
 use App\Support\Ics;
@@ -90,7 +91,7 @@ class ListingRequestNotification extends Notification implements ShouldQueue
             'name' => $this->request->listing->displayName(),
             'due' => $date($this->request->expires_at),
             'when' => $when?->timezone('Asia/Riyadh')->format('Y-m-d H:i') ?? '',
-        ];
+        ] + ListingRequestType::pitchParams();
     }
 
     private function path(): string

@@ -9,9 +9,12 @@ import type { DirectoryHome } from '~/types/directory'
 const api = useApi()
 const { locale } = useI18n()
 const localePath = useLocalePath()
+// The directories the council keeps open (admin → settings → «أقسام الموقع»): with both closed the section is not shown.
+const { moduleOpen } = usePlatformContact()
+const shows = computed(() => ({ opportunities: moduleOpen('/opportunities'), startups: moduleOpen('/startups') }))
 const data = ref<DirectoryHome | null>(null)
 const failed = ref(false)
-const lead = computed(() => data.value?.opportunities[0] ?? null)
+const lead = computed(() => (shows.value.opportunities ? data.value?.opportunities[0] ?? null : null))
 const load = () => api.get<{ data: DirectoryHome }>('/directory/home').then((r) => { data.value = r.data; failed.value = false }).catch(() => { failed.value = true })
 // This component wakes up with the rest of the page below the banner (HomeBelowFold hydrates when its first section
 // shows), a full section before the directory itself: loading at once fills it before the visitor arrives, so nothing
@@ -21,7 +24,7 @@ watch(locale, () => { if (data.value) load() })
 </script>
 
 <template>
-  <section class="hdir" aria-labelledby="home-dir">
+  <section v-if="shows.opportunities || shows.startups" class="hdir" aria-labelledby="home-dir">
     <div class="site-wrap">
       <div v-reveal class="hdir__head">
         <h2 id="home-dir" class="section-title">{{ $t('homeDir.title') }}</h2>
@@ -32,14 +35,14 @@ watch(locale, () => { if (data.value) load() })
       <div v-else-if="!data && !failed" class="skeleton mt-10 block aspect-[2/1] w-full !rounded-[18px]" aria-hidden="true" />
       <p v-if="failed" class="mt-6 text-t2">{{ $t('homeDir.failed') }} <button type="button" class="link" @click="load">{{ $t('common.tryAgain') }}</button></p>
 
-      <div v-if="data" v-reveal.group class="ctiles hdir__doors" :class="lead ? 'mt-20' : 'mt-10'"><ListingCategoryTile v-for="c in data.summary.categories" :key="c.key" :item="c" door /></div>
+      <div v-if="data && shows.opportunities" v-reveal.group class="ctiles hdir__doors" :class="lead ? 'mt-20' : 'mt-10'"><ListingCategoryTile v-for="c in data.summary.categories" :key="c.key" :item="c" door /></div>
 
-      <template v-if="data && data.opportunities.length > 1">
+      <template v-if="data && shows.opportunities && data.opportunities.length > 1">
         <div v-reveal class="hdir__bar"><h3>{{ $t('homeDir.featuredOpportunities') }}</h3><NuxtLink :to="localePath('/opportunities')" class="link text-sm">{{ $t('homeDir.allOpportunities') }}</NuxtLink></div>
         <div v-reveal.group class="ledger-list"><ListingOpportunityCard v-for="o in data.opportunities.slice(1, 4)" :key="o.id" :item="o" variant="ledger" /></div>
       </template>
 
-      <template v-if="data?.startups.length">
+      <template v-if="shows.startups && data?.startups.length">
         <div v-reveal class="hdir__bar"><h3>{{ $t('homeDir.featuredStartups') }}</h3><NuxtLink :to="localePath('/startups')" class="link text-sm">{{ $t('homeDir.allStartups') }}</NuxtLink></div>
         <div v-reveal.group class="lgrid"><ListingStartupCard v-for="s in data.startups.slice(0, 3)" :key="s.id" :item="s" /></div>
       </template>

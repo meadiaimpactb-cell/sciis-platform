@@ -3,6 +3,7 @@
 const { data: options } = await useDirectoryOptions()
 const { moneyText } = useMoney()
 const { t } = useI18n()
+const { moduleOpen } = usePlatformContact()
 const terms = computed(() => options.value?.membership ?? { affiliate_fee: 10000, partner_minimum: 1000000, founding_free: true, benefits_approved: false })
 const tiers = computed(() => [
   { key: 'partner', line: t('membership.partner.commitment', { v: moneyText(terms.value.partner_minimum) }) },
@@ -15,7 +16,7 @@ const tiers = computed(() => [
     <div class="tt__intro">
       <h2 class="section-title">{{ $t('tiers.title') }}</h2>
       <p class="mt-3 leading-8 text-t2">{{ $t('tiers.lead') }}</p>
-      <AppButton to="/membership" variant="secondary" class="mt-6">{{ $t('tiers.compare') }}</AppButton>
+      <AppButton v-if="moduleOpen('/membership')" to="/membership" variant="secondary" class="mt-6">{{ $t('tiers.compare') }}</AppButton>
     </div>
     <dl class="tt__seats">
       <div v-for="tr in tiers" :key="tr.key" class="tt__seat">

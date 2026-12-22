@@ -36,7 +36,8 @@ const image = computed(() => cover.value?.url ?? firstBodyImage(body.value) ?? '
 const author = computed(() => post.value?.author ?? null)
 const abs = (u: string) => (u.startsWith('http') ? u : `${siteUrl}${u.startsWith('/') ? '' : '/'}${u}`)
 const canonical = `${siteUrl}${localePath(`/news/${slug}`)}`
-const orgName = 'المجلس السعودي للمستثمرين الاجتماعيين'
+// the council's name as set in admin → settings
+const orgName = usePlatformContact().name.value
 
 useSeo({
   title: title.value,

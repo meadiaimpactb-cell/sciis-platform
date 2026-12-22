@@ -15,16 +15,21 @@ const fontPreloads = computed(() =>
 const head = useLocaleHead({ dir: true, lang: true })
 const route = useRoute()
 const siteUrl = useSiteUrl()
-// Official channels from admin → settings (shared SSR payload with the footer/contact page).
+// Official channels, the council's name and the open areas of the site, from admin → settings (one shared SSR payload).
 const contact = usePlatformContact()
+// An area the council closed (admin → settings → «أقسام الموقع»): its addresses answer «الصفحة غير موجودة»
+// (middleware/site-modules.global.ts). A stored page learns of it a moment after it opens, when the settings
+// arrive, so it closes here; links into the area written inside an article leave the page with the rule below.
+watch(() => contact.moduleOpen(route.path), (open) => { if (!open) showError({ statusCode: 404, statusMessage: 'Not found' }) })
+const closedAreas = computed(() => closedAreasRule(contact.closedModules.value))
 
 // Site-wide structured data (Organization + WebSite). Pages add their own (FAQPage, Article, Breadcrumbs).
 const organization = computed(() => ({
   '@context': 'https://schema.org',
   '@type': 'Organization',
   '@id': `${siteUrl}/#organization`,
-  name: t('app.name'),
-  alternateName: 'SCII',
+  name: contact.name.value,
+  alternateName: contact.shortName.value,
   url: siteUrl,
   logo: { '@type': 'ImageObject', url: `${siteUrl}/brand/logo.png`, width: 900, height: 306 },
   email: contact.email.value || 'info@sciis.sa',
@@ -38,14 +43,14 @@ const website = computed(() => ({
   '@type': 'WebSite',
   '@id': `${siteUrl}/#website`,
   url: siteUrl,
-  name: t('app.name'),
+  name: contact.name.value,
   inLanguage: locale.value === 'ar' ? 'ar-SA' : 'en',
   publisher: { '@id': `${siteUrl}/#organization` },
 }))
 
 useHead({
   // "Page | المجلس السعودي للمستثمرين الاجتماعيين" (pages that already carry the brand, like home, are left as-is).
-  titleTemplate: (title?: string) => withBrand(title, locale.value),
+  titleTemplate: (title?: string) => withBrand(title, contact.name.value, contact.shortName.value),
   htmlAttrs: {
     lang: () => locale.value,
     dir: () => (locale.value === 'ar' ? 'rtl' : 'ltr'),
@@ -54,6 +59,7 @@ useHead({
   },
   link: () => [...fontPreloads.value, ...(head.value.link ?? [])],
   meta: () => [...(head.value.meta ?? []), { name: 'description', content: t('app.tagline') }],
+  style: () => (closedAreas.value ? [{ key: 'closed-areas', innerHTML: closedAreas.value }] : []),
   script: () => [
     { type: 'application/ld+json', innerHTML: JSON.stringify(organization.value) },
     { type: 'application/ld+json', innerHTML: JSON.stringify(website.value) },

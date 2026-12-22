@@ -9,6 +9,7 @@ import type { InvestorHome } from '~/types/directory'
 
 definePageMeta({ layout: 'portal', middleware: ['investor'] })
 const { t } = useI18n()
+const { moduleOpen } = usePlatformContact()
 useHead({ title: t('investor.dashboard.metaTitle') })
 const api = useApi()
 const auth = useAuthStore()
@@ -80,8 +81,8 @@ const stateOf = (i: number) => (i < stateIndex.value || (i === 3 && approved.val
         </SectionCard>
         <SectionCard :title="$t('iw.home.meanwhile')">
           <ul class="space-y-2 text-t2">
-            <li><NuxtLink :to="$localePath('/opportunities')" class="link">{{ $t('iw.home.browseOpp') }}</NuxtLink></li>
-            <li><NuxtLink :to="$localePath('/startups')" class="link">{{ $t('iw.home.browseStartups') }}</NuxtLink></li>
+            <li v-if="moduleOpen('/opportunities')"><NuxtLink :to="$localePath('/opportunities')" class="link">{{ $t('iw.home.browseOpp') }}</NuxtLink></li>
+            <li v-if="moduleOpen('/startups')"><NuxtLink :to="$localePath('/startups')" class="link">{{ $t('iw.home.browseStartups') }}</NuxtLink></li>
             <li><NuxtLink :to="$localePath('/tools/investor-readiness')" class="link">{{ $t('membership.test') }}</NuxtLink></li>
           </ul>
         </SectionCard>

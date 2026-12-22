@@ -318,7 +318,7 @@ return [
     'membership_tier' => ['partner' => 'مستثمر مشارك', 'affiliate' => 'مستثمر منتسب'],
     'investor_kind' => ['individual' => 'فرد', 'family_office' => 'مكتب عائلي', 'company' => 'شركة'],
     'listing_request_type_opportunity' => ['deck' => 'مذكرة المعلومات', 'pitch' => 'طلب لقاء'],
-    'listing_request_type' => ['deck' => 'العرض التعريفي', 'pitch' => 'عرض في 10 دقائق', 'interest' => 'إبداء اهتمام'],
+    'listing_request_type' => ['deck' => 'العرض التعريفي', 'pitch' => 'عرض في :duration', 'interest' => 'إبداء اهتمام'],
     'listing_request_status' => ['submitted' => 'تم الإرسال', 'in_review' => 'قيد المراجعة', 'awaiting_startup' => 'بانتظار الشركة', 'accepted' => 'مقبول', 'scheduled' => 'مجدول', 'completed' => 'مكتمل', 'declined' => 'معتذَر عنه', 'rejected' => 'لم يُقبل', 'expired' => 'منتهي', 'cancelled' => 'ملغى', 'no_show' => 'لم يحضر'],
     'feedback_outcome' => ['interested' => 'مهتم', 'need_info' => 'أحتاج معلومات إضافية', 'not_now' => 'ليس الآن'],
     'listing_update_type' => ['update' => 'تحديث من الشركة', 'press' => 'خبر صحفي', 'release' => 'بيان المركز الإعلامي', 'award' => 'جائزة', 'event' => 'فعالية'],

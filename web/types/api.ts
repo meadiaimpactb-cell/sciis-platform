@@ -81,8 +81,11 @@ export interface PublicSettings {
   /** CMS-04: analytics ids, loaded only after cookie consent. */
   analytics?: { ga4: string | null }
   documents?: { max_size_mb: number; allowed_mimes: string[] }
-  membership?: { fee_sar: number }
+  membership?: { fee_sar: number; min_completion?: number }
   featured_public?: boolean
+  /** periods the public copy quotes, in days */
+  sla?: { review_days: number; completion_days: number; evaluation_days: number; owner_decision_days: number }
+  requests?: { reply_working_days?: number; pitch_minutes?: number; slot_minutes?: number }
   platform: {
     name_ar: string
     name_en: string

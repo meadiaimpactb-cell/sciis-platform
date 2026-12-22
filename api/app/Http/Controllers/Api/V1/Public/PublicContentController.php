@@ -146,6 +146,8 @@ class PublicContentController extends Controller
         $profiles = Listing::query()->published();
         $parts[] = 'listings:'.(clone $profiles)->max('data_updated_at').'#'.(clone $profiles)->max('updated_at').'#'.$profiles->count();
         $parts[] = 'listing_updates:'.ListingUpdate::query()->published()->max('updated_at').'#'.ListingUpdate::query()->published()->count();
+        // the founding seats taken, drawn on the membership page
+        $parts[] = 'founding:'.Membership::query()->where('is_founding_partner', true)->count();
 
         return $this->ok(['version' => substr(sha1(implode('|', $parts)), 0, 16)]);
     }

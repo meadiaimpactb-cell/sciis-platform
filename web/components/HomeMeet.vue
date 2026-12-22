@@ -9,11 +9,12 @@ type Content = Pick<Awaited<ReturnType<typeof usePageContent>>, 'text' | 'list' 
 const props = defineProps<{ content: Content }>()
 const { text, list } = props.content
 const localePath = useLocalePath()
+const { joinPath } = usePlatformContact()
 const stage = ref<HTMLElement | null>(null)
 useViewProgress(stage, { from: 0.95, to: 0.42 })
 
 const sides = computed(() => [
-  { key: 'investor', side: 'investors', ns: 'a', cta: '/membership', tool: '/tools/investor-readiness', button: 'site-btn--primary', photo: 'planning' as const },
+  { key: 'investor', side: 'investors', ns: 'a', cta: joinPath.value, tool: '/tools/investor-readiness', button: 'site-btn--primary', photo: 'planning' as const },
   { key: 'project', side: 'projects', ns: 'b', cta: '/for-entrepreneurs', tool: '/tools/project-readiness', button: 'site-btn--secondary', photo: 'entrepreneur-woman' as const },
 ].map((p) => ({
   ...p,

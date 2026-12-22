@@ -8,6 +8,7 @@ import type { ListingList } from '~/composables/useListingList'
 
 const props = defineProps<{ list: ListingList }>()
 const { t } = useI18n()
+const { joinPath } = usePlatformContact()
 const { number } = useFormat()
 const auth = useAuthStore()
 const l = props.list
@@ -71,7 +72,7 @@ const years = computed(() => {
         </Popover>
       </template>
     </div>
-    <p v-if="!money && f" class="mt-2 text-xs text-muted"><UiIcon name="info" class="inline-block align-[-3px]" /> {{ $t('directory.filter.moneyMembers') }} <NuxtLink v-if="!auth.isApprovedMember" :to="$localePath('/membership')" class="link">{{ $t('directory.filter.moneyCta') }}</NuxtLink></p>
+    <p v-if="!money && f" class="mt-2 text-xs text-muted"><UiIcon name="info" class="inline-block align-[-3px]" /> {{ $t('directory.filter.moneyMembers') }} <NuxtLink v-if="!auth.isApprovedMember" :to="$localePath(joinPath)" class="link">{{ $t('directory.filter.moneyCta') }}</NuxtLink></p>
 
     <div v-if="applied.length" class="mt-3 flex flex-wrap items-center gap-2" aria-live="polite">
       <button v-for="a in applied" :key="a.key" type="button" class="fapplied kbd-focus" :aria-label="$t('directory.filter.remove', { v: a.label })" @click="a.remove()">{{ a.label }}<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" aria-hidden="true"><path d="M2.500 2.500l7 7M9.500 2.500l-7 7" /></svg></button>

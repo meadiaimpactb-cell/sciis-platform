@@ -11,6 +11,7 @@ import { PAGE_PHOTOS, type SitePhotoName } from '~/utils/sitePhotos'
 
 definePageMeta({ layout: 'default' })
 const { t } = useI18n()
+const { moduleOpen, joinPath } = usePlatformContact()
 useSeo({
   title: t('home.seoTitle'),
   description: t('home.seoDescription'),
@@ -73,7 +74,8 @@ const titleWords = computed(() => text('headline', 'landing.hero.title').split(/
           <h1 id="home-title" class="hero__title"><template v-for="(w, i) in titleWords" :key="i"><span class="hero__word"><span :style="{ '--i': Math.min(i, 10) }">{{ w }}</span></span>{{ ' ' }}</template></h1>
           <p class="hero__lead">{{ text('headline_lead', 'landing.hero.lead') }}</p>
           <div class="hero__actions">
-            <NuxtLink :to="$localePath('/opportunities')" class="site-btn site-btn--primary site-btn--xl kbd-focus">{{ text('investors_cta', 'landing.hero.aCta') }}</NuxtLink>
+            <NuxtLink v-if="moduleOpen('/opportunities')" :to="$localePath('/opportunities')" class="site-btn site-btn--primary site-btn--xl kbd-focus">{{ text('investors_cta', 'landing.hero.aCta') }}</NuxtLink>
+            <NuxtLink v-else :to="$localePath(joinPath)" class="site-btn site-btn--primary site-btn--xl kbd-focus">{{ $t('nav.joinCouncil') }}</NuxtLink>
             <NuxtLink :to="$localePath('/for-entrepreneurs')" class="site-btn site-btn--outline site-btn--xl kbd-focus">{{ text('projects_cta', 'landing.hero.bCta') }}</NuxtLink>
           </div>
         </div>

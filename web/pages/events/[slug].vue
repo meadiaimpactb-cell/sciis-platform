@@ -43,7 +43,8 @@ const calendarItem = computed(() => (event.value?.starts_at ? { title: title.val
 const icsHref = `${useApiBase().baseURL}/public/events/${encodeURIComponent(slug)}/calendar.ics`
 const abs = (u: string) => (u.startsWith('http') ? u : `${siteUrl}${u.startsWith('/') ? '' : '/'}${u}`)
 const canonical = `${siteUrl}${localePath(`/events/${slug}`)}`
-const orgName = 'المجلس السعودي للمستثمرين الاجتماعيين'
+// the council's name as set in admin → settings
+const orgName = usePlatformContact().name.value
 
 useSeo({
   title: title.value,

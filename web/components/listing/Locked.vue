@@ -13,11 +13,12 @@ const quiet = computed(() => props.bare ?? (inject('lock-bare', false) && props.
 const emit = defineEmits<{ request: [] }>()
 const auth = useAuthStore()
 const { track } = useTrack()
+const { joinPath } = usePlatformContact()
 const cta = computed(() => {
   if (props.reason === 'pending') return { to: '/app/investor/dashboard', key: 'pending' }
-  if (props.reason === 'partners') return { to: '/membership', key: 'partners' }
+  if (props.reason === 'partners') return { to: joinPath.value, key: 'partners' }
   if (props.reason === 'request') return null
-  return auth.isAuthenticated && auth.isInvestor ? { to: '/app/investor/dashboard', key: 'finish' } : { to: '/membership', key: 'members' }
+  return auth.isAuthenticated && auth.isInvestor ? { to: '/app/investor/dashboard', key: 'finish' } : { to: joinPath.value, key: 'members' }
 })
 const click = () => track('locked_block_cta', { reason: props.reason ?? 'members' })
 </script>

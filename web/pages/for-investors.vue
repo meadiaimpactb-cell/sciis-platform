@@ -8,6 +8,7 @@ import type { PublicFaq } from '~/types/api'
 
 definePageMeta({ layout: 'default' })
 const { t } = useI18n()
+const { joinPath } = usePlatformContact()
 const api = useApi()
 const { text, list, items, photo } = await usePageContent('for-investors')
 const lead = text('lead', 'forInvestors.lead')
@@ -24,7 +25,7 @@ const GUARANTEE_ICONS = ['users', 'shield', 'star', 'chart', 'folder', 'check']
 <template>
   <div>
     <PageHero :title="text('title', 'forInvestors.title')" :lead="lead" :image="PAGE_PHOTOS['for-investors']" :photo="photo">
-      <AppButton to="/membership" variant="accent" size="lg">{{ $t('forInvestors.cta') }}</AppButton>
+      <AppButton :to="joinPath" variant="accent" size="lg">{{ $t('forInvestors.cta') }}</AppButton>
       <template #bottom><Disclaimer variant="dark" /></template>
     </PageHero>
     <section class="section-y">
@@ -62,6 +63,6 @@ const GUARANTEE_ICONS = ['users', 'shield', 'star', 'chart', 'folder', 'check']
         <QaList :items="faqs" />
       </div>
     </section>
-    <SiteClosing :title="$t('closing.investor.title')" :text="$t('closing.investor.text')" :label="$t('forInvestors.cta')" to="/membership" />
+    <SiteClosing :title="$t('closing.investor.title')" :text="$t('closing.investor.text')" :label="$t('forInvestors.cta')" :to="joinPath" />
   </div>
 </template>

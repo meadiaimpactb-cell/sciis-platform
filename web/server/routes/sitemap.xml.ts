@@ -1,6 +1,9 @@
+import { siteModuleOf } from '~/utils/siteModules'
+
 /**
  * Dynamic sitemap: static public pages in both locales + published news/events, startups and opportunities from the API, and the
  * stories / resources list pages only once they have published items (they are noindex while empty).
+ * Areas the council closed in admin → settings → «أقسام الموقع» are left out (utils/siteModules.ts).
  * Cached for 10 minutes. Portal/auth routes are intentionally excluded (see public/robots.txt).
  */
 const STATIC = ['/', '/about', '/impact-investing', '/membership', '/opportunities', '/startups', '/for-investors', '/for-startups', '/for-opportunity-owners', '/request-call', '/for-entrepreneurs', '/tools', '/tools/investor-readiness', '/tools/project-readiness', '/faq', '/glossary', '/contact', '/news', '/events', '/legal/privacy', '/legal/terms', '/legal/disclaimer']
@@ -15,6 +18,8 @@ export default defineCachedEventHandler(
     const site = ((config.public.siteUrl as string) || 'http://localhost:3000').replace(/\/$/, '')
     const apiBase = (config.public.apiBase as string).replace(/\/$/, '')
     const today = new Date().toISOString().slice(0, 10)
+    const modules = await $fetch<{ data: { modules?: Record<string, boolean> } }>(`${apiBase}/settings/public`, { headers: { Accept: 'application/json' } }).then((r) => r.data?.modules ?? {}).catch(() => ({} as Record<string, boolean>))
+    const open = (path: string) => { const area = siteModuleOf(path); return !area || modules[area] !== false }
 
     const dynamic: { path: string; lastmod?: string; en?: boolean }[] = []
     for (const kind of ['news', 'events'] as const) {
@@ -34,6 +39,7 @@ export default defineCachedEventHandler(
     // that hold at least one opportunity.
     const categories = new Set<string>()
     for (const kind of ['startups', 'opportunities'] as const) {
+      if (modules[kind] === false) continue
       try {
         for (let page = 1, last = 1; page <= last; page++) {
           const res = await $fetch<{ data: { path: string, updated_at?: string | null }[], meta: { last_page: number } }>(`${apiBase}/directory/${kind}?per_page=48&page=${page}`, { headers: { Accept: 'application/json' } })
@@ -59,7 +65,7 @@ export default defineCachedEventHandler(
       }
     }
 
-    const urls: { path: string; lastmod?: string; en?: boolean }[] = [...STATIC.map((p) => ({ path: p, lastmod: today })), ...dynamic]
+    const urls: { path: string; lastmod?: string; en?: boolean }[] = [...STATIC.filter(open).map((p) => ({ path: p, lastmod: today })), ...dynamic]
     const entry = (path: string, lastmod?: string, withEnglish = true) => {
       const ar = `${site}${path === '/' ? '' : path}` || site
       const en = `${site}/en${path === '/' ? '' : path}`

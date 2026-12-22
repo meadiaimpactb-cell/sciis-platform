@@ -5,7 +5,8 @@ const auth = useAuthStore()
 const localePath = useLocalePath()
 const route = useRoute()
 const { t } = useI18n()
-const config = useRuntimeConfig()
+// the council's short name as set in admin → settings
+const { shortName } = usePlatformContact()
 const open = ref(false)
 watch(() => route.path, () => (open.value = false))
 // ACC-07 — sign out after the configured idle time (settings come with the taxonomy cache).
@@ -221,7 +222,7 @@ const roleLabel = computed(() => (auth.isStaff ? auth.roles.map((r) => enumLabel
         <DemoBanner />
         <NuxtLink :to="localePath('/')" class="flex items-center gap-3 px-5 h-[4.5rem] border-b border-white/10 kbd-focus">
           <BrandLogo variant="mark" size="sm" />
-          <span class="flex flex-col leading-tight"><span class="font-display text-[1.0625rem] font-bold text-white">{{ config.public.platformShortName }}</span><span class="text-xs font-medium text-accent-text">{{ portalTitle }}</span></span>
+          <span class="flex flex-col leading-tight"><span class="font-display text-[1.0625rem] font-bold text-white">{{ shortName }}</span><span class="text-xs font-medium text-accent-text">{{ portalTitle }}</span></span>
         </NuxtLink>
       </div>
       <div class="relative mx-3 mt-3 mb-1 px-2.5 py-3 flex items-center gap-3">

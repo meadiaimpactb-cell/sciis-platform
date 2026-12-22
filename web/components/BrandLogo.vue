@@ -12,6 +12,8 @@ const h = computed(() => heights[props.variant][props.size])
 const w = computed(() => Math.round(h.value * ratio[props.variant]))
 const src = computed(() => (props.variant === 'full' ? { white: '/brand/logo-white.webp', navy: '/brand/logo.webp' } : { white: '/brand/mark-white.svg', navy: '/brand/mark.svg' }))
 const shown = computed(() => (props.tone === 'auto' ? (['white', 'navy'] as const) : [props.tone]))
+// the council's name as set in admin → settings
+const { name } = usePlatformContact()
 </script>
 
 <template>
@@ -19,7 +21,7 @@ const shown = computed(() => (props.tone === 'auto' ? (['white', 'navy'] as cons
     v-for="t in shown"
     :key="t"
     :src="src[t]"
-    :alt="$t('app.name')"
+    :alt="name"
     :width="w"
     :height="h"
     :style="{ height: h + 'px', width: w + 'px' }"

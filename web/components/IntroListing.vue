@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * /for-startups and /for-opportunity-owners: who can list, what you control and whom you reach; what the application
- * needs (required and optional documents); the review times (screening 5 working days, completion 14 days, evaluation
- * 10 working days, then the owner approves the summary); the readiness tools; the status chain; the questions — and
+ * needs (required and optional documents); the review times as the council set them in admin → settings (screening,
+ * completion, evaluation, then the owner approves the summary); the readiness tools; the status chain; the questions — and
  * one button to register. Copy from the CMS (`for-startups` / `for-opportunity-owners` → meta.sections) with the
  * i18n texts as fallback.
  */
@@ -10,13 +10,18 @@ import type { PublicFaq } from '~/types/api'
 
 const props = defineProps<{ kind: 'startup' | 'opportunity_owner' }>()
 const api = useApi()
-const { callRequest } = usePlatformContact()
+const { callRequest, figure, moduleOpen } = usePlatformContact()
 const k = props.kind === 'startup' ? 'startup' : 'owner'
 const { text, items } = await usePageContent(props.kind === 'startup' ? 'for-startups' : 'for-opportunity-owners')
 const points = computed(() => items<{ title?: string, text?: string }>('points', `intro.${k}.points`).filter((p) => p.title))
 const documents = computed(() => items<{ name?: string, required?: boolean | string | null }>('documents', `intro.${k}.documents`).filter((d) => d.name).map((d) => ({ name: d.name!, required: d.required === true || d.required === 'true' || d.required === '1' })))
 const { data: faqs } = await useAsyncData(`intro-faqs-${props.kind}`, () => api.get<{ data: PublicFaq[] }>('/public/faqs').then((r) => r.data.filter((f) => f.category === 'entrepreneur')).catch(() => []))
-const times = [{ key: 'screening', n: 5, unit: 'working' }, { key: 'completion', n: 14, unit: 'days' }, { key: 'evaluation', n: 10, unit: 'working' }] as const
+const times = computed(() => [
+  { key: 'screening', span: figure('workdays', 'sla_review') },
+  { key: 'completion', span: figure('days', 'sla_completion') },
+  { key: 'evaluation', span: figure('workdays', 'sla_evaluation') },
+])
+const directory = props.kind === 'startup' ? '/startups' : '/opportunities'
 const title = text('title', `intro.${k}.title`)
 const lead = text('lead', `intro.${k}.lead`)
 useSeo({ title, description: lead, jsonLd: { '@type': 'WebPage', name: title, description: lead, isPartOf: { '@id': `${useSiteUrl()}/#website` } } })
@@ -26,7 +31,7 @@ useSeo({ title, description: lead, jsonLd: { '@type': 'WebPage', name: title, de
   <div>
     <PageHero :title="title" :lead="lead" :image="PAGE_PHOTOS[kind === 'startup' ? 'for-startups' : 'for-opportunity-owners']">
       <AppButton :to="`/auth/register?type=${kind}`" variant="accent" size="lg">{{ $t(`intro.${k}.cta`) }}</AppButton>
-      <AppButton :to="kind === 'startup' ? '/startups' : '/opportunities'" variant="secondary" size="lg">{{ $t(`intro.${k}.browse`) }}</AppButton>
+      <AppButton v-if="moduleOpen(directory)" :to="directory" variant="secondary" size="lg">{{ $t(`intro.${k}.browse`) }}</AppButton>
     </PageHero>
     <section v-if="points.length" class="section-y">
       <div class="container-x tcols"><article v-for="(p, i) in points" :key="i"><UiIcon :name="['user', 'lock', 'target'][i] ?? 'check'" /><h2>{{ p.title }}</h2><p>{{ p.text }}</p></article></div>
@@ -43,7 +48,7 @@ useSeo({ title, description: lead, jsonLd: { '@type': 'WebPage', name: title, de
         <div>
           <h2 class="section-title">{{ $t('intro.timesTitle') }}</h2>
           <ol class="steps mt-8">
-            <li v-for="(s, i) in times" :key="s.key"><span class="steps__n" aria-hidden="true">{{ i + 1 }}</span><h3>{{ $t(`intro.times.${s.key}`) }}<span class="ms-3 font-sans text-base font-semibold text-accent-text">{{ $t(`intro.unit.${s.unit}`, { n: s.n }) }}</span></h3><p>{{ $t(`intro.times.${s.key}Text`) }}</p></li>
+            <li v-for="(s, i) in times" :key="s.key"><span class="steps__n" aria-hidden="true">{{ i + 1 }}</span><h3>{{ $t(`intro.times.${s.key}`) }}<span class="ms-3 font-sans text-base font-semibold text-accent-text">{{ s.span }}</span></h3><p>{{ $t(`intro.times.${s.key}Text`) }}</p></li>
             <li><span class="steps__n" aria-hidden="true">4</span><h3>{{ $t('intro.times.approve') }}</h3><p>{{ $t('intro.times.approveText') }}</p></li>
           </ol>
         </div>

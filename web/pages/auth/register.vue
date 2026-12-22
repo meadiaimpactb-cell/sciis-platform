@@ -15,6 +15,7 @@ const tax = useTaxonomyStore()
 await tax.load().catch(() => {})
 const route = useRoute()
 const localePath = useLocalePath()
+const { moduleOpen } = usePlatformContact()
 const picked = computed(() => kindFromQuery(route.query.type))
 const to = (k: RegisterKind) => localePath({ path: '/auth/register', query: { type: k } })
 </script>
@@ -35,7 +36,7 @@ const to = (k: RegisterKind) => localePath({ path: '/auth/register', query: { ty
           </NuxtLink>
         </li>
       </ul>
-      <p class="mt-5 text-sm text-t2">{{ $t('auth.quick.compareHint') }} <NuxtLink :to="localePath('/membership')" class="link">{{ $t('auth.quick.compare') }}</NuxtLink></p>
+      <p v-if="moduleOpen('/membership')" class="mt-5 text-sm text-t2">{{ $t('auth.quick.compareHint') }} <NuxtLink :to="localePath('/membership')" class="link">{{ $t('auth.quick.compare') }}</NuxtLink></p>
       <p class="mt-6 border-t border-border pt-5 text-center text-sm text-muted">{{ $t('auth.register.hasAccount') }} <NuxtLink :to="localePath('/auth/login')" class="link">{{ $t('nav.login') }}</NuxtLink></p>
     </div>
   </div>

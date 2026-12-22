@@ -2,6 +2,7 @@
 import type { PublicPage } from '~/types/api'
 definePageMeta({ layout: 'default' })
 const { t } = useI18n()
+const { moduleOpen } = usePlatformContact()
 // CMS copy (`about` page → meta.sections) with the i18n texts as fallback.
 const { text, list, items, photo } = await usePageContent('about')
 const goals = computed(() => list('goals', 'about.goalsList'))
@@ -65,7 +66,7 @@ const ECO_ICONS = ['trend', 'rocket', 'layers', 'flag', 'heart', 'search']
         <p v-if="!cmsBodies" class="mt-5 text-sm text-t3">{{ $t('about.governancePlaceholder') }}. {{ $t('app.pendingLegal') }}</p>
       </div>
     </section>
-    <SiteClosing :more="{ label: $t('nav.membership'), to: '/membership' }" />
+    <SiteClosing :more="moduleOpen('/membership') ? { label: $t('nav.membership'), to: '/membership' } : null" />
   </div>
 </template>
 

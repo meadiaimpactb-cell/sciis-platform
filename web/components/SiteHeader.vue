@@ -2,7 +2,7 @@
 /**
  * Public header (council specification): navigation on the start side — about, investors, impact opportunities (a
  * panel of categories), startups, media centre, each a short menu — the logo in the middle, then search, language,
- * theme, sign-in and «انضم إلى المجلس» (→ /membership); after sign-in the account menu takes their place. Below
+ * theme, sign-in and «انضم إلى المجلس» (→ /membership, or sign-up while that page is closed); after sign-in the account menu takes their place. Below
  * 1024 px: logo, search and a full-screen menu. The links come from the layout (useSiteNavigation — editable in
  * admin → content → «القوائم»).
  */
@@ -13,6 +13,8 @@ defineProps<{ links: ResolvedNavLink[] }>()
 const auth = useAuthStore()
 const localePath = useLocalePath()
 const route = useRoute()
+const { joinPath, moduleOpen, name: councilName } = usePlatformContact()
+const canSearch = computed(() => moduleOpen('/startups') || moduleOpen('/opportunities'))
 const open = ref(false)
 const searching = ref(false)
 const menu = ref<string | null>(null)
@@ -75,13 +77,13 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
         </nav>
       </div>
 
-      <NuxtLink :to="localePath('/')" class="site-header__logo kbd-focus" :aria-label="$t('app.name')">
-        <img class="on-dark" src="/brand/logo-white.webp" :alt="$t('app.name')" width="141" height="48" fetchpriority="high" decoding="async">
-        <img class="on-light" src="/brand/logo.webp" :alt="$t('app.name')" width="141" height="48" loading="lazy" decoding="async">
+      <NuxtLink :to="localePath('/')" class="site-header__logo kbd-focus" :aria-label="councilName">
+        <img class="on-dark" src="/brand/logo-white.webp" :alt="councilName" width="141" height="48" fetchpriority="high" decoding="async">
+        <img class="on-light" src="/brand/logo.webp" :alt="councilName" width="141" height="48" loading="lazy" decoding="async">
       </NuxtLink>
 
       <div class="site-header__end">
-        <button type="button" class="site-icon-btn kbd-focus" :aria-label="$t('nav.search.open')" :title="$t('nav.search.open')" @click="searching = true"><UiIcon name="search" /></button>
+        <button v-if="canSearch" type="button" class="site-icon-btn kbd-focus" :aria-label="$t('nav.search.open')" :title="$t('nav.search.open')" @click="searching = true"><UiIcon name="search" /></button>
         <LangSwitch pill class="site-header__wide" />
         <SiteThemeToggle class="site-header__wide" />
         <!-- Session-dependent: public pages are cached for everyone, so this renders on the client; the fallback is the
@@ -90,11 +92,11 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
           <AccountMenu v-if="auth.isAuthenticated" />
           <template v-else>
             <NuxtLink :to="localePath('/auth/login')" class="site-btn site-btn--outline site-header__wide kbd-focus">{{ $t('nav.login') }}</NuxtLink>
-            <NuxtLink :to="localePath('/membership')" class="site-btn site-btn--primary site-header__join kbd-focus">{{ $t('nav.joinCouncil') }}</NuxtLink>
+            <NuxtLink :to="localePath(joinPath)" class="site-btn site-btn--primary site-header__join kbd-focus">{{ $t('nav.joinCouncil') }}</NuxtLink>
           </template>
           <template #fallback>
             <NuxtLink :to="localePath('/auth/login')" class="site-btn site-btn--outline site-header__wide">{{ $t('nav.login') }}</NuxtLink>
-            <NuxtLink :to="localePath('/membership')" class="site-btn site-btn--primary site-header__join">{{ $t('nav.joinCouncil') }}</NuxtLink>
+            <NuxtLink :to="localePath(joinPath)" class="site-btn site-btn--primary site-header__join">{{ $t('nav.joinCouncil') }}</NuxtLink>
           </template>
         </ClientOnly>
       </div>
@@ -126,7 +128,7 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
             <NuxtLink v-if="auth.isAuthenticated" :to="localePath(auth.homePath)" class="site-btn site-btn--primary">{{ $t('nav.account.home') }}</NuxtLink>
             <template v-else>
               <NuxtLink :to="localePath('/auth/login')" class="site-btn site-btn--outline">{{ $t('nav.login') }}</NuxtLink>
-              <NuxtLink :to="localePath('/membership')" class="site-btn site-btn--primary">{{ $t('nav.joinCouncil') }}</NuxtLink>
+              <NuxtLink :to="localePath(joinPath)" class="site-btn site-btn--primary">{{ $t('nav.joinCouncil') }}</NuxtLink>
             </template>
           </ClientOnly>
         </div>

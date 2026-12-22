@@ -591,7 +591,7 @@ class ListingRequestService
                 'reminded_24h_at' => null, 'reminded_1h_at' => null,
             ]);
             $title = $request->follow_up_of_id !== null ? __('listings.follow_up_title', ['name' => $listing->displayName()])
-                : __('listings.meeting_title', ['minutes' => $this->settings->int('requests.pitch_minutes', 10), 'name' => $listing->displayName()]);
+                : __('listings.meeting_title', ['name' => $listing->displayName()] + ListingRequestType::pitchParams());
             // The calendar feed, the .ics file and the admin agenda already work from `meetings`.
             $fields = ['title' => $title, 'starts_at' => $start, 'ends_at' => $end, 'video_url' => $request->meeting_url, 'location' => $request->location, 'status' => MeetingStatus::Scheduled];
             if ($request->meeting !== null) {

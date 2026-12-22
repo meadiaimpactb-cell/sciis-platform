@@ -1,6 +1,7 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'default' })
 const { t } = useI18n()
+const { moduleOpen } = usePlatformContact()
 // CMS copy (`impact-investing` page → meta.sections) with the i18n texts as fallback.
 const { text, items, photo } = await usePageContent('impact-investing')
 const lead = text('lead', 'impactInvesting.lead')
@@ -39,6 +40,6 @@ const networks = computed(() => items<{ name?: string; desc?: string }>('network
         <ul class="drows mt-10" role="list"><li v-for="(n, i) in networks" :key="i"><h3>{{ n.name }}</h3><p>{{ n.desc }}</p></li></ul>
       </div>
     </section>
-    <SiteClosing :more="{ label: $t('landing.hero.aCta'), to: '/opportunities' }" />
+    <SiteClosing :more="moduleOpen('/opportunities') ? { label: $t('landing.hero.aCta'), to: '/opportunities' } : null" />
   </div>
 </template>

@@ -2258,15 +2258,15 @@
     "settingText": {
       "platform_name_ar": {
         "name": "Platform name in Arabic",
-        "help": "Shown at the top of the site and in the messages the platform sends."
+        "help": "Shown in the title of every page in the browser, when a link to the site is shared, in search results and in PDF reports."
       },
       "platform_name_en": {
         "name": "Platform name in English",
-        "help": "Shown on the English version of the site."
+        "help": "Shown in the English version: page titles, shared links and search results."
       },
       "platform_short_name": {
         "name": "Short name",
-        "help": "The platform abbreviation in Latin letters, for example SCII."
+        "help": "An abbreviation in Latin letters, such as SCII. It shows beside the logo in the members' and admin screens, and stands for the full name when a page title gets long."
       },
       "platform_official_email": {
         "name": "Official email",
@@ -2306,19 +2306,19 @@
       },
       "modules_opportunities": {
         "name": "Impact opportunities",
-        "help": "When off, the opportunities page and its categories leave the site."
+        "help": "When off, the opportunities page and its categories leave the menus and links, and their addresses show “Page not found”. Sign-up and the owners' workspaces keep working."
       },
       "modules_startups": {
         "name": "Startup directory",
-        "help": "When off, the startup directory leaves the site."
+        "help": "When off, the startups directory leaves the menus and links, and its addresses show “Page not found”. Sign-up and the companies' workspaces keep working."
       },
       "modules_membership": {
         "name": "Membership page",
-        "help": "When off, the membership page and its two tiers leave the site."
+        "help": "When off, the membership page leaves the menus and links, and “Join the council” opens sign-up directly. Investors can still register."
       },
       "modules_requests": {
         "name": "Investor requests",
-        "help": "Lets an investor ask for the pitch deck, a 10-minute pitch, or express interest."
+        "help": "Lets an investor ask for the pitch deck, a [[n:pitch]]-minute pitch, or express interest."
       },
       "modules_network": {
         "name": "Member directory and meetings",
@@ -2411,7 +2411,7 @@
         "help": "When on, a company update appears on its profile only after the council approves it."
       },
       "requests_pitch_review": {
-        "name": "Review of 10-minute pitch requests",
+        "name": "Review of [[n:pitch]]-minute pitch requests",
         "help": "Whether the council coordinator reviews a request before it reaches the company.",
         "options": {
           "all": "All requests",
@@ -2432,8 +2432,8 @@
         "help": "Pitch deck requests an affiliate investor may send each month. 0 means no limit."
       },
       "requests_affiliate_pitch_quota": {
-        "name": "10-minute pitch requests",
-        "help": "10-minute pitch requests an affiliate investor may send each month. 0 means no limit."
+        "name": "[[n:pitch]]-minute pitch requests",
+        "help": "[[n:pitch]]-minute pitch requests an affiliate investor may send each month. 0 means no limit."
       },
       "requests_deck_access_days": {
         "name": "Access to the pitch deck",
@@ -2822,7 +2822,7 @@
         },
         "requests": {
           "title": "Investor requests",
-          "hint": "Pitch deck and 10-minute pitch requests: who reviews them, how long a company has, how long a slot lasts."
+          "hint": "Pitch deck and [[n:pitch]]-minute pitch requests: who reviews them, how long a company has, how long a slot lasts."
         },
         "matching": {
           "title": "Matching and nomination",
@@ -3445,7 +3445,8 @@
         "hint": "Changes appear on the platform as soon as you save.",
         "leave": "You have unsaved text changes. Leave without saving?",
         "tooMany": "Maximum {n} edited texts.",
-        "tooLong": "A text is longer than {n} characters."
+        "tooLong": "A text is longer than {n} characters.",
+        "tokenNote": "Anything between [[ ]] is a figure taken from the settings. Keep it as written so the text follows the setting."
       },
       "menus": {
         "title": "Site menus",
@@ -4957,9 +4958,9 @@
       },
       "times": {
         "1": "Under 5 minutes",
-        "3": "14 days to complete missing items",
-        "4": "Screening within 5 working days, assessment within 10",
-        "7": "Reply within 5 working days"
+        "3": "[[days:sla_completion]] to complete missing items",
+        "4": "Screening within [[workdays:sla_review]], assessment within [[workdays:sla_evaluation]]",
+        "7": "Reply within [[workdays:reply_days]]"
       },
       "items": {
         "1": "Registration",
@@ -5876,7 +5877,7 @@
       "stepTopics": "Topics and send",
       "title": {
         "deck": "Request the deck",
-        "pitch": "Request a 10-minute pitch",
+        "pitch": "Request a [[n:pitch]]-minute pitch",
         "interest": "Express interest",
         "followUp": "Arrange a follow-up meeting",
         "deckOpp": "Request the information memo",
@@ -6047,7 +6048,7 @@
       "opened": "Last opened {v}, {n} of {p} pages read",
       "notOpened": "Not opened yet",
       "open": "Open the file",
-      "nextPitch": "Read the file? Ask for a 10-minute meeting."
+      "nextPitch": "Read the file? Ask for a [[n:pitch]]-minute meeting."
     },
     "openFile": "Open the file",
     "contact": {
@@ -6290,10 +6291,6 @@
       "evaluationText": "Two independent evaluators score readiness, feasibility and impact.",
       "approve": "Summary approval and publishing",
       "approveText": "You see the summary as it will appear and approve it before it goes live."
-    },
-    "unit": {
-      "working": "{n} working days",
-      "days": "{n} days"
     }
   },
   "tiers": {
@@ -6429,11 +6426,11 @@
       },
       "quota": {
         "deck": "Decks: {n} of {m} left this month",
-        "pitch": "10-minute pitches: {n} of {m} left this month"
+        "pitch": "[[n:pitch]]-minute pitches: {n} of {m} left this month"
       },
       "unlimited": {
         "deck": "Decks: unlimited",
-        "pitch": "10-minute pitches: unlimited"
+        "pitch": "[[n:pitch]]-minute pitches: unlimited"
       },
       "empty": "No requests yet",
       "emptyText": "Request a deck or a meeting from any company or opportunity page."
@@ -6566,7 +6563,7 @@
       },
       "done": "To my dashboard",
       "completion": "Profile completion",
-      "completionHint": "Sending opens at 80%.",
+      "completionHint": "Sending opens at [[n:min_completion]]%.",
       "submitted": "Your file was sent; your edits are saved and reach the council.",
       "liveTitle": "Matching your profile now",
       "liveOpp": "opportunities | opportunity | opportunities",
@@ -6611,7 +6608,7 @@
       "requests": {
         "title": "Requests inbox",
         "sub": {
-          "startup": "Deck and 10-minute pitch requests. The investor stays anonymous until you accept.",
+          "startup": "Deck and [[n:pitch]]-minute pitch requests. The investor stays anonymous until you accept.",
           "owner": "Memo, meeting and interest requests. The investor stays anonymous until you accept."
         }
       },
@@ -6932,15 +6929,15 @@
       "times": {
         "screen": {
           "label": "Screening",
-          "value": "Within 5 working days"
+          "value": "Within [[workdays:sla_review]]"
         },
         "complete": {
           "label": "Completing data",
-          "value": "Within 14 days"
+          "value": "Within [[days:sla_completion]]"
         },
         "evaluate": {
           "label": "Independent evaluation",
-          "value": "Within 10 working days"
+          "value": "Within [[workdays:sla_evaluation]]"
         },
         "approve": {
           "label": "Summary approval",
@@ -6974,7 +6971,7 @@
     "req": {
       "types": {
         "deck": "Deck",
-        "pitch": "10-minute pitch",
+        "pitch": "[[n:pitch]]-minute pitch",
         "deckOpp": "Memo",
         "pitchOpp": "Meetings",
         "interest": "Interest"
@@ -7100,7 +7097,7 @@
       "revokeYes": "Revoke",
       "type": "Document type",
       "pdf": "File (PDF)",
-      "pdfHelp": "PDF only, up to 25 MB.",
+      "pdfHelp": "PDF only, up to [[n:max_mb]] MB.",
       "fileRequired": "Choose a PDF file.",
       "title": "Document title (optional)",
       "who": "Who may open it",

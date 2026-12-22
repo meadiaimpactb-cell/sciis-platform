@@ -320,8 +320,8 @@ return [
         ],
         'review' => [
             'title' => 'A pitch request needs review',
-            'subject' => 'A 10-minute pitch request needs review (:name)',
-            'line' => 'A 10-minute pitch request for ":name" needs the coordinator’s review before it goes to the company.',
+            'subject' => 'A :minutes-minute pitch request needs review (:name)',
+            'line' => 'A :minutes-minute pitch request for ":name" needs the coordinator’s review before it goes to the company.',
         ],
         'forwarded' => [
             'title' => 'Your request reached the company',

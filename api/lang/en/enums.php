@@ -98,7 +98,7 @@ return [
     'membership_tier' => ['partner' => 'Partner investor', 'affiliate' => 'Affiliate investor'],
     'investor_kind' => ['individual' => 'Individual', 'family_office' => 'Family office', 'company' => 'Company'],
     'listing_request_type_opportunity' => ['deck' => 'Information memo', 'pitch' => 'Meeting request'],
-    'listing_request_type' => ['deck' => 'Pitch deck', 'pitch' => '10-minute pitch', 'interest' => 'Expression of interest'],
+    'listing_request_type' => ['deck' => 'Pitch deck', 'pitch' => ':minutes-minute pitch', 'interest' => 'Expression of interest'],
     'listing_request_status' => ['submitted' => 'Submitted', 'in_review' => 'In review', 'awaiting_startup' => 'Awaiting the company', 'accepted' => 'Accepted', 'scheduled' => 'Scheduled', 'completed' => 'Completed', 'declined' => 'Declined', 'rejected' => 'Not approved', 'expired' => 'Expired', 'cancelled' => 'Cancelled', 'no_show' => 'No-show'],
     'feedback_outcome' => ['interested' => 'Interested', 'need_info' => 'I need more information', 'not_now' => 'Not now'],
     'listing_update_type' => ['update' => 'Company update', 'press' => 'Press article', 'release' => 'Media centre release', 'award' => 'Award', 'event' => 'Event'],

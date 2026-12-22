@@ -80,9 +80,13 @@ const areas = computed(() => (['all', ...Object.keys(UI_TEXT_AREAS), 'general'] 
 
 /** Placeholders of the original that the new text dropped (the value would then not show). */
 const missing = (original: string, value: string) => (value.trim() ? placeholdersOf(original).filter((p) => !value.includes(`{${p}}`)) : [])
+/** Figures from the settings (`[[days:sla_review]]`, utils/settingTokens.ts) the new text dropped: it would stop following the setting. */
+const tokensOf = (text: string) => text.match(/\[\[[a-z_]+:[a-z_]+\]\]/g) ?? []
+const lostTokens = (original: string, value: string) => (value.trim() ? tokensOf(original).filter((token) => !value.includes(token)) : [])
 const rowWarning = (r: Row) => {
-  const names = [...new Set([...missing(r.ar, r.newAr), ...missing(r.en, r.newEn)])]
-  return names.length ? t('admin.content.texts.placeholderWarn', { names: names.map((n) => `{${n}}`).join('، ') }) : ''
+  const names = [...new Set([...missing(r.ar, r.newAr), ...missing(r.en, r.newEn)].map((n) => `{${n}}`).concat(lostTokens(r.ar, r.newAr), lostTokens(r.en, r.newEn)))]
+  // the names go in after the translation: a figure token inside them must stay as written, not be filled in (plugins/setting-tokens.ts)
+  return names.length ? t('admin.content.texts.placeholderWarn', { names: '%names%' }).replace('%names%', names.join('، ')) : ''
 }
 const resetRow = (r: Row) => { r.newAr = ''; r.newEn = '' }
 
@@ -143,6 +147,7 @@ onBeforeRouteLeave(() => (dirty.value ? window.confirm(t('admin.content.texts.le
             </div>
           </div>
           <p v-if="r.plural" class="help">{{ $t('admin.content.texts.pluralNote') }}</p>
+          <p v-if="tokensOf(r.ar).length || tokensOf(r.en).length" class="mt-2 text-xs text-muted">{{ $t('admin.content.texts.tokenNote') }}</p>
           <p v-if="rowWarning(r)" class="mt-2 text-xs text-warning" role="status">{{ rowWarning(r) }}</p>
         </li>
       </ul>
