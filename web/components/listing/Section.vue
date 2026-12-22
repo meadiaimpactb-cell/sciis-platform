@@ -6,7 +6,7 @@ defineProps<{ id?: string, title: string, meta?: SourceMeta | null, note?: boole
 </script>
 
 <template>
-  <section :id="id" class="scroll-mt-36">
+  <section :id="id" v-reveal class="scroll-mt-36">
     <header class="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2"><h2 class="font-display text-xl font-bold text-ink md:text-2xl">{{ title }}</h2><ListingSourceTag v-if="meta" :meta="meta" /></header>
     <slot />
     <p v-if="note" class="fin-note mt-4">{{ $t('home.disclaimer') }}</p>

@@ -134,7 +134,10 @@
  * .steps  a real sequence, joined by one line          .q-list items marked with the emblem's quarter ring
  */
 .tcols { display: grid; gap: 36px 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
-.tcols > * { padding-top: 20px; border-top: 1px solid rgba(var(--fg-rgb), 0.22); min-width: 0; }
+.tcols > * { position: relative; padding-top: 20px; min-width: 0; }
+/* the rule over a column and over a row is drawn from the reading side when its text arrives (motion.css) */
+.tcols > *::before, .drows > *::before { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: rgba(var(--fg-rgb), 0.22); }
+.drows > *::before { background: rgba(var(--fg-rgb), 0.14); }
 .tcols h2, .tcols h3 { font: 700 1.0625rem/1.65 var(--fd); color: var(--fg); }
 /* the item's own symbol: above a column, beside a row's name */
 .tcols svg { display: block; width: 28px; height: 28px; margin-bottom: 14px; color: var(--accent-text); }
@@ -142,24 +145,46 @@
 .drows h3 svg { width: 22px; height: 22px; color: var(--accent-text); }
 .tcols p { margin-top: 8px; line-height: 1.8; color: var(--t2); }
 
-.drows > * { display: grid; gap: 4px 40px; padding-block: 18px; border-top: 1px solid rgba(var(--fg-rgb), 0.14); }
+.drows > * { position: relative; display: grid; gap: 4px 40px; padding-block: 18px; }
 .drows > :last-child { border-bottom: 1px solid rgba(var(--fg-rgb), 0.14); }
 .drows h3, .drows dt { font: 700 1rem/1.75 var(--fd); color: var(--fg); }
 .drows p, .drows dd { line-height: 1.8; color: var(--t2); max-width: 62ch; }
 @media (min-width: 768px) { .drows > * { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
 
-.steps { display: grid; }
-.steps > li { position: relative; padding-inline-start: 64px; padding-bottom: 32px; }
+/* One line joins the steps, as on the home page: it fills as the visitor reads down (`--p`, plugins/reveal.ts), and the
+   small sand triangle — the lit window of the banner — marks each step the line has reached. At rest, without
+   JavaScript and with reduced motion the line is full and every step is lit. */
+.steps { --p: 1; position: relative; display: grid; }
+.steps::before, .steps::after { content: ''; position: absolute; inset-block: 8px; inset-inline-start: 0; width: 2px; border-radius: 2px; background: rgba(var(--fg-rgb), 0.16); }
+.steps::after { background: var(--scii-teal); transform-origin: center top; transform: scaleY(var(--p)); }
+.steps > li { position: relative; padding-inline-start: 68px; padding-bottom: 30px; }
 .steps > li:last-child { padding-bottom: 0; }
-.steps > li:not(:last-child)::before { content: ''; position: absolute; inset-inline-start: 19px; top: 44px; bottom: 4px; width: 2px; background: rgba(var(--accent-rgb), 0.45); }
-.steps__n { position: absolute; inset-inline-start: 0; top: 0; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--accent-hi); font: 600 1.0625rem/1 var(--fb); font-variant-numeric: tabular-nums; color: var(--fg); }
-.steps h3 { padding-top: 6px; font: 700 1.0625rem/1.7 var(--fd); color: var(--fg); }
+.steps > li::before { content: ''; position: absolute; z-index: 1; inset-inline-start: -5px; top: 12px; width: 12px; height: 11px; background: var(--sand); clip-path: polygon(50% 0, 100% 100%, 0 100%); transition: background-color 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.steps__n { position: absolute; inset-inline-start: 26px; top: 0; font: 600 1.5rem/1.45 var(--fb); font-variant-numeric: tabular-nums; color: var(--accent-text); transition: color 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.steps--live > li:not(.is-reached)::before { background: rgba(var(--fg-rgb), 0.24); }
+.steps--live > li:not(.is-reached) .steps__n { color: var(--t3); }
+.steps h3 { padding-top: 3px; font: 700 1.0625rem/1.7 var(--fd); color: var(--fg); }
 .steps p { margin-top: 4px; line-height: 1.8; color: var(--t2); max-width: 58ch; }
 @media (min-width: 1024px) {
   .steps--row { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-  .steps--row > li { padding: 60px 0 0; padding-inline-end: 28px; }
-  .steps--row > li:not(:last-child)::before { inset-inline-start: 52px; inset-inline-end: 12px; top: 19px; bottom: auto; width: auto; height: 2px; }
+  .steps--row::before, .steps--row::after { inset-block: 0 auto; inset-inline: 0; width: auto; height: 2px; }
+  .steps--row::after { transform: scaleX(var(--p)); }
+  [dir='rtl'] .steps--row::after { transform-origin: right center; }
+  [dir='ltr'] .steps--row::after { transform-origin: left center; }
+  .steps--row > li { padding: 30px 0 0; padding-inline-end: 28px; }
+  .steps--row > li::before { inset-inline-start: 0; top: -5px; }
+  .steps--row .steps__n { position: static; display: block; }
 }
+@media (prefers-reduced-motion: reduce) { .steps > li::before, .steps__n { transition: none; } }
+
+/* a photograph inside a section: the emblem's quarter circle on one corner, and the picture drifts a little slower
+   than the page while it crosses the screen (`--p`, plugins/reveal.ts; 0.5 is the resting middle) */
+/* the footer sits flush under the night band that closes a page (SiteClosing) */
+main:has(.closing) ~ .site-footer { margin-top: 0; }
+
+.photo-arc { --p: 0.5; overflow: hidden; border-radius: 18px; border-start-end-radius: clamp(72px, 9vw, 132px); }
+.photo-arc img { scale: 1.1; translate: 0 calc((0.5 - var(--p)) * 7%); }
+@media (prefers-reduced-motion: reduce) { .photo-arc img { scale: 1; translate: none; } }
 
 .q-list { display: grid; gap: 16px; }
 .q-list > li { position: relative; padding-inline-start: 34px; line-height: 1.8; color: var(--fg); }

@@ -69,5 +69,6 @@ useSeo({ title, description: lead, jsonLd: { '@type': 'WebPage', name: title, de
         <Disclaimer class="mt-14" />
       </div>
     </section>
+    <SiteClosing :title="$t('closing.project.title')" :text="$t('closing.project.text')" :label="$t(`intro.${k}.cta`)" :to="`/auth/register?type=${kind}`" />
   </div>
 </template>

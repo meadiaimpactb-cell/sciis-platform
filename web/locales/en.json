@@ -7261,5 +7261,19 @@
       "title": "Would you rather talk first?",
       "text": "Leave your number and three facts about the asset, and the council’s team will call you before you start the application."
     }
+  },
+  "closing": {
+    "investor": {
+      "title": "Start with your investment profile",
+      "text": "Register and complete your profile. Once the Council has reviewed it, matching opportunities reach you."
+    },
+    "project": {
+      "title": "Put your project in front of investors who look for impact",
+      "text": "Every request goes through an independent assessment before it reaches investors."
+    },
+    "story": {
+      "title": "Impact like this starts with a meeting",
+      "text": "Join the Council as an investor or with a project."
+    }
   }
 }

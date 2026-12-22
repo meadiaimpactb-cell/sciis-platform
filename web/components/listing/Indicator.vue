@@ -8,6 +8,9 @@ import type { DirIndicator } from '~/types/directory'
 const props = withDefaults(defineProps<{ value: DirIndicator, compact?: boolean, verified?: boolean }>(), { compact: false, verified: undefined })
 const { number, date } = useFormat()
 const n = (v: number | null) => number(v, { maximumFractionDigits: 1 })
+// the bar grows from the baseline side when the card comes onto the screen
+const track = ref<HTMLElement | null>(null)
+const enter = useEnter(track)
 const progress = computed(() => {
   const { baseline: b, target: t, current: c } = props.value
   if (b == null || t == null || c == null || t === b) return null
@@ -25,7 +28,7 @@ const progress = computed(() => {
     <h4 class="ind__title">{{ value.title }}</h4>
     <p class="ind__now"><span class="num">{{ n(value.current ?? value.baseline) }}</span><span v-if="value.unit" class="ind__unit">{{ value.unit }}</span></p>
     <p class="ind__cap">{{ value.current != null ? $t('directory.indicator.current') : $t('directory.indicator.baseline') }}</p>
-    <div class="ind__track" role="img" :aria-label="$t('directory.indicator.aria', { a: n(value.baseline), b: n(value.current), c: n(value.target) })"><span :style="{ width: `${progress ?? 0}%` }" /></div>
+    <div ref="track" class="ind__track" role="img" :aria-label="$t('directory.indicator.aria', { a: n(value.baseline), b: n(value.current), c: n(value.target) })"><span class="bar-grow" :class="enter === 'armed' && 'is-armed'" :style="{ width: `${progress ?? 0}%` }" /></div>
     <div class="ind__ends"><span>{{ $t('directory.indicator.baseline') }} <b class="num">{{ n(value.baseline) }}</b></span><span>{{ $t('directory.indicator.target') }} <b class="num">{{ n(value.target) }}</b></span></div>
     <dl class="ind__meta">
       <div v-if="value.source"><dt>{{ $t('directory.indicator.source') }}</dt><dd>{{ value.source }}</dd></div>
@@ -43,7 +46,7 @@ const progress = computed(() => {
 .ind__unit { font-size: 0.9375rem; font-weight: 500; color: rgb(var(--c-muted)); }
 .ind__cap { font-size: 0.78125rem; color: rgb(var(--c-muted)); }
 .ind__track { margin-top: 14px; height: 8px; border-radius: 999px; background: rgb(var(--c-navy-50)); overflow: hidden; }
-.ind__track span { display: block; height: 100%; border-radius: 999px; background: var(--series-2); transition: width 0.6s ease; }
+.ind__track span { display: block; height: 100%; border-radius: 999px; background: var(--series-2); }
 .ind__ends { margin-top: 8px; display: flex; justify-content: space-between; gap: 12px; font-size: 0.875rem; color: rgb(var(--c-muted)); }
 .ind__ends b { color: rgb(var(--c-ink)); font-weight: 600; }
 .ind__meta { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgb(var(--c-border)); display: grid; gap: 6px; font-size: 0.875rem; }

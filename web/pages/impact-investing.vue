@@ -18,10 +18,10 @@ const networks = computed(() => items<{ name?: string; desc?: string }>('network
       <div class="container-x space-y-16 lg:space-y-24">
         <div class="grid items-center gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
           <div><h2 class="section-title">{{ $t('impactInvesting.definition') }}</h2><p class="mt-4 text-lg leading-9 text-t2">{{ text('definition_text', 'impactInvesting.definitionText') }}</p></div>
-          <div class="aspect-[3/2] overflow-hidden rounded-[22px]"><SitePhoto name="impact-livelihood" sizes="(min-width: 1024px) 500px, 100vw" /></div>
+          <div class="photo-arc aspect-[3/2]"><SitePhoto name="impact-livelihood" sizes="(min-width: 1024px) 500px, 100vw" /></div>
         </div>
         <div class="grid items-center gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-          <div class="aspect-[3/2] overflow-hidden rounded-[22px] max-lg:order-2"><SitePhoto name="impact-education" sizes="(min-width: 1024px) 500px, 100vw" /></div>
+          <div class="photo-arc aspect-[3/2] max-lg:order-2"><SitePhoto name="impact-education" sizes="(min-width: 1024px) 500px, 100vw" /></div>
           <div><h2 class="section-title">{{ $t('impactInvesting.impactDef') }}</h2><p class="mt-4 text-lg leading-9 text-t2">{{ text('impact_def_text', 'impactInvesting.impactDefText') }}</p></div>
         </div>
       </div>
@@ -39,5 +39,6 @@ const networks = computed(() => items<{ name?: string; desc?: string }>('network
         <ul class="drows mt-10" role="list"><li v-for="(n, i) in networks" :key="i"><h3>{{ n.name }}</h3><p>{{ n.desc }}</p></li></ul>
       </div>
     </section>
+    <SiteClosing :more="{ label: $t('landing.hero.aCta'), to: '/opportunities' }" />
   </div>
 </template>

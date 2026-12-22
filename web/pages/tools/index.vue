@@ -55,5 +55,6 @@ useSeo({
       </div>
       <p class="mt-12 text-sm text-muted leading-7 max-w-3xl">{{ $t('tools.result.disclaimer') }}</p>
     </section>
+    <SiteClosing />
   </div>
 </template>

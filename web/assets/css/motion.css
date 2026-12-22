@@ -13,9 +13,30 @@
 .rv.rv-in { opacity: 1; transform: none; transition: opacity 700ms var(--ease-out), transform 950ms var(--ease-out), clip-path 950ms var(--ease-out); transition-delay: calc(var(--ri, 0) * 75ms); }
 .rv.rv--photo.rv-in { clip-path: inset(0 0 0 0 round 18px); }
 
+/* the rule over a column or a row is drawn from the reading side while its text rises */
+.tcols > .rv::before, .drows > .rv::before { transform: scaleX(0); }
+.tcols > .rv.rv-in::before, .drows > .rv.rv-in::before { transform: none; transition: transform 1100ms var(--ease-out); transition-delay: calc(var(--ri, 0) * 75ms + 140ms); }
+[dir='rtl'] .tcols > .rv::before, [dir='rtl'] .drows > .rv::before { transform-origin: right center; }
+[dir='ltr'] .tcols > .rv::before, [dir='ltr'] .drows > .rv::before { transform-origin: left center; }
+
+/* from one page to the next: the page that arrives comes up a few pixels as it appears (plugins/reveal.ts puts the
+   class on <main> after a move to another path, never on the first load and never for a filter or a tab); header,
+   sidebar and footer hold still. Deliberately not the View Transitions API: it freezes the screen, and the loading
+   bar with it, for as long as the next page's data takes to arrive. */
+.page-enter { animation: page-enter 420ms var(--ease-out) both; }
+@keyframes page-enter { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
+
 /* a banner's own entrance (inner pages): children rise one after another when the page opens */
 @keyframes rise-in { from { opacity: 0; transform: translate3d(0, 20px, 0); } }
 @keyframes unveil-in { from { opacity: 0; transform: scale(1.06); } }
+/* the same entrance for a standing panel (the sign-in side): parts rise in order (`--i`), the photograph is unveiled */
+.enter-rise { animation: rise-in 800ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 90ms + 80ms); }
+.enter-unveil { animation: unveil-in 1400ms var(--ease-out) both; }
+/* a bar that grows from the reading side when it comes onto the screen (useEnter: `is-armed` while it waits below) */
+.bar-grow { transition: transform 1000ms var(--ease-out); }
+.bar-grow.is-armed { transform: scaleX(0); transition: none; }
+[dir='rtl'] .bar-grow { transform-origin: right center; }
+[dir='ltr'] .bar-grow { transform-origin: left center; }
 
 @media print { .rv { opacity: 1 !important; transform: none !important; clip-path: none !important; } }
-@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; clip-path: none; } }
+@media (prefers-reduced-motion: reduce) { .page-enter, .enter-rise, .enter-unveil { animation: none; } .bar-grow { transition: none; } .rv { opacity: 1; transform: none; clip-path: none; } .tcols > .rv::before, .drows > .rv::before { transform: none; } }

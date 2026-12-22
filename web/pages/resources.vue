@@ -64,5 +64,6 @@ useSeo({
         <AppButton to="/tools" variant="outline">{{ $t('tools.title') }}</AppButton>
       </EmptyState>
     </section>
+    <SiteClosing />
   </div>
 </template>

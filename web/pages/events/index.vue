@@ -69,5 +69,6 @@ useSeo({ title: t('events.metaTitle'), description: header.text('lead', 'events.
         <AppButton to="/" variant="outline">{{ $t('nav.home') }}</AppButton>
       </EmptyState>
     </section>
+    <SiteClosing />
   </div>
 </template>

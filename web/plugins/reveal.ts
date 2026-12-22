@@ -3,7 +3,9 @@
 //   v-reveal.group      its children, one after another
 //   v-reveal.photo      a photograph: uncovered from its top edge while it settles
 // Inner public pages need no markup: after each navigation the blocks of their sections (`.section-y > .container-x`)
-// are treated the same way.
+// are treated the same way; their lists (`.tcols`, `.drows`, `.q-list`) arrive item by item; the line of a `.steps`
+// list fills as the visitor reads down it and each step lights when the line reaches it; a `.photo-arc` picture
+// drifts a little slower than the page.
 // Rules that keep it safe and fast: an element already on screen is never hidden (no flash while the page hydrates);
 // positions are read once per frame for all new elements together; one IntersectionObserver serves the whole page;
 // the helper classes are removed when the movement ends; with reduced motion, or without JavaScript, nothing is hidden.
@@ -44,15 +46,45 @@ export default defineNuxtPlugin((nuxtApp) => {
   }
 
   if (import.meta.client) {
+    const LISTS = '.tcols, .drows, .q-list'
+    let trackers: (() => void)[] = []
     const still = () => !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const free = (el: HTMLElement) => !el.classList.contains('rv') && !el.closest('[data-still]')
+    nuxtApp.hook('page:start', () => { trackers.forEach((stop) => stop()); trackers = [] })
+    // the page that arrives after a move to another path comes up as it appears (motion.css `.page-enter`)
+    let moved = false
+    useRouter().afterEach((to, from) => { if (to.path !== from.path && from.matched.length) moved = true })
     nuxtApp.hook('page:finish', () => {
       if (still()) return
+      if (moved) {
+        moved = false
+        const page = document.getElementById('main')
+        if (page) {
+          page.classList.remove('page-enter')
+          void page.offsetWidth
+          page.classList.add('page-enter')
+          page.addEventListener('animationend', (e) => { if (e.target === page) page.classList.remove('page-enter') }, { once: true })
+        }
+      }
       // two frames: the new page is in the document and the scroll position has been reset
       requestAnimationFrame(() => requestAnimationFrame(() => {
-        const blocks = document.querySelectorAll<HTMLElement>('main .section-y > .container-x > *, main .section-y > .site-wrap > *')
-        if (blocks.length > 80) return
-        blocks.forEach((el) => { if (!el.classList.contains('rv') && !el.closest('[data-still]')) queue.push({ el, group: false, photo: false }) })
+        const main = document.querySelector('main')
+        if (!main) return
+        const blocks = main.querySelectorAll<HTMLElement>('.section-y > .container-x > *, .section-y > .site-wrap > *')
+        if (blocks.length <= 80) blocks.forEach((el) => { if (free(el) && !el.matches(LISTS)) queue.push({ el, group: false, photo: false }) })
+        main.querySelectorAll<HTMLElement>(LISTS).forEach((el) => { if (el.children.length <= 24 && free(el) && !el.querySelector(':scope > .rv')) queue.push({ el, group: true, photo: false }) })
         frame ||= requestAnimationFrame(flush)
+
+        // steps: only a list that is still below the screen starts empty, so nothing on screen ever changes state
+        const vh = window.innerHeight
+        const steps = [...main.querySelectorAll<HTMLElement>('.steps:not(.steps--live)')].filter((el) => !el.closest('[data-still]') && el.getBoundingClientRect().top > vh * 0.94)
+        for (const el of steps) {
+          const items = [...el.children] as HTMLElement[]
+          const row = el.classList.contains('steps--row') && window.matchMedia('(min-width: 1024px)').matches
+          el.classList.add('steps--live')
+          trackers.push(trackViewProgress(el, { from: row ? 0.86 : 0.8, to: row ? 0.5 : 0.3, onUpdate: (p) => { const reached = Math.ceil(p * items.length); items.forEach((li, n) => li.classList.toggle('is-reached', n < reached)) } }))
+        }
+        main.querySelectorAll<HTMLElement>('.photo-arc').forEach((el) => { trackers.push(trackViewProgress(el, { from: 1, to: -0.35 })) })
       }))
     })
   }

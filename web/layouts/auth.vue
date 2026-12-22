@@ -13,11 +13,11 @@ const localePath = useLocalePath()
     <aside data-theme="dark" class="surface-hero hidden lg:flex lg:sticky lg:top-0 lg:h-screen flex-col gap-10 px-12 pt-12 xl:px-14">
       <NuxtLink :to="localePath('/')" class="kbd-focus rounded-lg w-fit"><BrandLogo size="lg" /></NuxtLink>
       <div class="max-w-[30rem]">
-        <p class="font-display text-3xl font-bold leading-[1.5] text-ink">{{ $t('app.tagline') }}</p>
-        <ul class="q-list mt-8" role="list"><li v-for="(p, i) in ($tm('home.investorPath.points') as string[])" :key="i">{{ $rt(p) }}</li></ul>
+        <p class="enter-rise font-display text-3xl font-bold leading-[1.5] text-ink">{{ $t('app.tagline') }}</p>
+        <ul class="q-list mt-8" role="list"><li v-for="(p, i) in ($tm('home.investorPath.points') as string[])" :key="i" class="enter-rise" :style="{ '--i': i + 2 }">{{ $rt(p) }}</li></ul>
       </div>
       <Disclaimer variant="dark" class="mt-auto [@media(min-height:760px)]:mt-0" />
-      <div class="auth-photo hidden min-h-0 flex-1 [@media(min-height:760px)]:block"><EmblemWindow edge><SitePhoto name="riyadh-dusk" alt="" sizes="640px" class="h-full w-full" /></EmblemWindow></div>
+      <div class="auth-photo enter-unveil hidden min-h-0 flex-1 [@media(min-height:760px)]:block"><EmblemWindow edge><SitePhoto name="riyadh-dusk" alt="" sizes="640px" class="h-full w-full" /></EmblemWindow></div>
     </aside>
     <div class="flex flex-col min-w-0">
       <DemoBanner />

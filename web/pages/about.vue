@@ -40,7 +40,7 @@ const ECO_ICONS = ['trend', 'rocket', 'layers', 'flag', 'heart', 'search']
             <div><h2 class="section-title">{{ $t('about.vision') }}</h2><p class="mt-3 leading-8 text-t2">{{ text('vision_text', 'about.visionText') }}</p></div>
             <div><h2 class="section-title">{{ $t('about.mission') }}</h2><p class="mt-3 leading-8 text-t2">{{ text('mission_text', 'about.missionText') }}</p></div>
           </div>
-          <div class="about-photo"><SitePhoto name="heritage-fort" sizes="(min-width: 1024px) 680px, 100vw" /></div>
+          <div class="about-photo photo-arc"><SitePhoto name="heritage-fort" sizes="(min-width: 1024px) 680px, 100vw" /></div>
         </div>
         <div v-if="goals.length" class="mt-16 grid gap-6 border-t border-ink/20 pt-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-10">
           <h2 class="section-title">{{ $t('about.goals') }}</h2>
@@ -65,6 +65,7 @@ const ECO_ICONS = ['trend', 'rocket', 'layers', 'flag', 'heart', 'search']
         <p v-if="!cmsBodies" class="mt-5 text-sm text-t3">{{ $t('about.governancePlaceholder') }}. {{ $t('app.pendingLegal') }}</p>
       </div>
     </section>
+    <SiteClosing :more="{ label: $t('nav.membership'), to: '/membership' }" />
   </div>
 </template>
 
