@@ -23,6 +23,13 @@ const isHome = computed(() => route.path === localePath('/'))
 // admins browsing the site get «تعديل هذه الصفحة» (client-only: the static pages carry no session)
 const auth = useAuthStore()
 const canEdit = computed(() => auth.isStaff && auth.canAny('settings.manage'))
+// The footer comes alive only when the visitor reaches it; until then its markup is the server's, written for the
+// page they landed on (the current-page mark on a link, the address behind the language button). A visitor who moves
+// on first gets the footer drawn afresh for the new page: adopting the old markup later would leave those two
+// pointing at the page they left.
+const footerReady = ref(false)
+const footerKey = ref(0)
+onMounted(() => watch(() => route.fullPath, () => { if (!footerReady.value) footerKey.value++ }))
 </script>
 
 <template>
@@ -37,7 +44,7 @@ const canEdit = computed(() => auth.isStaff && auth.canAny('settings.manage'))
     <LazyCookieConsent hydrate-on-idle />
     <ClientOnly><LazyAdminEditButton v-if="canEdit" /></ClientOnly>
     <LazyJoinChooserModal v-if="joinMounted" />
-    <LazySiteFooter hydrate-on-visible :groups="footerGroups" :class="isHome ? '' : 'mt-16'" />
+    <LazySiteFooter :key="footerKey" hydrate-on-visible :groups="footerGroups" :class="isHome ? '' : 'mt-16'" @ready="footerReady = true" />
     <AppTabBar />
   </div>
 </template>

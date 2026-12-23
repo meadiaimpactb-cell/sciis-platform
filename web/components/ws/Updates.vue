@@ -12,7 +12,7 @@ const { date } = useFormat()
 const { data: options } = useDirectoryOptions()
 const { data, loading, refresh } = useAsyncResource(() => api.get<{ data: WsUpdate[] }>(path('/updates')).then((r) => r.data))
 watch(() => props.listing.id, () => refresh())
-const today = () => new Date().toISOString().slice(0, 10)
+const today = platformToday
 const blank = () => ({ type: 'update', title_ar: '', title_en: '', body_ar: '', body_en: '', outlet: '', url: '', published_on: today(), for_media_centre: false })
 const form = reactive(blank())
 const editing = ref<WsUpdate | null>(null)

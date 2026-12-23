@@ -95,7 +95,7 @@ useSeo({
 
       <aside class="card card-pad lg:sticky lg:top-24">
         <dl class="space-y-5 text-base">
-          <div><dt class="text-sm text-muted">{{ $t('events.when') }}</dt><dd class="mt-1 font-bold num"><time :datetime="event.starts_at ?? undefined">{{ dateTime(event.starts_at) }}</time><template v-if="event.ends_at"> – <time :datetime="event.ends_at">{{ dateTime(event.ends_at) }}</time></template></dd></div>
+          <div><dt class="text-sm text-muted">{{ $t('events.when') }}</dt><dd class="mt-1 font-bold num"><time :datetime="event.starts_at ?? undefined">{{ dateTime(event.starts_at) }}</time><template v-if="event.ends_at"> – <time :datetime="event.ends_at">{{ dateTime(event.ends_at) }}</time></template></dd><dd class="mt-1 text-xs text-muted">{{ $t('events.zone') }}</dd></div>
           <div v-if="event.location"><dt class="text-sm text-muted">{{ $t('events.where') }}</dt><dd class="mt-1 font-bold">{{ event.location }}</dd></div>
         </dl>
         <AppButton v-if="event.registration_url && !isPast" :href="event.registration_url" target="_blank" rel="noopener noreferrer" variant="accent" block class="mt-6">{{ $t('events.register') }}</AppButton>

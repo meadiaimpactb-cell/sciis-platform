@@ -1,10 +1,11 @@
 <script setup lang="ts">
 /**
- * Public header (council specification): navigation on the start side — about, investors, impact opportunities (a
- * panel of categories), startups, media centre, each a short menu — the logo in the middle, then search, language,
- * theme, sign-in and «انضم إلى المجلس» (→ /membership, or sign-up while that page is closed); after sign-in the account menu takes their place. Below
- * 1024 px: logo, search and a full-screen menu. The links come from the layout (useSiteNavigation — editable in
- * admin → content → «القوائم»).
+ * Public header (council specification). The logo leads the bar from the side the language starts on: the right
+ * edge in Arabic, the left edge in English. Beside it the navigation — about, investors, impact opportunities (a
+ * panel of categories), startups, media centre, each a short menu — and at the far end search, language, theme,
+ * sign-in and «انضم إلى المجلس» (→ /membership, or sign-up while that page is closed); after sign-in the account menu
+ * takes their place. Below 1024 px: the logo, search, and the button of a full-screen menu at the far end. The links
+ * come from the layout (useSiteNavigation — editable in admin → content → «القوائم»).
  */
 import type { ResolvedNavLink } from '~/composables/useSiteNavigation'
 import { NAV_MEGA_KEY } from '~/utils/siteNavigation'
@@ -42,45 +43,33 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
   <header class="site-header site-surface" @keydown.esc="open = false; closeMenu('esc')">
     <DemoBanner />
     <div class="site-wrap site-header__bar">
-      <div class="site-header__start">
-        <button
-          type="button"
-          class="site-icon-btn site-header__menu kbd-focus"
-          :aria-expanded="open"
-          aria-controls="site-menu"
-          :aria-label="open ? $t('common.closeMenu') : $t('common.openMenu')"
-          @click="open = !open"
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path v-if="!open" d="M4 7h16M4 12h16M4 17h16" /><path v-else d="M6 6l12 12M18 6L6 18" /></svg>
-        </button>
-        <nav ref="nav" class="site-header__nav" :aria-label="$t('nav.mainNavigation')">
-          <div v-for="item in links" :key="item.to" class="site-header__item" @pointerenter="item.children.length && hover(item.to)" @pointerleave="item.children.length && hover(null)">
-            <template v-if="item.children.length">
-              <button type="button" class="site-header__link kbd-focus" :data-menu="item.to" :aria-expanded="menu === item.to" :aria-controls="`menu-${item.key ?? item.to}`" :aria-current="isActive(item) ? 'true' : undefined" @click="toggle(item.to)">
-                {{ item.label }}<svg class="site-header__caret" width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m5 8 5 5 5-5" /></svg>
-              </button>
-              <Transition name="drop">
-                <div v-show="menu === item.to" :id="`menu-${item.key ?? item.to}`" class="site-header__drop" :class="item.key === NAV_MEGA_KEY && 'site-header__drop--mega'">
-                  <SiteMegaMenu v-if="item.key === NAV_MEGA_KEY" :link="item" :open="menu === item.to" />
-                  <ul v-else class="p-2">
-                    <li v-for="c in item.children" :key="c.to">
-                      <a v-if="c.external" :href="c.to" target="_blank" rel="noopener" class="site-header__drop-link">{{ c.label }}</a>
-                      <NuxtLink v-else :to="localePath(c.to)" class="site-header__drop-link" :aria-current="route.path === localePath(c.to) ? 'page' : undefined">{{ c.label }}</NuxtLink>
-                    </li>
-                  </ul>
-                </div>
-              </Transition>
-            </template>
-            <a v-else-if="item.external" :href="item.to" target="_blank" rel="noopener" class="site-header__link kbd-focus">{{ item.label }}</a>
-            <NuxtLink v-else :to="localePath(item.to)" class="site-header__link kbd-focus" :aria-current="isActive(item) ? 'page' : undefined">{{ item.label }}</NuxtLink>
-          </div>
-        </nav>
-      </div>
-
       <NuxtLink :to="localePath('/')" class="site-header__logo kbd-focus" :aria-label="councilName">
         <img class="on-dark" src="/brand/logo-white.webp" :alt="councilName" width="141" height="48" fetchpriority="high" decoding="async">
         <img class="on-light" src="/brand/logo.webp" :alt="councilName" width="141" height="48" loading="lazy" decoding="async">
       </NuxtLink>
+
+      <nav ref="nav" class="site-header__nav" :aria-label="$t('nav.mainNavigation')">
+        <div v-for="item in links" :key="item.to" class="site-header__item" @pointerenter="item.children.length && hover(item.to)" @pointerleave="item.children.length && hover(null)">
+          <template v-if="item.children.length">
+            <button type="button" class="site-header__link kbd-focus" :data-menu="item.to" :aria-expanded="menu === item.to" :aria-controls="`menu-${item.key ?? item.to}`" :aria-current="isActive(item) ? 'true' : undefined" @click="toggle(item.to)">
+              {{ item.label }}<svg class="site-header__caret" width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m5 8 5 5 5-5" /></svg>
+            </button>
+            <Transition name="drop">
+              <div v-show="menu === item.to" :id="`menu-${item.key ?? item.to}`" class="site-header__drop" :class="item.key === NAV_MEGA_KEY && 'site-header__drop--mega'">
+                <SiteMegaMenu v-if="item.key === NAV_MEGA_KEY" :link="item" :open="menu === item.to" />
+                <ul v-else class="p-2">
+                  <li v-for="c in item.children" :key="c.to">
+                    <a v-if="c.external" :href="c.to" target="_blank" rel="noopener" class="site-header__drop-link">{{ c.label }}</a>
+                    <NuxtLink v-else :to="localePath(c.to)" class="site-header__drop-link" :aria-current="route.path === localePath(c.to) ? 'page' : undefined">{{ c.label }}</NuxtLink>
+                  </li>
+                </ul>
+              </div>
+            </Transition>
+          </template>
+          <a v-else-if="item.external" :href="item.to" target="_blank" rel="noopener" class="site-header__link kbd-focus">{{ item.label }}</a>
+          <NuxtLink v-else :to="localePath(item.to)" class="site-header__link kbd-focus" :aria-current="isActive(item) ? 'page' : undefined">{{ item.label }}</NuxtLink>
+        </div>
+      </nav>
 
       <div class="site-header__end">
         <button v-if="canSearch" type="button" class="site-icon-btn kbd-focus" :aria-label="$t('nav.search.open')" :title="$t('nav.search.open')" @click="searching = true"><UiIcon name="search" /></button>
@@ -99,6 +88,16 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
             <NuxtLink :to="localePath(joinPath)" class="site-btn site-btn--primary site-header__join">{{ $t('nav.joinCouncil') }}</NuxtLink>
           </template>
         </ClientOnly>
+        <button
+          type="button"
+          class="site-icon-btn site-header__menu kbd-focus"
+          :aria-expanded="open"
+          aria-controls="site-menu"
+          :aria-label="open ? $t('common.closeMenu') : $t('common.openMenu')"
+          @click="open = !open"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path v-if="!open" d="M4 7h16M4 12h16M4 17h16" /><path v-else d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
       </div>
     </div>
 
@@ -143,22 +142,30 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
   position: sticky;
   top: 0;
   z-index: 40;
+  border-bottom: 1px solid rgba(var(--fg-rgb), 0.08);
+}
+/* The frosted surface is a layer behind the bar, not the header itself: a backdrop filter on the header would make
+   it the frame of everything fixed inside it, and the phone menu would open no taller than the bar. */
+.site-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   /* near-opaque so it reads the same over the dark home hero and the light inner pages */
   background: rgba(var(--bg0-rgb), 0.94);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(var(--fg-rgb), 0.08);
 }
 .site-header__bar {
   min-height: 72px;
   padding-block: 10px;
   display: grid;
-  /* the menu and the buttons take their own width; the logo sits in what is left between them */
+  /* the logo leads from the edge the language starts on (right in Arabic, left in English), the navigation follows
+     it, and the buttons close the bar at the far edge; the spare width opens between the last two */
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 14px;
+  column-gap: clamp(16px, 2.2vw, 32px);
 }
-.site-header__start { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .site-header__nav { display: flex; align-items: center; gap: 2px; min-width: 0; }
 .site-header__item { position: relative; }
 .site-header__link {
@@ -197,8 +204,8 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
 .site-header__drop-link[aria-current='page'] { background: rgba(var(--fg-rgb), 0.06); color: var(--fg); }
 .drop-enter-active, .drop-leave-active { transition: opacity 0.15s ease, transform 0.15s ease; }
 .drop-enter-from, .drop-leave-to { opacity: 0; transform: translateY(-4px); }
-.site-header__logo { display: flex; align-items: center; justify-content: center; border-radius: 6px; }
-.site-header__logo img { height: 44px; width: auto; object-fit: contain; }
+.site-header__logo { display: inline-flex; align-items: center; justify-self: start; flex: none; border-radius: 6px; }
+.site-header__logo img { height: 48px; width: auto; object-fit: contain; }
 .site-header__end { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
 .site-header__menu { display: none; }
 /* one filled button leads; everything beside it is quiet text or a bare icon */
@@ -237,6 +244,7 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
 .site-header__panel-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; padding-top: 18px; border-top: 1px solid rgba(var(--fg-rgb), 0.1); }
 
 @media (min-width: 1024px) and (max-width: 1199px) {
+  .site-header__bar { column-gap: 14px; }
   .site-header__link { padding-inline: 4px; font-size: 13px; }
   .site-header__logo img { height: 40px; }
   .site-header__end .site-btn { padding-inline: 10px; font-size: 13px; }
@@ -244,8 +252,9 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
 @media (max-width: 1023px) {
   .site-header__nav,
   .site-header__wide { display: none; }
-  .site-header__menu { display: inline-flex; border-color: transparent; margin-inline-start: -12px; }
-  .site-header__bar { min-height: 72px; gap: 12px; }
+  /* the menu button closes the bar; its icon lines up with the page edge */
+  .site-header__menu { display: inline-flex; border-color: transparent; margin-inline-end: -12px; }
+  .site-header__bar { min-height: 72px; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; }
   .site-header__logo img { height: 40px; }
 }
 @media (min-width: 1024px) {
@@ -254,7 +263,7 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
 @media (max-width: 480px) {
   .site-header__join { display: none; }
   /* signed in: the avatar alone, so the logo keeps its room */
-  .site-header__bar { gap: 8px; }
+  .site-header__bar { column-gap: 8px; }
   .site-header__end { gap: 6px; }
   .site-header__end :deep(.acct) { width: 44px; padding: 0; justify-content: center; }
   .site-header__end :deep(.acct svg) { display: none; }

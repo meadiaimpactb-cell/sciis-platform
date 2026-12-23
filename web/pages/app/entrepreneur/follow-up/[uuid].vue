@@ -179,7 +179,7 @@ const msStatusOptions = computed(() => [{ value: 'planned', label: t('followUp.e
 // ---------------------------------------------------------------- IMP-02 indicator values
 const valueFor = ref<{ indicator: FollowUpIndicator; value?: FollowUpIndicatorValue } | null>(null)
 const valueFile = ref<File | null>(null)
-const today = () => new Date().toISOString().slice(0, 10)
+const today = platformToday
 const valueForm = useZodForm(
   z.object({
     period_start: requiredDate('followUp.impact.periodStart'),

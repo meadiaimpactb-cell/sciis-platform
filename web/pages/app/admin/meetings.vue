@@ -40,7 +40,7 @@ const schedule = useZodForm(scheduleSchema, blankSchedule(), { aliases: { partic
 const open = ref(false)
 
 // ends_at defaults to start + 1h (the API requires it)
-const plusHour = (local: string) => { const d = new Date(local); d.setHours(d.getHours() + 1); const p = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}` }
+const plusHour = (local: string) => momentToField(new Date(new Date(fieldToMoment(local)).getTime() + 3600_000).toISOString())
 watch(() => schedule.values.starts_at, (v) => { if (v && (!schedule.values.ends_at || schedule.values.ends_at <= v)) schedule.values.ends_at = plusHour(v) })
 
 const selectedOpp = computed(() => (opps.value ?? []).find((o) => o.uuid === schedule.values.opportunity_uuid) ?? null)
@@ -68,7 +68,7 @@ watch(userQuery, (q) => { clearTimeout(st); if (q.trim().length < 2) { userResul
 
 const openSchedule = () => { schedule.reset(blankSchedule()); userQuery.value = ''; open.value = true }
 const saveSchedule = () => schedule.submit(async (v) => {
-  await api.post('/admin/meetings', { opportunity_uuid: v.opportunity_uuid, interest_id: v.interest_id ? Number(v.interest_id) : undefined, title: v.title.trim(), starts_at: new Date(v.starts_at).toISOString(), ends_at: new Date(v.ends_at || plusHour(v.starts_at)).toISOString(), video_url: v.video_url?.trim() || undefined, location: v.location?.trim() || undefined, participant_user_ids: v.participants.map((p) => p.id) })
+  await api.post('/admin/meetings', { opportunity_uuid: v.opportunity_uuid, interest_id: v.interest_id ? Number(v.interest_id) : undefined, title: v.title.trim(), starts_at: fieldToMoment(v.starts_at), ends_at: fieldToMoment(v.ends_at || plusHour(v.starts_at)), video_url: v.video_url?.trim() || undefined, location: v.location?.trim() || undefined, participant_user_ids: v.participants.map((p) => p.id) })
   open.value = false
   toastSuccess(t('notify.created', { item: t('notify.entities.meeting') }))
   await refresh()

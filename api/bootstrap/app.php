@@ -12,6 +12,8 @@ use App\Http\Middleware\EnsureTwoFactor;
 use App\Http\Middleware\EnsureTwoFactorPassed;
 use App\Http\Middleware\IdleTimeout;
 use App\Http\Middleware\LatinDigits;
+use App\Http\Middleware\PlatformTime;
+use App\Http\Middleware\QuietAnonymousReads;
 use App\Http\Middleware\RequestId;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
@@ -58,9 +60,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->api(prepend: [
             RequestId::class,
+            QuietAnonymousReads::class,
             IdleTimeout::class,
             SetLocale::class,
             LatinDigits::class,
+            PlatformTime::class,
         ]);
 
         $middleware->api(append: [

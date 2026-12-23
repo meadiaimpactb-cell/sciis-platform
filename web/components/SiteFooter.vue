@@ -3,11 +3,14 @@
  * Public footer (design v3): the statement and contact pills on the start side, the link groups on the end
  * side, then the legal row with language, theme, calendar and "back to top". The layout renders it as
  * `<LazySiteFooter hydrate-on-visible>` — fully server-rendered (links crawlable), hydrated when it scrolls into view.
+ * `ready` tells the layout that it is alive in this browser (see the note there).
  */
 import type { ResolvedNavGroup } from '~/composables/useSiteNavigation'
 
 // link groups from the layout (useSiteNavigation — editable in admin → content → «القوائم»)
 defineProps<{ groups: ResolvedNavGroup[] }>()
+const emit = defineEmits<{ ready: [] }>()
+onMounted(() => emit('ready'))
 const localePath = useLocalePath()
 const contact = usePlatformContact()
 const year = new Date().getFullYear()

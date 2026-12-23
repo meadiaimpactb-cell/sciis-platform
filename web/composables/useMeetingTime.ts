@@ -1,5 +1,5 @@
-/** Meeting times are always shown in Riyadh time, whatever the visitor's device is set to. */
-const TZ = 'Asia/Riyadh'
+/** Meeting times are always shown in Riyadh time, whatever the visitor's device is set to (utils/platformTime). */
+const TZ = PLATFORM_TZ
 
 export function useMeetingTime() {
   const { date } = useFormat()
@@ -8,6 +8,6 @@ export function useMeetingTime() {
   const shortDay = (iso?: string | null) => date(iso, { weekday: 'short', day: 'numeric', month: 'short', timeZone: TZ })
   const full = (iso?: string | null) => (iso ? `${day(iso)} | ${time(iso)}` : '—')
   /** Value of a `datetime-local` field (Riyadh wall time) → ISO with the Riyadh offset. */
-  const fromField = (v: string) => (v ? `${v.length === 16 ? `${v}:00` : v}+03:00` : '')
+  const fromField = (v: string) => fieldToMoment(v)
   return { time, day, shortDay, full, fromField }
 }

@@ -53,10 +53,12 @@ export const useFormat = () => {
     if (!iso) return '—'
     const d = new Date(iso)
     if (Number.isNaN(d.getTime())) return '—'
-    // Latin digits in every calendar (`nu-latn`); Hijri = Umm al-Qura, the official Saudi calendar.
+    // Latin digits in every calendar (`nu-latn`); Hijri = Umm al-Qura, the official Saudi calendar. Always Riyadh
+    // time (utils/platformTime), so the server, the pre-built pages and every browser write the same thing.
     const fmt = (ca: 'gregory' | 'islamic-umalqura', o: Intl.DateTimeFormatOptions) => {
       const loc = `${locale.value === 'ar' ? 'ar-SA' : 'en-GB'}-u-ca-${ca}-nu-latn`
-      return cached('d', loc, o, () => new Intl.DateTimeFormat(loc, o)).format(d)
+      const zoned = o.timeZone ? o : { ...o, timeZone: PLATFORM_TZ }
+      return cached('d', loc, zoned, () => new Intl.DateTimeFormat(loc, zoned)).format(d)
     }
     if (calendar.value === 'hijri') return fmt('islamic-umalqura', opts)
     const gregorian = fmt('gregory', opts)

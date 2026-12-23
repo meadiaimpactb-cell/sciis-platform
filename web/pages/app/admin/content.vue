@@ -147,7 +147,8 @@ const contentForm = useZodForm(
 )
 const form = contentForm.values
 const err = computed(() => contentForm.errors.value)
-const toLocal = (iso?: string | null) => (iso ? new Date(iso).toISOString().slice(0, 16) : '')
+// the two time fields hold Riyadh wall time, as the event is shown everywhere (utils/platformTime)
+const toLocal = momentToField
 const openNew = () => { editing.value = null; contentForm.reset(); form.audience = kind.value === 'events' ? 'public' : 'all'; open.value = true }
 const openEdit = (c: ContentItem) => {
   editing.value = c
@@ -168,7 +169,7 @@ const payload = () => {
   const base: Record<string, unknown> = { title_ar: form.title_ar.trim(), title_en: nullable(form.title_en), body_ar: nullable(form.body_ar), body_en: nullable(form.body_en), is_published: form.is_published }
   if (form.slug.trim()) base.slug = form.slug.trim()
   if (k === 'faqs') base.category = form.category
-  if (k === 'events') Object.assign(base, { starts_at: nullable(form.starts_at), ends_at: nullable(form.ends_at), location: nullable(form.location), registration_url: nullable(form.registration_url) })
+  if (k === 'events') Object.assign(base, { starts_at: nullable(fieldToMoment(form.starts_at)), ends_at: nullable(fieldToMoment(form.ends_at)), location: nullable(form.location), registration_url: nullable(form.registration_url) })
   if (k === 'news') Object.assign(base, { author_name: nullable(form.author_name), author_title: nullable(form.author_title), author_bio: nullable(form.author_bio), author_avatar_url: nullable(form.author_avatar_url), author_linkedin_url: nullable(form.author_linkedin_url) })
   if (k === 'events') base.audience = form.audience
   if (k === 'news' || k === 'events') base.listing_id = form.listing_id || null

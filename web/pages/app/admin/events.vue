@@ -61,8 +61,8 @@ const eventColumns = [
 
 // ---------------------------------------------------------------- settings (enabled / capacity / deadline / closed)
 const editing = ref<AdminEventSummary | null>(null)
-const pad = (n: number) => String(n).padStart(2, '0')
-const toLocalInput = (iso: string | null) => { if (!iso) return ''; const d = new Date(iso); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}` }
+// the deadline field holds Riyadh wall time, as it is shown to visitors (utils/platformTime)
+const toLocalInput = momentToField
 const settings = useZodForm(z.object({ enabled: z.boolean(), capacity: optionalNumber({ min: 1, max: 100000, int: true }), deadline: z.string(), closed: z.boolean() }), { enabled: false, capacity: null as number | null, deadline: '', closed: false })
 const openSettings = (ev: AdminEventSummary) => {
   editing.value = ev
@@ -71,7 +71,7 @@ const openSettings = (ev: AdminEventSummary) => {
 const saveSettings = () => settings.submit(async (v) => {
   const ev = editing.value
   if (!ev) return
-  const r = await api.put<{ data: AdminEventSummary }>(`/admin/events/${ev.id}/registration-settings`, { enabled: v.enabled, capacity: v.capacity ?? null, deadline: v.deadline ? new Date(v.deadline).toISOString() : null, closed: v.closed })
+  const r = await api.put<{ data: AdminEventSummary }>(`/admin/events/${ev.id}/registration-settings`, { enabled: v.enabled, capacity: v.capacity ?? null, deadline: v.deadline ? fieldToMoment(v.deadline) : null, closed: v.closed })
   replaceEvent(r.data)
   editing.value = null
   toastSuccess(t('notify.updated', { item: t('collab.adminEvents.settingsEntity') }))

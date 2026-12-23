@@ -174,7 +174,7 @@ const completionForm = useZodForm(
 const addCrItem = () => completionForm.values.cr_items.push({ kind: 'field', key: '', note: '' })
 const removeCrItem = (i: number) => { completionForm.values.cr_items.splice(i, 1); completionForm.clearErrors(['cr_items']) }
 const sendCompletion = () => completionForm.submit(async (v) => {
-  await api.post(`/admin/opportunities/${uuid}/completion-requests`, { items: v.cr_items.map((i) => (i.kind === 'document' ? { document_kind: i.key, note: i.note?.trim() || undefined } : { field: i.key.trim(), note: i.note?.trim() || undefined })), due_at: v.cr_due ? new Date(v.cr_due).toISOString() : undefined, reason: t('admin.opportunity.completionReason') })
+  await api.post(`/admin/opportunities/${uuid}/completion-requests`, { items: v.cr_items.map((i) => (i.kind === 'document' ? { document_kind: i.key, note: i.note?.trim() || undefined } : { field: i.key.trim(), note: i.note?.trim() || undefined })), due_at: v.cr_due || undefined, reason: t('admin.opportunity.completionReason') })
   completionForm.reset({ cr_items: [blankCrItem()], cr_due: '' })
   toastSuccess(t('notify.sent', item('completionRequest')))
   await refresh()

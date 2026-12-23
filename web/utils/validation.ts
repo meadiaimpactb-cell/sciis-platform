@@ -11,6 +11,7 @@
 import { z } from 'zod'
 import { isValidPhoneNumber, parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js'
 import type { TypedSchema, TypedSchemaError } from 'vee-validate'
+import { fieldToMoment } from './platformTime'
 
 // ───────────────────────────── rules (single source of truth) ─────────────────────────────
 export const RULES = {
@@ -314,9 +315,9 @@ export const requiredNumber = (labelKey: string, opts: { min?: number; max?: num
 
 /** Required date / datetime-local value. */
 export const requiredDate = (labelKey: string) => requiredString(labelKey)
-/** Optional `datetime-local` / `date` value that must be in the future when set. */
+/** Optional `datetime-local` / `date` value (Riyadh wall time, as every field on the platform) that must be in the future when set. */
 export const futureDate = (labelKey?: string) =>
-  (labelKey ? requiredString(labelKey) : z.string()).refine((v) => !v || new Date(v).getTime() > Date.now(), { error: () => msg('futureDate') })
+  (labelKey ? requiredString(labelKey) : z.string()).refine((v) => !v || new Date(fieldToMoment(v)).getTime() > Date.now(), { error: () => msg('futureDate') })
 
 /** Cross-field rule: `end` must be after `start` (both `YYYY-MM-DD[THH:mm]`, empty values are skipped). */
 export const endsAfter = <S extends z.ZodType<Record<string, unknown>>>(schema: S, start: string, end: string) =>
