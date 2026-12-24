@@ -64,9 +64,9 @@ const sides = computed(() => [
 
 .meet__photo { overflow: hidden; border-radius: 22px; will-change: transform; }
 .meet__photo :deep(img) { width: 100%; height: 100%; object-fit: cover; }
-/* the two corners that face each other are quarter circles of one radius: the emblem's two arcs */
-.meet__photo--investor { grid-column: 1 / span 7; grid-row: 1; aspect-ratio: 16 / 11; border-end-end-radius: 18.5cqw; transform: translate3d(calc((1 - var(--p)) * var(--side) * var(--travel)), calc((1 - var(--p)) * -2.4cqw), 0); }
-.meet__photo--project { grid-column: 6 / span 7; grid-row: 2; aspect-ratio: 16 / 11; margin-top: -6.2cqw; border-start-start-radius: 18.5cqw; transform: translate3d(calc((1 - var(--p)) * var(--side) * -1 * var(--travel)), calc((1 - var(--p)) * 2.4cqw), 0); }
+/* the second photograph rests on the first, with a rim of the page between them */
+.meet__photo--investor { grid-column: 1 / span 7; grid-row: 1; aspect-ratio: 16 / 11; transform: translate3d(calc((1 - var(--p)) * var(--side) * var(--travel)), calc((1 - var(--p)) * -2.4cqw), 0); }
+.meet__photo--project { grid-column: 6 / span 7; grid-row: 2; aspect-ratio: 16 / 11; margin-top: -6.2cqw; box-shadow: 0 0 0 10px var(--bg0); transform: translate3d(calc((1 - var(--p)) * var(--side) * -1 * var(--travel)), calc((1 - var(--p)) * 2.4cqw), 0); }
 
 .meet__side { display: flex; flex-direction: column; align-items: flex-start; }
 .meet__side--investor { grid-column: 8 / span 5; grid-row: 1; align-self: start; padding-top: 8px; }
@@ -87,8 +87,8 @@ const sides = computed(() => [
   .meet { padding-block: 64px; }
   .meet__stage { --travel: 5cqw; margin-top: 30px; grid-template-columns: minmax(0, 1fr); row-gap: 0; }
   .meet__photo--investor, .meet__photo--project { grid-column: 1; grid-row: auto; aspect-ratio: 16 / 10; margin-top: 0; }
-  .meet__photo--investor { border-end-end-radius: 30cqw; }
-  .meet__photo--project { margin-top: 56px; border-start-start-radius: 30cqw; }
+  .meet__photo--investor { }
+  .meet__photo--project { margin-top: 56px; box-shadow: none; }
   .meet__side--investor, .meet__side--project { grid-column: 1; grid-row: auto; align-self: auto; padding: 26px 0 0; }
   .meet__learn { margin-top: 48px; }
 }

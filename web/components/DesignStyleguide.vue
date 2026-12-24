@@ -102,7 +102,6 @@ const consentDone: Pair = [{ label: 'المستثمر', done: true }, { label: '
   <section class="mb-14 space-y-6" aria-labelledby="sg-title">
     <!-- intro -->
     <section class="surface-hero rounded-2xl border border-border">
-      <OrbitBackdrop />
       <div class="relative flex flex-col items-center px-6 py-12 text-center md:py-14">
         <h2 id="sg-title" class="section-title">دليل الأنماط الحي</h2>
         <p class="section-sub mx-auto">كل ما في هذا الدليل مكوّنات المنصة الفعلية ورموز ألوانها، معروضة ببيانات تجريبية.</p>
@@ -256,7 +255,7 @@ const consentDone: Pair = [{ label: 'المستثمر', done: true }, { label: '
     <!-- v4، photos, tooltips, plain-language help -->
     <SectionCard id="sg-v4" class="scroll-mt-24" title="الصور والشرح المبسّط" sub="SitePhoto، Term، HelpTip، FormField tip-key، لون الرمل (sand)، التلميح المشترك لكل أيقونة.">
       <div class="grid gap-5 lg:grid-cols-2">
-        <div class="aspect-[16/10] overflow-hidden rounded-2xl [border-start-start-radius:120px] [border-end-end-radius:120px]"><SitePhoto name="riyadh-golden" sizes="560px" /></div>
+        <div class="aspect-[16/10] overflow-hidden rounded-2xl"><SitePhoto name="riyadh-golden" sizes="560px" /></div>
         <div class="space-y-4 text-desc text-ink">
           <p>نقيس التقدّم من <Term k="baseline" /> إلى <Term k="target" />، ونتابع <Term k="currentReading" /> كل ربع سنة.</p>
           <FormField name="sg_tip" :model-value="''" label="مصدر البيانات" tip-key="dataSource" placeholder="مثال: سجلات التوظيف" />
@@ -276,18 +275,16 @@ const consentDone: Pair = [{ label: 'المستثمر', done: true }, { label: '
       <div class="space-y-10">
         <div class="tcols"><div v-for="k in ['المشكلة', 'الحل', 'النموذج']" :key="k"><h3>{{ k }}</h3><p>نص قصير يشرح {{ k }} في سطرين أو ثلاثة بلا أيقونات.</p></div></div>
         <dl class="drows"><div v-for="k in ['الأثر أولًا', 'أرقام بمصدرها']" :key="k"><dt>{{ k }}</dt><dd>الاسم في عمود وشرحه في العمود المقابل.</dd></div></dl>
-        <ul class="q-list"><li>قائمة قصيرة علامتها ربع حلقة الشعار.</li><li>بند ثانٍ.</li></ul>
-        <EmblemWindow class="mx-auto w-full max-w-md" style="height: 300px"><SitePhoto name="riyadh-golden" sizes="448px" /></EmblemWindow>
+        <ul class="q-list"><li>قائمة قصيرة علامتها إشارة صح.</li><li>بند ثانٍ.</li></ul>
       </div>
     </SectionCard>
 
     <!-- shared components -->
-    <SectionCard id="sg-parts" class="scroll-mt-24" title="المكوّنات المشتركة" sub="OrbitBackdrop، ImpactMeter، IndicatorCard، StageTrack، DualConsent.">
+    <SectionCard id="sg-parts" class="scroll-mt-24" title="المكوّنات المشتركة" sub="ImpactMeter، IndicatorCard، StageTrack، DualConsent.">
       <div class="grid gap-5 lg:grid-cols-2">
         <div class="flex flex-col items-start gap-4">
           <div class="surface-hero flex h-48 w-full items-center justify-center rounded-2xl border border-border">
-            <OrbitBackdrop />
-            <p class="relative font-display text-2xl font-bold text-ink">surface-hero + OrbitBackdrop</p>
+            <p class="relative font-display text-2xl font-bold text-ink">surface-hero</p>
           </div>
         </div>
         <div class="card card-pad space-y-6">

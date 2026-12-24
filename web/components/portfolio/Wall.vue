@@ -1,45 +1,58 @@
 <script setup lang="ts">
 /**
- * The banner of «مشاريعنا»: the real logos on white plates, three columns of them seen through the emblem's arc. They land
- * one after another when the page opens, then the columns slide past each other by a few pixels as the page scrolls
- * and with the pointer. Decorative: every project is listed, with its name, right below.
+ * The banner of «مشاريعنا»: a tilted plane of the real logos on white plates; its columns glide past each other, slowly and
+ * without end, and rest while the banner is off screen, when the visitor pauses them, and with reduced motion.
+ * Decorative: every project is listed, with its name, right below.
  */
 import type { PortfolioProject } from '~/types/api'
 
 const props = defineProps<{ items: PortfolioProject[] }>()
-const PER_COLUMN = 4
+const COLUMNS = 5
+const PER_COLUMN = 6
 const columns = computed(() => {
   // one plate for each different logo (two projects of one brand share it); a short list repeats to fill the wall
   const seen = new Set<string>()
   const logos = props.items.filter((p) => p.logo?.url && !seen.has(p.logo.url) && !!seen.add(p.logo.url))
   if (!logos.length) return []
-  return [0, 1, 2].map((c) => Array.from({ length: PER_COLUMN }, (_, r) => logos[(r * 3 + c) % logos.length]!))
+  return Array.from({ length: COLUMNS }, (_, c) => Array.from({ length: PER_COLUMN }, (__, r) => logos[(r * COLUMNS + c) % logos.length]!))
 })
 const root = ref<HTMLElement | null>(null)
-useViewProgress(root, { from: 0.2, to: -0.6 })
-usePointerDrift(root, { max: 10 })
+const away = ref(false)
+const paused = ref(false)
+usePointerDrift(root, { max: 12, onLive: (live) => { away.value = !live } })
 </script>
 
 <template>
-  <div ref="root" class="pwall" aria-hidden="true">
-    <div v-for="(col, c) in columns" :key="c" class="pwall__col">
-      <div v-for="(p, r) in col" :key="r" class="pwall__cell" :style="{ '--i': r * 2 + c }"><PortfolioLogo :name="p.name" :logo="p.logo" eager class="pwall__plate" /></div>
+  <div ref="root" class="pwall" :class="(away || paused) && 'pwall--still'">
+    <div class="pwall__plane" aria-hidden="true">
+      <div v-for="(col, c) in columns" :key="c" class="pwall__col" :style="{ '--c': c }">
+        <div v-for="copy in 2" :key="copy" class="pwall__set">
+          <PortfolioLogo v-for="(p, r) in col" :key="r" :name="p.name" :logo="p.logo" eager class="pwall__plate" />
+        </div>
+      </div>
     </div>
+    <button type="button" class="site-icon-btn pwall__pause kbd-focus" :aria-pressed="paused" :aria-label="$t('platform.a11y.pauseMotion')" @click="paused = !paused">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path v-if="paused" d="M8 5v14l11-7z" /><path v-else d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z" /></svg>
+    </button>
   </div>
 </template>
 
 <style scoped>
-.pwall { --p: 0; --mx: 0; --my: 0; position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 0 14px; background: #1a2658; }
-.pwall__col { --dir: 1; display: flex; flex-direction: column; gap: 14px; margin-top: -34px; transform: translate3d(calc(var(--mx) * 0.6px), calc(var(--dir) * (var(--p) * 60px + var(--my) * 1px)), 0); }
-.pwall__col:nth-child(2) { --dir: -1; margin-top: -92px; }
-.pwall__cell { flex: none; animation: pwall-land 900ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(220ms + var(--i) * 70ms); }
-.pwall__plate { --k: clamp(46px, 5.4vw, 78px); height: clamp(96px, 10.4vw, 146px); border-radius: 14px; }
-@keyframes pwall-land { from { opacity: 0; transform: translate3d(0, 46px, 0); } }
+.pwall { --mx: 0; --my: 0; --gap: 18px; position: absolute; inset: 0; overflow: hidden; }
+.pwall__plane { position: absolute; top: 50%; left: 50%; display: grid; grid-template-columns: repeat(5, 200px); gap: var(--gap); transform: translate(-50%, -50%) translate3d(calc(var(--mx) * 1px), calc(var(--my) * 1px), 0) rotate(-13deg); }
+.pwall__col { animation: pwall-glide 64s linear infinite; will-change: transform; }
+.pwall__col:nth-child(even) { animation-direction: reverse; animation-duration: 78s; }
+.pwall__set { display: grid; gap: var(--gap); padding-bottom: var(--gap); }
+.pwall__plate { --k: 82px; height: 132px; border-radius: 16px; box-shadow: 0 18px 34px -20px rgb(5 10 36 / 0.75); }
+.pwall--still .pwall__col { animation-play-state: paused; }
+.pwall__pause { position: absolute; inset-inline-end: 20px; bottom: 20px; border-color: transparent; background: rgb(19 28 74 / 0.86); color: #fff; }
+.pwall__pause:hover { background: rgb(19 28 74); }
+@keyframes pwall-glide { to { transform: translate3d(0, -50%, 0); } }
 @media (max-width: 1023px) {
-  .pwall { gap: 10px; padding: 0 10px; }
-  .pwall__col { gap: 10px; margin-top: -26px; }
-  .pwall__col:nth-child(2) { margin-top: -64px; }
-  .pwall__plate { --k: clamp(44px, 11vw, 84px); height: clamp(80px, 19vw, 150px); border-radius: 12px; }
+  .pwall { --gap: 12px; }
+  .pwall__plane { grid-template-columns: repeat(5, clamp(116px, 24vw, 180px)); }
+  .pwall__plate { --k: clamp(48px, 10vw, 76px); height: clamp(78px, 16vw, 120px); border-radius: 13px; }
+  .pwall__pause { inset-inline-end: 12px; top: 12px; bottom: auto; }
 }
-@media (prefers-reduced-motion: reduce) { .pwall__cell { animation: none; } .pwall__col { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pwall__col { animation: none; } .pwall__pause { display: none; } }
 </style>

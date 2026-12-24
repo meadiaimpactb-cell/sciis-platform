@@ -5,7 +5,6 @@ defineProps<{ title: string; crumbs?: { to: string; label: string }[]; lead?: st
 
 <template>
   <section class="surface-hero">
-    <OrbitBackdrop />
     <div class="container-x relative py-14 md:py-20">
       <nav v-if="crumbs?.length" class="crumbs flex flex-wrap items-center gap-2 text-sm text-t3" :aria-label="$t('news.breadcrumb')">
         <template v-for="(c, i) in crumbs" :key="c.to"><span v-if="i" aria-hidden="true">/</span><NuxtLink :to="$localePath(c.to)" class="hover:text-ink transition-colors">{{ c.label }}</NuxtLink></template>

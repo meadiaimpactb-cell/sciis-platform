@@ -23,8 +23,6 @@ const bannerIcon = computed(() => uiIconPath(props.icon) ?? sectionIcon?.value)
   </header>
 
   <header v-else data-theme="dark" class="brand-band page-banner mb-6 rounded-[22px] px-5 py-6 sm:px-8 sm:py-7">
-    <span class="page-banner__arc" aria-hidden="true" />
-
     <div class="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex items-center gap-4 min-w-0">
         <span v-if="bannerIcon" class="tile tile-lg tile-teal !hidden sm:!inline-flex" aria-hidden="true">
@@ -36,23 +34,13 @@ const bannerIcon = computed(() => uiIconPath(props.icon) ?? sectionIcon?.value)
           <p v-if="sub" class="mt-1 max-w-2xl text-[0.9375rem] leading-7 text-t2">{{ sub }}</p>
         </div>
       </div>
-      <!-- the actions stand clear of the arc in the end corner -->
-      <div v-if="$slots.actions" class="flex flex-wrap gap-2 shrink-0 sm:pe-28"><slot name="actions" /></div>
+      <div v-if="$slots.actions" class="flex flex-wrap gap-2 shrink-0"><slot name="actions" /></div>
     </div>
   </header>
 </template>
 
 <style scoped>
-/* the emblem's lower arc closing the banner's end corner */
-.page-banner__arc { position: absolute; inset-inline-end: 0; bottom: 0; width: 150px; height: 150px; border: 0 solid var(--scii-teal); pointer-events: none; }
-[dir='ltr'] .page-banner__arc { border-width: 0 14px 14px 0; border-radius: 0 0 150px; }
-[dir='rtl'] .page-banner__arc { border-width: 0 0 14px 14px; border-radius: 0 0 0 150px; }
-/* a short, quiet arrival: the title settles and the arc closes the corner (work screens stay calm) */
+/* a short, quiet arrival (work screens stay calm) */
 .page-banner > .relative { animation: rise-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-.page-banner__arc { animation: page-banner-arc 800ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both; }
-[dir='ltr'] .page-banner__arc { transform-origin: right bottom; }
-[dir='rtl'] .page-banner__arc { transform-origin: left bottom; }
-@keyframes page-banner-arc { from { opacity: 0; transform: scale(0.6); } }
-@media (prefers-reduced-motion: reduce) { .page-banner > .relative, .page-banner__arc { animation: none; } }
-@media (max-width: 639px) { .page-banner__arc { width: 72px; height: 72px; } [dir] .page-banner__arc { border-width: 0; } [dir='ltr'] .page-banner__arc { border-width: 0 8px 8px 0; } [dir='rtl'] .page-banner__arc { border-width: 0 0 8px 8px; } }
+@media (prefers-reduced-motion: reduce) { .page-banner > .relative { animation: none; } }
 </style>

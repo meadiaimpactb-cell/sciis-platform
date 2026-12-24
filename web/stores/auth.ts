@@ -80,6 +80,8 @@ export const useAuthStore = defineStore('auth', () => {
   const isInvestor = computed(() => !!me.value && me.value.type.startsWith('investor'))
   const isEntrepreneur = computed(() => !!me.value && me.value.type.startsWith('entrepreneur'))
   const isStaff = computed(() => me.value?.type === 'staff')
+  /** An investor, a startup or an opportunity owner. The public site shows an account only to them: the council's team sees it as a visitor does. */
+  const isMember = computed(() => !!me.value && !isStaff.value)
   const emailVerified = computed(() => !!(me.value?.email_verified ?? me.value?.email_verified_at))
   const phoneVerified = computed(() => !!(me.value?.phone_verified ?? me.value?.phone_verified_at))
   /** ACC-01: the phone step is required unless the server turned it off (no SMS provider yet); staff never need it. */
@@ -227,6 +229,7 @@ export const useAuthStore = defineStore('auth', () => {
     isInvestor,
     isEntrepreneur,
     isStaff,
+    isMember,
     emailVerified,
     phoneVerified,
     isVerified,

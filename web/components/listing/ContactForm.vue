@@ -9,7 +9,7 @@ const props = defineProps<{ item: ListingProfile }>()
 const api = useApi()
 const auth = useAuthStore()
 const { t } = useI18n()
-const form = useZodForm(z.object({ name: requiredString('common.name', RULES.nameMin, RULES.staffNameMax), email: emailField, message: messageField, website: z.string().optional() }) as never, { name: auth.me?.name ?? '', email: auth.me?.email ?? '', message: '', website: '' })
+const form = useZodForm(z.object({ name: requiredString('common.name', RULES.nameMin, RULES.staffNameMax), email: emailField, message: messageField, website: z.string().optional() }) as never, { name: auth.isMember ? auth.me!.name : '', email: auth.isMember ? auth.me!.email ?? '' : '', message: '', website: '' })
 const reference = ref<string | null>(null)
 const submit = () => form.submit(async (v) => {
   const res = await api.post<{ data: { reference_no: string } }>('/public/contact', { category: 'other', listing: props.item.id, ...v })

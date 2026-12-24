@@ -96,8 +96,8 @@ const label = (p: PortfolioProject) => t('portfolio.visitOf', { name: p.name })
 .show__all { border-color: rgba(var(--fg-rgb), 0.34); padding-inline: 24px; }
 
 .show__stage { margin-top: 40px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); grid-template-rows: auto auto; }
-/* the photograph stands at the far side, its inner corner cut by the emblem's quarter circle */
-.show__photos { position: relative; grid-area: 1 / 2; min-height: 430px; overflow: hidden; border-radius: 18px; border-end-start-radius: 150px; background: rgba(var(--fg-rgb), 0.08); }
+/* the photograph stands at the far side */
+.show__photos { position: relative; grid-area: 1 / 2; min-height: 430px; overflow: hidden; border-radius: 18px; background: rgba(var(--fg-rgb), 0.08); }
 .show__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.05); transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1), transform 1400ms cubic-bezier(0.22, 1, 0.36, 1); }
 .show__photo.is-on { opacity: 1; transform: none; }
 .show__photo--logo { display: grid; place-items: center; }
@@ -126,14 +126,14 @@ const label = (p: PortfolioProject) => t('portfolio.visitOf', { name: p.name })
 @media (max-width: 1023px) {
   .show { padding-block: 72px 64px; }
   .show__stage { grid-template-columns: minmax(0, 1fr); margin-top: 30px; }
-  .show__photos { grid-area: 1 / 1; min-height: 0; aspect-ratio: 16 / 9; border-end-start-radius: 18px; border-start-end-radius: 90px; }
+  .show__photos { grid-area: 1 / 1; min-height: 0; aspect-ratio: 16 / 9; }
   .show__panels { grid-area: 3 / 1; padding: 30px 0 0; }
   .show__rail { grid-area: 2 / 1; padding-inline: 14px; gap: 10px; }
   .show__plate { --k: 56px; height: 88px; }
 }
 @media (max-width: 767px) {
   .show { padding-block: 56px; }
-  .show__photos { aspect-ratio: 4 / 3; border-start-end-radius: 76px; }
+  .show__photos { aspect-ratio: 4 / 3; }
   /* a strip that runs under the thumb, edge to edge */
   .show__rail { display: flex; margin-inline: -16px; padding: 14px 24px 14px; margin-top: -58px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
   .show__rail::-webkit-scrollbar { display: none; }

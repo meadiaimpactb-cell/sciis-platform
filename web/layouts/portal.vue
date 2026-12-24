@@ -225,7 +225,6 @@ const roleLabel = computed(() => (auth.isStaff ? auth.roles.map((r) => enumLabel
 
     <!-- sidebar — v5: a navy brand panel in both themes (a dark island: the tokens inside read the dark set) -->
     <aside id="portal-sidebar" data-theme="dark" class="portal-side print:hidden text-ink flex-col overflow-hidden lg:sticky lg:top-0 lg:flex" :class="open ? 'flex max-lg:fixed max-lg:inset-x-0 max-lg:top-16 max-lg:bottom-0 max-lg:z-40' : 'hidden'" :aria-label="$t('nav.portalNavigation')">
-      <div class="absolute -end-12 -bottom-14 opacity-[0.07] pointer-events-none select-none" aria-hidden="true"><BrandMark :width="190" :framed="false" /></div>
       <div class="hidden lg:block relative">
         <DemoBanner />
         <NuxtLink :to="localePath('/')" class="flex items-center gap-3 px-5 h-[4.5rem] border-b border-white/10 kbd-focus">

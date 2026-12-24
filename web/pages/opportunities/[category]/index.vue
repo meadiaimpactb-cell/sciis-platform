@@ -20,21 +20,16 @@ const subscribed = computed(() => (req.data.value?.subscribed ?? []).includes(ke
 
 <template>
   <div>
-    <section class="dir-head">
-      <div class="container-x relative grid items-center gap-8 py-10 lg:grid-cols-[1.25fr_1fr] lg:py-14">
-        <div>
-          <nav class="crumbs mb-4 flex flex-wrap items-center gap-2 text-sm text-muted" :aria-label="$t('news.breadcrumb')"><NuxtLink :to="$localePath('/')" class="hover:text-ink">{{ $t('nav.home') }}</NuxtLink><span aria-hidden="true">/</span><NuxtLink :to="$localePath('/opportunities')" class="hover:text-ink">{{ $t('directory.opportunities.short') }}</NuxtLink><span aria-hidden="true">/</span><span aria-current="page">{{ title }}</span></nav>
-          <h1>{{ title }}</h1>
-          <p class="mt-3 max-w-xl text-lg text-text">{{ $t(`directory.category.${key}.text`) }}</p>
-          <dl v-if="row?.open_count || row?.total_sought" class="mt-7 flex flex-wrap gap-x-10 gap-y-5">
+    <PageHero :title="title" :lead="$t(`directory.category.${key}.text`)" :image="CATEGORY_PHOTOS[key] ?? 'riyadh-dusk'">
+      <template #top><nav class="crumbs mb-4 flex flex-wrap items-center gap-2 text-sm text-muted" :aria-label="$t('news.breadcrumb')"><NuxtLink :to="$localePath('/')" class="hover:text-ink">{{ $t('nav.home') }}</NuxtLink><span aria-hidden="true">/</span><NuxtLink :to="$localePath('/opportunities')" class="hover:text-ink">{{ $t('directory.opportunities.short') }}</NuxtLink><span aria-hidden="true">/</span><span aria-current="page">{{ title }}</span></nav></template>
+      <template v-if="row?.open_count || row?.total_sought" #bottom>
+        <dl class="flex flex-wrap gap-x-10 gap-y-5">
             <ListingCounter :label="$t('directory.opportunities.open')" :value="row?.open_count" />
             <ListingCounter :label="$t('directory.opportunities.sought')" :value="row?.total_sought" money />
             <ListingCounter v-if="row?.lowest_ticket != null" :label="$t('directory.opportunities.lowest')" :value="row.lowest_ticket" money />
           </dl>
-        </div>
-        <div class="cat-photo hidden lg:block"><EmblemWindow><SitePhoto :name="CATEGORY_PHOTOS[key] ?? 'riyadh-dusk'" sizes="560px" priority /></EmblemWindow></div>
-      </div>
-    </section>
+      </template>
+    </PageHero>
     <div class="container-x space-y-12 py-10">
       <ListingFinder :list="list" target="results" />
       <section id="results" class="scroll-mt-28" :aria-label="title">
@@ -50,7 +45,3 @@ const subscribed = computed(() => (req.data.value?.subscribed ?? []).includes(ke
     </div>
   </div>
 </template>
-
-<style scoped>
-.cat-photo { --r: 150px; height: 320px; }
-</style>

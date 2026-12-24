@@ -132,7 +132,7 @@
 /* ---------------------------------------------------------------------------------------------- page blocks
  * Four ways to set out copy on the public pages without boxing every sentence in a card:
  * .tcols  short texts side by side under one rule      .drows  a name at the start, its explanation beside it
- * .steps  a real sequence, joined by one line          .q-list items marked with the emblem's quarter ring
+ * .steps  a real sequence, joined by one line          .q-list items marked with a check
  */
 .tcols { display: grid; gap: 36px 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
 .tcols > * { position: relative; padding-top: 20px; min-width: 0; }
@@ -178,18 +178,18 @@
 }
 @media (prefers-reduced-motion: reduce) { .steps > li::before, .steps__n { transition: none; } }
 
-/* a photograph inside a section: the emblem's quarter circle on one corner, and the picture drifts a little slower
+/* a photograph inside a section: the picture drifts a little slower
    than the page while it crosses the screen (`--p`, plugins/reveal.ts; 0.5 is the resting middle) */
 /* the footer sits flush under the night band that closes a page (SiteClosing) */
 main:has(.closing) ~ .site-footer { margin-top: 0; }
 
-.photo-arc { --p: 0.5; overflow: hidden; border-radius: 18px; border-start-end-radius: clamp(72px, 9vw, 132px); }
-.photo-arc img { scale: 1.1; translate: 0 calc((0.5 - var(--p)) * 7%); }
-@media (prefers-reduced-motion: reduce) { .photo-arc img { scale: 1; translate: none; } }
+.photo-drift { --p: 0.5; overflow: hidden; border-radius: 18px; }
+.photo-drift img { scale: 1.1; translate: 0 calc((0.5 - var(--p)) * 7%); }
+@media (prefers-reduced-motion: reduce) { .photo-drift img { scale: 1; translate: none; } }
 
 .q-list { display: grid; gap: 16px; }
 .q-list > li { position: relative; padding-inline-start: 34px; line-height: 1.8; color: var(--fg); }
-.q-list > li::before { content: ''; position: absolute; inset-inline-start: 0; top: 0.5em; width: 14px; height: 14px; border: 4px solid var(--accent-hi); border-block-end: 0; border-inline-end: 0; border-start-start-radius: 100%; }
+.q-list > li::before { content: ''; position: absolute; inset-inline-start: 0; top: 0.38em; width: 20px; height: 20px; background: var(--accent-text); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.500 12.800l4.800 4.700L19.500 7'/%3E%3C/svg%3E") center / contain no-repeat; }
 
 /* questions and answers: one ruled list, no box */
 .qa { border-top: 1px solid rgba(var(--fg-rgb), 0.14); }

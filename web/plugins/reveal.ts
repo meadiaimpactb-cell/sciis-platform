@@ -4,7 +4,7 @@
 //   v-reveal.photo      a photograph: uncovered from its top edge while it settles
 // Inner public pages need no markup: after each navigation the blocks of their sections (`.section-y > .container-x`)
 // are treated the same way; their lists (`.tcols`, `.drows`, `.q-list`) arrive item by item; the line of a `.steps`
-// list fills as the visitor reads down it and each step lights when the line reaches it; a `.photo-arc` picture
+// list fills as the visitor reads down it and each step lights when the line reaches it; a `.photo-drift` picture
 // drifts a little slower than the page.
 // Rules that keep it safe and fast: an element already on screen is never hidden (no flash while the page hydrates);
 // positions are read once per frame for all new elements together; one IntersectionObserver serves the whole page;
@@ -84,7 +84,7 @@ export default defineNuxtPlugin((nuxtApp) => {
           el.classList.add('steps--live')
           trackers.push(trackViewProgress(el, { from: row ? 0.86 : 0.8, to: row ? 0.5 : 0.3, onUpdate: (p) => { const reached = Math.ceil(p * items.length); items.forEach((li, n) => li.classList.toggle('is-reached', n < reached)) } }))
         }
-        main.querySelectorAll<HTMLElement>('.photo-arc').forEach((el) => { trackers.push(trackViewProgress(el, { from: 1, to: -0.35 })) })
+        main.querySelectorAll<HTMLElement>('.photo-drift').forEach((el) => { trackers.push(trackViewProgress(el, { from: 1, to: -0.35 })) })
       }))
     })
   }

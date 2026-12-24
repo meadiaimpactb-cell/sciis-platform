@@ -3,8 +3,8 @@
  * Public header (council specification). The logo leads the bar from the side the language starts on: the right
  * edge in Arabic, the left edge in English. Beside it the navigation — about, investors, impact opportunities (a
  * panel of categories), startups, media centre, each a short menu — and at the far end search, language, theme,
- * sign-in and «انضم إلى المجلس» (→ /membership, or sign-up while that page is closed); after sign-in the account menu
- * takes their place. Below 1100 px: the logo, search, and the button of a full-screen menu at the far end. The links
+ * sign-in and «انضم إلى المجلس» (→ /membership, or sign-up while that page is closed); for a signed-in member the account
+ * menu takes their place, while the council's team sees the site as a visitor does (its way back is AdminEditButton). Below 1100 px: the logo, search, and the button of a full-screen menu at the far end. The links
  * come from the layout (useSiteNavigation — editable in admin → content → «القوائم»).
  */
 import type { ResolvedNavLink } from '~/composables/useSiteNavigation'
@@ -23,11 +23,13 @@ const nav = ref<HTMLElement | null>(null)
 let hoverTimer: ReturnType<typeof setTimeout> | undefined
 
 const isActive = (l: ResolvedNavLink) => isNavActive(l, route.path, l.external ? l.to : localePath(l.to.split('?')[0]))
-const toggle = (k: string) => { menu.value = menu.value === k ? null : k }
+// the pointer already opened it: the click that follows keeps it open instead of closing it in the visitor's face
+let byHover = false
+const toggle = (k: string) => { clearTimeout(hoverTimer); menu.value = menu.value === k && !byHover ? null : k; byHover = false }
 const hover = (k: string | null) => {
   if (!window.matchMedia('(hover: hover)').matches) return
   clearTimeout(hoverTimer)
-  hoverTimer = setTimeout(() => { menu.value = k }, k ? 90 : 180)
+  hoverTimer = setTimeout(() => { byHover = !!k && menu.value !== k; menu.value = k }, k ? 90 : 180)
 }
 const closeMenu = (focus?: string) => {
   const k = menu.value
@@ -49,7 +51,7 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
       </NuxtLink>
 
       <nav ref="nav" class="site-header__nav" :aria-label="$t('nav.mainNavigation')">
-        <div v-for="item in links" :key="item.to" class="site-header__item" @pointerenter="item.children.length && hover(item.to)" @pointerleave="item.children.length && hover(null)">
+        <div v-for="item in links" :key="item.to" class="site-header__item" :class="item.key === NAV_MEGA_KEY && 'site-header__item--mega'" @pointerenter="item.children.length && hover(item.to)" @pointerleave="item.children.length && hover(null)">
           <template v-if="item.children.length">
             <button type="button" class="site-header__link kbd-focus" :data-menu="item.to" :aria-expanded="menu === item.to" :aria-controls="`menu-${item.key ?? item.to}`" :aria-current="isActive(item) ? 'true' : undefined" @click="toggle(item.to)">
               {{ item.label }}<svg class="site-header__caret" width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m5 8 5 5 5-5" /></svg>
@@ -78,7 +80,7 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
         <!-- Session-dependent: public pages are cached for everyone, so this renders on the client; the fallback is the
              signed-out pair (same size) so nothing shifts. -->
         <ClientOnly>
-          <AccountMenu v-if="auth.isAuthenticated" />
+          <AccountMenu v-if="auth.isMember" />
           <template v-else>
             <NuxtLink :to="localePath('/auth/login')" class="site-btn site-btn--outline site-header__wide kbd-focus">{{ $t('nav.login') }}</NuxtLink>
             <NuxtLink :to="localePath(joinPath)" class="site-btn site-btn--primary site-header__join kbd-focus">{{ $t('nav.joinCouncil') }}</NuxtLink>
@@ -124,7 +126,7 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
           <SiteThemeToggle />
           <CalendarSwitch site />
           <ClientOnly>
-            <NuxtLink v-if="auth.isAuthenticated" :to="localePath(auth.homePath)" class="site-btn site-btn--primary">{{ $t('nav.account.home') }}</NuxtLink>
+            <NuxtLink v-if="auth.isMember" :to="localePath(auth.homePath)" class="site-btn site-btn--primary">{{ $t('nav.account.home') }}</NuxtLink>
             <template v-else>
               <NuxtLink :to="localePath('/auth/login')" class="site-btn site-btn--outline">{{ $t('nav.login') }}</NuxtLink>
               <NuxtLink :to="localePath(joinPath)" class="site-btn site-btn--primary">{{ $t('nav.joinCouncil') }}</NuxtLink>
@@ -157,6 +159,7 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
   -webkit-backdrop-filter: blur(14px);
 }
 .site-header__bar {
+  position: relative;
   min-height: 72px;
   padding-block: 10px;
   display: grid;
@@ -168,6 +171,7 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
 }
 .site-header__nav { display: flex; align-items: center; gap: 2px; min-width: 0; }
 .site-header__item { position: relative; }
+.site-header__item--mega { position: static; }
 .site-header__link {
   display: inline-flex;
   align-items: center;
@@ -198,7 +202,10 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
   z-index: 50;
 }
 .site-header__drop::before { content: ''; position: absolute; inset-inline: 0; top: -12px; height: 12px; }
-.site-header__drop--mega { width: min(42rem, calc(100vw - 48px)); }
+/* the opportunities panel is as wide as the page's measure and hangs from the bar, not from its link */
+.site-header__drop--mega { inset-inline: 32px; top: 100%; max-height: calc(100svh - 84px); overflow-y: auto; border-radius: 22px; }
+.site-header__item--mega .site-header__link { position: relative; }
+.site-header__item--mega .site-header__link[aria-expanded='true']::after { content: ''; position: absolute; inset: 100% -8px auto; height: 18px; }
 .site-header__drop-link { display: flex; align-items: center; min-height: 44px; padding-inline: 12px; border-radius: 12px; font: 500 14.5px var(--fb); color: var(--t2); }
 .site-header__drop-link:hover,
 .site-header__drop-link[aria-current='page'] { background: rgba(var(--fg-rgb), 0.06); color: var(--fg); }

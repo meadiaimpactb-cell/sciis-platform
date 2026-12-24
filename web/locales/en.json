@@ -1,7 +1,8 @@
 {
   "platform": {
     "a11y": {
-      "pauseSlides": "Pause the hero images"
+      "pauseSlides": "Pause the hero images",
+      "pauseMotion": "Pause the motion"
     },
     "calendar": {
       "label": "Calendar",
@@ -1063,7 +1064,12 @@
           "text": "Present real estate, a waqf asset, a heritage site or a professional service."
         }
       }
-    }
+    },
+    "story": [
+      "You see the council’s evaluation in the opportunity’s file before you decide.",
+      "You receive the opportunities closest to the fields and regions you choose in your profile.",
+      "Your documents and contact details are shared only with your consent."
+    ]
   },
   "validation": {
     "required": "This field is required",

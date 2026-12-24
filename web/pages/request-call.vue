@@ -66,7 +66,7 @@ const steps = ['send', 'call', 'next'] as const
       <ol class="steps mt-9 max-lg:hidden">
         <li v-for="(s, i) in steps" :key="s"><span class="steps__n" aria-hidden="true">{{ i + 1 }}</span><h2>{{ $t(`requestCall.steps.${s}.title`) }}</h2><p>{{ $t(`requestCall.steps.${s}.text`) }}</p></li>
       </ol>
-      <div class="rc-photo max-lg:hidden"><EmblemWindow><SitePhoto name="heritage-terrace" sizes="480px" /></EmblemWindow></div>
+      <div class="rc-photo max-lg:hidden"><SitePhoto name="heritage-terrace" sizes="480px" /></div>
     </div>
 
     <div>
@@ -123,7 +123,7 @@ const steps = ['send', 'call', 'next'] as const
 <style scoped>
 .rc-title { font: 700 clamp(1.5rem, 2.7vw, 2.125rem)/1.5 var(--fd); color: rgb(var(--c-ink)); text-wrap: balance; }
 .steps h2 { padding-top: 6px; font: 700 1.0625rem/1.7 var(--fd); color: var(--fg); }
-.rc-photo { --r: 130px; height: 260px; max-width: 460px; margin-top: 40px; }
+.rc-photo { position: relative; height: 280px; max-width: 460px; margin-top: 40px; overflow: hidden; border-radius: 20px; }
 .rc-set { display: grid; gap: 20px; min-width: 0; }
 .rc-set + .rc-set { margin-top: 28px; padding-top: 24px; border-top: 1px solid rgb(var(--c-border)); }
 /* a legend sits on its fieldset's border unless it floats */

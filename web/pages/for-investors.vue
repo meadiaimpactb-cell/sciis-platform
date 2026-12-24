@@ -52,7 +52,7 @@ const GUARANTEE_ICONS = ['users', 'shield', 'star', 'chart', 'folder', 'check']
         <div>
           <h2 class="section-title">{{ $t('forInvestors.requirementsTitle') }}</h2>
           <ul class="q-list mt-8" role="list"><li v-for="(r, i) in requirements" :key="i">{{ r }}</li></ul>
-          <div class="photo-arc mt-10 aspect-[3/2]"><SitePhoto name="agreement" sizes="(min-width: 1024px) 460px, 100vw" /></div>
+          <div class="photo-drift mt-10 aspect-[3/2]"><SitePhoto name="agreement" sizes="(min-width: 1024px) 460px, 100vw" /></div>
         </div>
       </div>
     </section>

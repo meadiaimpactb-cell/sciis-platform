@@ -42,7 +42,7 @@ onMounted(() => watch(() => route.fullPath, () => { if (!footerReady.value) foot
     <!-- Not needed for the first paint: the cookie notice activates when the browser is idle, the join chooser loads
          on its first opening, and the footer hydrates when it scrolls into view (its HTML is server-rendered). -->
     <LazyCookieConsent hydrate-on-idle />
-    <ClientOnly><LazyAdminEditButton v-if="canEdit" /></ClientOnly>
+    <ClientOnly><LazyAdminEditButton v-if="auth.isStaff" :edit="canEdit" /></ClientOnly>
     <LazyJoinChooserModal v-if="joinMounted" />
     <LazySiteFooter :key="footerKey" hydrate-on-visible :groups="footerGroups" :class="isHome ? '' : 'mt-16'" @ready="footerReady = true" />
     <AppTabBar />

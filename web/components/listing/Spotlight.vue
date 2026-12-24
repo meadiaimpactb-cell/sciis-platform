@@ -41,9 +41,6 @@ const opened = () => track('card_opened', { type: props.item.type, category: pro
 .spot { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto 1fr auto; }
 .spot__photo { grid-area: 1 / 1 / 3 / 9; z-index: 1; overflow: hidden; border-radius: 18px; }
 .spot__photo :deep(.cover) { aspect-ratio: auto; height: 100%; min-height: 400px; }
-/* the corner towards the panel follows the emblem's quarter circle */
-[dir='rtl'] .spot__photo { border-bottom-left-radius: 150px; }
-[dir='ltr'] .spot__photo { border-bottom-right-radius: 150px; }
 .spot__panel { grid-area: 2 / 4 / 4 / 13; border-radius: 18px; background: rgb(var(--c-teal-50)); }
 .spot__head { grid-area: 1 / 9 / 2 / 13; padding: 6px 32px 26px; }
 .spot__kind { font-size: 0.875rem; color: rgb(var(--c-teal-700)); }

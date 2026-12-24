@@ -20,7 +20,7 @@ const paths = [
         <h2 class="section-title">{{ $t('intro.chooser.title') }}</h2>
         <div class="paths mt-10">
           <article v-for="p in paths" :key="p.key" class="paths__one">
-            <div class="paths__photo photo-arc"><SitePhoto :name="p.key === 'startup' ? 'entrepreneur' : 'heritage-terrace'" alt="" sizes="(min-width: 768px) 580px, 100vw" /></div>
+            <div class="paths__photo photo-drift"><SitePhoto :name="p.key === 'startup' ? 'entrepreneur' : 'heritage-terrace'" alt="" sizes="(min-width: 768px) 580px, 100vw" /></div>
             <h3 class="mt-6 font-display text-2xl font-bold leading-10 text-ink">{{ $t(`intro.chooser.${p.key}.title`) }}</h3>
             <p class="mt-3 leading-8 text-t2">{{ $t(`intro.chooser.${p.key}.text`) }}</p>
             <p class="mt-2 leading-8 text-t3">{{ $t(`intro.chooser.${p.key}.examples`) }}</p>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * One project of «مشاريعنا». With a photo it is a large tile: the photograph cut by the emblem's quarter circle, the logo
+ * One project of «مشاريعنا». With a photo it is a large tile: the photograph, the logo
  * resting over its lower edge, then the name and what the project does. Without one it is a white plate that the logo
  * leads (on phones a row: logo at the start, words beside it). The whole tile opens the project's own website in a
  * new tab; a project whose website is not announced says so and has no link.
@@ -48,7 +48,7 @@ a.ptile__link::after { content: ''; position: absolute; inset: 0; border-radius:
 
 /* ---------------------------------------------------------------------------------------------- with a photo */
 .ptile--photo { padding-bottom: 20px; }
-.ptile__photo { flex: 1 1 auto; min-height: 250px; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 18px; border-end-end-radius: 110px; background: var(--bg-footer); }
+.ptile__photo { flex: 1 1 auto; min-height: 250px; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 18px; background: var(--bg-footer); }
 .ptile__photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1); }
 .ptile--photo .ptile__logo { --k: 74px; position: relative; flex: none; width: 176px; height: 104px; margin-top: -58px; margin-inline-start: 24px; border-radius: 14px; box-shadow: 0 10px 30px -14px rgb(19 28 74 / 0.42); transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
 .ptile--photo .ptile__body { flex: none; padding: 18px 24px 0; }
@@ -78,7 +78,7 @@ a.ptile__link::after { content: ''; position: absolute; inset: 0; border-radius:
   .ptile--plate.ptile--open:hover .ptile__link bdi { text-decoration: underline; text-underline-offset: 5px; }
 }
 @media (max-width: 639px) {
-  .ptile__photo { min-height: 0; border-end-end-radius: 84px; }
+  .ptile__photo { min-height: 0; }
   .ptile--photo { padding-bottom: 16px; }
   .ptile--photo .ptile__logo { --k: 60px; width: 142px; height: 84px; margin-top: -46px; margin-inline-start: 16px; }
   .ptile--photo .ptile__body { padding: 14px 4px 0; }

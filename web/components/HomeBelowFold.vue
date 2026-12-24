@@ -127,8 +127,8 @@ const newsDate = computed(() => {
 .how__inner { padding-block: 104px; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 32px 72px; align-items: start; }
 .how__head { position: sticky; top: 112px; }
 .how__note { margin: 14px 0 0; font: 400 var(--fs-body)/1.75 var(--fb); color: var(--t3); }
-/* the photograph stays beside the steps while they pass; its corner is the emblem's quarter circle */
-.how__photo { margin-top: 28px; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 18px; border-start-end-radius: 130px; }
+/* the photograph stays beside the steps while they pass */
+.how__photo { margin-top: 28px; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 18px; }
 /* --p fills the line; at rest (and with reduced motion) it is full and every step is reached */
 .how__steps { --p: 1; position: relative; margin: 0; padding: 0; padding-inline-start: 36px; list-style: none; }
 .how__steps::before, .how__steps::after { content: ''; position: absolute; inset-block: 6px; inset-inline-start: 0; width: 2px; border-radius: 2px; background: rgb(var(--c-border)); }

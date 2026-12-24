@@ -171,7 +171,6 @@ const share = async () => {
       <p v-else class="mt-3 rounded-xl bg-success/10 text-success p-4 text-sm font-medium">{{ $t('tools.result.noWeak') }}</p>
 
       <div class="surface-hero mt-7 rounded-2xl border border-ink/10 p-5 sm:p-6">
-        <OrbitBackdrop :orbits="false" />
         <div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <p class="font-display text-lg font-bold text-ink">{{ $t('tools.result.nextTitle') }}</p>
           <div class="flex flex-wrap gap-2">
