@@ -78,7 +78,7 @@ const charCount = computed(() => (typeof props.modelValue === 'string' ? props.m
 <template>
   <div class="min-w-0">
     <!-- checkbox -->
-    <label v-if="type === 'checkbox'" :for="id" class="flex items-start gap-3 cursor-pointer select-none" :class="disabled && 'opacity-60 cursor-not-allowed'">
+    <label v-if="type === 'checkbox'" :for="id" class="flex items-start gap-3 py-1.5 -my-1.5 cursor-pointer select-none" :class="disabled && 'opacity-60 cursor-not-allowed'">
       <input :id="id" type="checkbox" :name="name" :checked="!!modelValue" :disabled="disabled" :aria-invalid="!!error" :aria-required="required || undefined" :aria-describedby="describedBy" class="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded accent-navy disabled:cursor-not-allowed" @change="emit('update:modelValue', ($event.target as HTMLInputElement).checked)" />
       <span class="text-sm text-ink leading-6">
         <slot name="label">{{ label }}</slot>

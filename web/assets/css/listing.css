@@ -83,7 +83,7 @@
   html:has(.tabbar) body { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
   html:has(.tabbar) .abar { bottom: calc(64px + env(safe-area-inset-bottom)); }
 }
-@media (max-width: 1023px) { html.menu-open { overflow: hidden; } }
+@media (max-width: 1099px) { html.menu-open { overflow: hidden; } }
 
 /* photo cards: the picture carries the card, the text stands on the page with no box around it */
 .pcard { position: relative; display: flex; flex-direction: column; min-width: 0; }

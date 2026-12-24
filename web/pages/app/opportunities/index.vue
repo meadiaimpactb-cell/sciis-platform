@@ -116,10 +116,10 @@ const toggleCompare = (o: OpportunityCard) => {
         <div class="card p-3 flex flex-col sm:flex-row gap-3 sm:items-center">
           <label class="sr-only" for="opp-search">{{ $t('common.search') }}</label>
           <input id="opp-search" v-model="search" type="search" class="input flex-1" :placeholder="$t('common.searchPlaceholder')" />
-          <div class="flex items-center gap-3">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
             <label class="text-sm text-muted whitespace-nowrap" for="opp-sort">{{ $t('common.sortBy') }}</label>
             <select id="opp-sort" v-model="sort" class="input w-auto"><option v-for="o in sortOpts" :key="o.value" :value="o.value">{{ o.label }}</option></select>
-            <label class="inline-flex items-center gap-2 text-sm whitespace-nowrap cursor-pointer"><input v-model="nominatedOnly" type="checkbox" class="h-4 w-4 rounded accent-accent" />{{ $t('investor.opportunities.nominatedOnly') }}</label>
+            <label class="inline-flex min-h-9 items-center gap-2 text-sm whitespace-nowrap cursor-pointer"><input v-model="nominatedOnly" type="checkbox" class="h-4 w-4 rounded accent-accent" />{{ $t('investor.opportunities.nominatedOnly') }}</label>
           </div>
         </div>
         <SavedSearches class="mt-3" :current="current" @apply="applySaved" />

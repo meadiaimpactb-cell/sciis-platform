@@ -66,6 +66,8 @@ export const SETTING_SPECS: Readonly<Record<string, SettingSpec>> = {
   'modules.opportunities': toggle({ confirm: true }),
   'modules.startups': toggle({ confirm: true }),
   'modules.membership': toggle({ confirm: true }),
+  'modules.portfolio': toggle({ confirm: true }),
+  'modules.portfolio_home': toggle({ confirm: true }),
   'modules.requests': toggle({ confirm: true }),
   'modules.network': toggle({ confirm: true }),
   'directory.startups_public': toggle({ confirm: true }),
@@ -174,7 +176,7 @@ export const SETTING_SPECS: Readonly<Record<string, SettingSpec>> = {
 /** The order of the page. A section lists its keys in the order they are read. */
 export const SETTINGS_SECTIONS: readonly SettingsSectionDef[] = [
   { id: 'platform', icon: 'home', keys: ['platform.name_ar', 'platform.name_en', 'platform.short_name', 'platform.official_email', 'platform.official_phone', 'platform.whatsapp', 'platform.email_investors', 'platform.email_entrepreneurs', 'platform.social.x', 'platform.social.linkedin', 'platform.social.instagram', 'platform.social.youtube'] },
-  { id: 'site', icon: 'layers', keys: ['modules.opportunities', 'modules.startups', 'modules.membership', 'modules.requests', 'modules.network', 'directory.startups_public', 'public.featured_public'] },
+  { id: 'site', icon: 'layers', keys: ['modules.opportunities', 'modules.startups', 'modules.membership', 'modules.portfolio', 'modules.portfolio_home', 'modules.requests', 'modules.network', 'directory.startups_public', 'public.featured_public'] },
   { id: 'membership', icon: 'users', keys: ['membership.founding_free', 'membership.affiliate_fee', 'membership.partner_minimum', 'membership.fee_sar', 'membership.founding_seats', 'membership.founding_seats_min', 'membership.min_completion', 'membership.requires_prior_investments', 'membership.benefits_approved', 'network.affiliate_limit', 'investor.profile_reminder_days'] },
   { id: 'directory', icon: 'folder', keys: ['opportunity.access_policy', 'opportunity.funding_display', 'directory.early_access_days', 'directory.closing_soon_days', 'directory.stale_after_days', 'directory.updates_require_review'] },
   { id: 'requests', icon: 'inbox', keys: ['requests.pitch_review', 'requests.reply_working_days', 'requests.rerequest_days', 'requests.affiliate_deck_quota', 'requests.affiliate_pitch_quota', 'requests.deck_access_days', 'requests.pitch_minutes', 'requests.slot_minutes', 'requests.slots_days_ahead', 'requests.reschedule_hours', 'requests.consent_version'] },

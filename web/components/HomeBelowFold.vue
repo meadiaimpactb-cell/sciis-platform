@@ -1,15 +1,15 @@
 <script setup lang="ts">
 /**
  * Home page below the first screen (design v9), on the light theme: the two sides and where they meet (HomeMeet); the
- * directory (HomeDirectory); the statement about impact, lit word by word, with the arc gauge; how the platform works,
+ * directory (HomeDirectory); the projects already at work (PortfolioStage); the statement about impact, lit word by word, with the arc gauge; how the platform works,
  * a line that fills step by step beside a photograph that stays in place; the latest news; the night band to join,
  * with the two seats. Rendered as `<LazyHomeBelowFold hydrate-on-visible>` — server-rendered, hydrated when it scrolls into view.
  */
-import type { ContentItem } from '~/types/api'
+import type { ContentItem, PortfolioProject } from '~/types/api'
 
 /** Copy helpers of the home page (CMS home → meta.sections with the landing.* texts as the fallback). */
 type Content = Pick<Awaited<ReturnType<typeof usePageContent>>, 'text' | 'list' | 'items'>
-const props = defineProps<{ content: Content; news: ContentItem | null }>()
+const props = defineProps<{ content: Content; news: ContentItem | null; showcase: { items: PortfolioProject[]; total: number } }>()
 const { text, list } = props.content
 const localePath = useLocalePath()
 const join = useJoinChooser()
@@ -40,6 +40,9 @@ const newsDate = computed(() => {
 
     <!-- Council specification — categories, featured opportunities and startups -->
     <HomeDirectory />
+
+    <!-- «مشاريعنا» — chosen, ordered and switched on or off in admin → content -->
+    <PortfolioStage v-if="showcase.items.length" :items="showcase.items" :title="text('showcase_title', 'landing.showcase.title')" :lead="text('showcase_lead', 'landing.showcase.lead')" :cta="text('showcase_cta', 'landing.showcase.all')" />
 
     <!-- What we mean by impact -->
     <section class="impact site-deferred" aria-labelledby="home-impact">

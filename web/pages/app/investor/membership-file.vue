@@ -248,7 +248,7 @@ const dataRequest = async (type: 'access' | 'erase') => {
       </SectionCard>
       <!-- security → dedicated page (ACC-05) -->
       <SectionCard :title="$t('investor.profile.sections.security')">
-        <div class="flex items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div><p class="font-medium text-ink">{{ $t('investor.profile.twoFactor') }}</p><AppBadge kind="generic" :value="auth.me?.two_factor_enabled ? 'active' : 'suspended'" :label="auth.me?.two_factor_enabled ? $t('security.on') : $t('security.off')" class="mt-1" /></div>
           <AppButton size="sm" variant="secondary" to="/app/security">{{ $t('investor.profile.securityLink') }}</AppButton>
         </div>

@@ -160,7 +160,20 @@
     @apply border-accent bg-accent text-on-accent font-medium hover:bg-accent hover:text-on-accent;
   }
   .link {
-    @apply text-accent-text font-medium hover:text-ink underline-offset-4 hover:underline transition;
+    @apply relative text-accent-text font-medium hover:text-ink underline-offset-4 hover:underline transition;
+  }
+  /* A dialog never grows past the part of the screen a phone really shows (its toolbars come and go): `dvh` where
+     the browser knows it, `vh` elsewhere. */
+  .modal-panel {
+    max-height: 92vh;
+    max-height: 92dvh;
+  }
+  /* A menu that drops from the portal's top bar: on a phone held sideways it scrolls inside the screen. */
+  .topbar-menu {
+    max-height: calc(100vh - 4.75rem);
+    max-height: calc(100dvh - 4.75rem);
+    overflow-x: hidden;
+    overflow-y: auto;
   }
   /* v5 — tables read at 14 px (a step under the body) so columns breathe; references and figures never wrap */
   .table-base {
@@ -314,6 +327,7 @@
 /* The "?" help button next to a label (HelpTip.vue). */
 .help-tip {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   width: 18px;
@@ -331,6 +345,21 @@
 /* the hit area grows to 32 px without moving the label (WCAG 2.5.8) */
 .help-tip { position: relative; }
 .help-tip::before { content: ''; position: absolute; inset: -7px; }
+/* A text link standing on its own, and a link of a page trail, takes a finger too: the hit area grows above and
+   below the words and nothing moves. */
+.crumbs a, .tap, .term, .table-base td > a:not(.inline-flex) { position: relative; }
+.link::after, .site-link::after, .crumbs a::after, .tap::after, .term::after, .table-base td > a:not(.inline-flex)::after { content: ''; position: absolute; inset: -5px -2px; }
+.crumbs a::after, .table-base td > a:not(.inline-flex)::after { inset-block: -8px; }
+/* a lone tick box in a table cell (notification choices): the whole 44 px around it answers */
+.tick { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-block: -10px; cursor: pointer; }
+
+/* Phones and tablets: a field whose text is under 16 px makes iOS zoom the page in on focus and leave it zoomed.
+   Fields read at 16 px on anything narrower than a laptop or driven by a finger; a desktop keeps the 15 px body size. */
+@media (max-width: 1023.98px), (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']),
+  select,
+  textarea { font-size: 16px !important; }
+}
 
 /* Page transitions kept subtle for a calm platform feel */
 .page-enter-active,
@@ -467,6 +496,8 @@ body.swal2-toast-shown .swal2-container.sciis-swal-layer {
 
 /* v5 — portal sidebar: the navy brand panel (layouts/portal.vue, a dark island) */
 .portal-side { background: var(--grad-side); box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.06); }
+/* beside the page on a laptop it is as tall as the screen that is really visible */
+@media (min-width: 1024px) { .portal-side { height: 100vh; height: 100dvh; } }
 .portal-side__scroll { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.28) transparent; }
 
 /* Company workspace — small square icon buttons (row tools) and a file picker that looks like a secondary button. */

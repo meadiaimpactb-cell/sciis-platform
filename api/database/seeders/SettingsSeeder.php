@@ -99,6 +99,8 @@ class SettingsSeeder extends Seeder
             ['modules.membership', true, 'modules', 'تشغيل صفحة «العضوية» وفئتي العضوية (المستثمر المشارك / المنتسب) في الموقع', true],
             ['modules.startups', true, 'modules', 'تشغيل دليل «الشركات الناشئة» في الموقع', true],
             ['modules.opportunities', true, 'modules', 'تشغيل قسم «فرص الأثر» وتصنيفاته في الموقع', true],
+            ['modules.portfolio', true, 'modules', 'تشغيل صفحة «مشاريعنا» في الموقع', true],
+            ['modules.portfolio_home', true, 'modules', 'إظهار قسم «مشاريعنا» في الصفحة الرئيسية', true],
             ['modules.requests', true, 'modules', 'تشغيل طلبات العرض التعريفي وعرض 10 دقائق وإبداء الاهتمام', true],
             ['modules.network', true, 'modules', 'تشغيل دليل الأعضاء واللقاءات الثنائية', true],
             ['directory.startups_public', true, 'directory', 'إظهار أسماء الشركات الناشئة وملفاتها التعريفية للزائر (إيقافه يجعل الأسماء للأعضاء فقط)', true],

@@ -240,6 +240,8 @@ class SettingsService
                 'membership' => $this->bool('modules.membership', true),
                 'startups' => $this->bool('modules.startups', true),
                 'opportunities' => $this->bool('modules.opportunities', true),
+                'portfolio' => $this->bool('modules.portfolio', true),
+                'portfolio_home' => $this->bool('modules.portfolio', true) && $this->bool('modules.portfolio_home', true),
                 'requests' => $this->bool('modules.requests', true),
                 'network' => $this->bool('modules.network', true),
                 'call_request' => $this->bool('calls.request_open', true),

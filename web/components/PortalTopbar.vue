@@ -2,6 +2,8 @@
 /**
  * Portal header (all roles): page context on the start side; on the end side "view site", notifications bell with
  * unread badge + dropdown, language switch, user menu (profile, security, logout) and a direct logout button.
+ * «عرض الموقع» and the direct logout show where the bar has room (768 to 1023 and from 1280); elsewhere they are in
+ * the account menu.
  */
 import { toastError, toastInfo } from '~/utils/notify'
 defineProps<{ portalTitle: string; roleLabel: string; menuOpen?: boolean }>()
@@ -62,7 +64,7 @@ const today = computed(() => date(new Date().toISOString(), { weekday: 'long', d
 
       <div class="ms-auto flex items-center gap-1.5 sm:gap-2">
         <!-- view site -->
-        <a :href="siteUrl" target="_blank" rel="noopener" class="site-btn site-btn--outline kbd-focus max-md:!hidden">
+        <a :href="siteUrl" target="_blank" rel="noopener" class="site-btn site-btn--outline kbd-focus max-md:!hidden lg:max-xl:!hidden">
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5" /></svg>
           {{ $t('topbar.viewSite') }}
         </a>
@@ -75,7 +77,8 @@ const today = computed(() => date(new Date().toISOString(), { weekday: 'long', d
             <span v-if="notifications.unread.value > 0" class="absolute -top-1.5 -end-1.5 min-w-[1.25rem] h-5 px-1 rounded-full bg-accent text-on-accent text-xs font-bold flex items-center justify-center num ring-2 ring-bg0">{{ notifications.unread.value > 99 ? '99+' : notifications.unread.value }}</span>
           </button>
           <Transition name="page">
-            <div v-if="bellOpen" class="absolute end-0 mt-2 w-[min(22rem,calc(100vw-2rem))] card shadow-pop overflow-hidden z-50" role="dialog" :aria-label="$t('topbar.notifications')">
+            <!-- below the laptop layout the bell is not at the edge, so the panel is set against the screen's corner -->
+            <div v-if="bellOpen" class="topbar-menu absolute end-0 mt-2 w-[min(22rem,calc(100vw-2rem))] card shadow-pop z-50 max-lg:fixed max-lg:end-4 max-lg:top-16" role="dialog" :aria-label="$t('topbar.notifications')">
               <div class="flex items-center justify-between px-4 py-3 border-b border-border">
                 <p class="font-semibold text-ink">{{ $t('topbar.notifications') }}</p>
                 <button v-if="notifications.unread.value > 0" type="button" class="text-xs link" @click="notifications.markAllRead()">{{ $t('topbar.markAllRead') }}</button>
@@ -120,7 +123,7 @@ const today = computed(() => date(new Date().toISOString(), { weekday: 'long', d
             <svg class="hidden sm:block h-4 w-4 text-muted transition" :class="userOpen && 'rotate-180'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
           </button>
           <Transition name="page">
-            <div v-if="userOpen" class="absolute end-0 mt-2 w-64 card shadow-pop overflow-hidden z-50">
+            <div v-if="userOpen" class="topbar-menu absolute end-0 mt-2 w-64 card shadow-pop z-50">
               <div class="px-4 py-4 flex items-center gap-3 bg-navy-50/60 border-b border-border">
                 <UserAvatar :name="auth.me?.name" :src="auth.me?.avatar_url" size="md" />
                 <div class="min-w-0">
@@ -139,7 +142,7 @@ const today = computed(() => date(new Date().toISOString(), { weekday: 'long', d
                   <svg class="h-4 w-4 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V6l8-3z" /></svg>{{ $t('topbar.security') }}
                   <span v-if="auth.me && !auth.me.two_factor_enabled" class="ms-auto text-2xs rounded-full bg-warning/10 text-warning px-2 py-0.5">{{ $t('topbar.off') }}</span>
                 </NuxtLink>
-                <a :href="siteUrl" target="_blank" rel="noopener" class="md:hidden flex items-center gap-3 px-4 py-2.5 text-ink hover:bg-navy-50">
+                <a :href="siteUrl" target="_blank" rel="noopener" class="md:max-lg:hidden xl:hidden flex items-center gap-3 px-4 py-2.5 text-ink hover:bg-navy-50">
                   <svg class="h-4 w-4 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5" /></svg>{{ $t('topbar.viewSite') }}
                 </a>
               </nav>
@@ -157,7 +160,7 @@ const today = computed(() => date(new Date().toISOString(), { weekday: 'long', d
         </div>
 
         <!-- direct logout -->
-        <button type="button" class="site-btn site-btn--outline !border-danger/40 !text-danger hover:!bg-danger/10 kbd-focus max-[859px]:!hidden" @click="logout">
+        <button type="button" class="site-btn site-btn--outline !border-danger/40 !text-danger hover:!bg-danger/10 kbd-focus max-[859px]:!hidden lg:max-xl:!hidden" @click="logout">
           <svg class="h-4 w-4 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" /></svg>
           {{ $t('common.logout') }}
         </button>

@@ -32,7 +32,7 @@ export interface PublicPageDef {
 
 export type PublicPageSlug =
   | 'home' | 'about' | 'impact-investing' | 'for-investors' | 'for-entrepreneurs' | 'for-startups' | 'for-opportunity-owners'
-  | 'news' | 'events' | 'stories' | 'resources' | 'tools' | 'faq' | 'contact' | 'glossary' | 'request-call'
+  | 'news' | 'events' | 'stories' | 'resources' | 'tools' | 'faq' | 'contact' | 'glossary' | 'request-call' | 'portfolio'
 
 export type SectionScalar = string | boolean | number | null
 export type SectionItem = Record<string, SectionScalar>
@@ -77,6 +77,9 @@ export const PUBLIC_PAGE_SECTIONS: PublicPageDef[] = [
       { group: 'مسار صاحب المشروع', key: 'path_project_points', label: 'النقاط', type: 'list', i18nKey: 'landing.paths.project.points' },
       { group: 'مسار صاحب المشروع', key: 'path_project_cta', label: 'نص الزر', type: 'text', i18nKey: 'landing.paths.project.cta' },
       { group: 'مسار صاحب المشروع', key: 'path_project_tool', label: 'رابط أداة الجاهزية', type: 'text', i18nKey: 'landing.paths.project.tool' },
+      { group: 'قسم مشاريعنا', key: 'showcase_title', label: 'العنوان', type: 'text', i18nKey: 'landing.showcase.title' },
+      { group: 'قسم مشاريعنا', key: 'showcase_lead', label: 'النص', type: 'textarea', i18nKey: 'landing.showcase.lead' },
+      { group: 'قسم مشاريعنا', key: 'showcase_cta', label: 'نص الزر', type: 'text', i18nKey: 'landing.showcase.all' },
       { group: 'تعريف الأثر', key: 'impact_heading', label: 'العنوان', type: 'textarea', i18nKey: 'landing.impact.title' },
       { group: 'تعريف الأثر', key: 'impact_body', label: 'النص', type: 'textarea', i18nKey: 'landing.impact.text' },
       { group: 'تعريف الأثر', key: 'impact_criteria', label: 'المعايير', type: 'list', i18nKey: 'landing.impact.criteria' },
@@ -193,6 +196,7 @@ const header = (slug: PublicPageSlug, label: string, path: string, ns: string): 
 PUBLIC_PAGE_SECTIONS.push(
   header('news', 'الأخبار', '/news', 'news'),
   header('events', 'الفعاليات', '/events', 'events'),
+  header('portfolio', 'مشاريعنا', '/portfolio', 'portfolio'),
   header('stories', 'قصص الأثر', '/stories', 'stories'),
   header('resources', 'الأدلة والمراجع', '/resources', 'resources'),
   header('tools', 'أدوات التقييم الذاتي', '/tools', 'tools'),

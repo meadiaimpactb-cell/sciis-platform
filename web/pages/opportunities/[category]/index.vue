@@ -23,7 +23,7 @@ const subscribed = computed(() => (req.data.value?.subscribed ?? []).includes(ke
     <section class="dir-head">
       <div class="container-x relative grid items-center gap-8 py-10 lg:grid-cols-[1.25fr_1fr] lg:py-14">
         <div>
-          <nav class="mb-4 flex flex-wrap items-center gap-2 text-sm text-muted" :aria-label="$t('news.breadcrumb')"><NuxtLink :to="$localePath('/')" class="hover:text-ink">{{ $t('nav.home') }}</NuxtLink><span aria-hidden="true">/</span><NuxtLink :to="$localePath('/opportunities')" class="hover:text-ink">{{ $t('directory.opportunities.short') }}</NuxtLink><span aria-hidden="true">/</span><span aria-current="page">{{ title }}</span></nav>
+          <nav class="crumbs mb-4 flex flex-wrap items-center gap-2 text-sm text-muted" :aria-label="$t('news.breadcrumb')"><NuxtLink :to="$localePath('/')" class="hover:text-ink">{{ $t('nav.home') }}</NuxtLink><span aria-hidden="true">/</span><NuxtLink :to="$localePath('/opportunities')" class="hover:text-ink">{{ $t('directory.opportunities.short') }}</NuxtLink><span aria-hidden="true">/</span><span aria-current="page">{{ title }}</span></nav>
           <h1>{{ title }}</h1>
           <p class="mt-3 max-w-xl text-lg text-text">{{ $t(`directory.category.${key}.text`) }}</p>
           <dl v-if="row?.open_count || row?.total_sought" class="mt-7 flex flex-wrap gap-x-10 gap-y-5">

@@ -119,6 +119,8 @@ class UpdateSettingsRequest extends ApiRequest
             'settings.modules\.membership' => ['sometimes', 'boolean'],
             'settings.modules\.startups' => ['sometimes', 'boolean'],
             'settings.modules\.opportunities' => ['sometimes', 'boolean'],
+            'settings.modules\.portfolio' => ['sometimes', 'boolean'],
+            'settings.modules\.portfolio_home' => ['sometimes', 'boolean'],
             'settings.modules\.requests' => ['sometimes', 'boolean'],
             'settings.modules\.network' => ['sometimes', 'boolean'],
             'settings.directory\.startups_public' => ['sometimes', 'boolean'],

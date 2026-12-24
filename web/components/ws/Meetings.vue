@@ -75,11 +75,11 @@ const replace = (r: RequestItem) => { const i = meetings.data.value?.findIndex((
         <li v-for="d in WEEK" :key="d" class="py-3">
           <div class="flex items-center justify-between gap-2"><span class="font-medium text-ink">{{ dayName(d) }}</span><button type="button" class="link text-sm" @click="add(d)">+ {{ $t('ws.meet.addHours') }}</button></div>
           <template v-for="(row, i) in form.days" :key="i">
-            <div v-if="row.weekday === d" class="mt-2 flex items-center gap-2">
-              <input v-model="row.from" type="time" class="input num !h-10" :aria-label="$t('ws.meet.from', { d: dayName(d) })">
-              <span class="text-muted">–</span>
-              <input v-model="row.to" type="time" class="input num !h-10" :aria-label="$t('ws.meet.to', { d: dayName(d) })">
-              <button type="button" class="icon-btn" :aria-label="$t('ws.meet.removeHours', { d: dayName(d) })" @click="removeAt(i)"><UiIcon name="trash" /></button>
+            <div v-if="row.weekday === d" class="mt-2 flex items-center gap-1.5 sm:gap-2">
+              <input v-model="row.from" type="time" class="input num !h-10 min-w-0 flex-1 max-sm:!px-2" :aria-label="$t('ws.meet.from', { d: dayName(d) })">
+              <span class="text-muted max-[379px]:hidden">–</span>
+              <input v-model="row.to" type="time" class="input num !h-10 min-w-0 flex-1 max-sm:!px-2" :aria-label="$t('ws.meet.to', { d: dayName(d) })">
+              <button type="button" class="icon-btn shrink-0" :aria-label="$t('ws.meet.removeHours', { d: dayName(d) })" @click="removeAt(i)"><UiIcon name="trash" /></button>
             </div>
           </template>
         </li>

@@ -111,7 +111,7 @@ const editFromPreview = () => { const p = preview.value; preview.value = null; i
 
 <template>
   <div>
-    <nav class="text-xs text-muted mb-3" aria-label="breadcrumb"><NuxtLink :to="$localePath('/app/admin/agreements')" class="hover:text-accent-text">{{ $t('agreements.title') }}</NuxtLink> / <span>{{ $t('agreements.templates.title') }}</span></nav>
+    <nav class="crumbs text-xs text-muted mb-3" aria-label="breadcrumb"><NuxtLink :to="$localePath('/app/admin/agreements')" class="hover:text-accent-text">{{ $t('agreements.title') }}</NuxtLink> / <span>{{ $t('agreements.templates.title') }}</span></nav>
     <PageHeader :title="$t('agreements.templates.title')" :sub="$t('agreements.templates.sub')">
       <template v-if="!forbidden" #actions><AppButton @click="openCreate">{{ $t('agreements.templates.new') }}</AppButton></template>
     </PageHeader>

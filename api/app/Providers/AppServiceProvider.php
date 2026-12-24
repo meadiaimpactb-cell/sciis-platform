@@ -76,6 +76,7 @@ use App\Models\Partner;
 use App\Models\Payment;
 use App\Models\PaymentEvent;
 use App\Models\PeriodicReport;
+use App\Models\PortfolioProject;
 use App\Models\ProgressReport;
 use App\Models\SavedFilter;
 use App\Models\SavedOpportunity;
@@ -225,6 +226,7 @@ class AppServiceProvider extends ServiceProvider
             'payment' => Payment::class,
             'payment_event' => PaymentEvent::class,
             'periodic_report' => PeriodicReport::class,
+            'portfolio_project' => PortfolioProject::class,
             'progress_report' => ProgressReport::class,
             'saved_filter' => SavedFilter::class,
             'saved_opportunity' => SavedOpportunity::class,

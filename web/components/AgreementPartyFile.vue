@@ -66,7 +66,7 @@ const downloadSigned = async () => {
     <div v-if="loading && !a" class="text-muted">{{ $t('common.loading') }}</div>
     <EmptyState v-else-if="loadError || !a" :title="$t('agreements.detail.loadFailed')"><AppButton size="sm" variant="secondary" :to="`/app/${portal}/agreements`">{{ $t('agreements.party.title') }}</AppButton></EmptyState>
     <template v-else>
-      <nav class="text-xs text-muted mb-3" aria-label="breadcrumb"><NuxtLink :to="$localePath(`/app/${portal}/agreements`)" class="hover:text-accent-text transition">{{ $t('agreements.party.title') }}</NuxtLink> / <span class="num">{{ a.number }}</span></nav>
+      <nav class="crumbs text-xs text-muted mb-3" aria-label="breadcrumb"><NuxtLink :to="$localePath(`/app/${portal}/agreements`)" class="hover:text-accent-text transition">{{ $t('agreements.party.title') }}</NuxtLink> / <span class="num">{{ a.number }}</span></nav>
 
       <header class="card card-pad">
         <div class="flex flex-col lg:flex-row lg:items-start gap-4">

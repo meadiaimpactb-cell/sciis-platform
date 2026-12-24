@@ -204,13 +204,13 @@ const goVerify = () => router.push(localePath('/auth/verify'))
               <tbody>
                 <tr v-for="p in prefs" :key="p.category">
                   <td class="font-medium text-ink">{{ prefLabel(p.category) }}</td>
-                  <td class="text-center"><input type="checkbox" checked disabled class="h-4 w-4 accent-accent" :aria-label="`${prefLabel(p.category)}: ${$t('account.notifications.inApp')}`"></td>
-                  <td class="text-center"><input v-model="p.mail" type="checkbox" class="h-4 w-4 accent-accent" :aria-label="`${prefLabel(p.category)}: ${$t('account.notifications.email')}`"></td>
+                  <td class="text-center"><label class="tick"><input type="checkbox" checked disabled class="h-4 w-4 accent-accent" :aria-label="`${prefLabel(p.category)}: ${$t('account.notifications.inApp')}`"></label></td>
+                  <td class="text-center"><label class="tick"><input v-model="p.mail" type="checkbox" class="h-4 w-4 accent-accent" :aria-label="`${prefLabel(p.category)}: ${$t('account.notifications.email')}`"></label></td>
                   <!-- OPP-07 alerts / MSG-03 digest: in-app + e-mail only -->
                   <template v-if="EMAIL_ONLY.includes(p.category)"><td class="text-center text-muted">—</td><td class="text-center text-muted">—</td></template>
                   <template v-else>
-                    <td class="text-center"><input v-model="p.sms" type="checkbox" class="h-4 w-4 accent-accent" :aria-label="`${prefLabel(p.category)}: ${$t('account.notifications.sms')}`"></td>
-                    <td class="text-center"><input v-model="p.whatsapp" type="checkbox" class="h-4 w-4 accent-accent disabled:opacity-40" :disabled="!whatsappOn" :aria-label="`${prefLabel(p.category)}: ${$t('account.notifications.whatsapp')}`"></td>
+                    <td class="text-center"><label class="tick"><input v-model="p.sms" type="checkbox" class="h-4 w-4 accent-accent" :aria-label="`${prefLabel(p.category)}: ${$t('account.notifications.sms')}`"></label></td>
+                    <td class="text-center"><label class="tick"><input v-model="p.whatsapp" type="checkbox" class="h-4 w-4 accent-accent disabled:opacity-40" :disabled="!whatsappOn" :aria-label="`${prefLabel(p.category)}: ${$t('account.notifications.whatsapp')}`"></label></td>
                   </template>
                 </tr>
               </tbody>

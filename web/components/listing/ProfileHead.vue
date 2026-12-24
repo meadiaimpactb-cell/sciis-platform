@@ -31,7 +31,7 @@ const share = async () => {
 <template>
   <header class="border-b border-border bg-surface">
     <div class="container-x py-7 md:py-10">
-      <nav class="mb-5 flex flex-wrap items-center gap-2 text-sm text-muted" :aria-label="$t('news.breadcrumb')"><template v-for="(c, i) in crumbs" :key="i"><span v-if="i" aria-hidden="true">/</span><NuxtLink v-if="c.to" :to="$localePath(c.to)" class="hover:text-ink">{{ c.label }}</NuxtLink><span v-else aria-current="page">{{ c.label }}</span></template></nav>
+      <nav class="crumbs mb-5 flex flex-wrap items-center gap-2 text-sm text-muted" :aria-label="$t('news.breadcrumb')"><template v-for="(c, i) in crumbs" :key="i"><span v-if="i" aria-hidden="true">/</span><NuxtLink v-if="c.to" :to="$localePath(c.to)" class="hover:text-ink">{{ c.label }}</NuxtLink><span v-else aria-current="page">{{ c.label }}</span></template></nav>
       <div class="flex flex-col gap-5 md:flex-row md:items-start">
         <ListingLogo v-if="startup || item.logo_url" :src="item.logo_url" :name="name" :size="88" />
         <ListingCategoryIcon v-else :category="item.category?.key" size="lg" />
@@ -44,7 +44,7 @@ const share = async () => {
           <p v-if="other && other !== name" class="text-muted" :lang="locale === 'ar' ? 'en' : 'ar'" :dir="locale === 'ar' ? 'ltr' : 'rtl'" :class="locale === 'ar' ? 'text-right' : 'text-left'">{{ other }}</p>
           <p v-if="item.tagline" class="mt-2 max-w-3xl text-lg text-text">{{ item.tagline }}</p>
           <ul class="facts">
-            <li v-if="item.category"><NuxtLink :to="$localePath(`/opportunities/${item.category.slug}`)" class="hover:text-accent-text hover:underline underline-offset-4">{{ item.category.label }}</NuxtLink></li>
+            <li v-if="item.category"><NuxtLink :to="$localePath(`/opportunities/${item.category.slug}`)" class="tap hover:text-accent-text hover:underline underline-offset-4">{{ item.category.label }}</NuxtLink></li>
             <li v-for="f in facts" :key="f">{{ f }}</li>
           </ul>
           <p v-if="item.early_access || item.partners_only" class="mt-3 flex flex-wrap gap-2"><StateChip v-if="item.early_access" tone="wait" icon="star">{{ $t('directory.earlyAccess') }}</StateChip><StateChip v-if="item.partners_only" tone="off" icon="shield">{{ $t('directory.partnersOnly') }}</StateChip></p>

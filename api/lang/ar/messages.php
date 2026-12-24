@@ -270,6 +270,23 @@ return [
         'partner_not_approved' => 'لا يمكن نشر شريك قبل تأكيد الموافقة على عرض اسمه وشعاره.',
     ],
 
+    // «مشاريعنا» — the showcase of the group's projects.
+    'portfolio' => [
+        'reordered' => 'حُفظ الترتيب الجديد.',
+        'url_https' => 'اكتب عنوان الموقع كاملًا ويبدأ بـ https://',
+        'fields' => [
+            'name_ar' => 'اسم المشروع بالعربية',
+            'name_en' => 'اسم المشروع بالإنجليزية',
+            'summary' => 'السطر التعريفي',
+            'description' => 'الوصف',
+            'sector' => 'المجال',
+            'url' => 'رابط الموقع',
+            'brand_color' => 'لون العلامة',
+            'logo' => 'الشعار',
+            'cover' => 'صورة المشروع',
+        ],
+    ],
+
     // PRJ-01..03, IMP-02, ENT-10 — follow-up & impact.
     'follow_up' => [
         'not_in_follow_up' => 'المتابعة متاحة للمشاريع في مرحلة التفاوض أو التنفيذ أو التشغيل فقط.',

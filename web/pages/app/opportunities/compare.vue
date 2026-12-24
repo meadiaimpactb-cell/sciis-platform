@@ -76,7 +76,7 @@ const rows = computed<CompareRow[]>(() => [
 
 <template>
   <div>
-    <nav class="text-xs text-muted mb-3" aria-label="breadcrumb"><NuxtLink :to="$localePath('/app/opportunities')" class="hover:text-accent-text transition">{{ $t('portal.nav.opportunities') }}</NuxtLink> / <span>{{ $t('investor.opportunities.compare.title') }}</span></nav>
+    <nav class="crumbs text-xs text-muted mb-3" aria-label="breadcrumb"><NuxtLink :to="$localePath('/app/opportunities')" class="hover:text-accent-text transition">{{ $t('portal.nav.opportunities') }}</NuxtLink> / <span>{{ $t('investor.opportunities.compare.title') }}</span></nav>
     <PageHeader :title="$t('investor.opportunities.compare.title')" :sub="$t('investor.opportunities.compare.sub')" />
 
     <EmptyState v-if="ids.length < compareMin" :title="$t('investor.opportunities.compare.needTwo')" :text="$t('investor.opportunities.compare.needTwoText')">

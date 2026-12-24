@@ -131,6 +131,9 @@ const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(pref
 .site-footer__link {
   display: inline-block;
   min-height: 24px;
+  /* the 10 px between two links belongs to them: each takes a finger, and the column keeps its rhythm */
+  padding-block: 5px;
+  margin-block: -5px;
   font: 400 14.5px/1.7 var(--fb);
   color: var(--t2);
   transition: color 0.15s ease;

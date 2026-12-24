@@ -21,6 +21,8 @@ const api = useApi()
 // Copy from the CMS (home → meta.sections, editable in admin → content) with the landing.* texts as the fallback.
 const { page: homePage, text, list, items } = await usePageContent('home')
 const { data: latestNews } = await useAsyncData('home-news', () => api.get<{ data: ContentItem[] }>('/public/news').then((r) => r.data[0] ?? null).catch(() => null))
+// «مشاريعنا»: the projects the council chose for this page (admin → content → «مشاريعنا»)
+const { data: showcase } = await useHomePortfolio()
 
 // BRD-03 — admin photos (max 3) or the default one. The first is server-rendered as the hero image; the others join after
 // the first paint (client, idle) and cross-fade every 6 s, so they never delay the page.
@@ -90,7 +92,7 @@ const titleWords = computed(() => text('headline', 'landing.hero.title').split(/
     <StageStrip data-theme="dark" :label="text('stages_label', 'landing.stages.label')" :items="list('stages_list', 'landing.stages.items')" />
 
     <!-- Everything below the first screen hydrates when it scrolls into view (server-rendered for SEO). -->
-    <LazyHomeBelowFold hydrate-on-visible :content="{ text, list, items }" :news="latestNews" />
+    <LazyHomeBelowFold hydrate-on-visible :content="{ text, list, items }" :news="latestNews" :showcase="showcase" />
   </div>
 </template>
 

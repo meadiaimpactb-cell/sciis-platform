@@ -65,7 +65,7 @@ const width = computed(() => ({ sm: 'max-w-md', md: 'max-w-lg', lg: 'max-w-3xl' 
     <Transition name="page">
       <div v-if="open" class="fixed inset-0 z-50 flex" :class="drawer ? 'items-end justify-end sm:items-stretch' : 'items-end sm:items-center justify-center p-0 sm:p-4'" role="presentation">
         <div class="absolute inset-0 bg-overlay/55" @click="emit('close')" />
-        <div ref="panel" role="dialog" aria-modal="true" :aria-labelledby="title ? titleId : undefined" class="relative w-full overflow-hidden bg-surface rounded-t-[1.5rem] shadow-pop border border-border max-h-[92vh] flex flex-col motion-reduce:animate-none" :class="drawer ? 'sm:max-w-2xl sm:max-h-none sm:rounded-t-none sm:rounded-s-[1.5rem] animate-fade-up-fast' : [width, 'sm:rounded-[1.5rem] animate-pop-in']">
+        <div ref="panel" role="dialog" aria-modal="true" :aria-labelledby="title ? titleId : undefined" class="relative w-full overflow-hidden bg-surface rounded-t-[1.5rem] shadow-pop border border-border modal-panel flex flex-col motion-reduce:animate-none" :class="drawer ? 'sm:max-w-2xl sm:max-h-none sm:rounded-t-none sm:rounded-s-[1.5rem] animate-fade-up-fast' : [width, 'sm:rounded-[1.5rem] animate-pop-in']">
           <div class="flex items-center justify-between gap-4 px-6 pt-6 pb-4 border-b border-border">
             <h2 v-if="title" :id="titleId" class="text-xl font-bold">{{ title }}</h2>
             <button type="button" class="h-11 w-11 -me-2 rounded-full hover:bg-ink/10 flex items-center justify-center text-ink kbd-focus" :aria-label="$t('components.modal.close')" @click="emit('close')">

@@ -4,7 +4,7 @@
  * edge in Arabic, the left edge in English. Beside it the navigation — about, investors, impact opportunities (a
  * panel of categories), startups, media centre, each a short menu — and at the far end search, language, theme,
  * sign-in and «انضم إلى المجلس» (→ /membership, or sign-up while that page is closed); after sign-in the account menu
- * takes their place. Below 1024 px: the logo, search, and the button of a full-screen menu at the far end. The links
+ * takes their place. Below 1100 px: the logo, search, and the button of a full-screen menu at the far end. The links
  * come from the layout (useSiteNavigation — editable in admin → content → «القوائم»).
  */
 import type { ResolvedNavLink } from '~/composables/useSiteNavigation'
@@ -243,13 +243,13 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
 .site-header__sub-link[aria-current='page'] { background: rgba(var(--accent-rgb), 0.12); color: var(--fg); }
 .site-header__panel-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; padding-top: 18px; border-top: 1px solid rgba(var(--fg-rgb), 0.1); }
 
-@media (min-width: 1024px) and (max-width: 1199px) {
+@media (min-width: 1100px) and (max-width: 1199px) {
   .site-header__bar { column-gap: 14px; }
   .site-header__link { padding-inline: 4px; font-size: 13px; }
   .site-header__logo img { height: 40px; }
   .site-header__end .site-btn { padding-inline: 10px; font-size: 13px; }
 }
-@media (max-width: 1023px) {
+@media (max-width: 1099px) {
   .site-header__nav,
   .site-header__wide { display: none; }
   /* the menu button closes the bar; its icon lines up with the page edge */
@@ -257,7 +257,7 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
   .site-header__bar { min-height: 72px; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; }
   .site-header__logo img { height: 40px; }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1100px) {
   .site-header__panel { display: none !important; }
 }
 @media (max-width: 480px) {

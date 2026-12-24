@@ -435,6 +435,9 @@ router.get('/public/events/:slug', ({ params }) => {
 // Growth content (stories / partners / resources) — created from admin → content in mock mode; partners need display approval.
 router.get('/public/stories', () => ({ data: content.filter((c) => c.kind === 'stories' && c.is_published) }))
 router.get('/public/partners', () => ({ data: content.filter((c) => c.kind === 'partners' && c.is_published && (c as { approved_for_display?: boolean }).approved_for_display) }))
+// «مشاريعنا» — the mock keeps no projects: the page shows its empty state and the home section stays out.
+router.get('/public/portfolio', () => ({ data: [], meta: { home_limit: 6, home_open: true } }))
+router.get('/admin/portfolio', () => ({ data: [], meta: { home_limit: 6, page_open: true, home_open: true } }))
 router.get('/public/resources', ({ query }) => ({ data: content.filter((c) => c.kind === 'resources' && c.is_published && (!query.audience || [query.audience, 'all'].includes((c as { audience?: string }).audience ?? 'all'))) }))
 router.get('/public/pages/:slug', ({ params }) => {
   // The Laravel seeder uses `privacy-policy`; the mock seed uses `privacy` — accept both. `home` carries hero images in meta.

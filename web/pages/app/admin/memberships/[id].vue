@@ -59,7 +59,7 @@ const btn: Record<string, { label: string; variant: 'primary' | 'secondary' | 'd
 </script>
 <template>
   <div>
-    <nav class="text-xs text-muted mb-3"><NuxtLink :to="$localePath('/app/admin/memberships')" class="hover:text-accent-text">{{ $t('admin.memberships.title') }}</NuxtLink> / <span class="num">#{{ id }}</span></nav>
+    <nav class="crumbs text-xs text-muted mb-3"><NuxtLink :to="$localePath('/app/admin/memberships')" class="hover:text-accent-text">{{ $t('admin.memberships.title') }}</NuxtLink> / <span class="num">#{{ id }}</span></nav>
     <div v-if="loading && !m" class="text-muted">{{ $t('common.loading') }}</div>
     <template v-else-if="m">
       <PageHeader :title="m.user?.name ?? ''" :sub="`${label('userType', m.user?.type)} | ${m.user?.organization?.name ?? ''}`"><template #actions><AppBadge kind="membership" :value="m.status" size="md" :soft="false" /><AppButton v-if="m.user_id" size="sm" variant="outline" :to="$localePath(`/app/admin/users/${m.user_id}`)">{{ $t('admin.userFile.open') }}</AppButton></template></PageHeader>

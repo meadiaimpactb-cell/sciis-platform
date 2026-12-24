@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\V1\Admin\AdminMembershipController;
 use App\Http\Controllers\Api\V1\Admin\AdminNotificationTemplateController;
 use App\Http\Controllers\Api\V1\Admin\AdminOpportunityController;
 use App\Http\Controllers\Api\V1\Admin\AdminPeriodicReportController;
+use App\Http\Controllers\Api\V1\Admin\AdminPortfolioController;
 use App\Http\Controllers\Api\V1\Admin\AdminReportBuilderController;
 use App\Http\Controllers\Api\V1\Admin\AdminReportController;
 use App\Http\Controllers\Api\V1\Admin\AdminRoleController;
@@ -94,6 +95,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::get('events/{slug}', [PublicContentController::class, 'eventShow'])->name('events.show');
         Route::get('stories', [PublicContentController::class, 'stories'])->name('stories');
         Route::get('partners', [PublicContentController::class, 'partners'])->name('partners');
+        Route::get('portfolio', [PublicContentController::class, 'portfolio'])->name('portfolio');
         Route::get('resources', [PublicContentController::class, 'resources'])->name('resources');
         Route::get('stats', [PublicContentController::class, 'stats'])->name('stats');
         // Journey 11.10 — periodic reports published to the public audience (aggregates only).
@@ -501,6 +503,12 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::post('content/{type}', [AdminContentController::class, 'store'])->whereIn('type', ['pages', 'faqs', 'news', 'events', 'stories', 'partners', 'resources'])->name('content.store');
         Route::patch('content/{type}/{id}', [AdminContentController::class, 'update'])->whereIn('type', ['pages', 'faqs', 'news', 'events', 'stories', 'partners', 'resources'])->name('content.update');
         Route::delete('content/{type}/{id}', [AdminContentController::class, 'destroy'])->whereIn('type', AdminContentController::GROWTH_TYPES)->name('content.destroy');
+        // «مشاريعنا» — the showcase of the group's projects (order first: it is not a project id)
+        Route::get('portfolio', [AdminPortfolioController::class, 'index'])->name('portfolio.index');
+        Route::post('portfolio', [AdminPortfolioController::class, 'store'])->name('portfolio.store');
+        Route::put('portfolio/order', [AdminPortfolioController::class, 'reorder'])->name('portfolio.reorder');
+        Route::patch('portfolio/{project}', [AdminPortfolioController::class, 'update'])->whereNumber('project')->name('portfolio.update');
+        Route::delete('portfolio/{project}', [AdminPortfolioController::class, 'destroy'])->whereNumber('project')->name('portfolio.destroy');
         Route::get('contact-messages', [AdminContentController::class, 'contactMessages'])->name('contact-messages.index');
         Route::patch('contact-messages/{contactMessage}', [AdminContentController::class, 'updateContactMessage'])->name('contact-messages.update');
 

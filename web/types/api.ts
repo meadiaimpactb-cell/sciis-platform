@@ -1276,6 +1276,40 @@ export interface ContentImage {
   height?: number | null
 }
 
+/** «مشاريعنا» — a project of the group's companies as visitors get it (GET /public/portfolio). */
+export interface PortfolioProject {
+  id: number
+  slug: string
+  name: string
+  summary: string | null
+  description: string | null
+  sector: string | null
+  /** the project's own website; null while it is not announced (`is_soon`) or has none */
+  url: string | null
+  /** the address as people read it: amadcraft.sa */
+  host: string | null
+  logo: ContentImage | null
+  cover: ContentImage | null
+  brand_color: string | null
+  is_featured: boolean
+  is_soon: boolean
+}
+export interface PortfolioMeta { home_limit: number; home_open: boolean }
+/** The same project in the admin's editor: both languages, the stored address and the switches. */
+export interface PortfolioProjectEdit extends PortfolioProject {
+  name_ar: string
+  name_en: string | null
+  summary_ar: string | null
+  summary_en: string | null
+  description_ar: string | null
+  description_en: string | null
+  sector_ar: string | null
+  sector_en: string | null
+  is_visible: boolean
+  sort: number
+  updated_at: string | null
+}
+
 /** Home hero slide (BRD-03) — stored in the `home` page meta.hero_images (max 3). */
 export type HeroImage = ContentImage
 

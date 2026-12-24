@@ -27,7 +27,7 @@ const activity = computed(() => (u.value?.activity ?? []).filter((a) => activity
 
 <template>
   <div>
-    <nav class="text-xs text-muted mb-3" aria-label="breadcrumb"><NuxtLink :to="$localePath(listPath)" class="hover:text-accent-text">{{ listTitle }}</NuxtLink> / <span class="num">#{{ id }}</span></nav>
+    <nav class="crumbs text-xs text-muted mb-3" aria-label="breadcrumb"><NuxtLink :to="$localePath(listPath)" class="hover:text-accent-text">{{ listTitle }}</NuxtLink> / <span class="num">#{{ id }}</span></nav>
     <div v-if="loading && !u" class="text-muted">{{ $t('common.loading') }}</div>
     <EmptyState v-else-if="failed" :title="failed === 403 ? $t('admin.userFile.forbidden') : $t('admin.userFile.loadFailed')" />
     <template v-else-if="u">
@@ -40,7 +40,7 @@ const activity = computed(() => (u.value?.activity ?? []).filter((a) => activity
       </PageHeader>
       <InlineAlert v-if="u.anonymized_at" tone="warning" class="mb-4">{{ $t('admin.userFile.anonymized', { date: date(u.anonymized_at) }) }}</InlineAlert>
 
-      <div class="grid lg:grid-cols-[1fr_340px] gap-6 items-start">
+      <div class="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start">
         <div class="space-y-5">
           <SectionCard :title="$t('admin.userFile.basics')" :sub="label('sensitivity', 'sensitive_personal')">
             <KeyValue :items="[

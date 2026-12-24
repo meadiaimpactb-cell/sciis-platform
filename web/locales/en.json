@@ -309,7 +309,8 @@
       "startups": "Startups",
       "requests": "Requests"
     },
-    "requestCall": "Request a call"
+    "requestCall": "Request a call",
+    "portfolio": "Our projects"
   },
   "footer": {
     "groups": {
@@ -2660,6 +2661,14 @@
       "workflow_transition_permissions": {
         "name": "Permissions for changing a project status",
         "help": "The permission a staff member needs to move a project to each status. Statuses not listed need only the general one."
+      },
+      "modules_portfolio": {
+        "name": "Our projects page",
+        "help": "When off, the “Our projects” page leaves the menus and links, its section leaves the home page, and its address answers “Page not found”. The projects stay saved."
+      },
+      "modules_portfolio_home": {
+        "name": "Our projects section on the home page",
+        "help": "Shows the projects chosen for the home page with a link to the “Our projects” page. Choose and order them in site content, under “Our projects”."
       }
     },
     "meetings": {
@@ -3297,7 +3306,8 @@
         "stories": "Impact stories",
         "partners": "Partners",
         "resources": "Guides & resources",
-        "filters": "Filters and call requests"
+        "filters": "Filters and call requests",
+        "portfolio": "Our projects"
       },
       "editThisPage": "Edit this page",
       "hub": {
@@ -3326,7 +3336,8 @@
           "faqs": "Frequently asked questions and their answers, by category.",
           "pages": "The privacy policy, terms & conditions, disclaimer and other text pages.",
           "messages": "Messages of the «Contact us» form and their follow-up.",
-          "filters": "The quick search and filters of the opportunities and startups pages: what appears and in what order, and the “Request a call” form."
+          "filters": "The quick search and filters of the opportunities and startups pages: what appears and in what order, and the “Request a call” form.",
+          "portfolio": "The projects of your companies as visitors see them: logo, description and website, their order, and which are shown or hidden."
         }
       },
       "growth": {
@@ -3535,6 +3546,91 @@
         "saved": "Filter settings saved",
         "unsaved": "You have unsaved changes.",
         "leaveText": "You will lose the changes you have not saved."
+      },
+      "portfolio": {
+        "add": "Add a project",
+        "view": "View the page",
+        "editCopy": "Edit the page title and introduction",
+        "editHomeCopy": "Edit the home page section text",
+        "display": "Where the projects appear",
+        "displaySub": "Changes are saved at once and visitors see them.",
+        "pageOpen": "The “Our projects” page is open to visitors",
+        "homeOpen": "The section shows on the home page",
+        "pageOnTitle": "Open the “Our projects” page?",
+        "pageOffTitle": "Close the “Our projects” page?",
+        "pageOnText": "The page and its link in the menus return to the site.",
+        "pageOffText": "The page and its menu link disappear, and so does the home page section. The projects stay saved here.",
+        "pageOnYes": "Open the page",
+        "pageOffYes": "Close the page",
+        "displaySaved": "Display setting saved.",
+        "list": "Projects and their order",
+        "listSub": "Drag a project by its handle and drop it in place. The order here is the order visitors see.",
+        "counts": "{visible} of {total} visible to visitors",
+        "homeCount": "{n} of {max} on the home page",
+        "homeFull": "The home page shows the first {max} chosen projects in this order. The others stay off it until you move them up or remove one.",
+        "homeNoRoom": "Not shown, the section is full",
+        "drag": "Drag to reorder: {name}. Or use the up and down arrow keys.",
+        "up": "Move {name} up",
+        "down": "Move {name} down",
+        "moved": "{name} is now number {n} of {total}",
+        "orderSaved": "Order saved.",
+        "visible": "Visible to visitors",
+        "visibleOf": "Show {name} to visitors",
+        "home": "On the home page",
+        "homeOf": "Show {name} on the home page",
+        "shownNow": "{name} is now visible to visitors.",
+        "hiddenNow": "{name} is hidden from visitors.",
+        "homeOn": "{name} was added to the home page.",
+        "homeOff": "{name} was removed from the home page.",
+        "noSite": "No website",
+        "editOf": "Edit {name}",
+        "deleteOf": "Delete {name}",
+        "deleteTitle": "Delete “{name}”?",
+        "deleteText": "The project is removed from the site for good. To hide it only, turn off “Visible to visitors”.",
+        "deleteYes": "Delete the project",
+        "deleted": "{name} was deleted.",
+        "emptyTitle": "No projects yet",
+        "emptyText": "Add the first project with its logo and website and it appears on the page at once.",
+        "form": {
+          "new": "New project",
+          "edit": "Edit project",
+          "logo": "Logo",
+          "logoHelp": "Upload the logo as PNG, JPG or WebP. We trim the empty space around it and set it on white.",
+          "logoReplace": "Change logo",
+          "logoFailed": "The logo could not be read. Try a PNG or JPG file.",
+          "cover": "Project photo",
+          "coverHelp": "Optional. A project with a photo gets a large card, and the photo shows on the home page. A landscape photo at least 1200 pixels wide works best.",
+          "coverReplace": "Change photo",
+          "remove": "Remove",
+          "nameAr": "Project name in Arabic",
+          "nameEn": "Project name in English",
+          "nameEnHelp": "If left empty, the English site shows the Arabic name.",
+          "url": "Website address",
+          "urlHelp": "For example https://amadcraft.sa. Visitors open it in a new tab.",
+          "soon": "The website is not announced yet: show the project as “Website coming soon” with no link",
+          "sectorAr": "Field in Arabic",
+          "sectorEn": "Field in English",
+          "sectorHelp": "Choose a field already in use or write a new one. Visitors filter the projects by it.",
+          "summaryAr": "Short line in Arabic",
+          "summaryEn": "Short line in English",
+          "summaryHelp": "One sentence that says what the project offers.",
+          "descriptionAr": "Longer description in Arabic",
+          "descriptionEn": "Longer description in English",
+          "descriptionHelp": "Optional. Replaces the short line on large cards and on the home page.",
+          "color": "Brand colour",
+          "colorHelp": "We suggest it from the logo and you can change it.",
+          "visible": "Visible to visitors",
+          "home": "Show on the home page",
+          "english": "English text",
+          "preview": "How visitors see it",
+          "saved": "{name} was saved.",
+          "added": "{name} was added at the end of the list. Drag it where you want it.",
+          "leaveTitle": "Close without saving?",
+          "leaveText": "Your changes to this project are not saved.",
+          "leaveYes": "Close without saving",
+          "logoWhite": "The logo is entirely white and would not show on its white plate. Upload the coloured version.",
+          "pick": "Choose an image"
+        }
       }
     }
   },
@@ -5083,6 +5179,12 @@
       "title": "I want to understand first",
       "text": "A plain-language guide to every term (impact, indicator, baseline and more) with real-life examples.",
       "cta": "The glossary"
+    },
+    "showcase": {
+      "title": "Projects already at work",
+      "lead": "Pick a logo to read about the project, then open its website and see it working for yourself.",
+      "all": "All projects",
+      "pick": "Choose a project"
     }
   },
   "glossary": {
@@ -7931,5 +8033,25 @@
       "title": "Impact like this starts with a meeting",
       "text": "Join the Council as an investor or with a project."
     }
+  },
+  "portfolio": {
+    "metaTitle": "Our projects: companies and platforms at work",
+    "title": "Working projects you can open and check for yourself",
+    "lead": "Companies, platforms and initiatives our companies have delivered in impact investing and around it. Open the website of any project and browse it as its users do today.",
+    "countProjects": "{n} project | {n} projects",
+    "countFields": "{n} field | {n} fields",
+    "countLive": "{n} website you can visit | {n} websites you can visit",
+    "listTitle": "Projects",
+    "fields": "Show projects in a field",
+    "all": "All fields",
+    "shown": "{n} project shown | {n} projects shown",
+    "visit": "Visit website",
+    "visitOf": "Visit website: {name} (opens in a new tab)",
+    "openOf": "{host}, the website of {name} (opens in a new tab)",
+    "soon": "Website coming soon",
+    "empty": "The list of projects is being prepared",
+    "emptyText": "We add the projects of our companies here, with their logos and websites.",
+    "closingTitle": "Be a partner in the next project",
+    "closingText": "Join the council as an investor and receive the opportunities that match your interests."
   }
 }

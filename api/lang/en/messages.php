@@ -239,6 +239,22 @@ return [
         'image_failed' => 'The image could not be processed. Please upload a JPG, PNG or WebP image.',
         'partner_not_approved' => 'A partner cannot be published before approval to display its name and logo is confirmed.',
     ],
+    // «مشاريعنا» — the showcase of the group's projects.
+    'portfolio' => [
+        'reordered' => 'The new order is saved.',
+        'url_https' => 'Write the full website address, starting with https://',
+        'fields' => [
+            'name_ar' => 'project name in Arabic',
+            'name_en' => 'project name in English',
+            'summary' => 'short line',
+            'description' => 'description',
+            'sector' => 'field',
+            'url' => 'website address',
+            'brand_color' => 'brand colour',
+            'logo' => 'logo',
+            'cover' => 'project photo',
+        ],
+    ],
     // PRJ-01..03, IMP-02, ENT-10 — follow-up & impact.
     'follow_up' => [
         'not_in_follow_up' => 'Follow-up is available for projects in negotiation, execution or operation only.',

@@ -97,7 +97,7 @@ const scores = computed(() => {
 
 <template>
   <div>
-    <nav class="mb-3 text-sm text-muted"><NuxtLink :to="$localePath('/app/admin/listings')" class="hover:text-accent-text">{{ $t('ladm.list.title') }}</NuxtLink> / {{ item?.name ?? '…' }}</nav>
+    <nav class="crumbs mb-3 text-sm text-muted"><NuxtLink :to="$localePath('/app/admin/listings')" class="hover:text-accent-text">{{ $t('ladm.list.title') }}</NuxtLink> / {{ item?.name ?? '…' }}</nav>
     <InlineAlert v-if="!allowed" tone="warning" :title="$t('portal.roleGate.title')">{{ $t('portal.roleGate.text') }}</InlineAlert>
     <EmptyState v-else-if="error && !item" icon="alert" :title="$t('directory.error.title')"><AppButton @click="refresh()">{{ $t('common.tryAgain') }}</AppButton></EmptyState>
     <div v-else-if="loading && !item" class="space-y-4" aria-busy="true"><span class="skeleton block h-32 rounded-3xl" /><span class="skeleton block h-96 rounded-3xl" /></div>

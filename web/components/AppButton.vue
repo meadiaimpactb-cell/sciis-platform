@@ -39,7 +39,7 @@ const classes = computed(() => {
     danger: 'border-transparent bg-danger text-on-status hover:bg-danger/90',
     light: solid,
     dark: solid,
-    link: 'border-transparent bg-transparent text-accent-text hover:text-ink hover:underline underline-offset-4 !px-1 !h-auto !rounded active:translate-y-0',
+    link: 'border-transparent bg-transparent text-accent-text hover:text-ink hover:underline underline-offset-4 !px-1 !h-auto !rounded active:translate-y-0 relative after:absolute after:inset-x-0 after:-inset-y-2 after:content-[""]',
   }
   return [base, sizes[props.size], variants[props.variant], props.block ? 'w-full' : ''].join(' ')
 })

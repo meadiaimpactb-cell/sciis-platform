@@ -6,11 +6,11 @@
  */
 import { PUBLIC_PAGE_SECTIONS } from '~/utils/pageSections'
 
-export type ContentTab = 'sections' | 'home' | 'menus' | 'texts' | 'filters' | 'news' | 'events' | 'stories' | 'partners' | 'resources' | 'faqs' | 'pages' | 'messages'
+export type ContentTab = 'sections' | 'home' | 'menus' | 'texts' | 'filters' | 'portfolio' | 'news' | 'events' | 'stories' | 'partners' | 'resources' | 'faqs' | 'pages' | 'messages'
 export type ContentGroupKey = 'site' | 'posts' | 'inbox'
 
 export const CONTENT_GROUPS: { key: ContentGroupKey; tabs: ContentTab[] }[] = [
-  { key: 'site', tabs: ['sections', 'home', 'menus', 'texts', 'filters'] },
+  { key: 'site', tabs: ['sections', 'home', 'portfolio', 'menus', 'texts', 'filters'] },
   { key: 'posts', tabs: ['news', 'events', 'stories', 'partners', 'resources', 'faqs', 'pages'] },
   { key: 'inbox', tabs: ['messages'] },
 ]
@@ -25,6 +25,7 @@ export const CONTENT_LABEL_KEYS: Record<ContentTab, string> = {
   menus: 'admin.content.tabs.menus',
   texts: 'admin.content.tabs.texts',
   filters: 'admin.content.tabs.filters',
+  portfolio: 'admin.content.tabs.portfolio',
   news: 'admin.content.tabs.news',
   events: 'admin.content.tabs.events',
   stories: 'admin.content.tabs.stories',
@@ -42,6 +43,7 @@ export const CONTENT_ICONS: Record<ContentTab, string> = {
   menus: 'M4 6h16M4 12h16M4 18h10',
   texts: 'M5 7V5h14v2M12 5v14M9 19h6',
   filters: 'M4 6h16M7 12h10M10 18h4',
+  portfolio: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16M12 12v2',
   news: 'M5 4h12v16H7a2 2 0 01-2-2V4zM17 8h2v10a2 2 0 01-2 2M8 8h6M8 12h6M8 16h4',
   events: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 14h2v2H9z',
   stories: 'M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8-4.3-4.1 5.9-.9z',
@@ -61,6 +63,7 @@ export const contentLink = (tab?: ContentTab, page?: string) => ({ path: '/app/a
 /** Where the public page at `path` (any locale) is edited — used by the admin's «تعديل هذه الصفحة» button. */
 export function contentEditLink(path: string) {
   const p = (path.replace(/^\/en(?=\/|$)/, '').replace(/\/+$/, '') || '/')
+  if (p === '/portfolio') return contentLink('portfolio') // its projects first; the editor links to the page's title and lead
   const def = PUBLIC_PAGE_SECTIONS.find((d) => d.path === p)
   if (def) return contentLink('sections', def.slug)
   if (p.startsWith('/news/')) return contentLink('news')

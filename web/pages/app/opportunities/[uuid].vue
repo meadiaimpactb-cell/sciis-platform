@@ -150,7 +150,7 @@ const indicators = computed(() => {
     <div v-if="loading && !o" class="text-muted">{{ $t('common.loading') }}</div>
     <EmptyState v-else-if="error" :title="$t('errors.404.title')" :text="error" />
     <template v-else-if="o">
-      <nav class="text-xs text-muted mb-3" aria-label="breadcrumb"><NuxtLink :to="$localePath('/app/opportunities')" class="hover:text-accent-text transition">{{ $t('portal.nav.opportunities') }}</NuxtLink> / <span class="num">{{ o.reference_no }}</span></nav>
+      <nav class="crumbs text-xs text-muted mb-3" aria-label="breadcrumb"><NuxtLink :to="$localePath('/app/opportunities')" class="hover:text-accent-text transition">{{ $t('portal.nav.opportunities') }}</NuxtLink> / <span class="num">{{ o.reference_no }}</span></nav>
       <!-- badges header -->
       <header class="card card-pad">
         <div class="flex flex-wrap items-center gap-2">

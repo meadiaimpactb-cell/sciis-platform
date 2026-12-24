@@ -350,7 +350,7 @@ const isMine = (evaluatorId: number) => !!auth.me && (auth.me as { id?: number }
   <div>
     <div v-if="loading && !o" class="text-muted">{{ $t('common.loading') }}</div>
     <section v-else-if="coiGate" class="card card-pad max-w-2xl" aria-labelledby="coi-gate-title">
-      <nav class="text-xs text-muted mb-3" aria-label="breadcrumb"><NuxtLink :to="$localePath('/app/admin/dashboard')" class="hover:text-blue">{{ $t('portal.nav.dashboard') }}</NuxtLink> / <span class="num">{{ coiGate.opportunity.reference_no ?? '—' }}</span></nav>
+      <nav class="crumbs text-xs text-muted mb-3" aria-label="breadcrumb"><NuxtLink :to="$localePath('/app/admin/dashboard')" class="hover:text-blue">{{ $t('portal.nav.dashboard') }}</NuxtLink> / <span class="num">{{ coiGate.opportunity.reference_no ?? '—' }}</span></nav>
       <h1 class="font-display text-2xl md:text-3xl font-bold text-ink">{{ coiGate.opportunity.name }}</h1>
       <template v-if="coiGate.assignment.coi_has_conflict">
         <p class="mt-4 text-desc text-muted" role="status">{{ $t('admin.opportunity.coiGateWithdrawn') }}</p>
@@ -368,7 +368,7 @@ const isMine = (evaluatorId: number) => !!auth.me && (auth.me as { id?: number }
     </section>
     <EmptyState v-else-if="loadError" :title="$t('admin.opportunity.loadFailed')" />
     <template v-else-if="o">
-      <nav class="text-xs text-muted mb-3" aria-label="breadcrumb"><NuxtLink :to="$localePath('/app/admin/opportunities')" class="hover:text-blue">{{ $t('admin.opportunities.title') }}</NuxtLink> / <span class="num">{{ o.reference_no ?? '—' }}</span></nav>
+      <nav class="crumbs text-xs text-muted mb-3" aria-label="breadcrumb"><NuxtLink :to="$localePath('/app/admin/opportunities')" class="hover:text-blue">{{ $t('admin.opportunities.title') }}</NuxtLink> / <span class="num">{{ o.reference_no ?? '—' }}</span></nav>
       <header class="card card-pad">
         <div class="flex flex-col lg:flex-row lg:items-start gap-4">
           <div class="flex-1 min-w-0">

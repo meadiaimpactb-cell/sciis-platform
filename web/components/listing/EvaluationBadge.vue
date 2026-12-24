@@ -33,6 +33,8 @@ const axes = computed(() => (['readiness', 'feasibility', 'impact'] as const).ma
 .ev b { font-weight: 700; font-size: 0.9375rem; }
 .ev__of { font-size: 0.75rem; }
 .ev--btn { cursor: pointer; transition: background-color 0.15s ease; }
+/* a finger-sized hit area around the 28 px pill */
+.ev--btn::after { content: ''; position: absolute; inset: -7px -2px; }
 .ev--btn:hover { background: rgb(var(--c-teal-100)); }
 .ev--none { color: var(--chip-off); background: var(--chip-off-bg); border-color: transparent; }
 </style>

@@ -4,7 +4,8 @@
  * the one uploaded in admin → content (`photo`, wins) — the title, lead and actions stand on the 1200 px measure at the
  * start and the photograph runs to the edge of the screen in the emblem's arc (EmblemWindow). Without a photo: the
  * title on the page's highlight band with the pale arcs.
- * Slots: default = actions row · `bottom` = small print under the content.
+ * Slots: default = actions row · `bottom` = small print under the content · `media` = something else than a photograph
+ * inside the arc («مشاريعنا»: the wall of logos).
  */
 import type { ContentImage } from '~/types/api'
 import type { SitePhotoName } from '~/utils/sitePhotos'
@@ -15,16 +16,16 @@ const words = computed(() => props.title.split(/\s+/).filter(Boolean))
 </script>
 
 <template>
-  <section class="page-hero" :class="(image || photo?.url) && 'page-hero--photo'">
-    <OrbitBackdrop v-if="!image && !photo?.url" />
+  <section class="page-hero" :class="(image || photo?.url || $slots.media) && 'page-hero--photo'">
+    <OrbitBackdrop v-if="!image && !photo?.url && !$slots.media" />
     <div class="page-hero__copy" :style="{ '--n': Math.min(words.length, 10) }">
       <h1 class="page-hero__title"><template v-for="(w, i) in words" :key="i"><span class="page-hero__word"><span :style="{ '--i': Math.min(i, 10) }">{{ w }}</span></span>{{ ' ' }}</template></h1>
       <p v-if="lead" class="page-hero__lead">{{ lead }}</p>
       <div v-if="$slots.default" class="page-hero__actions"><slot /></div>
       <div v-if="$slots.bottom" class="page-hero__bottom"><slot name="bottom" /></div>
     </div>
-    <div v-if="image || photo?.url" class="page-hero__media">
-      <EmblemWindow edge><SitePhoto :name="image" :image="photo" priority sizes="(min-width: 1024px) 60vw, 110vw" /></EmblemWindow>
+    <div v-if="image || photo?.url || $slots.media" class="page-hero__media">
+      <EmblemWindow edge><slot name="media"><SitePhoto :name="image" :image="photo" priority sizes="(min-width: 1024px) 60vw, 110vw" /></slot></EmblemWindow>
     </div>
   </section>
 </template>
@@ -61,7 +62,7 @@ const words = computed(() => props.title.split(/\s+/).filter(Boolean))
 .page-hero__actions { animation-delay: calc(var(--t0) + 110ms); }
 .page-hero__bottom { animation-delay: calc(var(--t0) + 220ms); }
 .page-hero__media :deep(.ewin__photo) { animation: page-hero-photo 1200ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-.page-hero__media :deep(.ewin__photo img) { animation: unveil-in 1800ms cubic-bezier(0.22, 1, 0.36, 1) both, page-hero-drift 24s ease-in-out 1800ms infinite alternate; }
+.page-hero__media :deep(.ewin__photo > img) { animation: unveil-in 1800ms cubic-bezier(0.22, 1, 0.36, 1) both, page-hero-drift 24s ease-in-out 1800ms infinite alternate; }
 .page-hero__media :deep(.ewin__ring) { animation: page-hero-ring 1100ms cubic-bezier(0.22, 1, 0.36, 1) 380ms both; }
 [dir='rtl'] .page-hero__media :deep(.ewin__ring) { transform-origin: left top; }
 [dir='ltr'] .page-hero__media :deep(.ewin__ring) { transform-origin: right bottom; }
@@ -70,7 +71,7 @@ const words = computed(() => props.title.split(/\s+/).filter(Boolean))
 @keyframes page-hero-ring { from { opacity: 0; transform: scale(0.82); } }
 @keyframes page-hero-drift { to { transform: scale(1.06); } }
 @media (prefers-reduced-motion: reduce) {
-  .page-hero__word > span, .page-hero__lead, .page-hero__actions, .page-hero__bottom, .page-hero__media :deep(.ewin__photo), .page-hero__media :deep(.ewin__photo img), .page-hero__media :deep(.ewin__ring) { animation: none; }
+  .page-hero__word > span, .page-hero__lead, .page-hero__actions, .page-hero__bottom, .page-hero__media :deep(.ewin__photo), .page-hero__media :deep(.ewin__photo > img), .page-hero__media :deep(.ewin__ring) { animation: none; }
 }
 
 @media (max-width: 1023px) {

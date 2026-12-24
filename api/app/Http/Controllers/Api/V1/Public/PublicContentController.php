@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Public\ContactRequest;
 use App\Http\Resources\CmsContentResource;
 use App\Http\Resources\OpportunityCardResource;
+use App\Http\Resources\PortfolioProjectResource;
 use App\Models\ContactMessage;
 use App\Models\Event;
 use App\Models\Faq;
@@ -21,6 +22,7 @@ use App\Models\NewsPost;
 use App\Models\Opportunity;
 use App\Models\Page;
 use App\Models\Partner;
+use App\Models\PortfolioProject;
 use App\Models\Setting;
 use App\Models\Story;
 use App\Models\TaxonomyTerm;
@@ -100,6 +102,21 @@ class PublicContentController extends Controller
         return response()->json(['data' => CmsContentResource::collection($items)->resolve($request)]);
     }
 
+    /**
+     * GET /public/portfolio — «مشاريعنا»: the projects the council shows, in its order. Empty while the page is
+     * switched off (admin → settings → «أقسام الموقع»); `home_open` says whether the home page shows its section.
+     */
+    public function portfolio(Request $request, SettingsService $settings): JsonResponse
+    {
+        $open = $settings->bool('modules.portfolio', true);
+        $items = $open ? PortfolioProject::query()->visible()->ordered()->limit(300)->get() : collect();
+
+        return response()->json([
+            'data' => PortfolioProjectResource::collection($items)->resolve($request),
+            'meta' => ['home_limit' => PortfolioProject::HOME_LIMIT, 'home_open' => $open && $settings->bool('modules.portfolio_home', true)],
+        ]);
+    }
+
     /** GET /public/resources?audience=investor|entrepreneur — curated guides (audience filter includes `all`). */
     public function resources(Request $request): JsonResponse
     {
@@ -138,7 +155,7 @@ class PublicContentController extends Controller
     public function contentVersion(): JsonResponse
     {
         // Only what visitors see: logins (users.updated_at) and draft edits must not invalidate every visitor's page.
-        $cms = [Page::class, NewsPost::class, Event::class, Faq::class, Story::class, Partner::class, KnowledgeResource::class, Setting::class, TaxonomyTerm::class];
+        $cms = [Page::class, NewsPost::class, Event::class, Faq::class, Story::class, Partner::class, KnowledgeResource::class, PortfolioProject::class, Setting::class, TaxonomyTerm::class];
         $parts = array_map(fn (string $model): string => $model::query()->max('updated_at').'#'.$model::query()->count(), $cms);
         $listed = Opportunity::query()->where('status', OpportunityStatus::Eligible->value)->where('is_listed', true);
         $parts[] = 'featured:'.(clone $listed)->max('updated_at').'#'.$listed->count();

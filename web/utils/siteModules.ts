@@ -1,17 +1,18 @@
 /**
  * The areas of the public site the council switches on and off in admin → settings → «أقسام الموقع»
- * (`modules.opportunities`, `modules.startups`, `modules.membership`). A closed area leaves the menus, its pages
+ * (`modules.opportunities`, `modules.startups`, `modules.membership`, `modules.portfolio`). A closed area leaves the menus, its pages
  * answer «الصفحة غير موجودة», and links to it are not shown. Sign-up and the workspaces of the accounts stay open:
  * the switch hides what visitors browse, it does not stop anyone from applying.
  */
-export type SiteModule = 'opportunities' | 'startups' | 'membership'
-export const SITE_MODULES: SiteModule[] = ['opportunities', 'startups', 'membership']
+export type SiteModule = 'opportunities' | 'startups' | 'membership' | 'portfolio'
+export const SITE_MODULES: SiteModule[] = ['opportunities', 'startups', 'membership', 'portfolio']
 
-/** Where each area lives: the directory with its categories and profiles, or the membership page. */
+/** Where each area lives: the directory with its categories and profiles, the membership page, or «مشاريعنا». */
 export const SITE_MODULE_PREFIXES: Record<SiteModule, string> = {
   opportunities: '/opportunities',
   startups: '/startups',
   membership: '/membership',
+  portfolio: '/portfolio',
 }
 
 /** The area a site address belongs to, if any. Query, hash and the `/en` prefix do not matter. */

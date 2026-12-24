@@ -9,6 +9,14 @@ const { t } = useI18n()
 const { shortName } = usePlatformContact()
 const open = ref(false)
 watch(() => route.path, () => (open.value = false))
+// Phones and tablets: the menu opens as a panel under the top bar. The page behind it stays still, Escape closes it,
+// and a window widened to the laptop layout drops the open state.
+watch(open, (v) => { if (import.meta.client) document.documentElement.classList.toggle('menu-open', v) })
+onKeyStroke('Escape', () => { open.value = false })
+let wide: MediaQueryList | null = null
+const closeWhenWide = () => { if (wide?.matches) open.value = false }
+onMounted(() => { wide = window.matchMedia('(min-width: 1024px)'); wide.addEventListener('change', closeWhenWide) })
+onBeforeUnmount(() => { wide?.removeEventListener('change', closeWhenWide); document.documentElement.classList.remove('menu-open') })
 // ACC-07 — sign out after the configured idle time (settings come with the taxonomy cache).
 if (import.meta.client) void useTaxonomyStore().load().catch(() => {})
 useIdleLogout()
@@ -61,7 +69,7 @@ const teamItem = computed<Item[]>(() => (auth.me?.organization_access ? [{ to: '
 
 // Staff: the dashboard, then «محتوى الموقع» (every editor of the public site, one click away), «العمليات» and
 // «إدارة المنصة».
-const SIDEBAR_CONTENT_TABS: ContentTab[] = ['sections', 'home', 'menus', 'texts', 'filters']
+const SIDEBAR_CONTENT_TABS: ContentTab[] = ['sections', 'home', 'portfolio', 'menus', 'texts', 'filters']
 const groups = computed<Group[]>(() => {
   const allowed = (list: Item[]) => list.filter((i) => !i.perms || auth.canAny(...i.perms))
   if (auth.isStaff) {
@@ -216,7 +224,7 @@ const roleLabel = computed(() => (auth.isStaff ? auth.roles.map((r) => enumLabel
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:start-2 focus:z-50 bg-surface text-ink px-3 py-2 rounded-lg shadow">{{ $t('app.skipToContent') }}</a>
 
     <!-- sidebar — v5: a navy brand panel in both themes (a dark island: the tokens inside read the dark set) -->
-    <aside id="portal-sidebar" data-theme="dark" class="portal-side print:hidden text-ink lg:sticky lg:top-0 lg:h-screen flex flex-col relative overflow-hidden" :class="open ? 'block fixed inset-0 top-16 z-40 overflow-y-auto' : 'hidden lg:flex'" :aria-label="$t('nav.portalNavigation')">
+    <aside id="portal-sidebar" data-theme="dark" class="portal-side print:hidden text-ink flex-col overflow-hidden lg:sticky lg:top-0 lg:flex" :class="open ? 'flex max-lg:fixed max-lg:inset-x-0 max-lg:top-16 max-lg:bottom-0 max-lg:z-40' : 'hidden'" :aria-label="$t('nav.portalNavigation')">
       <div class="absolute -end-12 -bottom-14 opacity-[0.07] pointer-events-none select-none" aria-hidden="true"><BrandMark :width="190" :framed="false" /></div>
       <div class="hidden lg:block relative">
         <DemoBanner />

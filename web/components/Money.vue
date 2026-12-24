@@ -17,6 +17,7 @@ const p = computed(() => parts(props.value, !props.exact))
 <style scoped>
 .money { display: inline-flex; align-items: baseline; gap: 0.28em; white-space: nowrap; }
 .money__n { font-variant-numeric: tabular-nums lining-nums; unicode-bidi: isolate; }
-.money__u { font-size: 0.72em; font-weight: 500; }
+/* never under 11 px: beside a 14 px figure the unit still reads on a phone */
+.money__u { font-size: max(0.72em, 11px); font-weight: 500; }
 .money :deep(.riyal) { align-self: center; }
 </style>
