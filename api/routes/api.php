@@ -502,7 +502,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::get('content/{type}', [AdminContentController::class, 'index'])->whereIn('type', ['pages', 'faqs', 'news', 'events', 'stories', 'partners', 'resources'])->name('content.index');
         Route::post('content/{type}', [AdminContentController::class, 'store'])->whereIn('type', ['pages', 'faqs', 'news', 'events', 'stories', 'partners', 'resources'])->name('content.store');
         Route::patch('content/{type}/{id}', [AdminContentController::class, 'update'])->whereIn('type', ['pages', 'faqs', 'news', 'events', 'stories', 'partners', 'resources'])->name('content.update');
-        Route::delete('content/{type}/{id}', [AdminContentController::class, 'destroy'])->whereIn('type', AdminContentController::GROWTH_TYPES)->name('content.destroy');
+        Route::delete('content/{type}/{id}', [AdminContentController::class, 'destroy'])->whereIn('type', [...AdminContentController::GROWTH_TYPES, ...AdminContentController::MEDIA_TYPES])->name('content.destroy');
         // «مشاريعنا» — the showcase of the group's projects (order first: it is not a project id)
         Route::get('portfolio', [AdminPortfolioController::class, 'index'])->name('portfolio.index');
         Route::post('portfolio', [AdminPortfolioController::class, 'store'])->name('portfolio.store');

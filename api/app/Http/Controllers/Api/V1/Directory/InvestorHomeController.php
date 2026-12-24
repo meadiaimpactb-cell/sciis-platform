@@ -74,7 +74,7 @@ class InvestorHomeController extends Controller
             'saved' => (int) ($marks['save'] ?? 0), 'following' => (int) ($marks['follow'] ?? 0),
             'impact' => $this->impactTotals($user),
             'events' => Event::query()->published()->whereIn('audience', $viewer->isPartner() ? ['public', 'members', 'partners'] : ['public', 'members'])->where('starts_at', '>=', now())->orderBy('starts_at')->limit(3)->get()
-                ->map(fn (Event $e): array => ['slug' => $e->slug, 'title' => $e->title(), 'starts_at' => $e->starts_at?->toIso8601String(), 'location' => $e->location, 'audience' => $e->audience])->all(),
+                ->map(fn (Event $e): array => ['slug' => $e->slug, 'title' => $e->title(), 'starts_at' => $e->shows('date') ? $e->starts_at?->toIso8601String() : null, 'location' => $e->shows('location') ? $e->place() : null, 'audience' => $e->audience])->all(),
             'manager' => $manager !== null ? ['name' => $manager->name, 'email' => $manager->email, 'phone' => $manager->phone] : null,
         ] + $data);
     }

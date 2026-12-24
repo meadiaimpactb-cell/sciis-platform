@@ -69,7 +69,7 @@ const teamItem = computed<Item[]>(() => (auth.me?.organization_access ? [{ to: '
 
 // Staff: the dashboard, then «محتوى الموقع» (every editor of the public site, one click away), «العمليات» and
 // «إدارة المنصة».
-const SIDEBAR_CONTENT_TABS: ContentTab[] = ['sections', 'home', 'portfolio', 'menus', 'texts', 'filters']
+const SIDEBAR_CONTENT_TABS: ContentTab[] = ['news', 'events', 'sections', 'home', 'portfolio', 'menus', 'texts', 'filters']
 const groups = computed<Group[]>(() => {
   const allowed = (list: Item[]) => list.filter((i) => !i.perms || auth.canAny(...i.perms))
   if (auth.isStaff) {
@@ -196,7 +196,7 @@ const itemActive = (it: Item) => {
   if (!it.tab) return isActive(it.to)
   if (route.path !== localePath(it.to)) return false
   const tab = String(route.query.tab ?? '')
-  // «كل المحتوى» stays lit on the hub and on the sections that have no item of their own (news, events …)
+  // «كل المحتوى» stays lit on the hub and on the sections that have no item of their own (stories, partners …)
   return it.tab === 'all' ? !(SIDEBAR_CONTENT_TABS as string[]).includes(tab) : tab === it.tab
 }
 // a long menu scrolls: keep the open page's item in view

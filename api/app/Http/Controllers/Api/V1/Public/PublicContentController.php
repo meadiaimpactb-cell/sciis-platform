@@ -56,7 +56,7 @@ class PublicContentController extends Controller
     /** GET /public/news */
     public function news(Request $request): JsonResponse
     {
-        $paginator = NewsPost::query()->published()->orderByDesc('published_at')->orderByDesc('id')->paginate($this->perPage($request));
+        $paginator = NewsPost::query()->published()->orderByDesc('is_pinned')->orderByDesc('published_at')->orderByDesc('id')->paginate($this->perPage($request));
 
         return response()->json([
             'data' => CmsContentResource::collection($paginator->items())->resolve($request),
@@ -157,6 +157,10 @@ class PublicContentController extends Controller
         // Only what visitors see: logins (users.updated_at) and draft edits must not invalidate every visitor's page.
         $cms = [Page::class, NewsPost::class, Event::class, Faq::class, Story::class, Partner::class, KnowledgeResource::class, PortfolioProject::class, Setting::class, TaxonomyTerm::class];
         $parts = array_map(fn (string $model): string => $model::query()->max('updated_at').'#'.$model::query()->count(), $cms);
+        // an article or event with a publishing date ahead appears by itself when its time comes
+        foreach ([NewsPost::class, Event::class] as $model) {
+            $parts[] = 'live:'.$model::query()->published()->count();
+        }
         $listed = Opportunity::query()->where('status', OpportunityStatus::Eligible->value)->where('is_listed', true);
         $parts[] = 'featured:'.(clone $listed)->max('updated_at').'#'.$listed->count();
         $parts[] = 'stats:'.json_encode($this->publicStats());

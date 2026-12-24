@@ -90,9 +90,10 @@ class NetworkController extends Controller
         $mine = EventRegistration::query()->active()->where('user_id', $request->user()->id)->pluck('event_id');
 
         return response()->json(['data' => $events->map(fn (Event $e): array => [
-            'slug' => $e->slug, 'title' => $e->title(), 'summary' => $e->body(), 'starts_at' => $e->starts_at?->toIso8601String(), 'ends_at' => $e->ends_at?->toIso8601String(), 'location' => $e->location,
-            'audience' => $e->audience, 'audience_label' => __('listings.event_audience.'.$e->audience), 'registration_enabled' => (bool) $e->registration_enabled, 'registration_url' => $e->registration_url,
-            'registered' => $mine->contains($e->id), 'is_past' => ($e->ends_at ?? $e->starts_at)?->isPast() ?? false,
+            'slug' => $e->slug, 'title' => $e->title(), 'summary' => ($e->shows('summary') ? $e->localized('summary') : null) ?: $e->body(),
+            'starts_at' => $e->shows('date') ? $e->starts_at?->toIso8601String() : null, 'ends_at' => $e->shows('date') ? $e->ends_at?->toIso8601String() : null, 'location' => $e->shows('location') ? $e->place() : null,
+            'audience' => $e->audience, 'audience_label' => __('listings.event_audience.'.$e->audience), 'registration_enabled' => $e->shows('registration') && $e->registration_enabled, 'registration_url' => $e->shows('registration') ? $e->registration_url : null,
+            'registered' => $mine->contains($e->id), 'is_past' => $e->isPast(),
         ])->all()]);
     }
 

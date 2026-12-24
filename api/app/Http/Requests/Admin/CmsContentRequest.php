@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Admin;
 
 use App\Http\Requests\ApiRequest;
+use App\Models\NewsPost;
 use App\Rules\PageSections;
 
 /** CMS-02 — slug is optional on create (auto-generated server-side, #32). */
@@ -40,6 +41,23 @@ class CmsContentRequest extends ApiRequest
             'author_bio' => ['nullable', 'string', 'max:2000'],
             'author_avatar_url' => ['nullable', 'string', 'max:500'],
             'author_linkedin_url' => ['nullable', 'url', 'max:500'],
+            // media centre (news / events): summary, category, pinned article, place and map link of an event
+            'summary_ar' => ['nullable', 'string', 'max:400'],
+            'summary_en' => ['nullable', 'string', 'max:400'],
+            'category_ar' => ['nullable', 'string', 'max:120'],
+            'category_en' => ['nullable', 'string', 'max:120'],
+            'is_pinned' => ['nullable', 'boolean'],
+            'location_en' => ['nullable', 'string', 'max:255'],
+            'location_url' => ['nullable', 'url:http,https', 'max:500'],
+            'meta.gallery' => ['nullable', 'array', 'max:20'],
+            'meta.gallery.*.url' => ['required', 'string', 'max:500'],
+            'meta.gallery.*.path' => ['nullable', 'string', 'max:500'],
+            'meta.gallery.*.alt_ar' => ['nullable', 'string', 'max:190'],
+            'meta.gallery.*.alt_en' => ['nullable', 'string', 'max:190'],
+            'meta.gallery.*.width' => ['nullable', 'integer', 'min:1'],
+            'meta.gallery.*.height' => ['nullable', 'integer', 'min:1'],
+            'meta.display' => ['nullable', 'array:'.implode(',', array_keys(NewsPost::DISPLAY))],
+            'meta.display.*' => ['boolean'],
             // growth types: stories / partners / resources (unused keys are dropped per type by the controller)
             'link_url' => ['nullable', 'url:http,https', 'max:500'],
             'sector_ar' => ['nullable', 'string', 'max:120'],

@@ -236,6 +236,7 @@ return [
         'provider_error' => 'The Nafath service cannot be reached right now. Please try again shortly.',
     ],
     'content' => [
+        'event_has_registrations' => 'People have registered for this event, and deleting it would erase their details and attendance. Unpublish it instead.',
         'image_failed' => 'The image could not be processed. Please upload a JPG, PNG or WebP image.',
         'partner_not_approved' => 'A partner cannot be published before approval to display its name and logo is confirmed.',
     ],

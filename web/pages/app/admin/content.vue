@@ -1,15 +1,15 @@
 <script setup lang="ts">
 /**
- * Admin content (CMS-02..05, BRD-03): pages / FAQs / news (with author) / events, the home hero images editor,
+ * Admin content (CMS-02..05, BRD-03): pages / FAQs, news and events (MediaPostsEditor), the home hero images editor,
  * cover-image uploads (POST /admin/content/media → WebP) and the contact inbox with the API status vocabulary.
  * Growth content: impact stories, partners (published only with a confirmed display approval) and knowledge resources
  * (external link or a file uploaded through POST /admin/content/files) — these three can also be deleted.
- * Validation mirrors CmsContentRequest through utils/validation.ts (slug, lengths, URLs, event dates).
+ * Validation mirrors CmsContentRequest through utils/validation.ts (slug, lengths, URLs).
  */
 import { z, type ZodType } from 'zod'
 import type { ContentItem, ContactMessage, ContactMessageStatus, ContentFile, ContentImage, HeroImage, Paginated } from '~/types/api'
 import type { PublicPageSlug } from '~/utils/pageSections'
-import { endsAfter, imageFileError, optionalNumber, optionalSlugField, optionalText, optionalUrl, RULES, vmsg } from '~/utils/validation'
+import { imageFileError, optionalNumber, optionalSlugField, optionalText, optionalUrl, RULES, vmsg } from '~/utils/validation'
 import { parseApiError } from '~/utils/apiError'
 import { confirmDialog, toastApiError, toastError, toastInfo, toastSuccess } from '~/utils/notify'
 import { CONTENT_GROUPS, CONTENT_ICONS, CONTENT_LABEL_KEYS, EDITOR_PAGE_SLUGS, contentGroupOf, isContentTab, type ContentTab } from '~/utils/adminContent'
@@ -35,10 +35,12 @@ const isGrowth = computed(() => GROWTH.includes(kind.value))
 const group = computed(() => (kind.value === 'overview' ? null : contentGroupOf(kind.value)))
 /** The tabs of the open section's group only (website: 4, posts: 7, inbox: none). */
 const tabs = computed(() => (group.value && group.value.tabs.length > 1 ? group.value.tabs.map((k) => ({ key: k, label: t(CONTENT_LABEL_KEYS[k]) })) : []))
-const isPosts = computed(() => group.value?.key === 'posts')
+/** News and events have their own editor (MediaPostsEditor). */
+const mediaKind = computed(() => (kind.value === 'news' || kind.value === 'events' ? kind.value : null))
+const isPosts = computed(() => group.value?.key === 'posts' && !mediaKind.value)
 const contentKind = computed(() => (isPosts.value ? kind.value : 'pages'))
 /** notify.entities.* key of the current content type — every outcome toast names it. */
-const ENTITY: Record<string, string> = { pages: 'page', faqs: 'faq', news: 'news', events: 'event', stories: 'story', partners: 'partner', resources: 'resource' }
+const ENTITY: Record<string, string> = { pages: 'page', faqs: 'faq', stories: 'story', partners: 'partner', resources: 'resource' }
 const entity = computed(() => t(`notify.entities.${ENTITY[contentKind.value] ?? 'page'}`))
 const itemName = (c: ContentItem) => c.title_ar ?? c.title ?? c.slug ?? ''
 const items = ref<ContentItem[]>([]); const messages = ref<ContactMessage[]>([]); const loading = ref(false)
@@ -65,7 +67,7 @@ const heroForm = useZodForm(
 const heroImages = computed(() => heroForm.values.hero_images)
 
 const load = async () => {
-  if (kind.value === 'overview' || kind.value === 'sections' || kind.value === 'menus' || kind.value === 'texts' || kind.value === 'filters' || kind.value === 'portfolio') return // these editors load their own data
+  if (kind.value === 'overview' || kind.value === 'sections' || kind.value === 'menus' || kind.value === 'texts' || kind.value === 'filters' || kind.value === 'portfolio' || mediaKind.value) return // these editors load their own data
   loading.value = true
   try {
     if (kind.value === 'messages') messages.value = (await api.get<Paginated<ContactMessage>>('/admin/contact-messages')).data
@@ -92,10 +94,10 @@ watch(heroSlug, (v) => {
 // ---------------------------------------------------------------- item form (CmsContentRequest)
 const open = ref(false); const editing = ref<ContentItem | null>(null)
 const blank = () => ({
-  slug: '', title_ar: '', title_en: '', body_ar: '', body_en: '', is_published: false, category: 'general', starts_at: '', ends_at: '', location: '', registration_url: '', author_name: '', author_title: '', author_bio: '', author_avatar_url: '', author_linkedin_url: '', cover: null as ContentImage | null,
+  slug: '', title_ar: '', title_en: '', body_ar: '', body_en: '', is_published: false, category: 'general', cover: null as ContentImage | null,
   // growth content
   sort: 0 as number | null, link_url: '', sector_ar: '', sector_en: '', beneficiaries: null as number | null, impact_metric_ar: '', impact_metric_en: '',
-  approved_for_display: false, audience: 'all' as string, listing_id: '', logo: null as ContentImage | null, file: null as ContentFile | null,
+  approved_for_display: false, audience: 'all' as string, logo: null as ContentImage | null, file: null as ContentFile | null,
 })
 const titleLabel = computed(() => (contentKind.value === 'partners' ? t('admin.content.growth.nameAr') : t('admin.content.titleAr')))
 const titleEnLabel = computed(() => (contentKind.value === 'partners' ? t('admin.content.growth.nameEn') : t('admin.content.titleEn')))
@@ -104,41 +106,27 @@ const titleArField = optionalText(RULES.titleMax).superRefine((v, ctx) => {
   if (!v?.trim()) ctx.addIssue({ code: 'custom', message: vmsg('requiredNamed', { field: titleLabel.value }) })
 })
 const imageMeta = z.looseObject(altFields).nullable()
-const contentSchema = endsAfter(
-    z.object({
-      slug: optionalSlugField,
-      title_ar: titleArField,
-      title_en: optionalText(RULES.titleMax),
-      body_ar: z.string().nullish(),
-      body_en: z.string().nullish(),
-      is_published: z.boolean(),
-      category: z.string(),
-      starts_at: z.string(),
-      ends_at: z.string(),
-      location: optionalText(RULES.cmsLocationMax),
-      registration_url: optionalUrl(RULES.urlMax),
-      author_name: optionalText(RULES.cmsAuthorNameMax),
-      author_title: optionalText(RULES.cmsAuthorTitleMax),
-      author_bio: optionalText(RULES.noteMax),
-      author_avatar_url: optionalText(RULES.cmsUrlMax),
-      author_linkedin_url: optionalUrl(RULES.cmsUrlMax),
-      cover: imageMeta,
-      sort: optionalNumber({ min: 0, int: true }),
-      link_url: optionalUrl(RULES.cmsUrlMax),
-      sector_ar: optionalText(RULES.cmsSectorMax),
-      sector_en: optionalText(RULES.cmsSectorMax),
-      beneficiaries: optionalNumber({ min: 0, max: RULES.beneficiariesMax, int: true }),
-      impact_metric_ar: optionalText(RULES.titleMax),
-      impact_metric_en: optionalText(RULES.titleMax),
-      approved_for_display: z.boolean(),
-      audience: z.string(),
-      listing_id: z.string(),
-      logo: imageMeta,
-      file: z.unknown(),
-    }),
-    'starts_at',
-    'ends_at',
-  )
+const contentSchema = z.object({
+  slug: optionalSlugField,
+  title_ar: titleArField,
+  title_en: optionalText(RULES.titleMax),
+  body_ar: z.string().nullish(),
+  body_en: z.string().nullish(),
+  is_published: z.boolean(),
+  category: z.string(),
+  cover: imageMeta,
+  sort: optionalNumber({ min: 0, int: true }),
+  link_url: optionalUrl(RULES.cmsUrlMax),
+  sector_ar: optionalText(RULES.cmsSectorMax),
+  sector_en: optionalText(RULES.cmsSectorMax),
+  beneficiaries: optionalNumber({ min: 0, max: RULES.beneficiariesMax, int: true }),
+  impact_metric_ar: optionalText(RULES.titleMax),
+  impact_metric_en: optionalText(RULES.titleMax),
+  approved_for_display: z.boolean(),
+  audience: z.string(),
+  logo: imageMeta,
+  file: z.unknown(),
+})
 // typed by the form model (blank()), validated by the schema
 const contentForm = useZodForm(
   contentSchema as unknown as ZodType<ReturnType<typeof blank>>,
@@ -147,19 +135,15 @@ const contentForm = useZodForm(
 )
 const form = contentForm.values
 const err = computed(() => contentForm.errors.value)
-// the two time fields hold Riyadh wall time, as the event is shown everywhere (utils/platformTime)
-const toLocal = momentToField
-const openNew = () => { editing.value = null; contentForm.reset(); form.audience = kind.value === 'events' ? 'public' : 'all'; open.value = true }
+const openNew = () => { editing.value = null; contentForm.reset(); open.value = true }
 const openEdit = (c: ContentItem) => {
   editing.value = c
   contentForm.reset({
     slug: c.slug ?? '', title_ar: c.title_ar ?? c.title ?? '', title_en: c.title_en ?? '', body_ar: c.body_ar ?? c.body ?? '', body_en: c.body_en ?? '', is_published: c.is_published, category: c.category ?? 'general',
-    starts_at: toLocal(c.starts_at), ends_at: toLocal(c.ends_at), location: c.location ?? '', registration_url: c.registration_url ?? '',
-    author_name: c.author_name ?? c.author?.name ?? '', author_title: c.author_title ?? c.author?.title ?? '', author_bio: c.author_bio ?? c.author?.bio ?? '', author_avatar_url: c.author_avatar_url ?? c.author?.avatar_url ?? '', author_linkedin_url: c.author_linkedin_url ?? c.author?.linkedin_url ?? '',
     cover: c.meta?.cover ? { ...c.meta.cover } : null,
     sort: c.sort ?? 0, link_url: c.link_url ?? '', sector_ar: c.sector_ar ?? c.sector ?? '', sector_en: c.sector_en ?? '', beneficiaries: c.beneficiaries ?? null,
     impact_metric_ar: c.impact_metric_ar ?? c.impact_metric ?? '', impact_metric_en: c.impact_metric_en ?? '', approved_for_display: !!c.approved_for_display,
-    audience: c.audience ?? (kind.value === 'events' ? 'public' : 'all'), listing_id: c.listing?.id ?? '', logo: c.meta?.logo ? { ...c.meta.logo } : null, file: c.meta?.file ? { ...c.meta.file } : null,
+    audience: c.audience ?? 'all', logo: c.meta?.logo ? { ...c.meta.logo } : null, file: c.meta?.file ? { ...c.meta.file } : null,
   })
   open.value = true
 }
@@ -169,11 +153,6 @@ const payload = () => {
   const base: Record<string, unknown> = { title_ar: form.title_ar.trim(), title_en: nullable(form.title_en), body_ar: nullable(form.body_ar), body_en: nullable(form.body_en), is_published: form.is_published }
   if (form.slug.trim()) base.slug = form.slug.trim()
   if (k === 'faqs') base.category = form.category
-  if (k === 'events') Object.assign(base, { starts_at: nullable(fieldToMoment(form.starts_at)), ends_at: nullable(fieldToMoment(form.ends_at)), location: nullable(form.location), registration_url: nullable(form.registration_url) })
-  if (k === 'news') Object.assign(base, { author_name: nullable(form.author_name), author_title: nullable(form.author_title), author_bio: nullable(form.author_bio), author_avatar_url: nullable(form.author_avatar_url), author_linkedin_url: nullable(form.author_linkedin_url) })
-  if (k === 'events') base.audience = form.audience
-  if (k === 'news' || k === 'events') base.listing_id = form.listing_id || null
-  if (k === 'news' || k === 'events') base.meta = { ...(editing.value?.meta ?? {}), cover: form.cover }
   if (GROWTH.includes(k)) Object.assign(base, { link_url: nullable(form.link_url), sort: form.sort ?? 0 })
   if (k === 'stories') {
     Object.assign(base, { sector_ar: nullable(form.sector_ar), sector_en: nullable(form.sector_en), beneficiaries: form.beneficiaries ?? null, impact_metric_ar: nullable(form.impact_metric_ar), impact_metric_en: nullable(form.impact_metric_en) })
@@ -260,19 +239,6 @@ const removeAttachment = async (field: 'cover' | 'logo' | 'file') => {
 const bodyLabel = computed(() => (isGrowth.value ? t('admin.content.growth.summaryAr') : t('admin.content.bodyAr')))
 const bodyEnLabel = computed(() => (isGrowth.value ? t('admin.content.growth.summaryEn') : t('admin.content.bodyEn')))
 const partnerBlocked = computed(() => contentKind.value === 'partners' && form.is_published && !form.approved_for_display)
-const eventAudiences = computed(() => (['public', 'members', 'partners'] as const).map((a) => ({ value: a, label: t(`ladm.content.audience.${a}`) })))
-// news / events can point to the startup or the opportunity they are about (published profiles, loaded with the form)
-const listingRows = ref<{ id: string, name: string }[] | null>(null)
-watch(open, async (v) => {
-  if (!v || listingRows.value || !['news', 'events'].includes(kind.value)) return
-  listingRows.value = await api.get<{ data: { id: string, name: string }[] }>('/admin/listings', { state: 'published', per_page: 100 }).then((r) => r.data).catch(() => [])
-})
-const listingOptions = computed(() => {
-  const rows = [...(listingRows.value ?? [])]
-  const own = editing.value?.listing
-  if (own && !rows.some((r) => r.id === own.id)) rows.unshift(own)
-  return rows.map((r) => ({ value: r.id, label: r.name }))
-})
 const audiences = computed(() => (['all', 'investor', 'entrepreneur'] as const).map((a) => ({ value: a, label: t(`resources.audience.${a}`) })))
 
 // ---------------------------------------------------------------- home hero editor (BRD-03)
@@ -405,8 +371,11 @@ const statusTone = (s: ContactMessage['status']) => (s === 'closed' ? 'approved'
       </SectionCard>
     </div>
 
-    <!-- Content list (posts: news, events, stories, partners, resources, FAQs, pages & policies) -->
-    <div v-else-if="isPosts" class="card overflow-x-auto"><table class="table-base"><thead><tr><th>{{ $t('admin.content.slug') }}</th><th>{{ $t('admin.content.titleAr') }}</th><th>{{ $t('common.status') }}</th><th>{{ $t('common.date') }}</th><th></th></tr></thead><tbody><tr v-for="c in items" :key="c.id"><td class="ltr text-start text-xs num">{{ c.slug }}</td><td class="font-medium">{{ c.title_ar ?? c.title }}<span v-if="c.title_en" class="block text-xs text-muted ltr text-start">{{ c.title_en }}</span><span v-if="kind === 'news' && (c.author_name ?? c.author?.name)" class="block text-xs text-teal-text">{{ $t('news.by', { name: c.author_name ?? c.author?.name }) }}</span><span v-if="kind === 'stories' && (c.sector_ar ?? c.sector)" class="block text-xs text-teal-text">{{ c.sector_ar ?? c.sector }}<template v-if="c.beneficiaries != null"><i class="sep" aria-hidden="true" />{{ $t('stories.beneficiaries') }}: <span class="num">{{ c.beneficiaries }}</span></template></span><span v-if="kind === 'partners'" class="mt-1 flex items-center gap-2"><img v-if="c.meta?.logo?.url" :src="c.meta.logo.url" :alt="c.meta.logo.alt_ar ?? c.title_ar" :width="c.meta.logo.width ?? 80" :height="c.meta.logo.height ?? 32" loading="lazy" decoding="async" data-theme="light" class="h-7 w-auto max-w-[5.5rem] object-contain rounded-md bg-surface px-1 py-0.5"><AppBadge kind="generic" :value="c.approved_for_display ? 'approved' : 'pending'" :label="c.approved_for_display ? $t('admin.content.growth.approvedBadge') : $t('admin.content.growth.notApprovedBadge')" /></span><span v-if="kind === 'resources'" class="block text-xs text-teal-text">{{ $t(`resources.audience.${c.audience ?? 'all'}`) }}<template v-if="c.meta?.file?.name"><i class="sep" aria-hidden="true" /><span class="ltr">{{ c.meta.file.name }}</span></template></span></td><td><AppBadge kind="generic" :value="c.is_published ? 'approved' : 'pending'" :label="c.is_published ? $t('admin.content.published') : $t('admin.content.draft')" /></td><td class="text-muted num whitespace-nowrap">{{ date(c.published_at ?? c.starts_at) }}</td><td class="text-end whitespace-nowrap"><AppButton size="sm" variant="outline" @click="openEdit(c)">{{ $t('common.edit') }}</AppButton> <AppButton size="sm" variant="ghost" @click="togglePublish(c)">{{ c.is_published ? $t('admin.content.unpublish') : $t('admin.content.publish') }}</AppButton><AppButton v-if="isGrowth" size="sm" variant="ghost" class="!text-danger hover:!bg-danger/10" :aria-label="`${$t('common.delete')}: ${itemName(c)}`" @click="remove(c)">{{ $t('common.delete') }}</AppButton></td></tr><tr v-if="!items.length"><td colspan="5" class="text-center text-muted py-6">{{ $t('common.noData') }}</td></tr></tbody></table></div>
+    <!-- News and events: their own editor -->
+    <MediaPostsEditor v-else-if="mediaKind" :key="mediaKind" :kind="mediaKind" />
+
+    <!-- Content list (posts: stories, partners, resources, FAQs, pages & policies) -->
+    <div v-else-if="isPosts" class="card overflow-x-auto"><table class="table-base"><thead><tr><th>{{ $t('admin.content.slug') }}</th><th>{{ $t('admin.content.titleAr') }}</th><th>{{ $t('common.status') }}</th><th>{{ $t('common.date') }}</th><th></th></tr></thead><tbody><tr v-for="c in items" :key="c.id"><td class="ltr text-start text-xs num">{{ c.slug }}</td><td class="font-medium">{{ c.title_ar ?? c.title }}<span v-if="c.title_en" class="block text-xs text-muted ltr text-start">{{ c.title_en }}</span><span v-if="kind === 'stories' && (c.sector_ar ?? c.sector)" class="block text-xs text-teal-text">{{ c.sector_ar ?? c.sector }}<template v-if="c.beneficiaries != null"><i class="sep" aria-hidden="true" />{{ $t('stories.beneficiaries') }}: <span class="num">{{ c.beneficiaries }}</span></template></span><span v-if="kind === 'partners'" class="mt-1 flex items-center gap-2"><img v-if="c.meta?.logo?.url" :src="c.meta.logo.url" :alt="c.meta.logo.alt_ar ?? c.title_ar" :width="c.meta.logo.width ?? 80" :height="c.meta.logo.height ?? 32" loading="lazy" decoding="async" data-theme="light" class="h-7 w-auto max-w-[5.5rem] object-contain rounded-md bg-surface px-1 py-0.5"><AppBadge kind="generic" :value="c.approved_for_display ? 'approved' : 'pending'" :label="c.approved_for_display ? $t('admin.content.growth.approvedBadge') : $t('admin.content.growth.notApprovedBadge')" /></span><span v-if="kind === 'resources'" class="block text-xs text-teal-text">{{ $t(`resources.audience.${c.audience ?? 'all'}`) }}<template v-if="c.meta?.file?.name"><i class="sep" aria-hidden="true" /><span class="ltr">{{ c.meta.file.name }}</span></template></span></td><td><AppBadge kind="generic" :value="c.is_published ? 'approved' : 'pending'" :label="c.is_published ? $t('admin.content.published') : $t('admin.content.draft')" /></td><td class="text-muted num whitespace-nowrap">{{ date(c.published_at) }}</td><td class="text-end whitespace-nowrap"><AppButton size="sm" variant="outline" @click="openEdit(c)">{{ $t('common.edit') }}</AppButton> <AppButton size="sm" variant="ghost" @click="togglePublish(c)">{{ c.is_published ? $t('admin.content.unpublish') : $t('admin.content.publish') }}</AppButton><AppButton v-if="isGrowth" size="sm" variant="ghost" class="!text-danger hover:!bg-danger/10" :aria-label="`${$t('common.delete')}: ${itemName(c)}`" @click="remove(c)">{{ $t('common.delete') }}</AppButton></td></tr><tr v-if="!items.length"><td colspan="5" class="text-center text-muted py-6">{{ $t('common.noData') }}</td></tr></tbody></table></div>
 
     <Modal :open="open" :title="editing ? $t('common.edit') : $t('admin.content.addItem')" size="lg" @close="open = false">
       <form class="space-y-3" novalidate @submit.prevent="save">
@@ -419,11 +388,6 @@ const statusTone = (s: ContactMessage['status']) => (s === 'closed' ? 'approved'
         <FormField v-model="form.title_en" name="title_en" :label="titleEnLabel" :error="err.title_en" :maxlength="RULES.titleMax" ltr />
         <FormField v-model="form.body_ar" name="body_ar" type="textarea" :label="bodyLabel" :help="isGrowth ? undefined : $t('admin.content.bodyHelp')" :error="err.body_ar" :rows="isGrowth ? 3 : 6" />
         <FormField v-model="form.body_en" name="body_en" type="textarea" :label="bodyEnLabel" :error="err.body_en" :rows="3" ltr />
-
-        <div v-if="contentKind === 'news' || contentKind === 'events'" class="grid sm:grid-cols-2 gap-3">
-          <FormField v-if="contentKind === 'events'" v-model="form.audience" name="audience" type="select" :label="$t('ladm.content.audienceLabel')" :help="$t('ladm.content.audienceHelp')" :options="eventAudiences" :error="err.audience" />
-          <FormField v-model="form.listing_id" name="listing_id" type="select" :label="$t('ladm.content.listing')" :help="$t('ladm.content.listingHelp')" :options="listingOptions" :error="err.listing_id" />
-        </div>
 
         <!-- growth content: stories / partners / resources -->
         <template v-if="isGrowth">
@@ -470,30 +434,7 @@ const statusTone = (s: ContactMessage['status']) => (s === 'closed' ? 'approved'
           </fieldset>
         </template>
 
-        <template v-if="contentKind === 'events'">
-          <div class="grid sm:grid-cols-2 gap-3">
-            <FormField v-model="form.starts_at" name="starts_at" type="datetime-local" :label="$t('admin.content.event.startsAt')" :error="err.starts_at" ltr />
-            <FormField v-model="form.ends_at" name="ends_at" type="datetime-local" :label="$t('admin.content.event.endsAt')" :error="err.ends_at" ltr />
-          </div>
-          <FormField v-model="form.location" name="location" :label="$t('events.where')" :error="err.location" :maxlength="RULES.cmsLocationMax" />
-          <FormField v-model="form.registration_url" name="registration_url" type="url" :label="$t('admin.content.event.registrationUrl')" :error="err.registration_url" ltr />
-        </template>
-
-        <fieldset v-if="contentKind === 'news'" class="rounded-xl border border-border p-4 space-y-3">
-          <legend class="px-1 text-sm font-semibold text-ink">{{ $t('admin.content.author.legend') }}</legend>
-          <p class="text-xs text-muted -mt-1">{{ $t('admin.content.author.help') }}</p>
-          <div class="grid sm:grid-cols-2 gap-3">
-            <FormField v-model="form.author_name" name="author_name" :label="$t('admin.content.author.name')" :error="err.author_name" :maxlength="RULES.cmsAuthorNameMax" />
-            <FormField v-model="form.author_title" name="author_title" :label="$t('admin.content.author.jobTitle')" :error="err.author_title" :maxlength="RULES.cmsAuthorTitleMax" />
-          </div>
-          <FormField v-model="form.author_bio" name="author_bio" type="textarea" :label="$t('admin.content.author.bio')" :error="err.author_bio" :maxlength="RULES.noteMax" :rows="3" />
-          <div class="grid sm:grid-cols-2 gap-3">
-            <FormField v-model="form.author_avatar_url" name="author_avatar_url" type="url" :label="$t('admin.content.author.avatarUrl')" :error="err.author_avatar_url" ltr />
-            <FormField v-model="form.author_linkedin_url" name="author_linkedin_url" type="url" :label="$t('admin.content.author.linkedin')" :error="err.author_linkedin_url" ltr />
-          </div>
-        </fieldset>
-
-        <fieldset v-if="contentKind === 'news' || contentKind === 'events' || contentKind === 'stories'" class="rounded-xl border border-border p-4 space-y-3">
+        <fieldset v-if="contentKind === 'stories'" class="rounded-xl border border-border p-4 space-y-3">
           <legend class="px-1 text-sm font-semibold text-ink">{{ $t('admin.content.cover.legend') }}</legend>
           <div v-if="form.cover" class="grid sm:grid-cols-[10rem_1fr] gap-4 items-start">
             <img :src="form.cover.url" :alt="form.cover.alt_ar ?? ''" :width="form.cover.width ?? 400" :height="form.cover.height ?? 225" loading="lazy" decoding="async" class="aspect-video w-full rounded-xl object-cover bg-surface">

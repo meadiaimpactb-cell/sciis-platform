@@ -1334,6 +1334,10 @@ export interface ContentFile {
 export interface ContentMeta {
   hero_images?: HeroImage[]
   cover?: ContentImage | null
+  /** The photo album of an article or an event (max 20). */
+  gallery?: ContentImage[]
+  /** What visitors see of an article or an event (staff only; the public answer carries `display` beside `meta`). */
+  display?: Partial<import('~/utils/mediaPost').PostDisplay>
   /** Partner / story logo. */
   logo?: ContentImage | null
   /** Knowledge resource file. */
@@ -1390,7 +1394,20 @@ export interface ContentItem {
   registration_url?: string | null
   // faqs
   category?: string | null
-  // news (E-E-A-T)
+  // media centre: news and events
+  display?: Partial<import('~/utils/mediaPost').PostDisplay>
+  summary?: string | null
+  summary_ar?: string | null
+  summary_en?: string | null
+  category_ar?: string | null
+  category_en?: string | null
+  is_pinned?: boolean
+  is_past?: boolean
+  location_en?: string | null
+  /** Map of the place, or the link to attend online. */
+  location_url?: string | null
+  registrations_count?: number
+  // author (E-E-A-T)
   author?: ContentAuthor | null
   author_name?: string | null
   author_title?: string | null

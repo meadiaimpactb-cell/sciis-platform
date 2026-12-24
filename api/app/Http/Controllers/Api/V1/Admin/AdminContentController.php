@@ -48,6 +48,9 @@ class AdminContentController extends Controller
     /** Growth types: deletable outright (no consents / links depend on them) and without legal versioning. */
     public const GROWTH_TYPES = ['stories', 'partners', 'resources'];
 
+    /** Media centre: dated, listed newest first, with authors and photo albums; deletable once nobody registered. */
+    public const MEDIA_TYPES = ['news', 'events'];
+
     private const FILE_MAX_KB = 10240;
 
     private const MEDIA_MAX_KB = 5120;
@@ -63,6 +66,9 @@ class AdminContentController extends Controller
     {
         $this->assertCan($request);
         $model = $this->model($type);
+        if (in_array($type, self::MEDIA_TYPES, true)) {
+            return $this->mediaIndex($request, $type);
+        }
 
         $paginator = $model::query()
             ->when($request->filled('slug'), fn (Builder $q) => $q->where('slug', $request->string('slug')->toString()))
@@ -71,6 +77,45 @@ class AdminContentController extends Controller
         return response()->json([
             'data' => CmsContentResource::collection($paginator->items())->resolve($request),
             'meta' => ['current_page' => $paginator->currentPage(), 'last_page' => $paginator->lastPage(), 'total' => $paginator->total()],
+        ]);
+    }
+
+    /** News and events: search, state filter, counts, and the authors and categories already in use (offered by the form). */
+    private function mediaIndex(Request $request, string $type): JsonResponse
+    {
+        $model = $this->model($type);
+        $states = [
+            'published' => fn (Builder $q): Builder => $q->where('is_published', true)->where(fn (Builder $w) => $w->whereNull('published_at')->orWhere('published_at', '<=', now())),
+            'scheduled' => fn (Builder $q): Builder => $q->where('is_published', true)->where('published_at', '>', now()),
+            'draft' => fn (Builder $q): Builder => $q->where('is_published', false),
+        ];
+        $state = $request->string('state')->toString();
+        $term = '%'.addcslashes(trim($request->string('q')->toString()), '%_\\').'%';
+
+        $query = $model::query()
+            ->when($request->filled('slug'), fn (Builder $q) => $q->where('slug', $request->string('slug')->toString()))
+            ->when($term !== '%%', fn (Builder $q) => $q->where(fn (Builder $w) => $w->where('title_ar', 'like', $term)->orWhere('title_en', 'like', $term)->orWhere('author_name', 'like', $term)))
+            ->when(isset($states[$state]), fn (Builder $q) => $states[$state]($q));
+        if ($type === 'news') {
+            $query->orderByDesc('is_pinned')->orderByRaw('COALESCE(published_at, created_at) DESC');
+        } else {
+            $query->orderByRaw('COALESCE(starts_at, created_at) DESC');
+        }
+        $paginator = $query->orderByDesc('id')->paginate($this->perPage($request));
+
+        $authors = collect([NewsPost::class, Event::class])
+            ->flatMap(fn (string $m) => $m::query()->whereNotNull('author_name')->where('author_name', '!=', '')->latest('updated_at')->limit(200)->get())
+            ->sortByDesc('updated_at')->unique('author_name')->take(50)->map(fn (NewsPost|Event $p): ?array => $p->author())->values();
+        $categories = $model::query()->whereNotNull('category_ar')->select('category_ar', 'category_en')->distinct()->orderBy('category_ar')->limit(100)->get()
+            ->unique('category_ar')->map(fn (Model $p): array => ['ar' => $p->getAttribute('category_ar'), 'en' => $p->getAttribute('category_en')])->values();
+
+        return response()->json([
+            'data' => CmsContentResource::collection($paginator->items())->resolve($request),
+            'meta' => [
+                'current_page' => $paginator->currentPage(), 'last_page' => $paginator->lastPage(), 'total' => $paginator->total(),
+                'counts' => ['all' => $model::query()->count()] + array_map(fn (\Closure $only): int => $only($model::query())->count(), $states),
+                'authors' => $authors, 'categories' => $categories,
+            ],
         ]);
     }
 
@@ -83,6 +128,7 @@ class AdminContentController extends Controller
         $data = $this->payload($type, $request->validated());
         $data['slug'] = $this->uniqueSlug($model, $type, $data['slug'] ?? null, $data['title_en'] ?? null);
         $this->assertPartnerDisplayable($type, $data);
+        $data = $this->dated($type, $data);
 
         $item = $model::query()->create($data + ['created_by' => $request->user()->id, 'updated_by' => $request->user()->id]);
         $this->audit->log('content.created', $item, null, ['type' => $type, 'slug' => $item->slug], $request->user());
@@ -110,6 +156,8 @@ class AdminContentController extends Controller
 
         $this->assertPartnerDisplayable($type, $data + $item->only(['is_published', 'approved_for_display']));
 
+        $data = $this->dated($type, $data, $item);
+
         $before = $item->toArray();
         $item->fill($data + ['updated_by' => $request->user()->id])->save();
         $this->audit->log('content.updated', $item, $before, $item->getChanges(), $request->user());
@@ -117,15 +165,20 @@ class AdminContentController extends Controller
         return $this->ok((new CmsContentResource($item))->resolve($request));
     }
 
-    /** DELETE /admin/content/{type}/{id} — growth types only (stories / partners / resources). */
+    /** DELETE /admin/content/{type}/{id} — growth types, news, and events nobody registered for. */
     public function destroy(Request $request, string $type, int $id): JsonResponse
     {
         $this->assertCan($request);
-        if (! in_array($type, self::GROWTH_TYPES, true)) {
+        if (! in_array($type, [...self::GROWTH_TYPES, ...self::MEDIA_TYPES], true)) {
             throw new NotFoundHttpException;
         }
         /** @var Model $item */
         $item = $this->model($type)::query()->findOrFail($id);
+
+        // the registrants and their attendance would go with the event: it is hidden instead
+        if ($item instanceof Event && $item->registrations()->exists()) {
+            throw ValidationException::withMessages(['event' => __('messages.content.event_has_registrations')]);
+        }
 
         $this->audit->log('content.deleted', $item, $item->toArray(), null, $request->user());
         $item->delete();
@@ -256,6 +309,23 @@ class AdminContentController extends Controller
         return $candidate;
     }
 
+    /**
+     * A published article or event always carries its publishing date: the moment it was published when none was chosen.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function dated(string $type, array $data, ?Model $item = null): array
+    {
+        $published = (bool) (array_key_exists('is_published', $data) ? $data['is_published'] : $item?->getAttribute('is_published'));
+        $at = array_key_exists('published_at', $data) ? $data['published_at'] : $item?->getAttribute('published_at');
+        if (in_array($type, self::MEDIA_TYPES, true) && $published && blank($at)) {
+            $data['published_at'] = now();
+        }
+
+        return $data;
+    }
+
     private function payload(string $type, array $data): array
     {
         $growth = in_array($type, self::GROWTH_TYPES, true);
@@ -287,23 +357,33 @@ class AdminContentController extends Controller
             $data['audience'] = 'all';
         }
         if ($type !== 'events') {
-            unset($data['starts_at'], $data['ends_at'], $data['location'], $data['registration_url']);
+            unset($data['starts_at'], $data['ends_at'], $data['location'], $data['registration_url'], $data['location_en'], $data['location_url']);
         }
         if ($type !== 'faqs') {
             unset($data['category']);
         }
         if ($type !== 'news') {
+            unset($data['is_pinned']);
+        }
+        if (! in_array($type, self::MEDIA_TYPES, true)) {
+            unset($data['summary_ar'], $data['summary_en'], $data['category_ar'], $data['category_en']);
+            if (isset($data['meta']) && is_array($data['meta'])) {
+                unset($data['meta']['gallery'], $data['meta']['display']);
+            }
             unset($data['author_name'], $data['author_title'], $data['author_bio'], $data['author_avatar_url'], $data['author_linkedin_url']);
         }
-        if (array_key_exists('meta', $data) && is_array($data['meta']) && array_key_exists('hero_images', $data['meta'])) {
-            $data['meta']['hero_images'] = array_values(array_map(fn (array $img): array => [
+        foreach (['hero_images', 'gallery'] as $listKey) {
+            if (! array_key_exists('meta', $data) || ! is_array($data['meta']) || ! array_key_exists($listKey, $data['meta'])) {
+                continue;
+            }
+            $data['meta'][$listKey] = array_values(array_map(fn (array $img): array => [
                 'url' => (string) $img['url'],
                 'path' => $img['path'] ?? null,
                 'alt_ar' => $img['alt_ar'] ?? null,
                 'alt_en' => $img['alt_en'] ?? null,
                 'width' => isset($img['width']) ? (int) $img['width'] : null,
                 'height' => isset($img['height']) ? (int) $img['height'] : null,
-            ], (array) ($data['meta']['hero_images'] ?? [])));
+            ], (array) ($data['meta'][$listKey] ?? [])));
         }
         foreach (['cover', 'logo'] as $imageKey) {
             if (array_key_exists('meta', $data) && is_array($data['meta']) && is_array($data['meta'][$imageKey] ?? null)) {

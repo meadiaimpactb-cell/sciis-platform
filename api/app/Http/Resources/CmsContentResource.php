@@ -42,14 +42,10 @@ class CmsContentResource extends JsonResource
             // The startup or opportunity this item is about (its profile lists it under «الأخبار والإعلام»).
             $listing = $this->listing_id !== null ? Listing::query()->find($this->listing_id) : null;
             $data['listing'] = $listing !== null && ($isStaff || $listing->isPublished()) ? ['id' => $listing->uuid, 'name' => $listing->displayName(), 'path' => $listing->path()] : null;
+            $data = $this->mediaPost($request, $data, $isStaff);
             if ($isStaff && $this->resource instanceof Event) {
                 $data['audience'] = $this->audience;
             }
-        }
-        if (isset($this->starts_at)) {
-            $data += ['starts_at' => $this->starts_at?->toIso8601String(), 'ends_at' => $this->ends_at?->toIso8601String(), 'location' => $this->location, 'registration_url' => $this->registration_url];
-            // MTG-04 — the static page lazy-loads the registration form only when this is on (live status fetched client-side).
-            $data['registration_enabled'] = (bool) $this->registration_enabled;
         }
         if ($this->resource instanceof Faq) {
             // FAQ clients (web PublicFaq / mobile) consume question/answer/category.
@@ -81,14 +77,60 @@ class CmsContentResource extends JsonResource
                 'file' => is_array($file) ? ['name' => $file['name'] ?? null, 'size' => $file['size'] ?? null, 'mime' => $file['mime'] ?? null] : null,
             ];
         }
-        if ($this->resource instanceof NewsPost) {
-            // E-E-A-T author block (public) + raw columns for the admin form.
-            $data['author'] = $this->resource->author();
-            if ($isStaff) {
-                $data += [
-                    'author_name' => $this->author_name, 'author_title' => $this->author_title, 'author_bio' => $this->author_bio,
-                    'author_avatar_url' => $this->author_avatar_url, 'author_linkedin_url' => $this->author_linkedin_url,
-                ];
+
+        return $data;
+    }
+
+    /**
+     * News and events (media centre). The admin screens get everything; everywhere else, a part the council hid
+     * (`meta.display`) is left out of the answer itself, so it never reaches a visitor's browser.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function mediaPost(Request $request, array $data, bool $isStaff): array
+    {
+        /** @var NewsPost|Event $post */
+        $post = $this->resource;
+        $all = $isStaff && $request->is('api/v1/admin/*');
+        $show = $post->display();
+        $sees = fn (string $part): bool => $all || $show[$part];
+
+        $data['display'] = $show;
+        $data['summary'] = $sees('summary') ? $post->localized('summary') : null;
+        $data['category'] = $sees('category') ? $post->localized('category') : null;
+        $data['author'] = $sees('author') ? $post->author() : null;
+        if (! $all) {
+            $data['meta'] = array_diff_key((array) $post->meta, ['display' => 1] + ($show['cover'] ? [] : ['cover' => 1]) + ($show['gallery'] ? [] : ['gallery' => 1]));
+        }
+
+        if ($post instanceof Event) {
+            $data += [
+                'starts_at' => $sees('date') ? $post->starts_at?->toIso8601String() : null,
+                'ends_at' => $sees('date') ? $post->ends_at?->toIso8601String() : null,
+                'is_past' => $post->isPast(),
+                'location' => $sees('location') ? ($all ? $post->location : $post->place()) : null,
+                'location_url' => $sees('location') ? $post->location_url : null,
+                'registration_url' => $sees('registration') ? $post->registration_url : null,
+                // MTG-04 — the static page lazy-loads the registration form only when this is on (live status fetched client-side).
+                'registration_enabled' => $sees('registration') && (bool) $post->registration_enabled,
+            ];
+        } else {
+            $data['is_pinned'] = (bool) $post->is_pinned;
+            if (! $sees('date')) {
+                $data['published_at'] = $data['updated_at'] = null;
+            }
+        }
+
+        if ($all) {
+            // Raw columns for the admin form.
+            $data += $post->only([
+                'summary_ar', 'summary_en', 'category_ar', 'category_en',
+                'author_name', 'author_title', 'author_bio', 'author_avatar_url', 'author_linkedin_url',
+            ]);
+            if ($post instanceof Event) {
+                $data['location_en'] = $post->location_en;
+                $data['registrations_count'] = $post->registrations()->count();
             }
         }
 

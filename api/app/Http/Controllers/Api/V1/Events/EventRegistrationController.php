@@ -83,6 +83,7 @@ class EventRegistrationController extends Controller
     public function ics(Request $request, string $slug): Response
     {
         $event = $this->openTo($this->signedIn($request), $slug);
+        abort_unless($event->starts_at !== null && $event->shows('date'), 404); // the date is not announced
         $url = $this->registrations->publicUrl($event, app()->getLocale());
 
         return response(Ics::forEvent($event, $url), 200, [

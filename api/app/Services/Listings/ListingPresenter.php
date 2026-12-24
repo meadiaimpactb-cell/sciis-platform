@@ -345,12 +345,12 @@ class ListingPresenter
         $posts = NewsPost::query()->published()->where('listing_id', $listing->id)->latest('published_at')->limit(50)->get()
             ->map(fn (NewsPost $p): array => [
                 'id' => 'news-'.$p->id, 'type' => 'release', 'type_label' => __('enums.listing_update_type.release'), 'title' => $p->title(),
-                'summary' => null, 'outlet' => __('listings.media_centre'), 'url' => '/news/'.$p->slug, 'external' => false, 'published_on' => $p->published_at?->toDateString(),
+                'summary' => null, 'outlet' => __('listings.media_centre'), 'url' => '/news/'.$p->slug, 'external' => false, 'published_on' => $p->shows('date') ? $p->published_at?->toDateString() : null,
             ]);
         $events = Event::query()->published()->where('audience', 'public')->where('listing_id', $listing->id)->latest('starts_at')->limit(50)->get()
             ->map(fn (Event $e): array => [
                 'id' => 'event-'.$e->id, 'type' => 'event', 'type_label' => __('enums.listing_update_type.event'), 'title' => $e->title(),
-                'summary' => null, 'outlet' => $e->location, 'url' => '/events/'.$e->slug, 'external' => false, 'published_on' => $e->starts_at?->toDateString(),
+                'summary' => null, 'outlet' => $e->shows('location') ? $e->place() : null, 'url' => '/events/'.$e->slug, 'external' => false, 'published_on' => $e->shows('date') ? $e->starts_at?->toDateString() : null,
             ]);
 
         /** @var Collection<int, array<string, mixed>> $all */

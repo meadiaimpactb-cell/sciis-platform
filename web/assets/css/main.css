@@ -505,7 +505,7 @@ body.swal2-toast-shown .swal2-container.sciis-swal-layer {
 .icon-btn:hover:not(:disabled) { background: rgb(var(--c-ink) / 0.06); color: rgb(var(--c-ink)); }
 .icon-btn:focus-visible { outline: 2px solid rgb(var(--c-accent, 88 180 168)); outline-offset: 2px; }
 .icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-.btn-file { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid rgb(var(--c-ink) / 0.25); font-size: 0.875rem; font-weight: 600; color: rgb(var(--c-ink)); cursor: pointer; }
+.btn-file { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid rgb(var(--c-ink) / 0.25); font-size: 0.875rem; font-weight: 600; color: rgb(var(--c-ink)); cursor: pointer; }
 .btn-file:hover { background: rgb(var(--c-ink) / 0.06); }
 .btn-file:focus-within { outline: 2px solid rgb(var(--c-accent, 88 180 168)); outline-offset: 2px; }
 
