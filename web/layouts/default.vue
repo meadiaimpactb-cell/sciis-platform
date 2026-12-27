@@ -29,6 +29,9 @@ const canEdit = computed(() => auth.isStaff && auth.canAny('settings.manage'))
 // pointing at the page they left.
 const footerReady = ref(false)
 const footerKey = ref(0)
+// for the same reason a menu that changed meanwhile waits: the footer takes it when it comes alive or is drawn afresh
+const footerShown = shallowRef(footerGroups.value)
+watch([footerGroups, footerReady, footerKey], ([, ready, key], [, , drawn]) => { if (ready || key !== drawn) footerShown.value = footerGroups.value })
 onMounted(() => watch(() => route.fullPath, () => { if (!footerReady.value) footerKey.value++ }))
 </script>
 
@@ -44,7 +47,7 @@ onMounted(() => watch(() => route.fullPath, () => { if (!footerReady.value) foot
     <LazyCookieConsent hydrate-on-idle />
     <ClientOnly><LazyAdminEditButton v-if="auth.isStaff" :edit="canEdit" /></ClientOnly>
     <LazyJoinChooserModal v-if="joinMounted" />
-    <LazySiteFooter :key="footerKey" hydrate-on-visible :groups="footerGroups" :class="isHome ? '' : 'mt-16'" @ready="footerReady = true" />
+    <LazySiteFooter :key="footerKey" hydrate-on-visible :groups="footerShown" :class="isHome ? '' : 'mt-16'" @ready="footerReady = true" />
     <AppTabBar />
   </div>
 </template>

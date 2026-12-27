@@ -31,7 +31,7 @@ const facts = computed(() => [props.item.category, day.value && date(day.value),
       <component :is="level" class="card-title mt-1.5 leading-8 [overflow-wrap:anywhere]"><span v-if="still">{{ name }}</span><NuxtLink v-else :to="localePath(to)" class="transition hover:text-accent-text">{{ name }}</NuxtLink></component>
       <p v-if="postLead(item)" class="mt-3 flex-1 text-sm leading-6 text-muted line-clamp-3">{{ postLead(item) }}</p>
       <div v-if="!still" class="mt-4">
-        <AppButton v-if="still || $btn('news.read')" :to="to" variant="ghost" size="sm" class="-ms-3" :aria-label="`${$t('common.readMore')}: ${name}`">{{ $t('common.readMore') }}</AppButton>
+        <AppButton v-if="still || $btn('news.read')" :data-btn="still ? undefined : 'news.read'" :to="to" variant="ghost" size="sm" class="-ms-3" :aria-label="`${$t('common.readMore')}: ${name}`">{{ $t('common.readMore') }}</AppButton>
       </div>
     </div>
   </article>

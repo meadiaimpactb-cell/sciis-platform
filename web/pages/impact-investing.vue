@@ -40,6 +40,6 @@ const networks = computed(() => items<{ name?: string; desc?: string }>('network
         <ul class="drows mt-10" role="list"><li v-for="(n, i) in networks" :key="i"><h3>{{ n.name }}</h3><p>{{ n.desc }}</p></li></ul>
       </div>
     </section>
-    <SiteClosing button="impact-investing.join" :more="$btn('impact-investing.opportunities') && moduleOpen('/opportunities') ? { label: $t('landing.hero.aCta'), to: '/opportunities' } : null" />
+    <SiteClosing button="impact-investing.join" :more="$btn('impact-investing.opportunities') && moduleOpen('/opportunities') ? { label: $t('landing.hero.aCta'), to: '/opportunities', button: 'impact-investing.opportunities' } : null" />
   </div>
 </template>

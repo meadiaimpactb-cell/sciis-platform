@@ -15,8 +15,19 @@ export default defineNuxtPlugin({
       // nothing saved yet: every button shows; the API out of reach: keep what is known (null on the server makes the
       // browser ask again, so a hidden button does not come back because one read failed)
       .catch((e: { status?: number, statusCode?: number }) => ((e?.status ?? e?.statusCode) === 404 ? [] : hidden.value))
-    const set = (list: string[] | null) => { if (JSON.stringify(list) !== JSON.stringify(hidden.value)) hidden.value = list }
+    const set = (list: string[] | null) => {
+      if (JSON.stringify(list) !== JSON.stringify(hidden.value)) hidden.value = list
+      // the style a static page put in its <head> before drawing (build/siteState.ts) follows the same list: parts of the
+      // page that have not come alive yet are still the HTML of the last build
+      const off = import.meta.client ? document.getElementById('site-buttons-off') : null
+      if (off) off.textContent = (list ?? []).map((k) => `[data-btn="${k}"]{display:none!important}`).join('')
+    }
     if (hidden.value === null) set(await read())
+    if (import.meta.client) {
+      // known before the page drew; taken up right after hydration, which has to match the HTML as it was built
+      const state = (window as Window & { __SITE_STATE?: { hidden?: string[] } }).__SITE_STATE
+      if (state?.hidden) useNuxtApp().hooks.hookOnce('app:suspense:resolve', () => set(state.hidden!))
+    }
     const off = computed(() => new Set(hidden.value ?? []))
 
     return {

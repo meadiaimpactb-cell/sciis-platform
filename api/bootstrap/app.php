@@ -14,10 +14,12 @@ use App\Http\Middleware\IdleTimeout;
 use App\Http\Middleware\LatinDigits;
 use App\Http\Middleware\PlatformTime;
 use App\Http\Middleware\QuietAnonymousReads;
+use App\Http\Middleware\RefreshSiteState;
 use App\Http\Middleware\RequestId;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Services\AuditLogger;
+use App\Support\SiteState;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -43,6 +45,8 @@ return Application::configure(basePath: dirname(__DIR__))
         apiPrefix: 'api',
         // Static hosting only: existence check for pages published after the last site build (no middleware).
         then: function (): void {
+            // The web server sends /site-state.js here only while the file does not exist (just published): made and stored.
+            Route::get(SiteState::FILE, fn () => response(SiteState::write(), 200, ['Content-Type' => 'application/javascript; charset=utf-8', 'Cache-Control' => 'no-cache']));
             Route::get('{locale}/{kind}/{slug}', SiteShellController::class)
                 ->where(['locale' => 'en', 'kind' => 'news|events|startups', 'slug' => '[A-Za-z0-9\-_]+']);
             Route::get('{kind}/{slug}', SiteShellController::class)
@@ -69,6 +73,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->api(append: [
             SecurityHeaders::class,
+            RefreshSiteState::class,
         ]);
 
         $middleware->alias([

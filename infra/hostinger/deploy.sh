@@ -65,9 +65,10 @@ deploy_web() {
   (cd "$ROOT/web/.output/public" && tar --force-local --exclude='*.br' --exclude='*.gz' -czf "$TMP/web.tgz" .)
   "${SCP[@]}" "$TMP/web.tgz" "$HOST:~/sciis-web.tgz"
   echo "==> Publishing static site"
+  # site-state.js (App\Support\SiteState) is removed so that Laravel makes it afresh for the first visitor.
   # Keeps laravel.php, .htaccess, the storage symlink and anything else that is not part of the build.
   "${SSH[@]}" "set -e; cd ~/$REMOTE/public_html; rm -rf _nuxt en auth news events legal brand startups opportunities; \
-    tar -xzf ~/sciis-web.tgz -C . && rm ~/sciis-web.tgz"
+    tar -xzf ~/sciis-web.tgz -C . && rm ~/sciis-web.tgz && rm -f site-state.js"
 }
 
 case "$TARGET" in

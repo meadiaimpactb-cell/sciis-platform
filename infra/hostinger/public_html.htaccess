@@ -45,6 +45,9 @@ DirectorySlash Off
   RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^ - [L]
 
+  # What was switched off or replaced since the site was built; Laravel writes the file, and makes it here when missing
+  RewriteRule ^site-state\.js$ laravel.php [L,QSA]
+
   # Prerendered page: /about → about.html, /en/news/x → en/news/x.html
   RewriteCond %{DOCUMENT_ROOT}/$1.html -f
   RewriteRule ^(.+)$ $1.html [L]
@@ -68,6 +71,10 @@ DirectorySlash Off
   </FilesMatch>
   <FilesMatch "\.(html|xml|txt)$">
     Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+  # rewritten at every save in the admin panel: always asked for again, never kept by a shared cache
+  <FilesMatch "^site-state\.js$">
+    Header set Cache-Control "private, no-cache"
   </FilesMatch>
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"

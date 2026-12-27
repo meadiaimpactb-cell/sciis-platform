@@ -12,12 +12,21 @@ import type { PageSections, SectionItem, SectionValue } from '~/utils/pageSectio
 const isFilled = (v: unknown) => typeof v === 'string' ? v.trim() !== '' : Array.isArray(v) ? v.length > 0 : v != null
 
 export async function usePageContent(slug: string) {
+  const nuxtApp = useNuxtApp()
   const api = useApi()
   const { t, tm, rt, locale } = useI18n()
 
   const { data: page } = await useAsyncData(`page-content-${slug}-${locale.value}`, () =>
     api.get<{ data: PublicPage }>(`/public/pages/${slug}`).then((r): Partial<PublicPage> => r.data ?? {}).catch((): Partial<PublicPage> => ({})),
   )
+
+  // Static build, first page of the visit: the payload is as old as the build. The photo of today is already on the page
+  // (build/siteState.ts); starting from the same one keeps the old one from coming back while the app wakes up.
+  if (import.meta.client && nuxtApp.isHydrating) {
+    const today = (window as Window & { __SITE_STATE?: { photos?: Record<string, ContentImage | null> } }).__SITE_STATE?.photos?.[slug]
+    const built = page.value?.meta?.hero_images ?? []
+    if (today !== undefined && built[0]?.url !== today?.url) page.value = { ...page.value, meta: { ...page.value?.meta, hero_images: today ? [today, ...built.slice(1)] : [] } }
+  }
 
   const sections = computed<PageSections>(() => {
     const s = page.value?.meta?.sections

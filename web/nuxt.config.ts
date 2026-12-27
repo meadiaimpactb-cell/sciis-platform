@@ -1,3 +1,5 @@
+import { markButtons, SITE_STATE_BOOT } from './build/siteState'
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 // Public pages cached with stale-while-revalidate (seconds) — applied in production only, see routeRules.
 const publicCacheRules = {
@@ -87,6 +89,8 @@ export default defineNuxtConfig({
           innerHTML: "try{var t=localStorage.getItem('scii-theme');if(t==='system')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}",
           tagPosition: 'head',
         },
+        // Static build: buttons switched off and page photos replaced since the build, known before the first paint.
+        ...(isStatic ? [{ src: `/site-state.js`, tagPosition: 'head' as const }, { innerHTML: SITE_STATE_BOOT, tagPosition: 'head' as const }] : []),
       ],
     },
   },
@@ -182,6 +186,7 @@ export default defineNuxtConfig({
   },
 
   vite: {
+    vue: { template: { compilerOptions: { nodeTransforms: [markButtons] } } },
     build: { sourcemap: false },
   },
 })

@@ -24,7 +24,7 @@ const label = computed(() => t(props.item.cover ? 'portfolio.visitOf' : 'portfol
       <p v-if="item.cover && item.sector" class="ptile__sector">{{ item.sector }}</p>
       <p v-if="text" class="ptile__text">{{ text }}</p>
       <div v-if="(item.url && (still || $btn('portfolio.visit'))) || (!item.url && item.is_soon)" class="ptile__foot">
-        <component :is="still ? 'span' : 'a'" v-if="item.url" :href="still ? undefined : item.url" :target="still ? undefined : '_blank'" :rel="still ? undefined : 'noopener'" class="ptile__link" :class="!still && 'kbd-focus'" :aria-label="still ? undefined : label" @click="opened">
+        <component :is="still ? 'span' : 'a'" v-if="item.url" :data-btn="still ? undefined : 'portfolio.visit'" :href="still ? undefined : item.url" :target="still ? undefined : '_blank'" :rel="still ? undefined : 'noopener'" class="ptile__link" :class="!still && 'kbd-focus'" :aria-label="still ? undefined : label" @click="opened">
           <template v-if="item.cover">{{ $t('portfolio.visit') }}</template>
           <template v-else><UiIcon name="globe" /><bdi class="ltr">{{ item.host }}</bdi></template>
         </component>

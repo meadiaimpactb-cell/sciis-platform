@@ -1,9 +1,11 @@
 /**
  * Static hosting build only (runtimeConfig.public.staticMode === 'true'): prerendered pages carry the data that existed
  * at build time. The build also records the API's public content version (GET /public/content-version) in the payload;
- * once the page is interactive and the main thread is idle, the browser fetches the current version and re-runs the
- * page's useAsyncData calls ONLY when it changed — so content edited in the admin panel still shows up, without a
- * second full render (and the API calls behind it) on every visit.
+ * the browser asks for the current version at once and, ONLY when it changed, re-runs the page's useAsyncData calls and
+ * reads the buttons and texts again as soon as the page is interactive. So content edited in the admin panel shows up
+ * without a second full render (and the API calls behind it) on every visit. What must be right from the first paint
+ * (switched-off buttons, page photos) comes earlier still, from /site-state.js (build/siteState.ts).
+ * A page already open follows later saves by itself (below).
  * Client-side navigations already fetch fresh data because payload extraction is disabled in that build.
  */
 export default defineNuxtPlugin(async (nuxtApp) => {
@@ -17,21 +19,58 @@ export default defineNuxtPlugin(async (nuxtApp) => {
     return
   }
 
-  nuxtApp.hook('app:mounted', () => {
-    const run = async () => {
-      const current = await fetchVersion()
-      // Unknown build version → refresh to be safe; unreachable API → keep the prerendered content.
-      if (current && current !== built.value) {
-        built.value = current
-        await refreshNuxtData().catch(() => {})
-        // buttons switched off in admin → content → «الأزرار» (plugins/site-buttons.ts)
-        await (nuxtApp.$siteButtons as { refresh?: () => Promise<void> } | undefined)?.refresh?.().catch(() => {})
-        // text overrides edited in admin → content → «النصوص» (plugins/ui-texts.ts)
-        await (nuxtApp.$uiTexts as { refresh?: () => Promise<void> } | undefined)?.refresh?.().catch(() => {})
-      }
+  const route = useRouter().currentRoute
+  // the panel and the sign-in screens hold forms being filled in: never fetched again under someone's hands
+  const isPublic = () => !/^\/(en\/)?(app|auth)(\/|$)/.test(route.value.path)
+  const refreshers = [nuxtApp.$siteButtons, nuxtApp.$uiTexts] as ({ refresh?: () => Promise<void> } | undefined)[]
+  const readAgain = async () => {
+    if (!isPublic()) return
+    await Promise.allSettled([...refreshers.map((r) => r?.refresh?.()), refreshNuxtData()])
+  }
+  const apply = (current: string | null) => {
+    // unreachable API → keep what is on the page
+    if (!current || current === built.value || !isPublic()) return
+    built.value = current
+    void readAgain()
+  }
+
+  const first = fetchVersion()
+  // the shell (200.html) carries no built data: everything on it was just fetched
+  if (!nuxtApp.payload.serverRendered) void first.then((v) => { built.value ??= v })
+  else nuxtApp.hooks.hookOnce('app:suspense:resolve', () => { void first.then(apply) })
+
+  // An open page follows what is saved. A tab being looked at asks every few seconds for /site-state.js, a small plain
+  // file that the API writes again after each save (slower on a page left open for long, and at once when the visitor
+  // comes back to it).
+  // The switched-off buttons are in the file itself, so they go without another request.
+  let known: string | null = null
+  let since = Date.now()
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const look = async () => {
+    clearTimeout(timer)
+    if (document.visibilityState !== 'visible') return
+    const open = Date.now() - since
+    let pause = open < 3 * 60_000 ? 2500 : open < 10 * 60_000 ? 5000 : 20_000
+    if (isPublic()) {
+      const now = await fetch('/site-state.js', { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : null)).catch(() => null)
+      if (now?.startsWith('window.__SITE_STATE=')) {
+        if (known !== null && now !== known) {
+          const state = JSON.parse(now.slice('window.__SITE_STATE='.length).trim().replace(/;$/, '')) as { v?: string; hidden?: string[] }
+          if (state.hidden) (nuxtApp.$siteButtons as { set: (list: string[]) => void }).set(state.hidden)
+          built.value = state.v ?? built.value
+          void readAgain()
+        }
+        known = now
+      } else pause = 20_000
     }
-    const w = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }
-    if (typeof w.requestIdleCallback === 'function') w.requestIdleCallback(() => void run(), { timeout: 4000 })
-    else setTimeout(() => void run(), 2000)
+    clearTimeout(timer)
+    timer = setTimeout(look, pause)
+  }
+  nuxtApp.hook('app:mounted', () => { void look() })
+  // In the browser of whoever saved it: at once, the panel says so (the file then says the same, which is no news).
+  if (typeof BroadcastChannel !== 'undefined') new BroadcastChannel(SITE_CHANGED).onmessage = () => { known = null; void readAgain() }
+  document.addEventListener('visibilitychange', () => {
+    since = Date.now()
+    void look()
   })
 })

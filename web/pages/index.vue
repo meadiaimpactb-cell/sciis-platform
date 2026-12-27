@@ -25,6 +25,11 @@ const content = { text, list, items }
 const { data: latestNews } = await useAsyncData('home-news', () => api.get<{ data: ContentItem[] }>('/public/media', { per_page: 1 }).then((r) => r.data[0] ?? null).catch(() => null))
 // «مشاريعنا»: the projects the council chose for this page (admin → content → «مشاريعنا»)
 const { data: showcase } = await useHomePortfolio()
+// The part below the first screen keeps what it was built with until it comes alive: new data handed to it before that
+// makes Vue throw its HTML away and draw it again, and the page jumps.
+const belowReady = ref(false)
+const below = shallowRef({ news: latestNews.value, showcase: showcase.value })
+watch([latestNews, showcase, belowReady], () => { if (belowReady.value) below.value = { news: latestNews.value, showcase: showcase.value } })
 
 // BRD-03 — admin photos (max 3) or the default one. The first is server-rendered as the hero image; the others join after
 // the first paint (client, idle) and cross-fade every 6 s, so they never delay the page.
@@ -94,7 +99,7 @@ const titleWords = computed(() => text('headline', 'landing.hero.title').split(/
     <StageStrip data-theme="dark" :label="text('stages_label', 'landing.stages.label')" :items="list('stages_list', 'landing.stages.items')" />
 
     <!-- Everything below the first screen hydrates when it scrolls into view (server-rendered for SEO). -->
-    <LazyHomeBelowFold hydrate-on-visible :content="content" :news="latestNews" :showcase="showcase" />
+    <LazyHomeBelowFold hydrate-on-visible :content="content" :news="below.news" :showcase="below.showcase" @hydrated="belowReady = true" />
   </div>
 </template>
 

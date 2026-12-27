@@ -9,9 +9,10 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Short browser cache for the public read endpoints (CMS pages, news, settings…): repeat visits and the static site's
- * post-load refresh reuse the response instead of waiting on the API. `private` keeps shared caches/CDN out (the body
- * depends on Accept-Language); `Vary` makes the browser keep one copy per language. A CMS edit shows within minutes.
+ * Public read endpoints (CMS pages, news, settings…): the browser may keep a copy but asks every time whether it is still
+ * the current one, so what the council saves shows on the next visit and never an old answer. The `ETag` makes that
+ * question cheap: an unchanged answer comes back as an empty 304. `private` keeps shared caches/CDN out (the body depends
+ * on Accept-Language); `Vary` makes the browser keep one copy per language.
  */
 class PublicCache
 {
@@ -20,8 +21,12 @@ class PublicCache
         $response = $next($request);
 
         if ($request->isMethodCacheable() && $response->isSuccessful()) {
-            $response->headers->set('Cache-Control', 'private, max-age=60, stale-while-revalidate=300');
+            $response->headers->set('Cache-Control', 'private, no-cache');
             $response->setVary(array_unique([...$response->getVary(), 'Accept-Language']));
+            if (is_string($body = $response->getContent())) {
+                $response->setEtag(hash('xxh128', $body), weak: true);
+                $response->isNotModified($request);
+            }
         }
 
         return $response;

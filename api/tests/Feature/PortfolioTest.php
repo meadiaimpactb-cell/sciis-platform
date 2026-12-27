@@ -69,7 +69,7 @@ it('gives visitors the visible projects in the council order, in their language'
         // raw bilingual columns and the switches are for the editor only
         ->and($res->json('data.1'))->not->toHaveKey('name_ar')
         ->and($res->json('data.1'))->not->toHaveKey('is_visible');
-    expect($res->headers->get('Cache-Control'))->toContain('max-age=60');
+    expect($res->headers->get('Cache-Control'))->toContain('no-cache');
 
     config(['sciis.features.english' => true]);
     $en = $this->getJson('/api/v1/public/portfolio', ['Accept-Language' => 'en'])->assertOk();

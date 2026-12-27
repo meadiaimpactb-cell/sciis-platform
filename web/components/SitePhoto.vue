@@ -29,6 +29,6 @@ const altText = computed(() => {
     :src="url" :srcset="srcset" :sizes="srcset ? sizes : undefined" :alt="altText"
     :width="cms?.width ?? meta?.w ?? 1600" :height="cms?.height ?? meta?.h ?? 1066"
     :loading="priority ? 'eager' : 'lazy'" :fetchpriority="priority ? 'high' : 'low'" decoding="async"
-    class="block h-full w-full object-cover" :style="{ objectPosition: cms ? undefined : meta?.pos }"
+    :data-default="cms && name ? sitePhotoSrc(name) : undefined" class="block h-full w-full object-cover" :style="{ objectPosition: cms ? undefined : meta?.pos }"
   >
 </template>

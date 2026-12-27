@@ -26,15 +26,15 @@ const quota = computed(() => items.value.filter((a) => a.quota?.limit != null &&
 <template>
   <div v-if="items.length" :class="bar ? 'contents' : 'grid gap-3'">
     <template v-if="locked">
-      <AppButton v-if="joinTo.startsWith('/app/') || $btn('listing.join')" block size="lg" :to="joinTo" @click="track('locked_block_cta', { reason, place: 'actions' })">
+      <AppButton v-if="joinTo.startsWith('/app/') || $btn('listing.join')" :data-btn="joinTo.startsWith('/app/') ? undefined : 'listing.join'" block size="lg" :to="joinTo" @click="track('locked_block_cta', { reason, place: 'actions' })">
         <UiIcon :name="reason === 'pending' ? 'clock' : 'M7 11V8a5 5 0 0110 0v3M5 11h14v10H5z'" />{{ $t(`directory.action.locked.${reason === 'pending' ? 'pending' : `${lead}`}`) }}
       </AppButton>
       <p v-if="!bar" class="text-sm text-muted">{{ $t(`directory.locked.text.${reason}`) }}</p>
     </template>
     <template v-for="a in list" v-else :key="a.type">
-      <AppButton v-if="a.state === 'available'" block :size="a.type === lead ? 'lg' : 'md'" :variant="variant(a)" @click="emit('request', a.type)">{{ $t(`request.dialog.title.${key(a.type)}`) }}</AppButton>
+      <AppButton v-if="a.state === 'available'" :data-btn="`listing.${a.type}`" block :size="a.type === lead ? 'lg' : 'md'" :variant="variant(a)" @click="emit('request', a.type)">{{ $t(`request.dialog.title.${key(a.type)}`) }}</AppButton>
       <AppButton v-else-if="a.state === 'open'" block variant="secondary" @click="emit('open', a.request!.id)"><UiIcon name="checkCircle" class="text-accent-text" />{{ $t(`directory.action.sent.${key(a.type)}`) }}<i class="sep" aria-hidden="true" />{{ a.request!.status_label }}</AppButton>
-      <div v-else>
+      <div v-else :data-btn="`listing.${a.type}`">
         <AppButton block disabled variant="secondary">{{ $t(`request.dialog.title.${key(a.type)}`) }}</AppButton>
         <p v-if="!bar" class="mt-1.5 text-sm text-muted">{{ a.state === 'waiting' ? $t('directory.action.waiting', { v: date(a.available_on) }) : a.state === 'quota' ? $t('directory.action.quota', { n: a.quota?.limit ?? 0 }) : $t(`directory.action.closed.${key(a.type)}`) }}</p>
       </div>

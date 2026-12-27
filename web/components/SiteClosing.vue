@@ -17,7 +17,7 @@ withDefaults(defineProps<{
   label?: string
   to?: string
   /** a quieter second way out, as a text link */
-  more?: { label: string; to: string } | null
+  more?: { label: string; to: string; button: SiteButtonKey } | null
   photo?: SitePhotoName
 }>(), { title: undefined, text: undefined, label: undefined, to: undefined, more: null, photo: 'riyadh-night' })
 const localePath = useLocalePath()
@@ -37,7 +37,7 @@ useViewProgress(root, { from: 1, to: -0.25 })
         <div class="closing__actions">
           <NuxtLink v-if="to && $btn(button)" :to="localePath(to)" class="site-btn site-btn--primary site-btn--xl kbd-focus">{{ label }}</NuxtLink>
           <button v-else-if="$btn(button)" type="button" class="site-btn site-btn--primary site-btn--xl kbd-focus" aria-haspopup="dialog" @click="join.open($event)">{{ label ?? $t('landing.cta.join') }}</button>
-          <NuxtLink v-if="more" :to="localePath(more.to)" class="site-link kbd-focus">{{ more.label }}</NuxtLink>
+          <NuxtLink v-if="more" :data-btn="more.button" :to="localePath(more.to)" class="site-link kbd-focus">{{ more.label }}</NuxtLink>
         </div>
       </div>
     </div>

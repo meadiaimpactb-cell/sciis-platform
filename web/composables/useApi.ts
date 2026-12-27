@@ -169,7 +169,14 @@ export const useApi = () => {
           ...(opts.headers as Record<string, string> | undefined),
         },
       }
-      return (await $fetch(path, options as never)) as T
+      const answer = (await $fetch(path, options as never)) as T
+      // something was saved in the panel: site tabs open in this browser read it at once (plugins/static-refresh.ts)
+      if (import.meta.client && method !== 'GET' && path.startsWith('/admin/') && typeof BroadcastChannel !== 'undefined') {
+        const channel = new BroadcastChannel(SITE_CHANGED)
+        channel.postMessage(path)
+        channel.close()
+      }
+      return answer
     } catch (e) {
       const error = normalizeError(e)
       // 419: the form token no longer fits the session (a tab left open, or parallel first requests) — one fresh try
