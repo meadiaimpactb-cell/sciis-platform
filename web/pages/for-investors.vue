@@ -25,7 +25,7 @@ const GUARANTEE_ICONS = ['users', 'shield', 'star', 'chart', 'folder', 'check']
 <template>
   <div>
     <PageHero :title="text('title', 'forInvestors.title')" :lead="lead" :image="PAGE_PHOTOS['for-investors']" :photo="photo">
-      <AppButton :to="joinPath" variant="accent" size="lg">{{ $t('forInvestors.cta') }}</AppButton>
+      <AppButton v-if="$btn('for-investors.join')" :to="joinPath" variant="accent" size="lg">{{ $t('forInvestors.cta') }}</AppButton>
       <template #bottom><Disclaimer variant="dark" /></template>
     </PageHero>
     <section class="section-y">
@@ -41,7 +41,7 @@ const GUARANTEE_ICONS = ['users', 'shield', 'star', 'chart', 'folder', 'check']
       </div>
     </section>
     <section class="section-y">
-      <div class="container-x"><TierTeaser /></div>
+      <div class="container-x"><TierTeaser button="for-investors.compare_seats" /></div>
     </section>
     <section class="surface-hero section-y">
       <div class="container-x grid gap-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-20">
@@ -56,13 +56,13 @@ const GUARANTEE_ICONS = ['users', 'shield', 'star', 'chart', 'folder', 'check']
         </div>
       </div>
     </section>
-    <ToolsBand focus="investor" class="section-y" />
+    <ToolsBand button="for-investors.tool" focus="investor" class="section-y" />
     <section v-if="faqs?.length" class="section-y pt-0">
       <div class="container-x grid gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-10">
         <h2 class="section-title">{{ $t('forInvestors.faqTitle') }}</h2>
         <QaList :items="faqs" />
       </div>
     </section>
-    <SiteClosing :title="$t('closing.investor.title')" :text="$t('closing.investor.text')" :label="$t('forInvestors.cta')" :to="joinPath" />
+    <SiteClosing button="for-investors.join_bottom" :title="$t('closing.investor.title')" :text="$t('closing.investor.text')" :label="$t('forInvestors.cta')" :to="joinPath" />
   </div>
 </template>

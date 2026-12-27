@@ -36,8 +36,8 @@ const click = () => track('locked_block_cta', { reason: props.reason ?? 'members
       <span class="lock__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5zM12 15v2.500" /></svg></span>
       <p class="lock__title">{{ title ?? $t(`directory.locked.title.${reason ?? 'members'}`) }}</p>
       <p v-if="!quiet" class="lock__text">{{ $t(`directory.locked.text.${reason ?? 'members'}`) }}</p>
-      <AppButton v-if="cta && !quiet" :to="cta.to" size="sm" class="mt-3" @click="click">{{ $t(`directory.locked.cta.${cta.key}`) }}</AppButton>
-      <AppButton v-else-if="action && !quiet" size="sm" class="mt-3" @click="click(); emit('request')">{{ $t('directory.locked.cta.request') }}</AppButton>
+      <AppButton v-if="cta && !quiet && (cta.to.startsWith('/app/') || $btn('listing.join'))" :to="cta.to" size="sm" class="mt-3" @click="click">{{ $t(`directory.locked.cta.${cta.key}`) }}</AppButton>
+      <AppButton v-else-if="!cta && action && !quiet" size="sm" class="mt-3" @click="click(); emit('request')">{{ $t('directory.locked.cta.request') }}</AppButton>
     </div>
   </div>
 </template>

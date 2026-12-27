@@ -1,6 +1,8 @@
 <script setup lang="ts">
 /** ADM — the directory desk: profiles waiting for review first, everything published, and company news to approve. */
 import type { AdminListing, AdminListingCounts, AdminUpdate } from '~/types/directory'
+import { confirmDialog, toastApiError, toastSuccess } from '~/utils/notify'
+import { DEAL_CHOICES } from '~/utils/deal'
 import { shownState } from '~/utils/wsFields'
 
 definePageMeta({ layout: 'portal', middleware: ['role'], roles: [] })
@@ -22,10 +24,10 @@ const search = ref(q('q'))
 let timer: ReturnType<typeof setTimeout>
 watch(search, (v) => { clearTimeout(timer); timer = setTimeout(() => void setQuery({ q: v.trim() || undefined }), 350) })
 
-const list = useAsyncResource(() => (allowed.value ? api.get<Page<AdminListing>>('/admin/listings', { state: q('state') || undefined, type: q('type') || undefined, q: q('q') || undefined, page: tab.value === 'profiles' ? page.value : 1 }) : Promise.resolve(null)))
+const list = useAsyncResource(() => (allowed.value ? api.get<Page<AdminListing>>('/admin/listings', { state: q('state') || undefined, type: q('type') || undefined, deal: q('deal') || undefined, q: q('q') || undefined, page: tab.value === 'profiles' ? page.value : 1 }) : Promise.resolve(null)))
 const updateStatus = computed(() => q('status') || 'pending')
 const updates = useAsyncResource(() => (allowed.value ? api.get<Page<AdminUpdate>>('/admin/listing-updates', { status: updateStatus.value, page: tab.value === 'updates' ? page.value : 1 }) : Promise.resolve(null)))
-watch(() => [q('state'), q('type'), q('q'), q('page'), q('tab')], () => { if (tab.value === 'profiles') void list.refresh() })
+watch(() => [q('state'), q('type'), q('deal'), q('q'), q('page'), q('tab')], () => { if (tab.value === 'profiles') void list.refresh() })
 watch(() => [updateStatus.value, q('page'), q('tab')], () => { if (tab.value === 'updates') void updates.refresh() })
 const reviewed = () => { void updates.refresh(); void list.refresh() }
 
@@ -35,6 +37,20 @@ const tabs = computed(() => [{ key: 'profiles', label: t('ladm.list.profiles') }
 const STATES = ['', 'in_review', 'published', 'draft', 'unlisted', 'stale']
 const TONE = { none: 'off', draft: 'off', in_review: 'wait', changes_requested: 'bad', published: 'ok' } as const
 const creating = ref(false)
+/** The status of an opportunity, changed from its line. */
+const saving = ref<string | null>(null)
+const setDeal = async (r: AdminListing, ev: Event) => {
+  const el = ev.target as HTMLSelectElement
+  const to = el.value
+  const back = () => { el.value = r.deal_choice ?? 'open' }
+  if (to === 'open' && r.deal_choice === 'coming_soon' && r.path && !(await confirmDialog(t('ladm.one.openTitle'), t('ladm.one.openText', { v: r.name }), t('ladm.one.openYes')))) return back()
+  saving.value = r.id
+  try {
+    await api.patch(`/admin/listings/${r.id}`, { deal_status: to })
+    void toastSuccess(t('ladm.list.dealSaved', { v: r.name, s: t(`ladm.deal.${to}`) }))
+    await list.refresh()
+  } catch (e) { back(); void toastApiError(e) } finally { saving.value = null }
+}
 </script>
 
 <template>
@@ -57,8 +73,11 @@ const creating = ref(false)
           <div class="flex flex-wrap gap-2" role="group" :aria-label="$t('common.status')">
             <button v-for="s in STATES" :key="s" type="button" class="chip" :class="q('state') === s && 'chip-active'" :aria-pressed="q('state') === s" @click="setQuery({ state: s || undefined })">{{ $t(`ladm.list.states.${s || 'all'}`) }}</button>
           </div>
-          <select class="input !w-auto" :value="q('type')" :aria-label="$t('ladm.type')" @change="setQuery({ type: ($event.target as HTMLSelectElement).value || undefined })">
+          <select class="input !w-auto" :value="q('type')" :aria-label="$t('ladm.type')" @change="setQuery({ type: ($event.target as HTMLSelectElement).value || undefined, deal: undefined })">
             <option value="">{{ $t('ladm.allTypes') }}</option><option value="startup">{{ $t('ladm.types.startup') }}</option><option value="opportunity">{{ $t('ladm.types.opportunity') }}</option>
+          </select>
+          <select v-if="q('type') !== 'startup'" class="input !w-auto" :value="q('deal')" :aria-label="$t('ladm.one.deal')" @change="setQuery({ deal: ($event.target as HTMLSelectElement).value || undefined })">
+            <option value="">{{ $t('ladm.list.allDeals') }}</option><option v-for="k in DEAL_CHOICES" :key="k" :value="k">{{ $t(`ladm.deal.${k}`) }}</option>
           </select>
           <input v-model="search" type="search" class="input min-w-0 sm:max-w-xs" :placeholder="$t('ladm.list.search')" :aria-label="$t('common.search')">
         </div>
@@ -67,14 +86,20 @@ const creating = ref(false)
         <EmptyState v-else-if="!rows.length" icon="folder" :title="$t('ladm.list.empty')" :text="$t('ladm.list.emptyText')" />
         <div v-else class="card overflow-hidden"><div class="relative overflow-x-auto">
           <table class="table-base">
-            <thead><tr><th>{{ $t('common.name') }}</th><th>{{ $t('ladm.type') }}</th><th>{{ $t('common.status') }}</th><th>{{ $t('ladm.complete') }}</th><th>{{ $t('ladm.lastStep') }}</th><th><span class="sr-only">{{ $t('common.actions') }}</span></th></tr></thead>
+            <thead><tr><th>{{ $t('common.name') }}</th><th>{{ $t('ladm.type') }}</th><th>{{ $t('common.status') }}</th><th>{{ $t('ladm.one.deal') }}</th><th>{{ $t('ladm.complete') }}<span class="block font-normal">{{ $t('ladm.lastStep') }}</span></th><th><span class="sr-only">{{ $t('common.actions') }}</span></th></tr></thead>
             <tbody>
               <tr v-for="r in rows" :key="r.id" :class="r.review_state === 'in_review' && 'bg-amber-50/40'">
-                <td><span class="flex min-w-[200px] items-center gap-3"><ListingLogo :src="r.logo_url" :name="r.name" :size="40" /><NuxtLink :to="$localePath(`/app/admin/listings/${r.id}`)" class="font-semibold text-ink hover:text-accent-text">{{ r.name }}<span v-if="r.owner" class="block text-sm font-normal text-muted">{{ r.owner }}</span></NuxtLink></span></td>
-                <td class="min-w-[130px] text-sm">{{ r.category?.label ?? $t(`ladm.types.${r.type}`) }}<span v-if="r.sector" class="block text-muted">{{ r.sector }}</span></td>
+                <td><span class="flex min-w-[180px] items-center gap-3"><ListingLogo :src="r.logo_url" :name="r.name" :size="40" /><NuxtLink :to="$localePath(`/app/admin/listings/${r.id}`)" class="font-semibold text-ink hover:text-accent-text">{{ r.name }}<span v-if="r.owner" class="block text-sm font-normal text-muted">{{ r.owner }}</span></NuxtLink></span></td>
+                <td class="min-w-[112px] text-sm">{{ r.category?.label ?? $t(`ladm.types.${r.type}`) }}<span v-if="r.sector" class="block text-muted">{{ r.sector }}</span></td>
                 <td><span class="flex flex-wrap gap-1.5"><StateChip :tone="TONE[shownState(r)]">{{ $t(`ws.state.${shownState(r)}`) }}</StateChip><StateChip v-if="r.path && r.review_state !== 'none'" tone="ok">{{ $t('ladm.list.live') }}</StateChip><StateChip v-if="r.status === 'unlisted'" tone="bad" icon="eye">{{ r.status_label }}</StateChip><StateChip v-if="r.is_stale" tone="wait" icon="alert">{{ $t('ladm.list.states.stale') }}</StateChip><StateChip v-if="r.audience === 'partners_only'" tone="off" icon="lock">{{ $t('ladm.audience.partners_only') }}</StateChip></span></td>
-                <td class="num">{{ r.completeness.percent }}%</td>
-                <td class="whitespace-nowrap text-sm text-muted"><span class="num">{{ date(r.submitted_at ?? r.data_updated_at ?? r.published_at) }}</span></td>
+                <td>
+                  <select v-if="r.deal_choice" class="input !h-11 !w-auto !min-w-[132px] !py-0 text-sm" :value="r.deal_choice" :aria-label="$t('ladm.list.dealOf', { v: r.name })" :disabled="saving === r.id" @change="setDeal(r, $event)"><option v-for="k in DEAL_CHOICES" :key="k" :value="k">{{ $t(`ladm.deal.${k}`) }}</option></select>
+                  <span v-else class="text-muted">—</span>
+                  <span v-if="r.opening_late" class="mt-1 block text-xs text-danger">{{ $t('ladm.list.openingLate') }}</span>
+                  <span v-else-if="r.opens_on" class="mt-1 block text-xs text-muted num">{{ $t('directory.opensOn', { d: date(r.opens_on) }) }}</span>
+                  <span v-else-if="r.deal_choice && r.deal_choice !== r.deal_status" class="mt-1 block text-xs text-muted">{{ r.deal_status_label }}</span>
+                </td>
+                <td class="whitespace-nowrap"><span class="num">{{ r.completeness.percent }}%</span><span class="num block text-sm text-muted">{{ date(r.submitted_at ?? r.data_updated_at ?? r.published_at) }}</span></td>
                 <td class="text-end"><AppButton size="sm" :variant="r.review_state === 'in_review' ? 'primary' : 'secondary'" :to="`/app/admin/listings/${r.id}`">{{ r.review_state === 'in_review' ? $t('ladm.list.review') : $t('ladm.list.open') }}</AppButton></td>
               </tr>
             </tbody>

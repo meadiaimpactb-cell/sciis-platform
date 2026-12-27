@@ -5,9 +5,12 @@
  * copy defaults to the home page's call to join. Dark in both themes; the photograph moves a little slower than the
  * page while the band crosses the screen. The footer sits flush under it (theme-site.css).
  */
+import type { SiteButtonKey } from '~/utils/siteButtons'
 import type { SitePhotoName } from '~/utils/sitePhotos'
 
 withDefaults(defineProps<{
+  /** its name in admin → content → «الأزرار»; with it switched off and no second link the whole band leaves the page */
+  button: SiteButtonKey
   title?: string
   text?: string
   /** the button: its label, and where it leads (the join chooser when there is no `to`) */
@@ -25,15 +28,15 @@ useViewProgress(root, { from: 1, to: -0.25 })
 </script>
 
 <template>
-  <section ref="root" data-theme="dark" class="closing" :aria-labelledby="id">
+  <section v-if="$btn(button) || more" ref="root" data-theme="dark" class="closing" :aria-labelledby="id">
     <div class="closing__photo" aria-hidden="true"><SitePhoto :name="photo" alt="" sizes="(min-width: 900px) 62vw, 100vw" /></div>
     <div class="container-x closing__inner">
       <div v-reveal class="closing__copy">
         <h2 :id="id" class="closing__title">{{ title ?? $t('landing.cta.title') }}</h2>
         <p class="closing__text">{{ text ?? $t('landing.cta.text') }}</p>
         <div class="closing__actions">
-          <NuxtLink v-if="to" :to="localePath(to)" class="site-btn site-btn--primary site-btn--xl kbd-focus">{{ label }}</NuxtLink>
-          <button v-else type="button" class="site-btn site-btn--primary site-btn--xl kbd-focus" aria-haspopup="dialog" @click="join.open($event)">{{ label ?? $t('landing.cta.join') }}</button>
+          <NuxtLink v-if="to && $btn(button)" :to="localePath(to)" class="site-btn site-btn--primary site-btn--xl kbd-focus">{{ label }}</NuxtLink>
+          <button v-else-if="$btn(button)" type="button" class="site-btn site-btn--primary site-btn--xl kbd-focus" aria-haspopup="dialog" @click="join.open($event)">{{ label ?? $t('landing.cta.join') }}</button>
           <NuxtLink v-if="more" :to="localePath(more.to)" class="site-link kbd-focus">{{ more.label }}</NuxtLink>
         </div>
       </div>

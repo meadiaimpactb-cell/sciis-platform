@@ -17,6 +17,7 @@ use App\Models\Page;
 use App\Models\Partner;
 use App\Models\Story;
 use App\Services\AuditLogger;
+use App\Support\MediaFeed;
 use App\Support\WebpEncoder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -65,10 +66,10 @@ class AdminContentController extends Controller
     public function index(Request $request, string $type): JsonResponse
     {
         $this->assertCan($request);
-        $model = $this->model($type);
-        if (in_array($type, self::MEDIA_TYPES, true)) {
+        if ($type === 'media' || in_array($type, self::MEDIA_TYPES, true)) {
             return $this->mediaIndex($request, $type);
         }
+        $model = $this->model($type);
 
         $paginator = $model::query()
             ->when($request->filled('slug'), fn (Builder $q) => $q->where('slug', $request->string('slug')->toString()))
@@ -80,10 +81,10 @@ class AdminContentController extends Controller
         ]);
     }
 
-    /** News and events: search, state filter, counts, and the authors and categories already in use (offered by the form). */
+    /** The media centre (`media`: news and events together, or one of them): search, state filter, counts, and the authors and categories already in use (offered by the form). */
     private function mediaIndex(Request $request, string $type): JsonResponse
     {
-        $model = $this->model($type);
+        $models = $type === 'media' ? [NewsPost::class, Event::class] : [$this->model($type)];
         $states = [
             'published' => fn (Builder $q): Builder => $q->where('is_published', true)->where(fn (Builder $w) => $w->whereNull('published_at')->orWhere('published_at', '<=', now())),
             'scheduled' => fn (Builder $q): Builder => $q->where('is_published', true)->where('published_at', '>', now()),
@@ -92,28 +93,27 @@ class AdminContentController extends Controller
         $state = $request->string('state')->toString();
         $term = '%'.addcslashes(trim($request->string('q')->toString()), '%_\\').'%';
 
-        $query = $model::query()
+        $only = fn (Builder $query): Builder => $query
             ->when($request->filled('slug'), fn (Builder $q) => $q->where('slug', $request->string('slug')->toString()))
             ->when($term !== '%%', fn (Builder $q) => $q->where(fn (Builder $w) => $w->where('title_ar', 'like', $term)->orWhere('title_en', 'like', $term)->orWhere('author_name', 'like', $term)))
             ->when(isset($states[$state]), fn (Builder $q) => $states[$state]($q));
-        if ($type === 'news') {
-            $query->orderByDesc('is_pinned')->orderByRaw('COALESCE(published_at, created_at) DESC');
-        } else {
-            $query->orderByRaw('COALESCE(starts_at, created_at) DESC');
-        }
-        $paginator = $query->orderByDesc('id')->paginate($this->perPage($request));
+        $paginator = $type === 'media'
+            ? MediaFeed::paginate($only, $this->perPage($request))
+            : $only($models[0]::query())->orderByDesc('is_pinned')->orderByRaw('COALESCE(published_at, created_at) DESC')->orderByDesc('id')->paginate($this->perPage($request));
+        $count = fn (\Closure $state): int => array_sum(array_map(fn (string $m): int => $state($m::query())->count(), $models));
 
         $authors = collect([NewsPost::class, Event::class])
             ->flatMap(fn (string $m) => $m::query()->whereNotNull('author_name')->where('author_name', '!=', '')->latest('updated_at')->limit(200)->get())
             ->sortByDesc('updated_at')->unique('author_name')->take(50)->map(fn (NewsPost|Event $p): ?array => $p->author())->values();
-        $categories = $model::query()->whereNotNull('category_ar')->select('category_ar', 'category_en')->distinct()->orderBy('category_ar')->limit(100)->get()
-            ->unique('category_ar')->map(fn (Model $p): array => ['ar' => $p->getAttribute('category_ar'), 'en' => $p->getAttribute('category_en')])->values();
+        $categories = collect($models)
+            ->flatMap(fn (string $m) => $m::query()->whereNotNull('category_ar')->select('category_ar', 'category_en')->distinct()->orderBy('category_ar')->limit(100)->get())
+            ->sortBy('category_ar')->unique('category_ar')->map(fn (Model $p): array => ['ar' => $p->getAttribute('category_ar'), 'en' => $p->getAttribute('category_en')])->values();
 
         return response()->json([
             'data' => CmsContentResource::collection($paginator->items())->resolve($request),
             'meta' => [
                 'current_page' => $paginator->currentPage(), 'last_page' => $paginator->lastPage(), 'total' => $paginator->total(),
-                'counts' => ['all' => $model::query()->count()] + array_map(fn (\Closure $only): int => $only($model::query())->count(), $states),
+                'counts' => ['all' => $count(fn (Builder $q): Builder => $q)] + array_map($count, $states),
                 'authors' => $authors, 'categories' => $categories,
             ],
         ]);
@@ -362,7 +362,7 @@ class AdminContentController extends Controller
         if ($type !== 'faqs') {
             unset($data['category']);
         }
-        if ($type !== 'news') {
+        if (! in_array($type, self::MEDIA_TYPES, true)) {
             unset($data['is_pinned']);
         }
         if (! in_array($type, self::MEDIA_TYPES, true)) {

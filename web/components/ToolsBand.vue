@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import type { SiteButtonKey } from '~/utils/siteButtons'
+
 /** The self-assessment tools in one ruled block (for-investors, for-entrepreneurs, the listing introductions). */
-const props = withDefaults(defineProps<{ focus?: 'investor' | 'entrepreneur' | 'both' }>(), { focus: 'both' })
+const props = withDefaults(defineProps<{ button: SiteButtonKey, focus?: 'investor' | 'entrepreneur' | 'both' }>(), { focus: 'both' })
 const tools = computed(() => [
   { key: 'investor', to: '/tools/investor-readiness', n: investorReadiness.questions.length, min: 3 },
   { key: 'project', to: '/tools/project-readiness', n: projectReadiness.questions.length, min: 4 },
@@ -8,7 +10,7 @@ const tools = computed(() => [
 </script>
 
 <template>
-  <section :aria-label="$t('footer.tools')">
+  <section v-if="$btn(button)" :aria-label="$t('footer.tools')">
     <div class="container-x">
       <div class="tb">
         <div>

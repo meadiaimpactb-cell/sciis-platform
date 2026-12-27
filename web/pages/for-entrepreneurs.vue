@@ -24,7 +24,7 @@ const paths = [
             <h3 class="mt-6 font-display text-2xl font-bold leading-10 text-ink">{{ $t(`intro.chooser.${p.key}.title`) }}</h3>
             <p class="mt-3 leading-8 text-t2">{{ $t(`intro.chooser.${p.key}.text`) }}</p>
             <p class="mt-2 leading-8 text-t3">{{ $t(`intro.chooser.${p.key}.examples`) }}</p>
-            <AppButton :to="p.to" size="lg" class="mt-7">{{ $t(`intro.chooser.${p.key}.cta`) }}</AppButton>
+            <AppButton v-if="$btn(p.key === 'startup' ? 'for-entrepreneurs.startup' : 'for-entrepreneurs.owner')" :to="p.to" size="lg" class="mt-7">{{ $t(`intro.chooser.${p.key}.cta`) }}</AppButton>
           </article>
         </div>
       </div>
@@ -37,8 +37,8 @@ const paths = [
         </ol>
       </div>
     </section>
-    <ToolsBand focus="entrepreneur" class="section-y" />
-    <SiteClosing :title="$t('closing.project.title')" :text="$t('closing.project.text')" />
+    <ToolsBand button="for-entrepreneurs.tool" focus="entrepreneur" class="section-y" />
+    <SiteClosing button="for-entrepreneurs.join" :title="$t('closing.project.title')" :text="$t('closing.project.text')" />
   </div>
 </template>
 

@@ -14,8 +14,8 @@ const stage = ref<HTMLElement | null>(null)
 useViewProgress(stage, { from: 0.95, to: 0.42 })
 
 const sides = computed(() => [
-  { key: 'investor', side: 'investors', ns: 'a', cta: joinPath.value, tool: '/tools/investor-readiness', button: 'site-btn--primary', photo: 'planning' as const },
-  { key: 'project', side: 'projects', ns: 'b', cta: '/for-entrepreneurs', tool: '/tools/project-readiness', button: 'site-btn--secondary', photo: 'entrepreneur-woman' as const },
+  { key: 'investor', side: 'investors', ns: 'a', ctaKey: 'home.investor_join' as const, toolKey: 'home.investor_tool' as const, cta: joinPath.value, tool: '/tools/investor-readiness', button: 'site-btn--primary', photo: 'planning' as const },
+  { key: 'project', side: 'projects', ns: 'b', ctaKey: 'home.project_start' as const, toolKey: 'home.project_tool' as const, cta: '/for-entrepreneurs', tool: '/tools/project-readiness', button: 'site-btn--secondary', photo: 'entrepreneur-woman' as const },
 ].map((p) => ({
   ...p,
   title: text(`path_${p.key}_title`, `landing.paths.${p.key}.title`),
@@ -40,8 +40,8 @@ const sides = computed(() => [
             <p class="meet__text">{{ s.text }}</p>
             <ul class="meet__points" role="list"><li v-for="(point, n) in s.points" :key="n"><UiIcon name="check" />{{ point }}</li></ul>
             <div class="meet__actions">
-              <NuxtLink :to="localePath(s.cta)" class="site-btn site-btn--lg kbd-focus" :class="s.button">{{ s.ctaLabel }}</NuxtLink>
-              <NuxtLink :to="localePath(s.tool)" class="site-link kbd-focus">{{ s.toolLabel }}</NuxtLink>
+              <NuxtLink v-if="$btn(s.ctaKey)" :to="localePath(s.cta)" class="site-btn site-btn--lg kbd-focus" :class="s.button">{{ s.ctaLabel }}</NuxtLink>
+              <NuxtLink v-if="$btn(s.toolKey)" :to="localePath(s.tool)" class="site-link kbd-focus">{{ s.toolLabel }}</NuxtLink>
             </div>
           </article>
         </template>
@@ -49,7 +49,7 @@ const sides = computed(() => [
       <div v-reveal class="meet__learn">
         <h3 class="meet__learn-title">{{ text('learn_title', 'landing.learn.title') }}</h3>
         <p>{{ text('learn_text', 'landing.learn.text') }}</p>
-        <NuxtLink :to="localePath('/glossary')" class="site-link kbd-focus">{{ text('learn_cta', 'landing.learn.cta') }}</NuxtLink>
+        <NuxtLink v-if="$btn('home.glossary')" :to="localePath('/glossary')" class="site-link kbd-focus">{{ text('learn_cta', 'landing.learn.cta') }}</NuxtLink>
       </div>
     </div>
   </section>

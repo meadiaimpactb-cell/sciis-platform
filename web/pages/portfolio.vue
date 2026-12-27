@@ -57,7 +57,7 @@ useSeo({
 
 <template>
   <div>
-    <PageHero :title="header.text('title', 'portfolio.title')" :lead="header.text('lead', 'portfolio.lead')">
+    <PageHero :title="header.text('title', 'portfolio.title')" :lead="header.text('lead', 'portfolio.lead')" :photo="null">
       <template v-if="projects.length" #media><PortfolioWall :items="projects" /></template>
       <template v-if="projects.length" #bottom><p class="pf-facts"><FactLine :items="facts" /></p></template>
     </PageHero>
@@ -79,7 +79,7 @@ useSeo({
       <EmptyState :title="$t('portfolio.empty')" :text="$t('portfolio.emptyText')" class="mx-auto max-w-xl"><AppButton to="/" variant="outline">{{ $t('nav.home') }}</AppButton></EmptyState>
     </section>
 
-    <SiteClosing :title="$t('portfolio.closingTitle')" :text="$t('portfolio.closingText')" />
+    <SiteClosing button="portfolio.join" :title="$t('portfolio.closingTitle')" :text="$t('portfolio.closingText')" />
   </div>
 </template>
 

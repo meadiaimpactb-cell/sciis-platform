@@ -75,7 +75,7 @@ useSeo({
       </template>
       <EmptyState v-else :title="$t('glossary.noResults')" class="mt-10 max-w-xl mx-auto" />
 
-      <div class="mt-16 flex flex-wrap items-center justify-between gap-5 border-t border-ink/20 pt-8">
+      <div v-if="$btn('glossary.contact')" class="mt-16 flex flex-wrap items-center justify-between gap-5 border-t border-ink/20 pt-8">
         <p class="font-display text-xl font-bold text-ink">{{ $t('glossary.needHelp') }}</p>
         <AppButton to="/contact" size="lg">{{ $t('glossary.contact') }}</AppButton>
       </div>

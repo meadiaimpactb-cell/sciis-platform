@@ -257,7 +257,7 @@
     "forEntrepreneurs": "For entrepreneurs",
     "faq": "FAQ",
     "contact": "Contact",
-    "news": "News",
+    "news": "Articles",
     "events": "Events",
     "login": "Sign in",
     "joinInvestor": "Join as investor",
@@ -714,37 +714,29 @@
     "emailEntrepreneurs": "Project owners e-mail"
   },
   "news": {
-    "metaTitle": "News",
-    "title": "Council news",
+    "metaTitle": "Media centre",
+    "title": "Media centre",
     "lead": "Latest updates, announcements and articles from the Saudi Council for Impact Investors.",
-    "empty": "No news published yet",
-    "emptyText": "Platform news and announcements will appear here as soon as they are available.",
+    "empty": "No articles published yet",
+    "emptyText": "The council’s updates and articles will appear here as soon as they are available.",
     "by": "By {name}",
     "publishedOn": "Published {date}",
     "updatedOn": "Updated {date}",
     "aboutAuthor": "About the author",
     "linkedin": "LinkedIn profile",
-    "backToList": "Back to news",
+    "backToList": "Back to the media centre",
     "breadcrumb": "Breadcrumb",
     "gallery": "Photo album",
     "openPhoto": "Open photo: {name}",
     "photoOf": "{n} of {total}"
   },
   "events": {
-    "metaTitle": "Events",
-    "title": "Meetings that build partnerships",
-    "lead": "Forums, workshops and meetups bringing impact investors and project owners together.",
-    "empty": "No events announced at the moment",
-    "emptyText": "Follow us to learn about upcoming events.",
-    "upcoming": "Upcoming events",
-    "past": "Past events",
+    "empty": "Nothing with a date yet",
     "when": "When",
     "where": "Where",
     "zone": "Riyadh time",
-    "register": "Register for this event",
-    "details": "Details",
-    "ended": "This event has ended.",
-    "backToList": "Back to events",
+    "register": "Register to attend",
+    "ended": "This has already taken place.",
     "map": "View on the map",
     "online": "Join online"
   },
@@ -3308,8 +3300,7 @@
       "tabs": {
         "pages": "Pages & policies",
         "faqs": "FAQs",
-        "news": "News",
-        "events": "Events",
+        "news": "Media centre",
         "home": "Page photos",
         "publicPages": "Page content",
         "menus": "Menus",
@@ -3318,7 +3309,8 @@
         "partners": "Partners",
         "resources": "Guides & resources",
         "filters": "Filters and call requests",
-        "portfolio": "Our projects"
+        "portfolio": "Our projects",
+        "buttons": "Buttons"
       },
       "editThisPage": "Edit this page",
       "hub": {
@@ -3339,8 +3331,7 @@
           "home": "The rotating banner photos of the home page and the photo at the top of every page.",
           "menus": "The links of the top menu and the footer: their names, links, order and visibility.",
           "texts": "Any other text of the platform, in Arabic and English: buttons, messages, readiness-test questions, the glossary.",
-          "news": "Add news with its photos, text and author, and choose when it is published and what visitors see.",
-          "events": "Add events with their date, place and photos, and choose what visitors see.",
+          "news": "Add articles with their photos, text and author, and a date and place if they have one, and choose when they are published and what visitors see.",
           "stories": "Impact stories of the projects and the figures they achieved.",
           "partners": "Partner names and logos, once they agreed to be shown.",
           "resources": "Guides and files that investors and project owners download.",
@@ -3348,7 +3339,8 @@
           "pages": "The privacy policy, terms & conditions, disclaimer and other text pages.",
           "messages": "Messages of the «Contact us» form and their follow-up.",
           "filters": "The quick search and filters of the opportunities and startups pages: what appears and in what order, and the “Request a call” form.",
-          "portfolio": "The projects of your companies as visitors see them: logo, description and website, their order, and which are shown or hidden."
+          "portfolio": "The projects of your companies as visitors see them: logo, description and website, their order, and which are shown or hidden.",
+          "buttons": "Every button on the site: show or hide them one by one, or all those that open a given page."
         }
       },
       "growth": {
@@ -3500,7 +3492,14 @@
         "maxLinks": "Maximum {n} links in a group.",
         "childrenHelp": "Links of its drop-down menu (leave empty for a plain link):",
         "megaHelp": "Opens the panel of opportunity categories with their open counts. The first link is the opportunities page:",
-        "addChild": "Add a menu link"
+        "addChild": "Add a menu link",
+        "buttonsLeft": "The link left the menu. | One button on the site still opens this page. | {n} buttons on the site still open this page.",
+        "buttonsHide": "Hide them too",
+        "buttonsOff": "The buttons that open this page are hidden as well.",
+        "buttonsShow": "Show them",
+        "buttonsSee": "See the buttons",
+        "buttonsHidden": "Nothing changed | One button hidden | {n} buttons hidden",
+        "buttonsShown": "Nothing changed | One button shown | {n} buttons shown"
       },
       "hero": {
         "page": "Page",
@@ -3518,7 +3517,10 @@
         "emptyText": "Nothing uploaded yet. The page shows the default photo shown here. Upload one to replace it.",
         "moveUp": "Move up",
         "moveDown": "Move down",
-        "image": "Hero image"
+        "image": "Hero image",
+        "replace": "Replace the image (JPG/PNG/WebP up to 5 MB)",
+        "uploaded": "Image uploaded. Press Save to show it on the site.",
+        "noText": "Pick an image without words in it: the page title is shown over it."
       },
       "filters": {
         "call": {
@@ -3658,7 +3660,7 @@
         "delete": "Delete: {name}",
         "shownNow": "“{name}” is now on the site.",
         "hiddenNow": "“{name}” is unpublished. Visitors no longer see it.",
-        "pinnedNow": "“{name}” is pinned to the top of the news page.",
+        "pinnedNow": "“{name}” is pinned to the top of the media centre.",
         "unpinnedNow": "“{name}” is no longer pinned.",
         "saved": "“{name}” saved.",
         "added": "“{name}” added to the site.",
@@ -3667,32 +3669,9 @@
         "deleteTitle": "Delete “{name}”?",
         "deleteText": "It is permanently removed from the site with its text and photos. To hide it for now, choose “Unpublish” instead.",
         "deleteYes": "Yes, delete",
-        "news": {
-          "add": "Add news",
-          "editTitle": "Edit news",
-          "view": "View the news page",
-          "body": "Text",
-          "emptyTitle": "No news yet",
-          "emptyText": "Add the first item with its title, photos and text, and publish it now or at a time you choose.",
-          "categoryHelp": "For example: press release, partnerships, reports. Choose one you used before or type a new one.",
-          "publishedAt": "Publishing date"
-        },
-        "events": {
-          "add": "Add event",
-          "editTitle": "Edit event",
-          "view": "View the events page",
-          "body": "Description",
-          "emptyTitle": "No events yet",
-          "emptyText": "Add the first event with its date, place and photos, and publish it now or at a time you choose.",
-          "categoryHelp": "For example: forum, workshop, meetup. Choose one you used before or type a new one.",
-          "publishedAt": "When the announcement appears on the site",
-          "hasRegistrations": "{n} people registered for this event, and deleting it would erase their details. Choose “Unpublish” instead."
-        },
         "parts": {
           "cover": "Cover photo",
           "gallery": "Photo album",
-          "dateNews": "Publishing date",
-          "dateEvents": "Event date",
           "time": "Start and end time",
           "updated": "Last updated date",
           "author": "Author name",
@@ -3700,7 +3679,9 @@
           "category": "Category",
           "summary": "Summary",
           "location": "Place",
-          "registration": "Registration"
+          "registration": "Registration",
+          "date": "Publishing date",
+          "dateHeld": "Date"
         },
         "body": {
           "heading": "Subheading",
@@ -3758,7 +3739,7 @@
           "displayHelp": "Untick any part to hide it from the site. It stays saved here and can be shown again later.",
           "publishing": "Publishing",
           "published": "Published on the site",
-          "pin": "Pin to the top of the news page",
+          "pin": "Pin to the top of the media centre",
           "publishedAtHelp": "Leave empty to use the time of saving. A later time makes it appear by itself then.",
           "draftNote": "Draft: visitors will not see it.",
           "scheduledNote": "It will appear by itself on {when}.",
@@ -3776,7 +3757,68 @@
           "saveDraft": "Save draft",
           "leaveTitle": "Close without saving?",
           "leaveText": "What you wrote in this window is not saved yet.",
-          "leaveYes": "Close without saving"
+          "leaveYes": "Close without saving",
+          "body": "Text",
+          "dated": "This article has a date and a place",
+          "datedHelp": "For meetings and workshops: the date and place appear inside the article, and people can register to attend. This choice cannot be changed after saving.",
+          "categoryHelp": "For example: press release, partnerships, forum. Choose one you used before or type a new one.",
+          "publishedAt": "Publishing date"
+        },
+        "add": "Add article",
+        "editTitle": "Edit article",
+        "view": "View the media centre",
+        "emptyTitle": "No articles yet",
+        "emptyText": "Add the first article with its title, photos and text, and publish it now or at a time you choose.",
+        "heldOn": "Date: {when}",
+        "hasRegistrations": "{n} people registered to attend, and deleting this would erase their details. Choose “Unpublish” instead."
+      },
+      "buttons": {
+        "tip": "Hide or show any button of the site, then press Save. Hiding a button does not close the page it opens. Buttons that send a form or move through a test are not listed, because the page cannot work without them.",
+        "search": "Button text or page name",
+        "page": "Where the button is",
+        "allPages": "All pages",
+        "opens": "Opens the page",
+        "anyTarget": "Any page",
+        "shown": "Shown",
+        "hidden": "Hidden",
+        "found": "No buttons | One button | {n} buttons",
+        "hideAll": "Hide all listed",
+        "showAll": "Show all listed",
+        "clear": "Clear filters",
+        "offCount": "None hidden | One hidden | {n} hidden",
+        "openPage": "Open the page",
+        "opensPage": "Opens: {v}",
+        "ofPage": "Buttons of this page",
+        "unsaved": "No changes | One unsaved change | {n} unsaved changes",
+        "allSaved": "All changes are saved",
+        "place": {
+          "top": "Top of the page",
+          "inside": "Inside the page",
+          "bottom": "Bottom of the page",
+          "card": "On the cards",
+          "profile": "Inside a profile"
+        },
+        "pages": {
+          "header": "Top of the site (every page)",
+          "footer": "Bottom of the site (every page)",
+          "listing": "Opportunity and startup cards and profiles",
+          "join": "“Join the Council” window",
+          "register": "Create an account"
+        },
+        "names": {
+          "language": "Change language",
+          "theme": "Dark and light mode",
+          "hijri": "Hijri and Gregorian dates",
+          "calendar": "Add to calendar",
+          "subscribe": "Tell me when something new is added",
+          "resultApply": "Next step after a test result",
+          "resultLearn": "Learn more after a test result",
+          "registerFromLogin": "Create an account, on the sign-in page",
+          "deck": "Request the pitch deck or information memo",
+          "pitch": "Request a pitch or a meeting"
+        },
+        "warn": {
+          "login": "Members and the council team will not find the sign-in button. The sign-in page stays available at /auth/login."
         }
       }
     }
@@ -3949,12 +3991,16 @@
     "notifications": "Notifications",
     "notification": "Notification",
     "markAllRead": "Mark all as read",
-    "noNotifications": "No notifications yet",
     "account": "Account menu",
     "profile": "My profile",
     "investmentProfile": "Investment profile",
     "security": "Security & two-factor",
-    "off": "Off"
+    "off": "Off",
+    "pastNotifications": "Earlier notifications",
+    "noNew": "You have read everything",
+    "noPast": "No earlier notifications",
+    "showPast": "Earlier notifications",
+    "showNew": "Back to new"
   },
   "account": {
     "metaTitle": "My profile",
@@ -5312,8 +5358,8 @@
       "login": "Already a member? Sign in"
     },
     "news": {
-      "label": "Latest news",
-      "all": "All news"
+      "label": "From the media centre",
+      "all": "All articles"
     },
     "footer": {
       "statement": "We meet at impact.",
@@ -5787,13 +5833,17 @@
       "ticketBand": "Ticket range",
       "lockedTerms": "Terms are for members",
       "notRaising": "Not raising right now",
-      "ended": {
-        "funded": "This opportunity is fully funded",
-        "closed": "This opportunity is closed",
-        "closing_soon": "Closing soon"
-      },
       "followHint": "Follow the company to hear when it opens a new round.",
-      "saveHint": "Save it to hear about any change."
+      "saveHint": "Save it to hear about any change.",
+      "state": {
+        "coming_soon": "This opportunity has been announced and is not open for investor requests yet.",
+        "negotiating": "The owner is negotiating with an investor now, so no new requests are taken.",
+        "paused": "The council has paused requests for now.",
+        "funded": "This opportunity has raised the full amount.",
+        "closed": "This opportunity is closed and takes no requests.",
+        "cancelled": "This opportunity was cancelled."
+      },
+      "soonHint": "Save it to be notified when it opens."
     },
     "links": {
       "website": "Website",
@@ -5962,7 +6012,7 @@
       "entities": "Entities listed",
       "categories": "Opportunity categories",
       "newThisMonth": "New this month",
-      "all": "All open opportunities",
+      "all": "All opportunities",
       "ctaTitle": "Have an asset or project with impact?",
       "ctaText": "Submit it; two specialists evaluate it before it reaches suitable investors.",
       "cta": "Submit your opportunity",
@@ -6098,7 +6148,9 @@
       "show": "Show results",
       "next": "Next step",
       "join": "Sign up as an investor"
-    }
+    },
+    "opens": "Opens on",
+    "opensOn": "Opens on {d}"
   },
   "request": {
     "summary": {
@@ -7418,9 +7470,13 @@
       "partners_only": "Partners only"
     },
     "deal": {
+      "coming_soon": "Coming soon",
       "open": "Open",
-      "funded": "Fully funded",
-      "closed": "Closed"
+      "negotiating": "In negotiation",
+      "paused": "Paused",
+      "funded": "Fully subscribed",
+      "closed": "Closed",
+      "cancelled": "Cancelled"
     },
     "axis": {
       "readiness": "Readiness",
@@ -7457,16 +7513,21 @@
         "updates": "News to review",
         "published": "Published profiles",
         "stale": "Out-of-date profiles"
-      }
+      },
+      "allDeals": "All opportunity statuses",
+      "dealOf": "Opportunity status: {v}",
+      "dealSaved": "“{v}” is now: {s}.",
+      "openingLate": "Opening date passed, profile incomplete"
     },
     "create": {
-      "button": "Profile from an application",
-      "title": "Create a profile from an application",
-      "lead": "The application's answers are copied into the first draft. The owner or the council team then completes it.",
+      "button": "Add an opportunity or startup",
+      "title": "Add an opportunity or startup",
+      "lead": "Choose the application its owner sent. Its answers are copied into the first draft, then the owner or the council team completes it.",
       "search": "Search by project name",
       "none": "No application without a profile matches the search.",
       "cta": "Create profile",
-      "done": "Profile created. Complete it, then publish."
+      "done": "Profile created. Complete it, then publish.",
+      "dealHelp": "You can change the status at any time. Visitors see nothing until you publish the profile."
     },
     "changes": {
       "lead": "Compare what is live now with what the owner sent.",
@@ -7528,7 +7589,15 @@
       "requestsValue": "{open} open of {all}",
       "evaluation": "Independent evaluation",
       "noDocuments": "The owner has not uploaded any document.",
-      "openFile": "Open document"
+      "openFile": "Open document",
+      "opensOn": "Opening date",
+      "opensOnHelp": "Visitors see it. On this day the opportunity opens by itself if its profile is complete and its application passed the evaluation.",
+      "blockedAnnounce": "The opportunity cannot be announced while its application is: {v}",
+      "orSoon": "Announce it now as “Coming soon” and complete the rest later",
+      "openingLate": "The opening date has come, but the opportunity did not open: its profile is incomplete or its application has not passed the evaluation. Complete what is missing, or change the date.",
+      "openTitle": "Open the opportunity for requests",
+      "openText": "“{v}” takes investor requests from now on. Members who saved it and members it suits are notified.",
+      "openYes": "Open it"
     },
     "upd": {
       "status": {
@@ -7638,6 +7707,15 @@
       },
       "listing": "Related startup or opportunity",
       "listingHelp": "Optional. The item shows on that profile and links to it."
+    },
+    "dealHint": {
+      "coming_soon": "Announced early: visitors see it, and it takes no requests. The name, short description, region and category are enough to publish it.",
+      "open": "Published and taking investor requests.",
+      "negotiating": "Stays visible. New requests stop while the owner negotiates with an investor.",
+      "paused": "Stays visible. Requests stop until you open it again.",
+      "funded": "The full amount was raised. Stays visible without requests.",
+      "closed": "Ended before the full amount was raised. Stays visible without requests.",
+      "cancelled": "Cancelled and will not open. Stays visible without requests."
     }
   },
   "calls": {

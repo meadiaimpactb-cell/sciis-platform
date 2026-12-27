@@ -20,7 +20,7 @@ const subscribed = computed(() => (req.data.value?.subscribed ?? []).includes(ke
 
 <template>
   <div>
-    <PageHero :title="title" :lead="$t(`directory.category.${key}.text`)" :image="CATEGORY_PHOTOS[key] ?? 'riyadh-dusk'">
+    <PageHero :title="title" :lead="$t(`directory.category.${key}.text`)" :image="CATEGORY_PHOTOS[key] ?? 'riyadh-dusk'" :photo="null">
       <template #top><nav class="crumbs mb-4 flex flex-wrap items-center gap-2 text-sm text-muted" :aria-label="$t('news.breadcrumb')"><NuxtLink :to="$localePath('/')" class="hover:text-ink">{{ $t('nav.home') }}</NuxtLink><span aria-hidden="true">/</span><NuxtLink :to="$localePath('/opportunities')" class="hover:text-ink">{{ $t('directory.opportunities.short') }}</NuxtLink><span aria-hidden="true">/</span><span aria-current="page">{{ title }}</span></nav></template>
       <template v-if="row?.open_count || row?.total_sought" #bottom>
         <dl class="flex flex-wrap gap-x-10 gap-y-5">
@@ -36,11 +36,11 @@ const subscribed = computed(() => (req.data.value?.subscribed ?? []).includes(ke
         <ListingFilterBar :list="list"><template #view><ListingViewToggle :list="list" other="rows" /></template></ListingFilterBar>
         <ListingResults class="mt-6" :list="list">
           <template #empty>
-            <EmptyState icon="search" :title="$t(filtered ? 'directory.empty.title' : 'directory.category.emptyTitle')" :text="$t(filtered ? 'directory.empty.text' : 'directory.category.emptyText')"><div class="flex flex-wrap justify-center gap-3"><AppButton v-if="list.activeCount.value" variant="secondary" @click="list.clear()">{{ $t('directory.filter.clear') }}</AppButton><ListingSubscribe type="opportunity" :category="key" :active="subscribed" variant="primary" /></div></EmptyState>
+            <EmptyState icon="search" :title="$t(filtered ? 'directory.empty.title' : 'directory.category.emptyTitle')" :text="$t(filtered ? 'directory.empty.text' : 'directory.category.emptyText')"><div class="flex flex-wrap justify-center gap-3"><AppButton v-if="list.activeCount.value" variant="secondary" @click="list.clear()">{{ $t('directory.filter.clear') }}</AppButton><ListingSubscribe v-if="$btn('listing.subscribe')" type="opportunity" :category="key" :active="subscribed" variant="primary" /></div></EmptyState>
           </template>
         </ListingResults>
       </section>
-      <section v-if="list.cards.value.length" class="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-border bg-surface p-6"><div><h2 class="card-title">{{ $t('directory.subscribe.title') }}</h2><p class="text-muted">{{ $t('directory.subscribe.text') }}</p></div><ListingSubscribe type="opportunity" :category="key" :active="subscribed" /></section>
+      <section v-if="list.cards.value.length && $btn('listing.subscribe')" class="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-border bg-surface p-6"><div><h2 class="card-title">{{ $t('directory.subscribe.title') }}</h2><p class="text-muted">{{ $t('directory.subscribe.text') }}</p></div><ListingSubscribe type="opportunity" :category="key" :active="subscribed" /></section>
       <ListingHowItArrives />
     </div>
   </div>

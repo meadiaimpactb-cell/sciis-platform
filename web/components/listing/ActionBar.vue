@@ -5,7 +5,8 @@ import type { ListingProfile, RequestType } from '~/types/directory'
 const props = defineProps<{ item: ListingProfile }>()
 const emit = defineEmits<{ request: [RequestType], open: [string] }>()
 const terms = computed(() => openValue(props.item.ask.terms))
-const has = computed(() => props.item.actions.enabled && props.item.actions.items.some((a) => a.state !== 'hidden'))
+const { $btn } = useNuxtApp()
+const has = computed(() => shownActions(props.item.actions, $btn).some((a) => (dealTakes(props.item.status) ? a.state !== 'locked' || $btn('listing.join') : a.state === 'open')))
 </script>
 
 <template>

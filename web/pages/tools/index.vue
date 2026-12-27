@@ -42,11 +42,11 @@ useSeo({
           <p class="mt-3 leading-8 text-t2">{{ $t(`tools.${x.key}.lead`) }}</p>
           <p class="mt-4 font-semibold text-ink">{{ $t(x.n <= 10 ? 'tools.questionsFew' : 'tools.questionsCount', { n: x.n }) }}<i class="sep" aria-hidden="true" />{{ $t('tools.minutes', { n: x.min }) }}</p>
           <p class="mt-1 text-t3">{{ $t('tools.noSignup') }}<i class="sep" aria-hidden="true" />{{ $t('tools.private') }}</p>
-          <AppButton :to="x.to" size="lg" class="mt-7">{{ $t('tools.start') }}</AppButton>
+          <AppButton v-if="$btn(x.to === '/tools/investor-readiness' ? 'tools.investor' : 'tools.project')" :to="x.to" size="lg" class="mt-7">{{ $t('tools.start') }}</AppButton>
         </article>
       </div>
 
-      <div v-if="resources.length" class="mt-16 border-t border-ink/20 pt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div v-if="resources.length && $btn('tools.resources')" class="mt-16 border-t border-ink/20 pt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 class="card-title">{{ $t('resources.title') }}</h2>
           <p class="mt-1 text-sm text-muted">{{ $t('resources.lead') }}</p>
@@ -55,6 +55,6 @@ useSeo({
       </div>
       <p class="mt-12 text-sm text-muted leading-7 max-w-3xl">{{ $t('tools.result.disclaimer') }}</p>
     </section>
-    <SiteClosing />
+    <SiteClosing button="tools.join" />
   </div>
 </template>

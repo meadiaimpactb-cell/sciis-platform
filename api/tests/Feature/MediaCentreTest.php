@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Models\Event;
 use App\Models\EventRegistration;
 use App\Models\NewsPost;
+use App\Models\Page;
 
 /** Media centre: news and events written in admin → content, and what visitors see of them. */
 beforeEach(function (): void {
@@ -106,4 +107,46 @@ it('deletes articles, and keeps an event people registered for', function (): vo
 it('refuses unknown switches and albums over the limit', function (): void {
     $this->actingAs($this->admin)->postJson('/api/v1/admin/content/news', ['title_ar' => 'خبر', 'meta' => ['display' => ['nothing' => true]]])->assertJsonValidationErrors(['meta.display']);
     $this->postJson('/api/v1/admin/content/news', ['title_ar' => 'خبر', 'meta' => ['gallery' => array_fill(0, 21, ($this->image)('a'))]])->assertJsonValidationErrors(['meta.gallery']);
+});
+
+it('shows articles and dated items as one list: pinned first, then the newest, without drafts or members-only ones', function (): void {
+    $post = fn (string $type, string $slug, array $over = []) => $this->actingAs($this->admin)->postJson("/api/v1/admin/content/{$type}", $over + ['title_ar' => $slug, 'slug' => $slug, 'is_published' => true, 'starts_at' => now()->addMonth()->toIso8601String()])->assertCreated();
+    $post('news', 'older', ['published_at' => '2026-01-01', 'category_ar' => 'بيانات']);
+    $post('events', 'meetup', ['published_at' => '2026-01-02', 'category_ar' => 'ملتقى']);
+    $post('news', 'newest', ['published_at' => '2026-01-03']);
+    $post('events', 'pinned-event', ['published_at' => '2025-01-01', 'is_pinned' => true]);
+    $post('events', 'closed', ['published_at' => '2026-01-04', 'audience' => 'members']);
+    $post('news', 'draft', ['is_published' => false]);
+
+    $res = $this->getJson('/api/v1/public/media')->assertOk()->assertJsonPath('meta.total', 4);
+    expect($res->json('data.*.slug'))->toBe(['pinned-event', 'newest', 'meetup', 'older'])->and($res->json('data.*.kind'))->toBe(['events', 'news', 'events', 'news']);
+    expect($this->getJson('/api/v1/public/media?per_page=2&page=2')->json('data.*.slug'))->toBe(['meetup', 'older']);
+
+    $desk = $this->getJson('/api/v1/admin/content/media')->assertOk()->assertJsonPath('meta.total', 6)->assertJsonPath('meta.counts.all', 6)->assertJsonPath('meta.counts.draft', 1);
+    expect($desk->json('meta.categories.*.ar'))->toEqualCanonicalizing(['بيانات', 'ملتقى']);
+    expect($this->getJson('/api/v1/admin/content/media?q=meet')->json('data.*.slug'))->toBe(['meetup']);
+    expect($this->getJson('/api/v1/admin/content/media?state=draft')->json('data.*.slug'))->toBe(['draft']);
+});
+
+it('merges news and events in the stored menus and keeps what the council added', function (): void {
+    $migration = require database_path('migrations/2026_12_27_100002_merge_media_centre_in_site_menus.php');
+    $migration->up(); // without stored menus nothing is written
+    expect(Page::query()->where('slug', 'navigation')->exists())->toBeFalse();
+
+    $news = ['to' => '/news', 'key' => 'news'];
+    $events = ['to' => '/events', 'key' => 'events'];
+    $page = Page::query()->create(['slug' => 'navigation', 'title_ar' => 'القوائم', 'is_published' => true, 'meta' => ['other' => 1, 'nav' => [
+        'header' => [['to' => '/about', 'key' => 'about'], ['to' => '/news', 'key' => 'media', 'children' => [$news, $events]]],
+        'footer' => [['key' => 'g_media', 'links' => [$news, $events, ['to' => '/stories', 'key' => 'stories']]], ['key' => 'x', 'links' => [['to' => '/events', 'label_ar' => 'لقاءاتنا']]]],
+    ]]]);
+    $migration->up();
+    $migration->up();
+    expect($page->refresh()->meta)->toBe(['other' => 1, 'nav' => [
+        'header' => [['to' => '/about', 'key' => 'about'], ['to' => '/news', 'key' => 'media']],
+        'footer' => [['key' => 'g_media', 'links' => [$news, ['to' => '/stories', 'key' => 'stories']]], ['key' => 'x', 'links' => [['to' => '/news', 'label_ar' => 'لقاءاتنا']]]],
+    ]]);
+
+    $page->update(['meta' => ['nav' => ['header' => [['to' => '/news', 'key' => 'media', 'children' => [$news, $events, ['to' => '/stories', 'key' => 'stories']]]], 'footer' => []]]]);
+    $migration->up();
+    expect($page->refresh()->meta['nav']['header'][0]['children'])->toBe([['to' => '/stories', 'key' => 'stories']]);
 });

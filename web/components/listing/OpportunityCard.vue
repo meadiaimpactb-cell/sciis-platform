@@ -15,6 +15,10 @@ const to = computed(() => (props.item.path ? localePath(props.item.path) : null)
 const name = computed(() => openValue(props.item.name) ?? '')
 const lock = computed(() => lockOf(props.item.min_ticket, props.item.amount_sought))
 const closes = computed(() => openValue(props.item.closes_on))
+const opens = computed(() => (props.item.status?.key === 'coming_soon' ? (props.item.opens_on ?? null) : null))
+// an opportunity announced as «قريبًا» may not have its figures yet: no empty lines
+const sought = computed(() => openValue(props.item.amount_sought))
+const hasTicket = computed(() => (lock.value ? !!props.item.ticket_band : openValue(props.item.min_ticket) != null))
 const entity = computed(() => openValue(props.item.entity_name))
 const opened = () => track('card_opened', { type: 'opportunity', category: props.item.category?.key ?? '' })
 </script>
@@ -27,7 +31,7 @@ const opened = () => track('card_opened', { type: 'opportunity', category: props
       <div class="min-w-0 flex-1"><h3 class="lcard__name lcard__name--sm"><NuxtLink v-if="to" :to="to" class="lcard__link" @click="opened">{{ name }}</NuxtLink></h3><p class="lcard__sub"><FactLine :items="[item.category?.label, item.region?.label]" /></p></div>
     </div>
     <div class="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3">
-      <span class="lcard__ticket"><span>{{ $t('directory.minTicket') }}</span> <b v-if="!lock"><Money :value="openValue(item.min_ticket)" /></b><b v-else><MoneyBand :value="item.ticket_band" /></b></span>
+      <span v-if="hasTicket" class="lcard__ticket"><span>{{ $t('directory.minTicket') }}</span> <b v-if="!lock"><Money :value="openValue(item.min_ticket)" /></b><b v-else><MoneyBand :value="item.ticket_band" /></b></span>
       <ListingDealChip v-if="item.status" :status="item.status" />
     </div>
   </article>
@@ -41,9 +45,10 @@ const opened = () => track('card_opened', { type: 'opportunity', category: props
       <p class="lcard__sub"><FactLine :items="[item.entity_type?.label, entity, item.region?.label]" /></p>
     </div>
     <dl class="lcard__row-facts">
-      <div><dt>{{ $t('directory.minTicket') }}</dt><dd><Money v-if="!lock" :value="openValue(item.min_ticket)" /><template v-else><MoneyBand :value="item.ticket_band" /></template></dd></div>
-      <div v-if="!lock"><dt>{{ $t('directory.totalSize') }}</dt><dd><Money :value="openValue(item.amount_sought)" /></dd></div>
-      <div v-if="!lock"><dt>{{ $t('directory.expectedReturn') }}</dt><dd><span class="num">{{ rangePercent(openValue(item.expected_return)) }}</span></dd></div>
+      <div v-if="opens"><dt>{{ $t('directory.opens') }}</dt><dd><span class="num">{{ date(opens) }}</span></dd></div>
+      <div v-if="hasTicket"><dt>{{ $t('directory.minTicket') }}</dt><dd><Money v-if="!lock" :value="openValue(item.min_ticket)" /><template v-else><MoneyBand :value="item.ticket_band" /></template></dd></div>
+      <div v-if="!lock && sought != null"><dt>{{ $t('directory.totalSize') }}</dt><dd><Money :value="openValue(item.amount_sought)" /></dd></div>
+      <div v-if="!lock && openValue(item.expected_return)"><dt>{{ $t('directory.expectedReturn') }}</dt><dd><span class="num">{{ rangePercent(openValue(item.expected_return)) }}</span></dd></div>
     </dl>
     <ListingSaveButton :item="item" class="relative z-10" />
   </article>
@@ -58,8 +63,9 @@ const opened = () => track('card_opened', { type: 'opportunity', category: props
     </div>
     <ListingScores :value="item.evaluation" class="ledger__scores" />
     <dl class="ledger__facts">
-      <div><dt>{{ $t('directory.minTicket') }}</dt><dd><MoneyBand v-if="lock" :value="item.ticket_band" /><Money v-else :value="openValue(item.min_ticket)" /></dd></div>
-      <div v-if="item.impact"><dt>{{ $t('directory.card.target') }}</dt><dd><span class="num">{{ number(item.impact.target) }}</span> {{ item.impact.unit }}</dd></div>
+      <div v-if="opens"><dt>{{ $t('directory.opens') }}</dt><dd><span class="num">{{ date(opens) }}</span></dd></div>
+      <div v-if="hasTicket"><dt>{{ $t('directory.minTicket') }}</dt><dd><MoneyBand v-if="lock" :value="item.ticket_band" /><Money v-else :value="openValue(item.min_ticket)" /></dd></div>
+      <div v-if="item.impact && !opens"><dt>{{ $t('directory.card.target') }}</dt><dd><span class="num">{{ number(item.impact.target) }}</span> {{ item.impact.unit }}</dd></div>
     </dl>
     <ListingSaveButton :item="item" class="ledger__save" />
   </article>
@@ -75,11 +81,12 @@ const opened = () => track('card_opened', { type: 'opportunity', category: props
     <p class="pcard__sub"><FactLine :items="[item.category?.label, entity, placeOf(item)]" /></p>
     <ListingScores :value="item.evaluation" class="mt-2" />
     <dl class="pcard__facts">
-      <div v-if="!lock"><dt>{{ $t('directory.totalSize') }}</dt><dd><Money :value="openValue(item.amount_sought)" /></dd></div>
-      <div><dt>{{ $t('directory.minTicket') }}</dt><dd><MoneyBand v-if="lock" :value="item.ticket_band" /><Money v-else :value="openValue(item.min_ticket)" /></dd></div>
-      <div v-if="!lock"><dt>{{ $t('directory.expectedReturn') }}</dt><dd><span class="num">{{ rangePercent(openValue(item.expected_return)) }}</span></dd></div>
-      <div v-if="!lock && closes"><dt>{{ $t('directory.closesOn') }}</dt><dd><span class="num">{{ date(closes) }}</span></dd></div>
-      <div v-else-if="item.impact"><dt>{{ $t('directory.card.target') }}</dt><dd><span class="num">{{ number(item.impact.target) }}</span> {{ item.impact.unit }}</dd></div>
+      <div v-if="!lock && sought != null"><dt>{{ $t('directory.totalSize') }}</dt><dd><Money :value="openValue(item.amount_sought)" /></dd></div>
+      <div v-if="opens"><dt>{{ $t('directory.opens') }}</dt><dd><span class="num">{{ date(opens) }}</span></dd></div>
+      <div v-if="hasTicket"><dt>{{ $t('directory.minTicket') }}</dt><dd><MoneyBand v-if="lock" :value="item.ticket_band" /><Money v-else :value="openValue(item.min_ticket)" /></dd></div>
+      <div v-if="!lock && openValue(item.expected_return)"><dt>{{ $t('directory.expectedReturn') }}</dt><dd><span class="num">{{ rangePercent(openValue(item.expected_return)) }}</span></dd></div>
+      <div v-if="!lock && closes && dealTakes(item.status)"><dt>{{ $t('directory.closesOn') }}</dt><dd><span class="num">{{ date(closes) }}</span></dd></div>
+      <div v-else-if="item.impact && !opens"><dt>{{ $t('directory.card.target') }}</dt><dd><span class="num">{{ number(item.impact.target) }}</span> {{ item.impact.unit }}</dd></div>
     </dl>
     <p v-if="item.match_reasons?.length" class="lcard__reason"><UiIcon name="check" /><span>{{ item.match_reasons.map((r) => r.label).join($t('common.listSep')) }}</span></p>
     <slot />

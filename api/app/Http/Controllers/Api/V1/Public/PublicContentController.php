@@ -31,6 +31,8 @@ use App\Notifications\ContactReceivedNotification;
 use App\Services\AuditLogger;
 use App\Services\ReferenceNumberGenerator;
 use App\Services\SettingsService;
+use App\Support\MediaFeed;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -51,6 +53,17 @@ class PublicContentController extends Controller
     public function faqs(Request $request): JsonResponse
     {
         return response()->json(['data' => CmsContentResource::collection(Faq::query()->published()->orderBy('sort')->get())->resolve($request)]);
+    }
+
+    /** GET /public/media — the media centre: articles and public dated items together, pinned first, then the newest. */
+    public function media(Request $request): JsonResponse
+    {
+        $paginator = MediaFeed::paginate(fn (Builder $q): Builder => $q->getModel() instanceof Event ? $q->published()->where('audience', 'public') : $q->published(), $this->perPage($request));
+
+        return response()->json([
+            'data' => CmsContentResource::collection($paginator->items())->resolve($request),
+            'meta' => ['current_page' => $paginator->currentPage(), 'last_page' => $paginator->lastPage(), 'total' => $paginator->total()],
+        ]);
     }
 
     /** GET /public/news */

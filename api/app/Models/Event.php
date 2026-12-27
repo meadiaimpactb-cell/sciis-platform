@@ -20,7 +20,7 @@ class Event extends Model
     protected $fillable = [
         'slug', 'title_ar', 'title_en', 'body_ar', 'body_en', 'version', 'is_published', 'published_at', 'sort',
         'starts_at', 'ends_at', 'location', 'registration_url', 'meta', 'created_by', 'updated_by', 'listing_id', 'audience',
-        'summary_ar', 'summary_en', 'category_ar', 'category_en', 'location_en', 'location_url',
+        'summary_ar', 'summary_en', 'category_ar', 'category_en', 'location_en', 'location_url', 'is_pinned',
         'author_name', 'author_title', 'author_bio', 'author_avatar_url', 'author_linkedin_url',
         // MTG-04 — on-platform registration.
         'registration_enabled', 'registration_capacity', 'registration_deadline', 'registration_closed_at',
@@ -35,6 +35,7 @@ class Event extends Model
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
             'meta' => 'array',
+            'is_pinned' => 'boolean',
             'registration_enabled' => 'boolean',
             'registration_capacity' => 'integer',
             'registration_deadline' => 'datetime',

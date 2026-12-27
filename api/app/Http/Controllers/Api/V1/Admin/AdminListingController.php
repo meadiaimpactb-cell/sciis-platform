@@ -41,6 +41,7 @@ class AdminListingController extends Controller
             ->when($request->filled('type'), fn ($q) => $q->where('type', $request->string('type')->toString()))
             ->when($request->filled('category'), fn ($q) => $q->where('category', $request->string('category')->toString()))
             ->when($request->filled('q'), fn ($q) => $q->where(fn ($w) => $w->where('name_ar', 'like', '%'.$request->string('q')->toString().'%')->orWhere('name_en', 'like', '%'.$request->string('q')->toString().'%')))
+            ->when(in_array($request->string('deal')->toString(), DealStatus::choices(), true), fn ($q) => $q->where('type', ListingType::Opportunity->value)->where('deal_status', $request->string('deal')->toString()))
             ->when($state === 'in_review', $review)
             ->when($state === 'published', fn ($q) => $q->published())
             ->when($state === 'draft', fn ($q) => $q->whereIn('status', [ListingStatus::Draft->value, ListingStatus::ChangesRequested->value]))
@@ -50,7 +51,7 @@ class AdminListingController extends Controller
             ->paginate($this->perPage($request));
 
         return response()->json([
-            'data' => array_map(fn (Listing $l): array => $this->presenter->summary($l) + ['owner' => $l->opportunity->owner?->name, 'sector' => $l->sector?->label(), 'audience' => $l->audience, 'score' => $l->score], $page->items()),
+            'data' => array_map(fn (Listing $l): array => $this->presenter->summary($l) + ['owner' => $l->opportunity->owner?->name, 'sector' => $l->sector?->label(), 'audience' => $l->audience, 'score' => $l->score, 'deal_choice' => $l->type === ListingType::Opportunity ? $l->deal_status->value : null], $page->items()),
             'meta' => [
                 'current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total(),
                 'counts' => ['in_review' => $review(Listing::query())->count(), 'published' => Listing::query()->published()->count(), 'updates' => ListingUpdate::query()->where('status', 'pending')->count(), 'stale' => Listing::query()->published()->where('data_updated_at', '<', $stale)->count()],
@@ -68,13 +69,17 @@ class AdminListingController extends Controller
         return response()->json(['data' => $rows->map(fn (Opportunity $o): array => ['id' => $o->uuid, 'name' => $o->name, 'reference_no' => $o->reference_no, 'status_label' => $o->status->label(), 'owner' => $o->owner?->name])->all()]);
     }
 
-    /** POST /admin/listings {application_id, type, category?} */
+    /** POST /admin/listings {application_id, type, category?, deal_status?, opens_on?} */
     public function store(Request $request): JsonResponse
     {
         $this->allow($request);
-        $data = $request->validate(['application_id' => ['required', 'uuid'], 'type' => ['required', Rule::in(ListingType::values())], 'category' => ['nullable', 'required_if:type,opportunity', Rule::in(ListingCategory::values())]]);
+        $data = $request->validate(['application_id' => ['required', 'uuid'], 'type' => ['required', Rule::in(ListingType::values())], 'category' => ['nullable', 'required_if:type,opportunity', Rule::in(ListingCategory::values())]] + $this->dealRules());
         $application = Opportunity::query()->where('uuid', $data['application_id'])->firstOrFail();
         $listing = $this->editor->createFor($application, ListingType::from($data['type']), ListingCategory::tryFrom((string) ($data['category'] ?? '')), $request->user());
+        // the status chosen while adding; nothing is public before the file is published
+        if ($listing->wasRecentlyCreated && $listing->type === ListingType::Opportunity && isset($data['deal_status'])) {
+            $listing->forceFill(['deal_status' => $data['deal_status'], 'opens_on' => $data['deal_status'] === DealStatus::ComingSoon->value ? ($data['opens_on'] ?? null) : null])->save();
+        }
 
         return $this->ok($this->payload($listing->refresh()), 201);
     }
@@ -124,7 +129,7 @@ class AdminListingController extends Controller
     {
         $this->allow($request);
         $data = $request->validate($this->controlRules($listing) + ['early_access' => ['nullable', 'boolean']]);
-        $listing = $this->editor->publish($listing, $request->user(), array_filter($data, fn ($v): bool => $v !== null));
+        $listing = $this->editor->publish($listing, $request->user(), array_filter($data, fn ($v, string $k): bool => $v !== null || $k === 'opens_on', ARRAY_FILTER_USE_BOTH));
 
         return response()->json(['data' => $this->payload($listing->refresh()), 'message' => __('listings.messages.published')]);
     }
@@ -187,9 +192,14 @@ class AdminListingController extends Controller
         return [
             'verified' => ['sometimes', 'array'], 'verified.*' => [Rule::in(ListingFields::VERIFIABLE[$listing->type->value])],
             'audience' => ['sometimes', Rule::in([Listing::AUDIENCE_ALL, Listing::AUDIENCE_PARTNERS])],
-            'deal_status' => ['sometimes', Rule::in([DealStatus::Open->value, DealStatus::Funded->value, DealStatus::Closed->value])],
             'evaluation_summary_ar' => ['sometimes', 'nullable', 'string', 'max:2000'], 'evaluation_summary_en' => ['sometimes', 'nullable', 'string', 'max:2000'],
-        ];
+        ] + $this->dealRules();
+    }
+
+    /** @return array<string, array<int, mixed>> */
+    private function dealRules(): array
+    {
+        return ['deal_status' => ['sometimes', Rule::in(DealStatus::choices())], 'opens_on' => ['sometimes', 'nullable', 'date_format:Y-m-d']];
     }
 
     /** @return array<string, mixed> */
@@ -202,7 +212,7 @@ class AdminListingController extends Controller
             'owner' => $owner !== null ? ['id' => $owner->id, 'name' => $owner->name, 'email' => $owner->email, 'phone' => $owner->phone] : null,
             'owner_approved_at' => $listing->owner_approved_at?->toIso8601String(),
             'controls' => [
-                'audience' => $listing->audience, 'deal_status' => $listing->deal_status->value, 'verified' => array_keys((array) $listing->verifications), 'listed' => $listing->status === ListingStatus::Published,
+                'audience' => $listing->audience, 'deal_status' => $listing->deal_status->value, 'opens_on' => $listing->opens_on?->toDateString(), 'verified' => array_keys((array) $listing->verifications), 'listed' => $listing->status === ListingStatus::Published,
                 'early_access_until' => $listing->early_access_until?->toIso8601String(), 'evaluation_summary_ar' => $listing->evaluation_summary_ar, 'evaluation_summary_en' => $listing->evaluation_summary_en,
             ],
             'evaluation' => ['score' => $listing->score, 'readiness' => $listing->score_readiness, 'feasibility' => $listing->score_feasibility, 'impact' => $listing->score_impact, 'on' => $listing->evaluated_on?->toDateString()],

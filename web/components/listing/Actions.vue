@@ -11,7 +11,8 @@ const { date } = useFormat()
 const auth = useAuthStore()
 const { track } = useTrack()
 const { joinPath } = usePlatformContact()
-const items = computed(() => (props.item.actions.enabled ? props.item.actions.items.filter((a) => a.state !== 'hidden') : []))
+const { $btn } = useNuxtApp()
+const items = computed(() => shownActions(props.item.actions, $btn))
 const locked = computed(() => items.value.length > 0 && items.value.every((a) => a.state === 'locked'))
 const reason = computed(() => items.value[0]?.reason ?? 'members')
 const list = computed(() => (props.bar ? items.value.slice(0, 1) : items.value))
@@ -25,7 +26,7 @@ const quota = computed(() => items.value.filter((a) => a.quota?.limit != null &&
 <template>
   <div v-if="items.length" :class="bar ? 'contents' : 'grid gap-3'">
     <template v-if="locked">
-      <AppButton block size="lg" :to="joinTo" @click="track('locked_block_cta', { reason, place: 'actions' })">
+      <AppButton v-if="joinTo.startsWith('/app/') || $btn('listing.join')" block size="lg" :to="joinTo" @click="track('locked_block_cta', { reason, place: 'actions' })">
         <UiIcon :name="reason === 'pending' ? 'clock' : 'M7 11V8a5 5 0 0110 0v3M5 11h14v10H5z'" />{{ $t(`directory.action.locked.${reason === 'pending' ? 'pending' : `${lead}`}`) }}
       </AppButton>
       <p v-if="!bar" class="text-sm text-muted">{{ $t(`directory.locked.text.${reason}`) }}</p>

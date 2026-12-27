@@ -12,14 +12,17 @@ const q = ref('')
 const { data, loading, refresh } = useAsyncResource(() => api.get<{ data: Candidate[] }>('/admin/listings/candidates', { q: q.value.trim() || undefined }).then((r) => r.data))
 let timer: ReturnType<typeof setTimeout>
 watch(q, () => { clearTimeout(timer); timer = setTimeout(() => void refresh(), 300) })
-const form = reactive({ application_id: '', type: 'startup', category: '' })
+const form = reactive({ application_id: '', type: 'opportunity', category: '', deal_status: 'open', opens_on: '' })
 const busy = ref(false)
 const ready = computed(() => !!form.application_id && (form.type === 'startup' || !!form.category))
 const create = async () => {
   if (!ready.value) return
   busy.value = true
   try {
-    const r = await api.post<{ data: { id: string } }>('/admin/listings', { ...form, category: form.type === 'opportunity' ? form.category : null })
+    const r = await api.post<{ data: { id: string } }>('/admin/listings', {
+      application_id: form.application_id, type: form.type,
+      ...(form.type === 'opportunity' ? { category: form.category, deal_status: form.deal_status, opens_on: (form.deal_status === 'coming_soon' && form.opens_on) || null } : { category: null }),
+    })
     toastSuccess(t('ladm.create.done'))
     emit('close')
     await navigateTo(localePath(`/app/admin/listings/${r.data.id}?tab=edit`))
@@ -43,6 +46,10 @@ const create = async () => {
     <div class="mt-5 grid gap-4 sm:grid-cols-2">
       <FormField v-model="form.type" type="select" name="type" required :label="$t('ladm.type')" :options="['startup', 'opportunity'].map((k) => ({ value: k, label: $t(`ladm.types.${k}`) }))" />
       <FormField v-if="form.type === 'opportunity'" v-model="form.category" type="select" name="category" required :label="$t('ws.f.category')" :options="(options?.categories ?? []).map((c) => ({ value: c.key, label: c.label }))" />
+    </div>
+    <div v-if="form.type === 'opportunity'" class="mt-5">
+      <LadmDeal v-model="form.deal_status" v-model:opens-on="form.opens_on" />
+      <p class="help">{{ $t('ladm.create.dealHelp') }}</p>
     </div>
     <div class="mt-6 flex justify-end gap-2"><AppButton variant="ghost" @click="emit('close')">{{ $t('common.cancel') }}</AppButton><AppButton :disabled="!ready" :loading="busy" @click="create">{{ $t('ladm.create.cta') }}</AppButton></div>
   </Modal>

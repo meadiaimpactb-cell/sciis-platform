@@ -50,7 +50,7 @@ class Listing extends Model
         'opportunity_id', 'type', 'category', 'slug', 'status', 'audience', 'deal_status',
         'name_ar', 'name_en', 'tagline_ar', 'tagline_en', 'logo_path', 'cover_path', 'sector_id', 'region_id', 'stage', 'city',
         'entity_type', 'founded_year', 'team_size', 'is_raising', 'round_type', 'instrument', 'amount_sought', 'amount_committed',
-        'min_ticket', 'max_ticket', 'expected_return_min', 'expected_return_max', 'tenor_months', 'closes_on', 'total_raised',
+        'min_ticket', 'max_ticket', 'expected_return_min', 'expected_return_max', 'tenor_months', 'closes_on', 'opens_on', 'total_raised',
         'last_round_on', 'last_round_type', 'last_round_amount', 'impact_areas', 'search_text',
         'score', 'score_readiness', 'score_feasibility', 'score_impact', 'evaluation_summary_ar', 'evaluation_summary_en', 'evaluated_on',
         'content', 'draft', 'visibility', 'verifications', 'availability',
@@ -88,6 +88,7 @@ class Listing extends Model
             'score_feasibility' => 'float',
             'score_impact' => 'float',
             'closes_on' => 'date',
+            'opens_on' => 'date',
             'last_round_on' => 'date',
             'evaluated_on' => 'date',
             'impact_areas' => 'array',
@@ -179,6 +180,18 @@ class Listing extends Model
     {
         return $query->where('deal_status', DealStatus::Open->value)
             ->where(fn (Builder $q) => $q->whereNull('closes_on')->orWhereDate('closes_on', '>=', today()));
+    }
+
+    /** What the home page may show: open now, or announced as coming soon. */
+    public function scopeUpcomingOrOpen(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $q) => $q->where('deal_status', DealStatus::ComingSoon->value)->orWhere(fn (Builder $w) => $w->openDeals()));
+    }
+
+    /** Open first, then coming soon, then everything that takes no requests any more. */
+    public function scopeLiveFirst(Builder $query): Builder
+    {
+        return $query->orderByRaw("CASE deal_status WHEN 'open' THEN 0 WHEN 'coming_soon' THEN 1 WHEN 'negotiating' THEN 2 WHEN 'paused' THEN 3 ELSE 4 END");
     }
 
     // ---------------------------------------------------------------- helpers

@@ -91,7 +91,10 @@ return [
     'focus_area' => ['real_estate' => 'Real estate', 'tech' => 'Technology', 'education' => 'Education', 'heritage' => 'Heritage', 'professional' => 'Professional', 'waqf' => 'Waqf'],
     'listing_stage' => ['seed' => 'Seed', 'growth' => 'Growth', 'expansion' => 'Expansion'],
     'listing_status' => ['draft' => 'Draft', 'in_review' => 'In council review', 'changes_requested' => 'Changes requested', 'published' => 'Published', 'unlisted' => 'Unlisted'],
-    'deal_status' => ['open' => 'Open', 'closing_soon' => 'Closing soon', 'funded' => 'Fully subscribed', 'closed' => 'Closed'],
+    'deal_status' => [
+        'coming_soon' => 'Coming soon', 'open' => 'Open', 'closing_soon' => 'Closing soon', 'negotiating' => 'In negotiation',
+        'paused' => 'Paused', 'funded' => 'Fully subscribed', 'closed' => 'Closed', 'cancelled' => 'Cancelled',
+    ],
     'entity_type' => ['association' => 'Association', 'waqf' => 'Waqf', 'company' => 'Company'],
     'round_type' => ['pre_seed' => 'Pre-seed', 'seed' => 'Seed', 'pre_series_a' => 'Pre-Series A', 'series_a' => 'Series A', 'series_b' => 'Series B', 'growth' => 'Growth round', 'bridge' => 'Bridge round', 'other' => 'Other'],
     'listing_instrument' => ['equity' => 'Equity', 'safe' => 'SAFE', 'convertible_loan' => 'Convertible loan', 'murabaha' => 'Murabaha', 'revenue_share' => 'Revenue share', 'musharaka' => 'Musharaka', 'long_lease' => 'Long lease', 'bot' => 'Build, operate, transfer', 'development_partnership' => 'Development partnership'],

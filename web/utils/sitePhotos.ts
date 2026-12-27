@@ -45,7 +45,6 @@ export const PAGE_PHOTOS = {
   'for-investors': 'riyadh-aerial',
   'for-entrepreneurs': 'entrepreneur-woman',
   news: 'riyadh-aerial',
-  events: 'events-venue',
   stories: 'impact-livelihood',
   resources: 'impact-education',
   tools: 'planning',

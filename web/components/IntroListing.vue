@@ -12,7 +12,9 @@ const props = defineProps<{ kind: 'startup' | 'opportunity_owner' }>()
 const api = useApi()
 const { callRequest, figure, moduleOpen } = usePlatformContact()
 const k = props.kind === 'startup' ? 'startup' : 'owner'
-const { text, items } = await usePageContent(props.kind === 'startup' ? 'for-startups' : 'for-opportunity-owners')
+// the page's buttons in admin → content → «الأزرار»
+const page = props.kind === 'startup' ? 'for-startups' as const : 'for-opportunity-owners' as const
+const { text, items, photo } = await usePageContent(props.kind === 'startup' ? 'for-startups' : 'for-opportunity-owners')
 const points = computed(() => items<{ title?: string, text?: string }>('points', `intro.${k}.points`).filter((p) => p.title))
 const documents = computed(() => items<{ name?: string, required?: boolean | string | null }>('documents', `intro.${k}.documents`).filter((d) => d.name).map((d) => ({ name: d.name!, required: d.required === true || d.required === 'true' || d.required === '1' })))
 const { data: faqs } = await useAsyncData(`intro-faqs-${props.kind}`, () => api.get<{ data: PublicFaq[] }>('/public/faqs').then((r) => r.data.filter((f) => f.category === 'entrepreneur')).catch(() => []))
@@ -29,9 +31,9 @@ useSeo({ title, description: lead, jsonLd: { '@type': 'WebPage', name: title, de
 
 <template>
   <div>
-    <PageHero :title="title" :lead="lead" :image="PAGE_PHOTOS[kind === 'startup' ? 'for-startups' : 'for-opportunity-owners']">
-      <AppButton :to="`/auth/register?type=${kind}`" variant="accent" size="lg">{{ $t(`intro.${k}.cta`) }}</AppButton>
-      <AppButton v-if="moduleOpen(directory)" :to="directory" variant="secondary" size="lg">{{ $t(`intro.${k}.browse`) }}</AppButton>
+    <PageHero :title="title" :lead="lead" :image="PAGE_PHOTOS[kind === 'startup' ? 'for-startups' : 'for-opportunity-owners']" :photo="photo">
+      <AppButton v-if="$btn(`${page}.register`)" :to="`/auth/register?type=${kind}`" variant="accent" size="lg">{{ $t(`intro.${k}.cta`) }}</AppButton>
+      <AppButton v-if="$btn(`${page}.browse`) && moduleOpen(directory)" :to="directory" variant="secondary" size="lg">{{ $t(`intro.${k}.browse`) }}</AppButton>
     </PageHero>
     <section v-if="points.length" class="section-y">
       <div class="container-x tcols"><article v-for="(p, i) in points" :key="i"><UiIcon :name="['user', 'lock', 'target'][i] ?? 'check'" /><h2>{{ p.title }}</h2><p>{{ p.text }}</p></article></div>
@@ -55,14 +57,14 @@ useSeo({ title, description: lead, jsonLd: { '@type': 'WebPage', name: title, de
       </div>
     </section>
 
-    <section v-if="k === 'owner' && callRequest" class="section-y pb-0">
+    <section v-if="k === 'owner' && callRequest && $btn('for-opportunity-owners.call')" class="section-y pb-0">
       <div class="container-x"><div class="cta-band">
         <div><h2>{{ $t('requestCall.band.title') }}</h2><p class="mt-2 max-w-xl leading-8 text-t2">{{ $t('requestCall.band.text') }}</p></div>
         <AppButton to="/request-call" size="lg" variant="secondary"><UiIcon name="phone" />{{ $t('nav.requestCall') }}</AppButton>
       </div></div>
     </section>
 
-    <ToolsBand focus="entrepreneur" class="section-y" />
+    <ToolsBand :button="`${page}.tool`" focus="entrepreneur" class="section-y" />
 
     <section class="section-y pt-0">
       <div class="container-x">
@@ -74,6 +76,6 @@ useSeo({ title, description: lead, jsonLd: { '@type': 'WebPage', name: title, de
         <Disclaimer class="mt-14" />
       </div>
     </section>
-    <SiteClosing :title="$t('closing.project.title')" :text="$t('closing.project.text')" :label="$t(`intro.${k}.cta`)" :to="`/auth/register?type=${kind}`" />
+    <SiteClosing :button="`${page}.register_bottom`" :title="$t('closing.project.title')" :text="$t('closing.project.text')" :label="$t(`intro.${k}.cta`)" :to="`/auth/register?type=${kind}`" />
   </div>
 </template>

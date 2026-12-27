@@ -94,6 +94,8 @@
 .pcard .pcard__photo .pcard__save { position: absolute; z-index: 2; top: 10px; inset-inline-end: 10px; color: #24306c; background: #fff; border-color: #dde2ee; }
 .pcard .pcard__photo .pcard__save:hover, .pcard .pcard__photo .pcard__save.save--on { color: #1f6f66; }
 .pcard__state { position: absolute; z-index: 1; top: 14px; inset-inline-start: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+/* over a photograph the see-through chips of the dark mode need a solid ground */
+[data-theme='dark'] .pcard__state .state-chip { background-color: rgb(var(--c-surface)); }
 .pcard .pcard__name { margin-top: 14px; font: 700 1.0625rem/1.65 var(--fd); color: rgb(var(--c-ink)); overflow-wrap: anywhere; transition: color 0.15s ease; }
 .pcard:hover .pcard__name { color: rgb(var(--c-teal-700)); }
 .pcard__id { display: flex; align-items: flex-start; gap: 12px; padding-inline-start: 14px; }

@@ -9,6 +9,7 @@ definePageMeta({ layout: 'default' })
 const { t } = useI18n()
 const { data: options } = await useDirectoryOptions()
 const { moneyText } = useMoney()
+const { photo } = await usePageContent('membership')
 useSeo({ title: t('membership.metaTitle'), description: t('membership.lead'), jsonLd: { '@type': 'WebPage', name: t('membership.title'), description: t('membership.lead') } })
 
 const terms = computed(() => options.value?.membership ?? { affiliate_fee: 10000, partner_minimum: 1000000, founding_free: true, benefits_approved: false })
@@ -25,7 +26,7 @@ const left = computed(() => Math.max(0, founding.value.seats - founding.value.ta
 
 <template>
   <div>
-    <PageHero :title="$t('membership.title')" :lead="$t('membership.lead')" :image="PAGE_PHOTOS.membership" />
+    <PageHero :title="$t('membership.title')" :lead="$t('membership.lead')" :image="PAGE_PHOTOS.membership" :photo="photo" />
     <section class="mem-hero">
       <div class="container-x py-12 md:py-16">
         <div id="tiers" class="grid gap-6 lg:grid-cols-2">
@@ -41,7 +42,7 @@ const left = computed(() => Math.max(0, founding.value.seats - founding.value.ta
             <ul class="tier__list">
               <li v-for="p in privileges" :key="p.key"><svg class="tier__mark" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path v-if="tr.key === 'affiliate' && p.affiliate === 'limited'" d="M5 10h10" /><path v-else d="M4 10.5l4 4 8-9" /></svg>{{ $t(`membership.privileges.${p.key}.name`) }}<span class="sr-only">: {{ $t(tr.key === 'affiliate' && p.affiliate === 'limited' ? 'membership.limited' : 'membership.full') }}</span></li>
             </ul>
-            <AppButton :to="`/auth/register?type=${tr.type}`" :variant="tr.featured ? 'accent' : 'secondary'" size="lg" block class="mt-6">{{ $t(`membership.${tr.key}.cta`) }}</AppButton>
+            <AppButton v-if="$btn(tr.key === 'partner' ? 'membership.partner' : 'membership.affiliate')" :to="`/auth/register?type=${tr.type}`" :variant="tr.featured ? 'accent' : 'secondary'" size="lg" block class="mt-6">{{ $t(`membership.${tr.key}.cta`) }}</AppButton>
           </article>
         </div>
         <p class="mt-6 max-w-3xl text-sm leading-7 text-t3">{{ $t('membership.rule') }}</p>
@@ -69,7 +70,7 @@ const left = computed(() => Math.max(0, founding.value.seats - founding.value.ta
       </div>
     </section>
 
-    <section class="container-x">
+    <section v-if="$btn('membership.refer')" class="container-x">
       <div class="mem-band" data-theme="dark">
         <div class="mem-band__text"><h2 class="font-display text-xl font-bold text-ink">{{ $t('membership.referTitle') }}</h2><p class="mt-1 text-t2">{{ $t('membership.referText') }}</p></div>
         <AppButton to="/contact" variant="secondary">{{ $t('membership.referCta') }}</AppButton>
@@ -90,7 +91,7 @@ const left = computed(() => Math.max(0, founding.value.seats - founding.value.ta
         <div>
           <h2 class="section-title">{{ $t('membership.howTitle') }}</h2>
           <ol class="steps mt-8"><li v-for="(s, i) in ['choose', 'register', 'profile']" :key="s"><span class="steps__n" aria-hidden="true">{{ i + 1 }}</span><h3>{{ $t(`membership.how.${s}.title`) }}</h3><p>{{ $t(`membership.how.${s}.text`) }}</p></li></ol>
-          <div class="mt-8 flex flex-wrap gap-3"><AppButton to="/auth/register?type=investor_affiliate" size="lg">{{ $t('membership.start') }}</AppButton><AppButton to="/tools/investor-readiness" variant="secondary" size="lg">{{ $t('membership.test') }}</AppButton></div>
+          <div class="mt-8 flex flex-wrap gap-3"><AppButton v-if="$btn('membership.start')" to="/auth/register?type=investor_affiliate" size="lg">{{ $t('membership.start') }}</AppButton><AppButton v-if="$btn('membership.test')" to="/tools/investor-readiness" variant="secondary" size="lg">{{ $t('membership.test') }}</AppButton></div>
         </div>
       </div>
     </section>

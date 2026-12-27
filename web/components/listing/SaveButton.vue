@@ -9,8 +9,9 @@ const on = computed(() => (kind.value === 'save' ? props.item.saved : props.item
 </script>
 
 <template>
+  <!-- switched off in admin → content → «الأزرار»: no new saves, while what is already saved can still be let go -->
   <button
-    type="button" class="save kbd-focus" :class="[on && 'save--on', text && 'save--text']" :aria-pressed="on" :disabled="busy !== null"
+    v-if="on || $btn(kind === 'follow' ? 'listing.follow' : 'listing.save')" type="button" class="save kbd-focus" :class="[on && 'save--on', text && 'save--text']" :aria-pressed="on" :disabled="busy !== null"
     :aria-label="text ? undefined : $t(`directory.bookmark.${kind}${on ? 'Remove' : ''}`)" :data-tip="text ? undefined : $t(`directory.bookmark.${kind}${on ? 'Remove' : ''}`)"
     @click.stop.prevent="toggle(item, kind)"
   >

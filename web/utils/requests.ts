@@ -1,10 +1,13 @@
-import type { RequestItem, StateTone } from '~/types/directory'
+import type { ListingProfile, RequestItem, RequestType, StateTone } from '~/types/directory'
 
 /** API tones (success, warning …) → tones of <StateChip>. */
 export const chipTone = (tone?: string | null): StateTone => (({ success: 'ok', warning: 'wait', danger: 'bad', neutral: 'off' }) as Record<string, StateTone>)[tone ?? ''] ?? 'off'
 
 /** Text key of a request: an opportunity shares a memo and takes meetings, a startup a deck and pitches. */
 export const requestKey = (type: RequestItem['type'], listing?: 'startup' | 'opportunity' | null): string => (listing === 'opportunity' && type !== 'interest' ? `${type}Opp` : type)
+
+/** The request buttons of a profile that show: those the council keeps on, and always a request already sent. */
+export const shownActions = (actions: ListingProfile['actions'], on: (key: `listing.${RequestType}` | 'listing.join') => boolean) => (actions.enabled ? actions.items.filter((a) => a.state === 'open' || (a.state !== 'hidden' && on(`listing.${a.type}`))) : [])
 
 /** States each kind of request goes through, in order; an ended request stops at the step it reached. */
 const FLOW: Record<RequestItem['type'], string[]> = {

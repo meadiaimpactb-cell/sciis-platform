@@ -89,6 +89,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
     Route::prefix('public')->name('public.')->middleware(['throttle:public', PublicCache::class])->group(function (): void {
         Route::get('pages/{slug}', [PublicContentController::class, 'page'])->name('pages.show');
         Route::get('faqs', [PublicContentController::class, 'faqs'])->name('faqs');
+        Route::get('media', [PublicContentController::class, 'media'])->name('media');
         Route::get('news', [PublicContentController::class, 'news'])->name('news');
         Route::get('news/{slug}', [PublicContentController::class, 'newsShow'])->name('news.show');
         Route::get('events', [PublicContentController::class, 'events'])->name('events');
@@ -499,7 +500,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         // Content & contact (CMS)
         Route::post('content/media', [AdminContentController::class, 'media'])->name('content.media');
         Route::post('content/files', [AdminContentController::class, 'file'])->name('content.files');
-        Route::get('content/{type}', [AdminContentController::class, 'index'])->whereIn('type', ['pages', 'faqs', 'news', 'events', 'stories', 'partners', 'resources'])->name('content.index');
+        Route::get('content/{type}', [AdminContentController::class, 'index'])->whereIn('type', ['pages', 'faqs', 'media', 'news', 'events', 'stories', 'partners', 'resources'])->name('content.index');
         Route::post('content/{type}', [AdminContentController::class, 'store'])->whereIn('type', ['pages', 'faqs', 'news', 'events', 'stories', 'partners', 'resources'])->name('content.store');
         Route::patch('content/{type}/{id}', [AdminContentController::class, 'update'])->whereIn('type', ['pages', 'faqs', 'news', 'events', 'stories', 'partners', 'resources'])->name('content.update');
         Route::delete('content/{type}/{id}', [AdminContentController::class, 'destroy'])->whereIn('type', [...AdminContentController::GROWTH_TYPES, ...AdminContentController::MEDIA_TYPES])->name('content.destroy');

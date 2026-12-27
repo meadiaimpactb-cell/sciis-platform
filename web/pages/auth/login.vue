@@ -82,7 +82,7 @@ const fill = (email: string) => { form.values.email = email; form.values.passwor
         <FormAlert :message="form.formError.value" />
         <AppButton type="submit" block size="lg" :loading="form.submitting.value">{{ $t('auth.login.submit') }}</AppButton>
       </form>
-      <p class="mt-6 border-t border-border pt-5 text-sm text-muted text-center">{{ $t('auth.login.noAccount') }} <NuxtLink :to="$localePath('/auth/register')" class="link">{{ $t('auth.login.register') }}</NuxtLink></p>
+      <p v-if="$btn('register.from_login')" class="mt-6 border-t border-border pt-5 text-sm text-muted text-center">{{ $t('auth.login.noAccount') }} <NuxtLink :to="$localePath('/auth/register')" class="link">{{ $t('auth.login.register') }}</NuxtLink></p>
       <div v-if="mock" class="mt-6 rounded-xl border border-dashed border-ink/20 bg-ink/5 p-4">
         <p class="text-xs font-medium text-ink">{{ $t('auth.login.demoAccounts') }}</p>
         <p class="text-xs text-muted mt-0.5">{{ $t('auth.login.demoHint') }}</p>

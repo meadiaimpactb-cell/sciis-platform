@@ -21,6 +21,9 @@ export const PARTS_OF: Record<'news' | 'events', PostPart[]> = {
 export const displayOf = (chosen?: Partial<PostDisplay> | null): PostDisplay => ({ ...POST_PARTS, ...(chosen ?? {}) })
 export const postShows = (item: Pick<ContentItem, 'display'>, part: PostPart): boolean => item.display?.[part] ?? POST_PARTS[part]
 
+/** Its public address. Dated items keep their own, so links already shared still open. */
+export const postPath = (item: Pick<ContentItem, 'kind' | 'slug'>): string => `/${item.kind === 'events' ? 'events' : 'news'}/${item.slug}`
+
 /** The line under a title: the council's own summary, else the opening of the text. */
 export const postLead = (item: ContentItem, max = 180): string => item.summary || cmsExcerpt(item.body ?? item.body_ar, max)
 

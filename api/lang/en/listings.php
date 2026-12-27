@@ -234,6 +234,7 @@ return [
         'share_ended' => 'Access to this file has ended.',
         'not_verified' => 'Verify your email and mobile first.',
         'incomplete' => 'Complete the missing items before sending for review.',
+        'open_incomplete' => 'The opportunity cannot open for requests before these are complete: :items.',
         'not_eligible' => 'The profile is published after the evaluation. Your application is still at: :status.',
         'nothing_pending' => 'There are no changes waiting for review.',
         'consent_publish' => 'Consent to publication is required.',

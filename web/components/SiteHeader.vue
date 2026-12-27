@@ -74,20 +74,20 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
       </nav>
 
       <div class="site-header__end">
-        <button v-if="canSearch" type="button" class="site-icon-btn kbd-focus" :aria-label="$t('nav.search.open')" :title="$t('nav.search.open')" @click="searching = true"><UiIcon name="search" /></button>
-        <LangSwitch pill class="site-header__wide" />
-        <SiteThemeToggle class="site-header__wide" />
+        <button v-if="canSearch && $btn('header.search')" type="button" class="site-icon-btn kbd-focus" :aria-label="$t('nav.search.open')" :title="$t('nav.search.open')" @click="searching = true"><UiIcon name="search" /></button>
+        <LangSwitch v-if="$btn('header.language')" pill class="site-header__wide" />
+        <SiteThemeToggle v-if="$btn('header.theme')" class="site-header__wide" />
         <!-- Session-dependent: public pages are cached for everyone, so this renders on the client; the fallback is the
              signed-out pair (same size) so nothing shifts. -->
         <ClientOnly>
           <AccountMenu v-if="auth.isMember" />
           <template v-else>
-            <NuxtLink :to="localePath('/auth/login')" class="site-btn site-btn--outline site-header__wide kbd-focus">{{ $t('nav.login') }}</NuxtLink>
-            <NuxtLink :to="localePath(joinPath)" class="site-btn site-btn--primary site-header__join kbd-focus">{{ $t('nav.joinCouncil') }}</NuxtLink>
+            <NuxtLink v-if="$btn('header.login')" :to="localePath('/auth/login')" class="site-btn site-btn--outline site-header__wide kbd-focus">{{ $t('nav.login') }}</NuxtLink>
+            <NuxtLink v-if="$btn('header.join')" :to="localePath(joinPath)" class="site-btn site-btn--primary site-header__join kbd-focus">{{ $t('nav.joinCouncil') }}</NuxtLink>
           </template>
           <template #fallback>
-            <NuxtLink :to="localePath('/auth/login')" class="site-btn site-btn--outline site-header__wide">{{ $t('nav.login') }}</NuxtLink>
-            <NuxtLink :to="localePath(joinPath)" class="site-btn site-btn--primary site-header__join">{{ $t('nav.joinCouncil') }}</NuxtLink>
+            <NuxtLink v-if="$btn('header.login')" :to="localePath('/auth/login')" class="site-btn site-btn--outline site-header__wide">{{ $t('nav.login') }}</NuxtLink>
+            <NuxtLink v-if="$btn('header.join')" :to="localePath(joinPath)" class="site-btn site-btn--primary site-header__join">{{ $t('nav.joinCouncil') }}</NuxtLink>
           </template>
         </ClientOnly>
         <button
@@ -122,14 +122,14 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
           </li>
         </ul>
         <div class="site-header__panel-actions">
-          <LangSwitch pill />
-          <SiteThemeToggle />
+          <LangSwitch v-if="$btn('header.language')" pill />
+          <SiteThemeToggle v-if="$btn('header.theme')" />
           <CalendarSwitch site />
           <ClientOnly>
             <NuxtLink v-if="auth.isMember" :to="localePath(auth.homePath)" class="site-btn site-btn--primary">{{ $t('nav.account.home') }}</NuxtLink>
             <template v-else>
-              <NuxtLink :to="localePath('/auth/login')" class="site-btn site-btn--outline">{{ $t('nav.login') }}</NuxtLink>
-              <NuxtLink :to="localePath(joinPath)" class="site-btn site-btn--primary">{{ $t('nav.joinCouncil') }}</NuxtLink>
+              <NuxtLink v-if="$btn('header.login')" :to="localePath('/auth/login')" class="site-btn site-btn--outline">{{ $t('nav.login') }}</NuxtLink>
+              <NuxtLink v-if="$btn('header.join')" :to="localePath(joinPath)" class="site-btn site-btn--primary">{{ $t('nav.joinCouncil') }}</NuxtLink>
             </template>
           </ClientOnly>
         </div>

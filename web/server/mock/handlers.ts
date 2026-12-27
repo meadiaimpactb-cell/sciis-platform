@@ -420,6 +420,7 @@ router.get('/settings/public', () => ({
   },
 }))
 router.get('/public/faqs', () => ({ data: faqs }))
+router.get('/public/media', ({ query }) => paginate(content.filter((c) => (c.kind === 'news' || c.kind === 'events') && c.is_published), query))
 router.get('/public/news', ({ query }) => paginate(content.filter((c) => c.kind === 'news' && c.is_published), query))
 router.get('/public/news/:slug', ({ params }) => {
   const p = content.find((c) => c.kind === 'news' && c.is_published && c.slug === params.slug)

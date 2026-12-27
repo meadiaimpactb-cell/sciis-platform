@@ -8,8 +8,8 @@ const api = useApi()
 useSeo({ title: t('directory.opportunities.title'), description: t('directory.opportunities.meta'), jsonLd: { '@type': 'CollectionPage', name: t('directory.opportunities.title'), description: t('directory.opportunities.meta') } })
 const req = useAsyncData(`opportunities-summary-${locale.value}`, () => api.get<{ data: OpportunitySummary }>('/directory/opportunities/summary').then((r) => r.data).catch(() => null), { deep: true })
 useMemberRefresh(req.refresh)
-// The hub lists what can still be joined; choosing a status shows the others too.
-const [list] = await Promise.all([useListingList('opportunities', {}, 12, { status: 'open,closing_soon' }), req])
+// The hub lists what can still be joined and what is announced; choosing a status shows the others too.
+const [list] = await Promise.all([useListingList('opportunities', {}, 12, { status: 'open,closing_soon,coming_soon' }), req])
 const summary = req.data
 const { callRequest } = usePlatformContact()
 </script>
@@ -33,9 +33,9 @@ const { callRequest } = usePlatformContact()
         <ListingResults class="mt-6" :list="list" />
       </section>
       <ListingHowItArrives />
-      <section class="cta-band" data-theme="dark">
+      <section v-if="$btn('opportunities.owner') || (callRequest && $btn('opportunities.call'))" class="cta-band" data-theme="dark">
         <div><h2 class="font-display text-2xl font-bold text-ink">{{ $t('directory.opportunities.ctaTitle') }}</h2><p class="mt-2 max-w-xl text-text">{{ $t('directory.opportunities.ctaText') }}</p></div>
-        <div class="flex flex-wrap gap-3"><AppButton to="/for-opportunity-owners" size="lg">{{ $t('directory.opportunities.cta') }}</AppButton><AppButton v-if="callRequest" to="/request-call" size="lg" variant="secondary"><UiIcon name="phone" />{{ $t('nav.requestCall') }}</AppButton></div>
+        <div class="flex flex-wrap gap-3"><AppButton v-if="$btn('opportunities.owner')" to="/for-opportunity-owners" size="lg">{{ $t('directory.opportunities.cta') }}</AppButton><AppButton v-if="callRequest && $btn('opportunities.call')" to="/request-call" size="lg" variant="secondary"><UiIcon name="phone" />{{ $t('nav.requestCall') }}</AppButton></div>
       </section>
     </div>
   </div>

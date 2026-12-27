@@ -181,3 +181,23 @@ it('stores platform text overrides and validates their keys', function (): void 
     $patch([['key' => 'nav.login', 'ar' => str_repeat('أ', 5001)]])->assertUnprocessable()->assertJsonValidationErrors(['meta.texts.0.ar']);
     $this->actingAs($this->approvedInvestor())->patchJson("/api/v1/admin/content/pages/{$page->id}", ['meta' => ['texts' => []]])->assertForbidden();
 });
+
+it('stores the buttons the council switched off and hands them to the site', function (): void {
+    $id = $this->actingAs($this->admin)->postJson('/api/v1/admin/content/pages', [
+        'slug' => 'site-buttons', 'title_ar' => 'الأزرار', 'is_published' => true, 'meta' => ['buttons' => ['hidden' => ['for-startups.browse', 'home.all_startups']]],
+    ])->assertCreated()->json('data.id');
+    $this->getJson('/api/v1/public/pages/site-buttons')->assertOk()->assertJsonPath('data.meta.buttons.hidden', ['for-startups.browse', 'home.all_startups']);
+
+    $before = $this->getJson('/api/v1/public/content-version')->json('data.version');
+    $patch = fn (array $b) => $this->actingAs($this->admin)->patchJson("/api/v1/admin/content/pages/{$id}", ['meta' => ['buttons' => $b]]);
+    $this->travel(5)->seconds();
+    $patch(['hidden' => []])->assertOk();
+    $this->getJson('/api/v1/public/pages/site-buttons')->assertJsonPath('data.meta.buttons.hidden', []);
+    // the stored pages of the site learn that something changed
+    expect($this->getJson('/api/v1/public/content-version')->json('data.version'))->not->toBe($before);
+
+    $patch(['hidden' => ['<script>']])->assertUnprocessable()->assertJsonValidationErrors(['meta.buttons.hidden.0']);
+    $patch(['hidden' => ['home.join', 'home.join']])->assertUnprocessable();
+    $patch(['other' => []])->assertUnprocessable();
+    $this->actingAs($this->approvedInvestor())->patchJson("/api/v1/admin/content/pages/{$id}", ['meta' => ['buttons' => ['hidden' => []]]])->assertForbidden();
+});

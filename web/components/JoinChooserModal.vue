@@ -8,13 +8,14 @@ const { isOpen, close } = useJoinChooser()
 const localePath = useLocalePath()
 const route = useRoute()
 const { callRequest, joinPath } = usePlatformContact()
+const { $btn } = useNuxtApp()
 watch(() => route.fullPath, () => { if (isOpen.value) close(false) })
 
 const paths = computed(() => [
-  { key: 'investor', to: joinPath.value, alt: '/auth/register?type=investor_affiliate', icon: 'users' },
-  { key: 'startup', to: '/auth/register?type=startup', alt: '/for-startups', icon: 'rocket' },
-  { key: 'owner', to: '/auth/register?type=opportunity_owner', alt: '/for-opportunity-owners', icon: 'layers' },
-])
+  { key: 'investor', button: 'join.investor' as const, to: joinPath.value, alt: '/auth/register?type=investor_affiliate', icon: 'users' },
+  { key: 'startup', button: 'join.startup' as const, to: '/auth/register?type=startup', alt: '/for-startups', icon: 'rocket' },
+  { key: 'owner', button: 'join.owner' as const, to: '/auth/register?type=opportunity_owner', alt: '/for-opportunity-owners', icon: 'layers' },
+].filter((p) => $btn(p.button)))
 </script>
 
 <template>
@@ -32,8 +33,8 @@ const paths = computed(() => [
       </li>
     </ul>
     <div class="mt-5 flex flex-col justify-between gap-3 text-sm sm:flex-row sm:items-center">
-      <p class="text-muted">{{ $t('join.notSure') }} <NuxtLink :to="localePath('/tools')" class="link font-medium" @click="close(false)">{{ $t('join.tryTools') }}</NuxtLink><template v-if="callRequest"> {{ $t('join.or') }} <NuxtLink :to="localePath('/request-call')" class="link font-medium" @click="close(false)">{{ $t('nav.requestCall') }}</NuxtLink></template></p>
-      <p class="text-muted">{{ $t('join.haveAccount') }} <NuxtLink :to="localePath('/auth/login')" class="link font-medium" @click="close(false)">{{ $t('nav.login') }}</NuxtLink></p>
+      <p v-if="$btn('join.tools') || (callRequest && $btn('join.call'))" class="text-muted">{{ $t('join.notSure') }} <NuxtLink v-if="$btn('join.tools')" :to="localePath('/tools')" class="link font-medium" @click="close(false)">{{ $t('join.tryTools') }}</NuxtLink><template v-if="callRequest && $btn('join.call')"><template v-if="$btn('join.tools')"> {{ $t('join.or') }}</template> <NuxtLink :to="localePath('/request-call')" class="link font-medium" @click="close(false)">{{ $t('nav.requestCall') }}</NuxtLink></template></p>
+      <p v-if="$btn('join.login')" class="text-muted">{{ $t('join.haveAccount') }} <NuxtLink :to="localePath('/auth/login')" class="link font-medium" @click="close(false)">{{ $t('nav.login') }}</NuxtLink></p>
     </div>
   </Modal>
 </template>

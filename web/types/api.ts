@@ -1348,6 +1348,8 @@ export interface ContentMeta {
   sections?: Record<string, { ar?: unknown; en?: unknown }>
   /** Site menus on the `navigation` page — see utils/siteNavigation.ts. */
   nav?: import('~/utils/siteNavigation').SiteNav
+  /** The switched-off buttons on the `site-buttons` page — see utils/siteButtons.ts. */
+  buttons?: { hidden?: string[] }
   [key: string]: unknown
 }
 
@@ -1367,7 +1369,7 @@ export interface ContentItem {
   updated_at?: string | null
   sort?: number
   meta?: ContentMeta | null
-  /** Set by the mock only; the Laravel API infers the type from the endpoint. */
+  /** news / events: which address the item has (sent by the API); the other kinds are set by the mock only. */
   kind?: 'pages' | 'faqs' | 'news' | 'events' | 'stories' | 'partners' | 'resources'
   // stories / partners / resources (growth content)
   link_url?: string | null

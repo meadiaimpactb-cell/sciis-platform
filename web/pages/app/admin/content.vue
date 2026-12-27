@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Admin content (CMS-02..05, BRD-03): pages / FAQs, news and events (MediaPostsEditor), the home hero images editor,
+ * Admin content (CMS-02..05, BRD-03): pages / FAQs, the media centre (MediaPostsEditor), the home hero images editor,
  * cover-image uploads (POST /admin/content/media → WebP) and the contact inbox with the API status vocabulary.
  * Growth content: impact stories, partners (published only with a confirmed display approval) and knowledge resources
  * (external link or a file uploaded through POST /admin/content/files) — these three can also be deleted.
@@ -27,7 +27,8 @@ const GROWTH: Kind[] = ['stories', 'partners', 'resources']
 // survives a reload; a sidebar link to another section of this same page switches it in place
 const route = useRoute()
 const router = useRouter()
-const tabOf = (q: unknown): Kind => (isContentTab(q) ? q : 'overview')
+// «الفعاليات» was a section of its own before the media centre became one
+const tabOf = (q: unknown): Kind => (q === 'events' ? 'news' : isContentTab(q) ? q : 'overview')
 const kind = ref<Kind>(tabOf(route.query.tab))
 watch(() => route.query.tab, (q) => { kind.value = tabOf(q) })
 watch(kind, (k) => { if (tabOf(route.query.tab) !== k) void router.replace({ query: { ...route.query, tab: k === 'overview' ? undefined : k, page: undefined } }) })
@@ -35,9 +36,9 @@ const isGrowth = computed(() => GROWTH.includes(kind.value))
 const group = computed(() => (kind.value === 'overview' ? null : contentGroupOf(kind.value)))
 /** The tabs of the open section's group only (website: 4, posts: 7, inbox: none). */
 const tabs = computed(() => (group.value && group.value.tabs.length > 1 ? group.value.tabs.map((k) => ({ key: k, label: t(CONTENT_LABEL_KEYS[k]) })) : []))
-/** News and events have their own editor (MediaPostsEditor). */
-const mediaKind = computed(() => (kind.value === 'news' || kind.value === 'events' ? kind.value : null))
-const isPosts = computed(() => group.value?.key === 'posts' && !mediaKind.value)
+/** The media centre has its own editor (MediaPostsEditor). */
+const isMedia = computed(() => kind.value === 'news')
+const isPosts = computed(() => group.value?.key === 'posts' && !isMedia.value)
 const contentKind = computed(() => (isPosts.value ? kind.value : 'pages'))
 /** notify.entities.* key of the current content type — every outcome toast names it. */
 const ENTITY: Record<string, string> = { pages: 'page', faqs: 'faq', stories: 'story', partners: 'partner', resources: 'resource' }
@@ -67,7 +68,7 @@ const heroForm = useZodForm(
 const heroImages = computed(() => heroForm.values.hero_images)
 
 const load = async () => {
-  if (kind.value === 'overview' || kind.value === 'sections' || kind.value === 'menus' || kind.value === 'texts' || kind.value === 'filters' || kind.value === 'portfolio' || mediaKind.value) return // these editors load their own data
+  if (kind.value === 'overview' || kind.value === 'sections' || kind.value === 'menus' || kind.value === 'buttons' || kind.value === 'texts' || kind.value === 'filters' || kind.value === 'portfolio' || isMedia.value) return // these editors load their own data
   loading.value = true
   try {
     if (kind.value === 'messages') messages.value = (await api.get<Paginated<ContactMessage>>('/admin/contact-messages')).data
@@ -245,11 +246,13 @@ const audiences = computed(() => (['all', 'investor', 'entrepreneur'] as const).
 const heroAlt = (img: HeroImage) => (locale.value === 'en' && img.alt_en ? img.alt_en : img.alt_ar) || ''
 const heroName = (img: HeroImage, i: number) => heroAlt(img) || `${t('admin.content.hero.image')} ${i + 1}`
 const onHeroFile = async (f: File) => {
-  if (heroImages.value.length >= heroMax.value) return toastError(t('admin.content.hero.maxN', { n: heroMax.value }))
+  // a page with one photo: the new one takes the place of the old one
+  const replace = heroMax.value === 1 && heroImages.value.length === 1
+  if (!replace && heroImages.value.length >= heroMax.value) return toastError(t('admin.content.hero.maxN', { n: heroMax.value }))
   const img = await upload(f)
   if (!img) return
-  heroForm.values.hero_images.push({ ...img, alt_ar: '', alt_en: '' })
-  toastSuccess(t('notify.uploaded', { item: t('admin.content.hero.image') }))
+  heroForm.values.hero_images.splice(replace ? 0 : heroImages.value.length, replace ? 1 : 0, { ...img, alt_ar: '', alt_en: '' })
+  toastSuccess(t('admin.content.hero.uploaded'))
 }
 const moveHero = (i: number, dir: -1 | 1) => { const j = i + dir; const arr = heroForm.values.hero_images; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]] }
 const removeHero = async (i: number) => {
@@ -328,6 +331,9 @@ const statusTone = (s: ContactMessage['status']) => (s === 'closed' ? 'approved'
     <!-- Site menus: header links and footer link groups (meta.nav on the `navigation` page) -->
     <NavigationEditor v-else-if="kind === 'menus'" />
 
+    <!-- Every button of the public site, shown or hidden (meta.buttons on the `site-buttons` page) -->
+    <SiteButtonsEditor v-else-if="kind === 'buttons'" />
+
     <!-- Any text of the platform, Arabic / English (meta.texts on the `ui-texts` page) -->
     <UiTextsEditor v-else-if="kind === 'texts'" />
 
@@ -364,15 +370,16 @@ const statusTone = (s: ContactMessage['status']) => (s === 'closed' ? 'approved'
             <div><p class="font-display font-bold text-ink">{{ $t('admin.content.hero.empty') }}</p><p class="mt-1 text-sm text-muted">{{ $t('admin.content.hero.emptyText') }}</p></div>
           </div>
           <p v-if="heroForm.errors.value.hero_images" class="error-text mt-2" role="alert">{{ heroForm.errors.value.hero_images }}</p>
-          <FileUpload v-if="heroImages.length < heroMax" class="mt-4" :label="$t('admin.content.hero.upload')" accept=".jpg,.jpeg,.png,.webp,.gif" :max-mb="RULES.cmsImageMaxMb" :disabled="uploading" @file="onHeroFile" @error="toastError($event)" />
-          <p v-else class="mt-4 text-xs text-muted">{{ $t('admin.content.hero.maxN', { n: heroMax }) }}</p>
+          <FileUpload v-if="heroMax === 1 || heroImages.length < heroMax" class="mt-4" :label="$t(heroImages.length && heroMax === 1 ? 'admin.content.hero.replace' : 'admin.content.hero.upload')" accept=".jpg,.jpeg,.png,.webp,.gif" :max-mb="RULES.cmsImageMaxMb" :disabled="uploading" @file="onHeroFile" @error="toastError($event)" />
+          <p v-if="heroMax > 1 && heroImages.length >= heroMax" class="mt-4 text-xs text-muted">{{ $t('admin.content.hero.maxN', { n: heroMax }) }}</p>
+          <p class="mt-3 text-sm leading-7 text-muted">{{ $t('admin.content.hero.noText') }}</p>
           <FormAlert :message="heroForm.formError.value" class="mt-4" /><div class="mt-5 flex justify-end"><AppButton type="submit" :loading="heroForm.submitting.value" :disabled="uploading">{{ $t('common.save') }}</AppButton></div>
         </form>
       </SectionCard>
     </div>
 
-    <!-- News and events: their own editor -->
-    <MediaPostsEditor v-else-if="mediaKind" :key="mediaKind" :kind="mediaKind" />
+    <!-- The media centre: its own editor -->
+    <MediaPostsEditor v-else-if="isMedia" />
 
     <!-- Content list (posts: stories, partners, resources, FAQs, pages & policies) -->
     <div v-else-if="isPosts" class="card overflow-x-auto"><table class="table-base"><thead><tr><th>{{ $t('admin.content.slug') }}</th><th>{{ $t('admin.content.titleAr') }}</th><th>{{ $t('common.status') }}</th><th>{{ $t('common.date') }}</th><th></th></tr></thead><tbody><tr v-for="c in items" :key="c.id"><td class="ltr text-start text-xs num">{{ c.slug }}</td><td class="font-medium">{{ c.title_ar ?? c.title }}<span v-if="c.title_en" class="block text-xs text-muted ltr text-start">{{ c.title_en }}</span><span v-if="kind === 'stories' && (c.sector_ar ?? c.sector)" class="block text-xs text-teal-text">{{ c.sector_ar ?? c.sector }}<template v-if="c.beneficiaries != null"><i class="sep" aria-hidden="true" />{{ $t('stories.beneficiaries') }}: <span class="num">{{ c.beneficiaries }}</span></template></span><span v-if="kind === 'partners'" class="mt-1 flex items-center gap-2"><img v-if="c.meta?.logo?.url" :src="c.meta.logo.url" :alt="c.meta.logo.alt_ar ?? c.title_ar" :width="c.meta.logo.width ?? 80" :height="c.meta.logo.height ?? 32" loading="lazy" decoding="async" data-theme="light" class="h-7 w-auto max-w-[5.5rem] object-contain rounded-md bg-surface px-1 py-0.5"><AppBadge kind="generic" :value="c.approved_for_display ? 'approved' : 'pending'" :label="c.approved_for_display ? $t('admin.content.growth.approvedBadge') : $t('admin.content.growth.notApprovedBadge')" /></span><span v-if="kind === 'resources'" class="block text-xs text-teal-text">{{ $t(`resources.audience.${c.audience ?? 'all'}`) }}<template v-if="c.meta?.file?.name"><i class="sep" aria-hidden="true" /><span class="ltr">{{ c.meta.file.name }}</span></template></span></td><td><AppBadge kind="generic" :value="c.is_published ? 'approved' : 'pending'" :label="c.is_published ? $t('admin.content.published') : $t('admin.content.draft')" /></td><td class="text-muted num whitespace-nowrap">{{ date(c.published_at) }}</td><td class="text-end whitespace-nowrap"><AppButton size="sm" variant="outline" @click="openEdit(c)">{{ $t('common.edit') }}</AppButton> <AppButton size="sm" variant="ghost" @click="togglePublish(c)">{{ c.is_published ? $t('admin.content.unpublish') : $t('admin.content.publish') }}</AppButton><AppButton v-if="isGrowth" size="sm" variant="ghost" class="!text-danger hover:!bg-danger/10" :aria-label="`${$t('common.delete')}: ${itemName(c)}`" @click="remove(c)">{{ $t('common.delete') }}</AppButton></td></tr><tr v-if="!items.length"><td colspan="5" class="text-center text-muted py-6">{{ $t('common.noData') }}</td></tr></tbody></table></div>

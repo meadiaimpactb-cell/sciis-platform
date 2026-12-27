@@ -104,12 +104,12 @@ useSeo({
           </div>
         </div>
         <div class="self-end">
-          <h2 class="card-title">{{ $t('tools.otherTool') }}</h2>
-          <NuxtLink :to="localePath(otherPath)" class="site-glass mt-3 block p-6 transition hover:border-accent/60 kbd-focus">
+          <h2 v-if="$btn('tools.other')" class="card-title">{{ $t('tools.otherTool') }}</h2>
+          <NuxtLink v-if="$btn('tools.other')" :to="localePath(otherPath)" class="site-glass mt-3 block p-6 transition hover:border-accent/60 kbd-focus">
             <span class="card-title block">{{ $t(`tools.${other}.title`) }}</span>
             <span class="block mt-1.5 text-sm text-muted leading-6">{{ $t(`tools.${other}.lead`) }}</span>
           </NuxtLink>
-          <AppButton to="/tools" variant="link" class="mt-3">{{ $t('tools.allTools') }}</AppButton>
+          <AppButton v-if="$btn('tools.all')" to="/tools" variant="link" class="mt-3">{{ $t('tools.allTools') }}</AppButton>
         </div>
       </div>
     </section>

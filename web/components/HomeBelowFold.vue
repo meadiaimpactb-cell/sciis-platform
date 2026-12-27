@@ -82,9 +82,9 @@ const newsDate = computed(() => {
         <time v-if="newsDate" class="news__date" :datetime="news.published_at ?? undefined"><span class="news__day num">{{ newsDate.day }}</span><span class="news__month">{{ newsDate.rest }}</span></time>
         <div class="news__item">
           <h2 id="home-news" class="news__label">{{ $t('landing.news.label') }}</h2>
-          <NuxtLink :to="localePath(`/news/${news.slug}`)" class="news__title kbd-focus">{{ news.title ?? news.title_ar }}</NuxtLink>
+          <NuxtLink :to="localePath(postPath(news))" class="news__title kbd-focus">{{ news.title ?? news.title_ar }}</NuxtLink>
         </div>
-        <NuxtLink :to="localePath('/news')" class="site-link kbd-focus">{{ $t('landing.news.all') }}</NuxtLink>
+        <NuxtLink v-if="$btn('home.all_news')" :to="localePath('/news')" class="site-link kbd-focus">{{ $t('landing.news.all') }}</NuxtLink>
       </div>
     </section>
 
@@ -96,15 +96,15 @@ const newsDate = computed(() => {
           <h2 id="home-join" class="join__title">{{ text('join_title', 'landing.cta.title') }}</h2>
           <p class="join__text">{{ text('join_text', 'landing.cta.text') }}</p>
           <div class="join__actions">
-            <button type="button" class="site-btn site-btn--primary site-btn--xl kbd-focus" aria-haspopup="dialog" @click="join.open($event)">{{ $t('landing.cta.join') }}</button>
-            <NuxtLink :to="localePath('/auth/login')" class="site-link kbd-focus">{{ $t('landing.cta.login') }}</NuxtLink>
+            <button v-if="$btn('home.join')" type="button" class="site-btn site-btn--primary site-btn--xl kbd-focus" aria-haspopup="dialog" @click="join.open($event)">{{ $t('landing.cta.join') }}</button>
+            <NuxtLink v-if="$btn('home.login')" :to="localePath('/auth/login')" class="site-link kbd-focus">{{ $t('landing.cta.login') }}</NuxtLink>
           </div>
         </div>
         <div>
           <h3 class="join__benefits-title">{{ text('benefits_heading', 'landing.benefits.title') }}</h3>
           <ul v-reveal.group class="join__benefits" role="list"><li v-for="(b, n) in benefits" :key="n">{{ b }}</li></ul>
         </div>
-        <TierTeaser v-reveal class="join__tiers" />
+        <TierTeaser v-reveal button="home.compare_seats" class="join__tiers" />
       </div>
     </section>
   </div>

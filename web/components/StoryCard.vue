@@ -36,7 +36,7 @@ const summary = computed(() => cmsExcerpt(body(props.story), 220))
           <dd class="mt-0.5 font-medium leading-6 text-ink">{{ story.impact_metric }}</dd>
         </div>
       </dl>
-      <a v-if="story.link_url" :href="story.link_url" target="_blank" rel="noopener" class="mt-4 w-fit text-sm font-medium link">{{ $t('common.readMore') }}<span class="sr-only">: {{ title(story) }} {{ $t('stories.newTab') }}</span></a>
+      <a v-if="story.link_url && $btn('stories.read')" :href="story.link_url" target="_blank" rel="noopener" class="mt-4 w-fit text-sm font-medium link">{{ $t('common.readMore') }}<span class="sr-only">: {{ title(story) }} {{ $t('stories.newTab') }}</span></a>
     </div>
   </article>
 </template>

@@ -76,7 +76,8 @@ export default defineNuxtPlugin(() => {
   const show = (el: HTMLElement) => {
     clearTimeout(hideTimer)
     const { title, body } = contentOf(el)
-    if (!body) return
+    // a button whose panel is open needs no explanation, and the tip would cover the panel
+    if (!body || (el.getAttribute('aria-expanded') === 'true' && !el.hasAttribute('data-tip-toggle'))) return
     if (target && target !== el) target.removeAttribute('aria-describedby')
     target = el
     tip.replaceChildren()
@@ -120,6 +121,10 @@ export default defineNuxtPlugin(() => {
     clearTimeout(showTimer)
     hideTimer = setTimeout(hide, 80)
   })
+  document.addEventListener('click', (e) => {
+    const el = owner(e.target)
+    if (el?.hasAttribute('aria-expanded') && !el.hasAttribute('data-tip-toggle')) hide()
+  }, true)
   document.addEventListener('focusin', (e) => {
     const el = owner(e.target)
     if (el && el.matches(':focus-visible')) show(el)

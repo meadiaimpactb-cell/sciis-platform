@@ -126,6 +126,10 @@ class CmsContentRequest extends ApiRequest
             'meta.nav.footer.*.links.*.label_en' => ['nullable', 'string', 'max:80'],
             'meta.nav.footer.*.links.*.to' => ['required', 'string', 'max:300', 'regex:'.self::NAV_LINK],
             'meta.nav.footer.*.links.*.visible' => ['sometimes', 'boolean'],
+            // buttons of the public site switched off on the `site-buttons` page (web utils/siteButtons.ts)
+            'meta.buttons' => ['nullable', 'array:hidden'],
+            'meta.buttons.hidden' => ['present_with:meta.buttons', 'array', 'max:400'],
+            'meta.buttons.hidden.*' => ['string', 'max:80', 'regex:/^[a-z0-9_-]+\.[a-z0-9_]+$/', 'distinct'],
             // text overrides on the `ui-texts` page (web utils/uiTexts.ts): any text of the platform, Arabic and/or English
             'meta.texts' => ['nullable', 'array', 'max:4000'],
             'meta.texts.*.key' => ['required', 'string', 'max:200', 'regex:/^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$/', 'distinct'],

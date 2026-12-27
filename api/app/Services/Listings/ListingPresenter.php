@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Listings;
 
+use App\Enums\DealStatus;
 use App\Enums\ListingDocumentType;
 use App\Enums\ListingInstrument;
 use App\Enums\ListingType;
@@ -104,6 +105,7 @@ class ListingPresenter
 
         return $card + [
             'status' => ['key' => $status->value, 'label' => $status->label()],
+            'opens_on' => $status === DealStatus::ComingSoon ? $listing->opens_on?->toDateString() : null,
             'entity_type' => $this->option($listing->entity_type),
             'entity_name' => $gate($this->t((array) ($content['entity'] ?? []), 'name')),
             'ticket_band' => TicketBand::of($listing->min_ticket),

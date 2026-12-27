@@ -38,12 +38,12 @@ watch(locale, () => { if (data.value) load() })
       <div v-if="data && shows.opportunities" v-reveal.group class="ctiles hdir__doors" :class="lead ? 'mt-20' : 'mt-10'"><ListingCategoryTile v-for="c in data.summary.categories" :key="c.key" :item="c" door /></div>
 
       <template v-if="data && shows.opportunities && data.opportunities.length > 1">
-        <div v-reveal class="hdir__bar"><h3>{{ $t('homeDir.featuredOpportunities') }}</h3><NuxtLink :to="localePath('/opportunities')" class="link text-sm">{{ $t('homeDir.allOpportunities') }}</NuxtLink></div>
+        <div v-reveal class="hdir__bar"><h3>{{ $t('homeDir.featuredOpportunities') }}</h3><NuxtLink v-if="$btn('home.all_opportunities')" :to="localePath('/opportunities')" class="link text-sm">{{ $t('homeDir.allOpportunities') }}</NuxtLink></div>
         <div v-reveal.group class="ledger-list"><ListingOpportunityCard v-for="o in data.opportunities.slice(1, 4)" :key="o.id" :item="o" variant="ledger" /></div>
       </template>
 
       <template v-if="shows.startups && data?.startups.length">
-        <div v-reveal class="hdir__bar"><h3>{{ $t('homeDir.featuredStartups') }}</h3><NuxtLink :to="localePath('/startups')" class="link text-sm">{{ $t('homeDir.allStartups') }}</NuxtLink></div>
+        <div v-reveal class="hdir__bar"><h3>{{ $t('homeDir.featuredStartups') }}</h3><NuxtLink v-if="$btn('home.all_startups')" :to="localePath('/startups')" class="link text-sm">{{ $t('homeDir.allStartups') }}</NuxtLink></div>
         <div v-reveal.group class="lgrid"><ListingStartupCard v-for="s in data.startups.slice(0, 3)" :key="s.id" :item="s" /></div>
       </template>
       <p v-if="data" class="fin-note mt-10">{{ $t('directory.illustrativeNote') }}</p>

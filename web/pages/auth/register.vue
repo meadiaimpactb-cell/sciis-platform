@@ -17,6 +17,8 @@ const route = useRoute()
 const localePath = useLocalePath()
 const { moduleOpen } = usePlatformContact()
 const picked = computed(() => kindFromQuery(route.query.type))
+const { $btn } = useNuxtApp()
+const kinds = computed(() => REGISTER_KINDS.filter((k) => $btn(`register.${k.kind}`)))
 const to = (k: RegisterKind) => localePath({ path: '/auth/register', query: { type: k } })
 </script>
 
@@ -28,7 +30,7 @@ const to = (k: RegisterKind) => localePath({ path: '/auth/register', query: { ty
       <h1 class="mt-2 font-display text-3xl font-bold text-ink">{{ $t('auth.register.title') }}</h1>
       <p class="mt-2 text-t2">{{ $t('auth.quick.choose') }}</p>
       <ul class="mt-8 grid gap-3" role="list">
-        <li v-for="k in REGISTER_KINDS" :key="k.kind">
+        <li v-for="k in kinds" :key="k.kind">
           <NuxtLink :to="to(k.kind)" class="group flex items-center gap-4 rounded-2xl border border-border bg-surface p-4 transition hover:border-accent hover:shadow-card kbd-focus">
             <span class="tile tile-teal" aria-hidden="true"><UiIcon :name="k.icon" /></span>
             <span class="min-w-0 flex-1"><span class="block font-bold text-ink">{{ $t(`auth.quick.cards.${k.kind}.title`) }}</span><span class="block text-sm text-t2">{{ $t(`auth.quick.cards.${k.kind}.text`) }}</span></span>
@@ -36,7 +38,7 @@ const to = (k: RegisterKind) => localePath({ path: '/auth/register', query: { ty
           </NuxtLink>
         </li>
       </ul>
-      <p v-if="moduleOpen('/membership')" class="mt-5 text-sm text-t2">{{ $t('auth.quick.compareHint') }} <NuxtLink :to="localePath('/membership')" class="link">{{ $t('auth.quick.compare') }}</NuxtLink></p>
+      <p v-if="$btn('register.compare') && moduleOpen('/membership')" class="mt-5 text-sm text-t2">{{ $t('auth.quick.compareHint') }} <NuxtLink :to="localePath('/membership')" class="link">{{ $t('auth.quick.compare') }}</NuxtLink></p>
       <p class="mt-6 border-t border-border pt-5 text-center text-sm text-muted">{{ $t('auth.register.hasAccount') }} <NuxtLink :to="localePath('/auth/login')" class="link">{{ $t('nav.login') }}</NuxtLink></p>
     </div>
   </div>

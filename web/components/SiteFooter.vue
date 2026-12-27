@@ -29,7 +29,7 @@ const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(pref
           <p class="site-footer__tagline">{{ $t('landing.footer.tagline') }}</p>
           <div class="site-footer__contact">
             <a v-if="contact.email.value" :href="`mailto:${contact.email.value}`" class="site-footer__email kbd-focus" dir="ltr">{{ contact.email.value }}</a>
-            <NuxtLink :to="localePath('/contact')" class="site-btn site-btn--outline site-footer__pill kbd-focus">{{ $t('landing.footer.contact') }}</NuxtLink>
+            <NuxtLink v-if="$btn('footer.contact')" :to="localePath('/contact')" class="site-btn site-btn--outline site-footer__pill kbd-focus">{{ $t('landing.footer.contact') }}</NuxtLink>
           </div>
           <SocialLinks v-if="contact.social.value.length" />
         </div>
@@ -52,10 +52,10 @@ const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(pref
         </div>
         <div class="site-footer__tools">
           <!-- UX-05 — dates on the site in Gregorian / Hijri (this browser's choice) -->
-          <CalendarSwitch site />
-          <LangSwitch pill />
-          <SiteThemeToggle />
-          <button type="button" class="site-icon-btn site-footer__top-btn kbd-focus" :aria-label="$t('landing.footer.top')" :title="$t('landing.footer.top')" @click="toTop">
+          <CalendarSwitch v-if="$btn('footer.calendar')" site />
+          <LangSwitch v-if="$btn('footer.language')" pill />
+          <SiteThemeToggle v-if="$btn('footer.theme')" />
+          <button v-if="$btn('footer.top')" type="button" class="site-icon-btn site-footer__top-btn kbd-focus" :aria-label="$t('landing.footer.top')" :title="$t('landing.footer.top')" @click="toTop">
             <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
           </button>
         </div>

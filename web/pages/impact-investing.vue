@@ -13,7 +13,7 @@ const networks = computed(() => items<{ name?: string; desc?: string }>('network
 <template>
   <div>
     <PageHero :title="text('title', 'impactInvesting.title')" :lead="text('lead', 'impactInvesting.lead')" :image="PAGE_PHOTOS['impact-investing']" :photo="photo">
-      <AppButton to="/glossary" variant="outline" size="lg">{{ $t('glossary.kicker') }}</AppButton>
+      <AppButton v-if="$btn('impact-investing.glossary')" to="/glossary" variant="outline" size="lg">{{ $t('glossary.kicker') }}</AppButton>
     </PageHero>
     <section class="section-y">
       <div class="container-x space-y-16 lg:space-y-24">
@@ -40,6 +40,6 @@ const networks = computed(() => items<{ name?: string; desc?: string }>('network
         <ul class="drows mt-10" role="list"><li v-for="(n, i) in networks" :key="i"><h3>{{ n.name }}</h3><p>{{ n.desc }}</p></li></ul>
       </div>
     </section>
-    <SiteClosing :more="moduleOpen('/opportunities') ? { label: $t('landing.hero.aCta'), to: '/opportunities' } : null" />
+    <SiteClosing button="impact-investing.join" :more="$btn('impact-investing.opportunities') && moduleOpen('/opportunities') ? { label: $t('landing.hero.aCta'), to: '/opportunities' } : null" />
   </div>
 </template>

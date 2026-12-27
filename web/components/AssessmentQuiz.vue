@@ -170,18 +170,18 @@ const share = async () => {
       </ol>
       <p v-else class="mt-3 rounded-xl bg-success/10 text-success p-4 text-sm font-medium">{{ $t('tools.result.noWeak') }}</p>
 
-      <div class="surface-hero mt-7 rounded-2xl border border-ink/10 p-5 sm:p-6">
+      <div v-if="$btn('tools.result_apply') || $btn('tools.result_learn')" class="surface-hero mt-7 rounded-2xl border border-ink/10 p-5 sm:p-6">
         <div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <p class="font-display text-lg font-bold text-ink">{{ $t('tools.result.nextTitle') }}</p>
           <div class="flex flex-wrap gap-2">
-            <AppButton :to="cta.to" variant="accent">{{ cta.label }}</AppButton>
-            <AppButton :to="learn.to" variant="light">{{ learn.label }}</AppButton>
+            <AppButton v-if="$btn('tools.result_apply')" :to="cta.to" variant="accent">{{ cta.label }}</AppButton>
+            <AppButton v-if="$btn('tools.result_learn')" :to="learn.to" variant="light">{{ learn.label }}</AppButton>
           </div>
         </div>
       </div>
 
       <div class="mt-6 flex flex-wrap items-center gap-2">
-        <AppButton variant="secondary" size="sm" @click="share">
+        <AppButton v-if="$btn('tools.share')" variant="secondary" size="sm" @click="share">
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" /></svg>
           {{ $t('tools.share.button') }}
         </AppButton>

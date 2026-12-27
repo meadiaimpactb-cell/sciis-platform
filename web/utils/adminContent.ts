@@ -6,12 +6,12 @@
  */
 import { PUBLIC_PAGE_SECTIONS } from '~/utils/pageSections'
 
-export type ContentTab = 'sections' | 'home' | 'menus' | 'texts' | 'filters' | 'portfolio' | 'news' | 'events' | 'stories' | 'partners' | 'resources' | 'faqs' | 'pages' | 'messages'
+export type ContentTab = 'sections' | 'home' | 'menus' | 'buttons' | 'texts' | 'filters' | 'portfolio' | 'news' | 'stories' | 'partners' | 'resources' | 'faqs' | 'pages' | 'messages'
 export type ContentGroupKey = 'site' | 'posts' | 'inbox'
 
 export const CONTENT_GROUPS: { key: ContentGroupKey; tabs: ContentTab[] }[] = [
-  { key: 'site', tabs: ['sections', 'home', 'portfolio', 'menus', 'texts', 'filters'] },
-  { key: 'posts', tabs: ['news', 'events', 'stories', 'partners', 'resources', 'faqs', 'pages'] },
+  { key: 'site', tabs: ['sections', 'home', 'portfolio', 'menus', 'buttons', 'texts', 'filters'] },
+  { key: 'posts', tabs: ['news', 'stories', 'partners', 'resources', 'faqs', 'pages'] },
   { key: 'inbox', tabs: ['messages'] },
 ]
 export const CONTENT_TABS: ContentTab[] = CONTENT_GROUPS.flatMap((g) => g.tabs)
@@ -23,11 +23,11 @@ export const CONTENT_LABEL_KEYS: Record<ContentTab, string> = {
   sections: 'admin.content.tabs.publicPages',
   home: 'admin.content.tabs.home',
   menus: 'admin.content.tabs.menus',
+  buttons: 'admin.content.tabs.buttons',
   texts: 'admin.content.tabs.texts',
   filters: 'admin.content.tabs.filters',
   portfolio: 'admin.content.tabs.portfolio',
   news: 'admin.content.tabs.news',
-  events: 'admin.content.tabs.events',
   stories: 'admin.content.tabs.stories',
   partners: 'admin.content.tabs.partners',
   resources: 'admin.content.tabs.resources',
@@ -41,11 +41,11 @@ export const CONTENT_ICONS: Record<ContentTab, string> = {
   sections: 'M6 3h9l5 5v13H6zM15 3v5h5M9 12h8M9 16h6',
   home: 'M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5M15.5 9.5h.01',
   menus: 'M4 6h16M4 12h16M4 18h10',
+  buttons: 'M7 8h10a4 4 0 010 8H7a4 4 0 010-8zM9 12h6',
   texts: 'M5 7V5h14v2M12 5v14M9 19h6',
   filters: 'M4 6h16M7 12h10M10 18h4',
   portfolio: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16M12 12v2',
   news: 'M5 4h12v16H7a2 2 0 01-2-2V4zM17 8h2v10a2 2 0 01-2 2M8 8h6M8 12h6M8 16h4',
-  events: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 14h2v2H9z',
   stories: 'M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8-4.3-4.1 5.9-.9z',
   partners: 'M9 12a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M17 3a4 4 0 010 8M22 21a7 7 0 00-5-6.7',
   resources: 'M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5zM4 19a2 2 0 012-2h13',
@@ -55,7 +55,7 @@ export const CONTENT_ICONS: Record<ContentTab, string> = {
 }
 
 /** Pages kept by the editors themselves (menus, texts, page content and photos): not listed under «الصفحات والسياسات». */
-export const EDITOR_PAGE_SLUGS = new Set<string>(['navigation', 'ui-texts', ...PUBLIC_PAGE_SECTIONS.map((p) => p.slug)])
+export const EDITOR_PAGE_SLUGS = new Set<string>(['navigation', 'site-buttons', 'ui-texts', 'events', ...PUBLIC_PAGE_SECTIONS.map((p) => p.slug)])
 
 /** Route of a content section (optionally on one public page: page content / page photos). */
 export const contentLink = (tab?: ContentTab, page?: string) => ({ path: '/app/admin/content', query: { ...(tab ? { tab } : {}), ...(page && page !== 'home' ? { page } : {}) } })
@@ -66,8 +66,7 @@ export function contentEditLink(path: string) {
   if (p === '/portfolio') return contentLink('portfolio') // its projects first; the editor links to the page's title and lead
   const def = PUBLIC_PAGE_SECTIONS.find((d) => d.path === p)
   if (def) return contentLink('sections', def.slug)
-  if (p.startsWith('/news/')) return contentLink('news')
-  if (p.startsWith('/events/')) return contentLink('events')
+  if (/^\/(news|events)\//.test(p)) return contentLink('news')
   if (p.startsWith('/stories/')) return contentLink('stories')
   if (p.startsWith('/legal/')) return contentLink('pages')
   if (/^\/(opportunities|startups)(\/|$)/.test(p)) return contentLink('filters')

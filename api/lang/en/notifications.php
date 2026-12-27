@@ -467,6 +467,7 @@ return [
             'new_document' => 'a new document',
             'impact_reading' => 'a new impact reading',
             'update' => 'a new update',
+            'opened' => 'open for requests now',
         ],
     ],
 

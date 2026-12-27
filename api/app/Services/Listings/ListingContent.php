@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Listings;
 
+use App\Enums\DealStatus;
 use App\Enums\EntityType;
 use App\Enums\IndicatorFrequency;
 use App\Enums\ListingCategory;
@@ -156,6 +157,24 @@ class ListingContent
         }
 
         return ['percent' => (int) round(100 * (count($checks) - count($missing)) / max(1, count($checks))), 'missing' => $missing];
+    }
+
+    /** An opportunity announced as «قريبًا» needs its identity only; the terms are completed before it opens. */
+    public const ANNOUNCE_NEEDS = ['name', 'tagline', 'region', 'category'];
+
+    /**
+     * The same list for a given status of the opportunity.
+     *
+     * @param  array<string, mixed>  $doc
+     * @return array<int, array{key: string, section: string, label: string}>
+     */
+    public function missingFor(ListingType $type, array $doc, DealStatus $status): array
+    {
+        $missing = $this->completeness($type, $doc)['missing'];
+
+        return $type === ListingType::Opportunity && $status === DealStatus::ComingSoon
+            ? array_values(array_filter($missing, fn (array $m): bool => in_array($m['key'], self::ANNOUNCE_NEEDS, true)))
+            : $missing;
     }
 
     /** @param array<string, mixed> $doc @return array<string, array{0: string, 1: bool}> */

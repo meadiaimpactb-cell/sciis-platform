@@ -96,6 +96,9 @@ class CmsContentResource extends JsonResource
         $show = $post->display();
         $sees = fn (string $part): bool => $all || $show[$part];
 
+        // `kind` says which address the item has; to the visitor both are articles of the media centre.
+        $data['kind'] = $post instanceof Event ? 'events' : 'news';
+        $data['is_pinned'] = (bool) $post->is_pinned;
         $data['display'] = $show;
         $data['summary'] = $sees('summary') ? $post->localized('summary') : null;
         $data['category'] = $sees('category') ? $post->localized('category') : null;
@@ -115,11 +118,9 @@ class CmsContentResource extends JsonResource
                 // MTG-04 — the static page lazy-loads the registration form only when this is on (live status fetched client-side).
                 'registration_enabled' => $sees('registration') && (bool) $post->registration_enabled,
             ];
-        } else {
-            $data['is_pinned'] = (bool) $post->is_pinned;
-            if (! $sees('date')) {
-                $data['published_at'] = $data['updated_at'] = null;
-            }
+        }
+        if (! $sees('date')) {
+            $data['published_at'] = $data['updated_at'] = null;
         }
 
         if ($all) {

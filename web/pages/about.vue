@@ -66,7 +66,7 @@ const ECO_ICONS = ['trend', 'rocket', 'layers', 'flag', 'heart', 'search']
         <p v-if="!cmsBodies" class="mt-5 text-sm text-t3">{{ $t('about.governancePlaceholder') }}. {{ $t('app.pendingLegal') }}</p>
       </div>
     </section>
-    <SiteClosing :more="moduleOpen('/membership') ? { label: $t('nav.membership'), to: '/membership' } : null" />
+    <SiteClosing button="about.join" :more="$btn('about.membership') && moduleOpen('/membership') ? { label: $t('nav.membership'), to: '/membership' } : null" />
   </div>
 </template>
 

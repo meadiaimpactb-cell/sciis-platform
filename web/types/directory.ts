@@ -28,7 +28,7 @@ export interface DirIndicator {
 export interface SourceMeta { verified: boolean, verified_on: string | null, as_of: string | null }
 export interface RoundInfo { type: Option | null, amount: number | null, date: string }
 export interface MoneyRange { min: number | null, max: number | null }
-export type DealStatus = 'open' | 'closing_soon' | 'funded' | 'closed'
+export type DealStatus = 'coming_soon' | 'open' | 'closing_soon' | 'negotiating' | 'paused' | 'funded' | 'closed' | 'cancelled'
 
 export interface ListingCard {
   id: string
@@ -65,6 +65,8 @@ export interface ListingCard {
   last_round?: Gated<RoundInfo | null>
   // opportunities
   status?: { key: DealStatus, label: string }
+  /** The day an opportunity announced as «قريبًا» opens. */
+  opens_on?: string | null
   entity_type?: Option | null
   entity_name?: Gated<string | null>
   ticket_band?: { min: number, max: number | null } | null
@@ -393,6 +395,11 @@ export interface WsListing {
   path: string | null
   deal_status: string
   deal_status_label: string
+  opens_on: string | null
+  /** «قريبًا» needs less than an open opportunity. */
+  announce: { allowed: boolean, missing: MissingItem[] }
+  /** Its opening day has come, and the file is not complete or approved yet. */
+  opening_late: boolean
   is_raising: boolean
   closes_on: string | null
   is_stale: boolean
@@ -479,12 +486,13 @@ export interface WsInsights {
 
 // ---------------------------------------------------------------- council (/app/admin/listings, /app/admin/listing-requests)
 
-export interface AdminListing extends WsListing { owner: string | null, sector: string | null, audience: ListingAudience, score: number | null }
+export interface AdminListing extends WsListing { owner: string | null, sector: string | null, audience: ListingAudience, score: number | null, deal_choice: string | null }
 export type ListingAudience = 'all_members' | 'partners_only'
 export interface AdminListingCounts { in_review: number, published: number, updates: number, stale: number }
 export interface ListingControls {
   audience: ListingAudience
   deal_status: string
+  opens_on: string | null
   verified: string[]
   listed: boolean
   early_access_until: string | null

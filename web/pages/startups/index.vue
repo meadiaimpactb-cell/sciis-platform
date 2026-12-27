@@ -33,7 +33,7 @@ const strips = computed(() => !list.activeCount.value && (list.meta.value?.curre
         <ListingFilterBar :list="list"><template #view><ListingViewToggle :list="list" other="table" /></template></ListingFilterBar>
         <ListingResults class="mt-6" :list="list" />
       </section>
-      <section class="cta-band" data-theme="dark">
+      <section v-if="$btn('startups.register')" class="cta-band" data-theme="dark">
         <div><h2 class="font-display text-2xl font-bold text-ink">{{ $t('directory.startups.ctaTitle') }}</h2><p class="mt-2 max-w-xl text-text">{{ $t('directory.startups.ctaText') }}</p></div>
         <AppButton to="/for-startups" size="lg">{{ $t('directory.startups.cta') }}</AppButton>
       </section>

@@ -10,6 +10,7 @@ import {
   DEFAULT_FOOTER, DEFAULT_HEADER, NAV_DEFAULT_LABELS, NAV_LIMITS, NAV_LINK_RE, NAV_MEGA_KEY, NAV_PAGE_SUGGESTIONS,
   type NavGroup, type NavLink,
 } from '~/utils/siteNavigation'
+import { buttonTarget, buttonsTo, type SiteButtonDef } from '~/utils/siteButtons'
 import { confirmDialog, toastApiError, toastError, toastInfo, toastSuccess } from '~/utils/notify'
 
 type EditLink = Required<Pick<NavLink, 'to'>> & { key: string | null; label_ar: string; label_en: string; visible: boolean; uid: number; children: EditLink[] }
@@ -45,10 +46,29 @@ const fill = (h: NavLink[], f: NavGroup[]) => {
   footer.value = f.map(toEditGroup)
 }
 
+// A hidden link leaves the menu only: the pages keep the buttons that open the same page, so offer to hide them too.
+const buttons = useSiteButtonsAdmin()
+const buttonsBusy = ref(false)
+const restOf = (l: EditLink) => {
+  if (l.visible) return null
+  const all = buttonsTo(l.to.trim())
+  return all.length ? { all, shown: all.filter((b) => !buttons.saved.value.includes(b.key)) } : null
+}
+const buttonTargetOf = (l: EditLink) => buttonTarget(l.to.trim())
+const switchButtons = async (list: SiteButtonDef[], show: boolean) => {
+  buttonsBusy.value = true
+  try {
+    const keys = list.map((b) => b.key)
+    await buttons.load()
+    await buttons.save(show ? buttons.saved.value.filter((k) => !keys.includes(k)) : [...buttons.saved.value, ...keys])
+    toastSuccess(t(show ? 'admin.content.menus.buttonsShown' : 'admin.content.menus.buttonsHidden', { n: keys.length }, keys.length))
+  } catch (e) { toastApiError(e) } finally { buttonsBusy.value = false }
+}
+
 const load = async () => {
   loading.value = true
   try {
-    await Promise.all([$i18n.loadLocaleMessages('ar'), $i18n.loadLocaleMessages('en')])
+    await Promise.all([$i18n.loadLocaleMessages('ar'), $i18n.loadLocaleMessages('en'), buttons.load()])
     const list = (await api.get<{ data: ContentItem[] }>('/admin/content/pages', { slug: 'navigation' })).data
     page.value = list.find((p) => p.slug === 'navigation') ?? null
     const nav = page.value?.meta?.nav
@@ -120,7 +140,7 @@ const linkName = (l: EditLink, i: number) => l.label_ar || `${t('admin.content.m
       <!-- header -->
       <SectionCard :title="$t('admin.content.menus.header')" :sub="$t('admin.content.menus.headerSub', { n: NAV_LIMITS.header })">
         <ol class="space-y-5">
-          <li v-for="(l, i) in header" :key="l.uid" class="nav-row" :class="!l.visible && 'opacity-60'">
+          <li v-for="(l, i) in header" :key="l.uid" class="nav-row" :class="!l.visible && 'nav-row--off'">
             <span class="nav-row__num num" aria-hidden="true">{{ i + 1 }}</span>
             <div class="nav-row__fields">
               <input v-model="l.label_ar" class="input" :class="showErrors && !l.label_ar.trim() && 'input-error'" :maxlength="NAV_LIMITS.label" :aria-label="`${$t('admin.content.menus.labelAr')}: ${i + 1}`" :placeholder="$t('admin.content.menus.labelAr')">
@@ -134,10 +154,15 @@ const linkName = (l: EditLink, i: number) => l.label_ar || `${t('admin.content.m
               <AppButton size="sm" variant="ghost" icon class="!text-danger hover:!bg-danger/10" :disabled="header.length === 1" :aria-label="`${$t('admin.content.menus.removeLink')}: ${linkName(l, i)}`" @click="removeAt(header, i, linkName(l, i))"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></AppButton>
             </div>
             <p v-if="showErrors && linkError(l)" class="error-text nav-row__error" role="alert">{{ linkError(l) }}</p>
+            <p v-if="restOf(l)" class="nav-row__rest">
+              <template v-if="restOf(l)!.shown.length">{{ $t('admin.content.menus.buttonsLeft', { n: restOf(l)!.shown.length }, restOf(l)!.shown.length) }} <button type="button" class="link tap" :disabled="buttonsBusy" @click="switchButtons(restOf(l)!.shown, false)">{{ $t('admin.content.menus.buttonsHide') }}</button></template>
+              <template v-else>{{ $t('admin.content.menus.buttonsOff') }} <button type="button" class="link tap" :disabled="buttonsBusy" @click="switchButtons(restOf(l)!.all, true)">{{ $t('admin.content.menus.buttonsShow') }}</button></template>
+              <NuxtLink :to="{ query: { tab: 'buttons', to: buttonTargetOf(l) } }" target="_blank" class="link tap">{{ $t('admin.content.menus.buttonsSee') }}</NuxtLink>
+            </p>
             <div class="nav-row__children">
               <p class="text-sm text-muted">{{ l.key === NAV_MEGA_KEY ? $t('admin.content.menus.megaHelp') : $t('admin.content.menus.childrenHelp') }}</p>
               <ol v-if="l.children.length" class="mt-2 space-y-2 border-s-2 border-accent/30 ps-3">
-                <li v-for="(c, ci) in l.children" :key="c.uid" class="nav-row" :class="!c.visible && 'opacity-60'">
+                <li v-for="(c, ci) in l.children" :key="c.uid" class="nav-row" :class="!c.visible && 'nav-row--off'">
                   <span class="nav-row__num num" aria-hidden="true">{{ ci + 1 }}</span>
                   <div class="nav-row__fields">
                     <input v-model="c.label_ar" class="input" :class="showErrors && !c.label_ar.trim() && 'input-error'" :maxlength="NAV_LIMITS.label" :aria-label="`${$t('admin.content.menus.labelAr')}: ${l.label_ar} ${ci + 1}`" :placeholder="$t('admin.content.menus.labelAr')">
@@ -151,6 +176,11 @@ const linkName = (l: EditLink, i: number) => l.label_ar || `${t('admin.content.m
                     <AppButton size="sm" variant="ghost" icon class="!text-danger hover:!bg-danger/10" :aria-label="`${$t('admin.content.menus.removeLink')}: ${linkName(c, ci)}`" @click="removeAt(l.children, ci, linkName(c, ci))"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></AppButton>
                   </div>
                   <p v-if="showErrors && linkError(c)" class="error-text nav-row__error" role="alert">{{ linkError(c) }}</p>
+                  <p v-if="restOf(c)" class="nav-row__rest">
+                    <template v-if="restOf(c)!.shown.length">{{ $t('admin.content.menus.buttonsLeft', { n: restOf(c)!.shown.length }, restOf(c)!.shown.length) }} <button type="button" class="link tap" :disabled="buttonsBusy" @click="switchButtons(restOf(c)!.shown, false)">{{ $t('admin.content.menus.buttonsHide') }}</button></template>
+                    <template v-else>{{ $t('admin.content.menus.buttonsOff') }} <button type="button" class="link tap" :disabled="buttonsBusy" @click="switchButtons(restOf(c)!.all, true)">{{ $t('admin.content.menus.buttonsShow') }}</button></template>
+                    <NuxtLink :to="{ query: { tab: 'buttons', to: buttonTargetOf(c) } }" target="_blank" class="link tap">{{ $t('admin.content.menus.buttonsSee') }}</NuxtLink>
+                  </p>
                 </li>
               </ol>
               <AppButton class="mt-2" variant="ghost" size="sm" :disabled="l.children.length >= NAV_LIMITS.children" @click="addChild(l)">+ {{ $t('admin.content.menus.addChild') }}</AppButton>
@@ -179,7 +209,7 @@ const linkName = (l: EditLink, i: number) => l.label_ar || `${t('admin.content.m
             </div>
             <p v-if="showErrors && groupError(g)" class="error-text" role="alert">{{ groupError(g) }}</p>
             <ol class="mt-4 space-y-3 border-s-2 border-accent/30 ps-3">
-              <li v-for="(l, i) in g.links" :key="l.uid" class="nav-row" :class="!l.visible && 'opacity-60'">
+              <li v-for="(l, i) in g.links" :key="l.uid" class="nav-row" :class="!l.visible && 'nav-row--off'">
                 <span class="nav-row__num num" aria-hidden="true">{{ i + 1 }}</span>
                 <div class="nav-row__fields">
                   <input v-model="l.label_ar" class="input" :class="showErrors && !l.label_ar.trim() && 'input-error'" :maxlength="NAV_LIMITS.label" :aria-label="`${$t('admin.content.menus.labelAr')}: ${g.title_ar} ${i + 1}`" :placeholder="$t('admin.content.menus.labelAr')">
@@ -193,6 +223,11 @@ const linkName = (l: EditLink, i: number) => l.label_ar || `${t('admin.content.m
                   <AppButton size="sm" variant="ghost" icon class="!text-danger hover:!bg-danger/10" :aria-label="`${$t('admin.content.menus.removeLink')}: ${linkName(l, i)}`" @click="removeAt(g.links, i, linkName(l, i))"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></AppButton>
                 </div>
                 <p v-if="showErrors && linkError(l)" class="error-text nav-row__error" role="alert">{{ linkError(l) }}</p>
+                <p v-if="restOf(l)" class="nav-row__rest">
+                  <template v-if="restOf(l)!.shown.length">{{ $t('admin.content.menus.buttonsLeft', { n: restOf(l)!.shown.length }, restOf(l)!.shown.length) }} <button type="button" class="link tap" :disabled="buttonsBusy" @click="switchButtons(restOf(l)!.shown, false)">{{ $t('admin.content.menus.buttonsHide') }}</button></template>
+                  <template v-else>{{ $t('admin.content.menus.buttonsOff') }} <button type="button" class="link tap" :disabled="buttonsBusy" @click="switchButtons(restOf(l)!.all, true)">{{ $t('admin.content.menus.buttonsShow') }}</button></template>
+                  <NuxtLink :to="{ query: { tab: 'buttons', to: buttonTargetOf(l) } }" target="_blank" class="link tap">{{ $t('admin.content.menus.buttonsSee') }}</NuxtLink>
+                </p>
               </li>
             </ol>
             <AppButton class="mt-3" variant="ghost" size="sm" :disabled="g.links.length >= NAV_LIMITS.links" @click="addGroupLink(g)">+ {{ $t('admin.content.menus.addLink') }}</AppButton>
@@ -235,6 +270,8 @@ const linkName = (l: EditLink, i: number) => l.label_ar || `${t('admin.content.m
 .nav-row__toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: rgb(var(--c-ink)); white-space: nowrap; cursor: pointer; }
 .nav-row__actions { display: flex; gap: 2px; }
 .nav-row__error { grid-column: 2 / -1; margin-top: 0; }
+.nav-row--off > :not(.nav-row__rest, .nav-row__children) { opacity: 0.6; }
+.nav-row__rest { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13.5px; line-height: 1.8; color: rgb(var(--c-ink)); }
 .nav-row__children { grid-column: 2 / -1; padding-bottom: 6px; }
 @media (max-width: 900px) {
   .nav-row { grid-template-columns: auto minmax(0, 1fr); }

@@ -40,7 +40,7 @@ useSeo({
       <div class="mt-10"><Disclaimer variant="box" /></div>
     </section>
 
-    <ToolsBand class="pb-20" />
-    <SiteClosing :title="$t('closing.story.title')" :text="$t('closing.story.text')" />
+    <ToolsBand button="stories.tools" class="pb-20" />
+    <SiteClosing button="stories.join" :title="$t('closing.story.title')" :text="$t('closing.story.text')" />
   </div>
 </template>

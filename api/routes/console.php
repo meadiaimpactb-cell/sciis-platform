@@ -29,6 +29,9 @@ Schedule::command('sciis:investor-digest')->weeklyOn(0, '09:00')->timezone('Asia
 // REQ — directory requests: expiry, completion and due reminders (24 h / 1 h before a meeting need a short interval).
 Schedule::command('sciis:listing-requests')->everyTenMinutes()->withoutOverlapping();
 
+// DIR — «قريبًا» opens by itself on its opening day.
+Schedule::command('sciis:listing-openings')->everyTenMinutes()->withoutOverlapping();
+
 // DIR — opportunities that opened to all members, and companies whose numbers are old, daily at 10:00 Riyadh time.
 Schedule::command('sciis:listing-upkeep')->dailyAt('10:00')->timezone('Asia/Riyadh')->withoutOverlapping();
 

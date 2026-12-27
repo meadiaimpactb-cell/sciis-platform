@@ -88,7 +88,7 @@ class DirectoryController extends Controller
         $viewer = ListingViewer::fromRequest($request);
         $pick = fn (ListingType $type, string $module): array => $this->settings->bool('modules.'.$module, true)
             ? $this->presenter->cards($this->directory->visible($type, $viewer)->with(['sector', 'region'])
-                ->when($type === ListingType::Opportunity, fn ($q) => $q->openDeals())
+                ->when($type === ListingType::Opportunity, fn ($q) => $q->upcomingOrOpen()->liveFirst())
                 ->orderByRaw('CASE WHEN score IS NULL THEN 1 ELSE 0 END')->orderByDesc('score')->orderByDesc('published_at')->limit($type === ListingType::Opportunity ? 4 : 3)->get(), $viewer)
             : [];
 

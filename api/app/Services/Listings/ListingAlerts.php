@@ -42,8 +42,14 @@ class ListingAlerts
         }
     }
 
+    /** «قريبًا» is open now: those who saved it first, then the members it suits and the section's subscribers. */
+    public function opened(Listing $listing): int
+    {
+        return $this->changed($listing, 'opened', 'opened') + $this->announce($listing, 'opened');
+    }
+
     /** New listing → matching members and section subscribers. Affiliates hear of it only once they may see it. */
-    public function announce(Listing $listing): int
+    public function announce(Listing $listing, string $key = 'listed'): int
     {
         if (! $listing->isPublished()) {
             return 0;
@@ -62,7 +68,7 @@ class ListingAlerts
             }
             $match = $this->matcher->assess($profile, $listing);
             if ($match['is_match']) {
-                $sent += $this->tell($profile->user, $listing, 'match', 'listed', implode('، ', array_column($match['reasons'], 'label')));
+                $sent += $this->tell($profile->user, $listing, 'match', $key, implode('، ', array_column($match['reasons'], 'label')));
             }
         }
 
@@ -74,13 +80,13 @@ class ListingAlerts
                 continue;
             }
             $note = $listing->type === ListingType::Opportunity ? (string) $listing->category?->label() : $listing->type->label();
-            $sent += $this->tell($user, $listing, 'new_listing', 'listed', $note);
+            $sent += $this->tell($user, $listing, 'new_listing', $key, $note);
         }
 
         return $sent;
     }
 
-    /** Change of a followed or saved listing: new_round | new_document | impact_reading | update. */
+    /** Change of a followed or saved listing: new_round | new_document | impact_reading | update | opened. */
     public function changed(Listing $listing, string $change, string $key): int
     {
         if (! $listing->isPublished()) {

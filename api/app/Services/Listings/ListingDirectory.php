@@ -130,7 +130,7 @@ class ListingDirectory
             'raised' => $nullsLast('total_raised', $dir !== 'asc'),
             'amount' => $nullsLast('amount_sought', $dir !== 'asc'),
             'last_round' => $nullsLast('last_round_on', $dir !== 'asc'),
-            default => $query,
+            default => $query->liveFirst(),
         };
 
         return $query->orderByDesc('published_at')->orderByDesc('id');
@@ -145,7 +145,7 @@ class ListingDirectory
                 match (DealStatus::tryFrom($status)) {
                     DealStatus::Open => $q->orWhere(fn (Builder $w) => $w->openDeals()),
                     DealStatus::ClosingSoon => $q->orWhere(fn (Builder $w) => $w->openDeals()->whereNotNull('closes_on')->whereDate('closes_on', '<=', $soon)),
-                    DealStatus::Funded => $q->orWhere('deal_status', DealStatus::Funded->value),
+                    DealStatus::ComingSoon, DealStatus::Negotiating, DealStatus::Paused, DealStatus::Funded, DealStatus::Cancelled => $q->orWhere('deal_status', $status),
                     DealStatus::Closed => $q->orWhere(fn (Builder $w) => $w->where('deal_status', DealStatus::Closed->value)
                         ->orWhere(fn (Builder $x) => $x->where('deal_status', DealStatus::Open->value)->whereDate('closes_on', '<', today()))),
                     null => null,
@@ -212,7 +212,7 @@ class ListingDirectory
             'impact_areas' => $causes->map(fn (TaxonomyTerm $t): array => ['key' => $t->key, 'label' => $t->label(), 'count' => $rows->filter(fn (Listing $l): bool => in_array($t->key, (array) $l->impact_areas, true))->count()])
                 ->filter(fn (array $r): bool => $r['count'] > 0)->values()->all(),
             'statuses' => $type === ListingType::Opportunity ? collect(DealStatus::cases())
-                ->map(fn (DealStatus $s): array => ['key' => $s->value, 'label' => $s->label(), 'count' => $rows->filter(fn (Listing $l): bool => $l->effectiveDealStatus() === $s)->count()])->values()->all() : [],
+                ->map(fn (DealStatus $s): array => ['key' => $s->value, 'label' => $s->label(), 'count' => $rows->filter(fn (Listing $l): bool => $l->effectiveDealStatus() === $s)->count()])->filter(fn (array $r): bool => $r['count'] > 0)->values()->all() : [],
             'instruments' => $member ? $enums('instrument', ListingInstrument::cases()) : [],
             'round_types' => $member ? $enums('round_type', RoundType::cases()) : [],
             'founded' => ['min' => $rows->min('founded_year'), 'max' => $rows->max('founded_year')],

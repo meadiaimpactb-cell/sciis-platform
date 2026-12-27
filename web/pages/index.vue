@@ -20,7 +20,9 @@ useSeo({
 const api = useApi()
 // Copy from the CMS (home → meta.sections, editable in admin → content) with the landing.* texts as the fallback.
 const { page: homePage, text, list, items } = await usePageContent('home')
-const { data: latestNews } = await useAsyncData('home-news', () => api.get<{ data: ContentItem[] }>('/public/news').then((r) => r.data[0] ?? null).catch(() => null))
+// one object for the life of the page: a new one on every redraw would update the part below before it hydrates
+const content = { text, list, items }
+const { data: latestNews } = await useAsyncData('home-news', () => api.get<{ data: ContentItem[] }>('/public/media', { per_page: 1 }).then((r) => r.data[0] ?? null).catch(() => null))
 // «مشاريعنا»: the projects the council chose for this page (admin → content → «مشاريعنا»)
 const { data: showcase } = await useHomePortfolio()
 
@@ -76,9 +78,9 @@ const titleWords = computed(() => text('headline', 'landing.hero.title').split(/
           <h1 id="home-title" class="hero__title"><template v-for="(w, i) in titleWords" :key="i"><span class="hero__word"><span :style="{ '--i': Math.min(i, 10) }">{{ w }}</span></span>{{ ' ' }}</template></h1>
           <p class="hero__lead">{{ text('headline_lead', 'landing.hero.lead') }}</p>
           <div class="hero__actions">
-            <NuxtLink v-if="moduleOpen('/opportunities')" :to="$localePath('/opportunities')" class="site-btn site-btn--primary site-btn--xl kbd-focus">{{ text('investors_cta', 'landing.hero.aCta') }}</NuxtLink>
-            <NuxtLink v-else :to="$localePath(joinPath)" class="site-btn site-btn--primary site-btn--xl kbd-focus">{{ $t('nav.joinCouncil') }}</NuxtLink>
-            <NuxtLink :to="$localePath('/for-entrepreneurs')" class="site-btn site-btn--outline site-btn--xl kbd-focus">{{ text('projects_cta', 'landing.hero.bCta') }}</NuxtLink>
+            <NuxtLink v-if="$btn('home.hero_opportunities') && moduleOpen('/opportunities')" :to="$localePath('/opportunities')" class="site-btn site-btn--primary site-btn--xl kbd-focus">{{ text('investors_cta', 'landing.hero.aCta') }}</NuxtLink>
+            <NuxtLink v-else-if="$btn('home.hero_opportunities')" :to="$localePath(joinPath)" class="site-btn site-btn--primary site-btn--xl kbd-focus">{{ $t('nav.joinCouncil') }}</NuxtLink>
+            <NuxtLink v-if="$btn('home.hero_projects')" :to="$localePath('/for-entrepreneurs')" class="site-btn site-btn--outline site-btn--xl kbd-focus">{{ text('projects_cta', 'landing.hero.bCta') }}</NuxtLink>
           </div>
         </div>
         <ul class="hero__facts" role="list"><li v-for="(f, i) in list('hero_facts', 'landing.hero.facts')" :key="i">{{ f }}</li></ul>
@@ -92,7 +94,7 @@ const titleWords = computed(() => text('headline', 'landing.hero.title').split(/
     <StageStrip data-theme="dark" :label="text('stages_label', 'landing.stages.label')" :items="list('stages_list', 'landing.stages.items')" />
 
     <!-- Everything below the first screen hydrates when it scrolls into view (server-rendered for SEO). -->
-    <LazyHomeBelowFold hydrate-on-visible :content="{ text, list, items }" :news="latestNews" :showcase="showcase" />
+    <LazyHomeBelowFold hydrate-on-visible :content="content" :news="latestNews" :showcase="showcase" />
   </div>
 </template>
 

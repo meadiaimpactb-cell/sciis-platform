@@ -28,12 +28,17 @@ onKeyStroke('Escape', () => { bellOpen.value = false; userOpen.value = false })
 const toggleBell = async () => {
   bellOpen.value = !bellOpen.value
   userOpen.value = false
-  if (bellOpen.value) await notifications.load()
+  if (bellOpen.value) await showPast(false)
 }
+const showPast = (v: boolean) => { notifications.past.value = v; opened.value = null; return notifications.load() }
+/** a notice without a page of its own: its whole text opens in the list */
+const opened = ref<string | null>(null)
 const openNotification = (n: PortalNotification) => {
   const to = notifications.linkFor(n)
+  void notifications.markRead(n)
+  if (!to) { opened.value = opened.value === n.id ? null : n.id; return }
   bellOpen.value = false
-  if (to) router.push(localePath(to))
+  router.push(localePath(to))
 }
 
 const route = useRoute()
@@ -80,7 +85,7 @@ const today = computed(() => date(new Date().toISOString(), { weekday: 'long', d
             <!-- below the laptop layout the bell is not at the edge, so the panel is set against the screen's corner -->
             <div v-if="bellOpen" class="topbar-menu absolute end-0 mt-2 w-[min(22rem,calc(100vw-2rem))] card shadow-pop z-50 max-lg:fixed max-lg:end-4 max-lg:top-16" role="dialog" :aria-label="$t('topbar.notifications')">
               <div class="flex items-center justify-between px-4 py-3 border-b border-border">
-                <p class="font-semibold text-ink">{{ $t('topbar.notifications') }}</p>
+                <p class="font-semibold text-ink">{{ $t(notifications.past.value ? 'topbar.pastNotifications' : 'topbar.notifications') }}</p>
                 <button v-if="notifications.unread.value > 0" type="button" class="text-xs link" @click="notifications.markAllRead()">{{ $t('topbar.markAllRead') }}</button>
               </div>
               <div v-if="notifications.loading.value" class="p-6 text-center text-sm text-muted">{{ $t('common.loading') }}</div>
@@ -90,7 +95,7 @@ const today = computed(() => date(new Date().toISOString(), { weekday: 'long', d
                     <span class="mt-1.5 h-2 w-2 rounded-full shrink-0" :class="n.read_at ? 'bg-border' : 'bg-accent-hi'" aria-hidden="true" />
                     <span class="min-w-0">
                       <span class="block text-sm font-medium text-ink">{{ n.title || $t('topbar.notification') }}</span>
-                      <span v-if="n.body" class="block text-xs text-muted leading-5 line-clamp-2">{{ n.body }}</span>
+                      <span v-if="n.body" class="block text-xs text-muted leading-5" :class="opened !== n.id && 'line-clamp-2'">{{ n.body }}</span>
                       <span v-if="n.created_at" class="block text-xs text-muted mt-1">{{ relative(n.created_at) }}</span>
                     </span>
                   </button>
@@ -98,8 +103,9 @@ const today = computed(() => date(new Date().toISOString(), { weekday: 'long', d
               </ul>
               <div v-else class="p-8 text-center">
                 <svg class="h-8 w-8 mx-auto text-muted/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 8a6 6 0 1112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 003.4 0" /></svg>
-                <p class="mt-2 text-sm text-muted">{{ $t('topbar.noNotifications') }}</p>
+                <p class="mt-2 text-sm text-muted">{{ $t(notifications.past.value ? 'topbar.noPast' : 'topbar.noNew') }}</p>
               </div>
+              <div class="border-t border-border px-4 py-3 text-center"><button type="button" class="link tap text-sm" @click="showPast(!notifications.past.value)">{{ $t(notifications.past.value ? 'topbar.showNew' : 'topbar.showPast') }}</button></div>
             </div>
           </Transition>
         </div>

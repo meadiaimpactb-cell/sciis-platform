@@ -10,7 +10,7 @@
 import type { ContentImage } from '~/types/api'
 import type { SitePhotoName } from '~/utils/sitePhotos'
 
-const props = defineProps<{ title: string; lead?: string; image?: SitePhotoName; photo?: ContentImage | null }>()
+const props = defineProps<{ title: string; lead?: string; image?: SitePhotoName; /** the page photo uploaded in admin → content; required, so a page cannot forget it (null = it has none) */ photo: ContentImage | null }>()
 // the same entrance as the home banner: the headline comes up word by word, then the lead and the actions
 const words = computed(() => props.title.split(/\s+/).filter(Boolean))
 </script>
@@ -37,6 +37,7 @@ const words = computed(() => props.title.split(/\s+/).filter(Boolean))
 .page-hero--photo .page-hero__copy { width: min(100%, 560px); }
 .page-hero__title { max-width: 18em; margin: 0; font: 700 clamp(25px, 3vw, 40px)/1.42 var(--fd); color: var(--fg); text-wrap: balance; }
 .page-hero__lead { max-width: 36em; margin: 18px 0 0; font: 400 var(--fs-lead)/1.85 var(--fb); color: var(--t2); text-wrap: pretty; }
+.page-hero__actions:empty { display: none; } /* every button switched off in admin → content */
 .page-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 28px; }
 .page-hero__bottom { margin-top: 24px; }
 

@@ -35,6 +35,9 @@ DirectorySlash Off
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteRule ^(.+)/$ /$1 [L,R=301]
 
+  # News and events became one page, the media centre
+  RewriteRule ^(en/)?events$ /$1news [L,R=301]
+
   # Home page → prerendered index.html (the SPA fallback below must not catch "/")
   RewriteRule ^$ index.html [L]
 

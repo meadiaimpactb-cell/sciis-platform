@@ -1,27 +1,24 @@
 <script setup lang="ts">
 /**
- * Admin → content → «الأخبار» and «الفعاليات»: the list (search, published / scheduled / draft, publish, pin, delete)
+ * Admin → content → «المركز الإعلامي»: everything the council publishes in one list (search, published / scheduled / draft, publish, pin, delete)
  * and the form: text, dates and place, cover and photo album, author, category, and a switch for every part a visitor
- * sees. What is switched off is left out by the API itself. `kind` is fixed for the life of the component (keyed).
+ * sees. What is switched off is left out by the API itself. An article with a date and a place (`dated`, chosen when it is
+ * added) is kept with the events, so people can register for it; nobody has to know the difference.
  */
 import { z, type ZodType } from 'zod'
 import type { ContentAuthor, ContentImage, ContentItem, Paginated } from '~/types/api'
-import { displayOf, PARTS_OF, postState, type PostDisplay } from '~/utils/mediaPost'
+import { displayOf, PARTS_OF, postPath, postState, type PostDisplay } from '~/utils/mediaPost'
 import { imageFileError, optionalSlugField, optionalText, optionalUrl, RULES, vmsg, withProtocol } from '~/utils/validation'
 import { parseApiError } from '~/utils/apiError'
 import { contentLink } from '~/utils/adminContent'
 import { preparePhoto } from '~/utils/photoFile'
 import { confirmDialog, toastApiError, toastError, toastSuccess } from '~/utils/notify'
 
-const props = defineProps<{ kind: 'news' | 'events' }>()
-const isNews = props.kind === 'news'
 const { t } = useI18n()
 const api = useApi()
 const localePath = useLocalePath()
 const { date, dateTime } = useFormat()
 const k = (key: string, params: Record<string, unknown> = {}) => t(`admin.content.media.${key}`, params)
-/** The few sentences that name the thing itself. */
-const own = (key: string, params: Record<string, unknown> = {}) => k(`${props.kind}.${key}`, params)
 
 const GALLERY_MAX = 20
 const SUMMARY_MAX = 400
@@ -40,7 +37,7 @@ const load = async () => {
   const mine = ++asked
   failed.value = false
   try {
-    const r = await api.get<{ data: ContentItem[]; meta: Paginated<ContentItem>['meta'] & Meta }>(`/admin/content/${props.kind}`, { page: page.value, per_page: 15, state: state.value === 'all' ? undefined : state.value, q: q.value.trim() || undefined })
+    const r = await api.get<{ data: ContentItem[]; meta: Paginated<ContentItem>['meta'] & Meta }>('/admin/content/media', { page: page.value, per_page: 15, state: state.value === 'all' ? undefined : state.value, q: q.value.trim() || undefined })
     if (mine !== asked) return
     items.value = r.data
     meta.value = r.meta
@@ -59,15 +56,15 @@ const nothingYet = computed(() => !items.value?.length && state.value === 'all' 
 
 const TONE = { published: 'approved', scheduled: 'in_progress', draft: 'pending' } as const
 const nameOf = (c: ContentItem) => c.title_ar || c.title || c.slug
-const whenOf = (c: ContentItem) => (isNews
-  ? (c.published_at ? date(c.published_at) : k('noDate'))
-  : (c.starts_at ? dateTime(c.starts_at) : k('noDate')))
+const whenOf = (c: ContentItem) => (c.starts_at ? k('heldOn', { when: dateTime(c.starts_at) }) : c.published_at ? date(c.published_at) : k('noDate'))
+/** Articles and dated ones are numbered apart: the address of an item needs both. */
+const refOf = (c: ContentItem) => `${c.kind === 'events' ? 'events' : 'news'}/${c.id}`
 
-const busy = ref<number | null>(null)
+const busy = ref<string | null>(null)
 const patch = async (c: ContentItem, body: Record<string, unknown>, done: string) => {
-  busy.value = c.id
+  busy.value = refOf(c)
   try {
-    await api.patch(`/admin/content/${props.kind}/${c.id}`, body)
+    await api.patch(`/admin/content/${refOf(c)}`, body)
     void toastSuccess(k(done, { name: nameOf(c) }))
     await load()
   } catch (e) { void toastApiError(e) } finally { busy.value = null }
@@ -77,11 +74,11 @@ const publish = (c: ContentItem) => (postState(c) === 'published'
   ? patch(c, { is_published: false }, 'hiddenNow')
   : patch(c, { is_published: true, ...(postState(c) === 'scheduled' ? { published_at: new Date().toISOString() } : {}) }, 'shownNow'))
 const remove = async (c: ContentItem) => {
-  if (c.registrations_count) return void toastError(k('events.hasRegistrations', { n: c.registrations_count }))
+  if (c.registrations_count) return void toastError(k('hasRegistrations', { n: c.registrations_count }))
   if (!(await confirmDialog(k('deleteTitle', { name: nameOf(c) }), k('deleteText'), k('deleteYes'), 'danger'))) return
-  busy.value = c.id
+  busy.value = refOf(c)
   try {
-    await api.del(`/admin/content/${props.kind}/${c.id}`)
+    await api.del(`/admin/content/${refOf(c)}`)
     void toastSuccess(k('deleted', { name: nameOf(c) }))
     await load()
   } catch (e) {
@@ -92,6 +89,7 @@ const remove = async (c: ContentItem) => {
 
 // ---------------------------------------------------------------- the form
 const blank = () => ({
+  dated: false,
   title_ar: '', title_en: '', summary_ar: '', summary_en: '', body_ar: '', body_en: '', category_ar: '', category_en: '', slug: '',
   is_published: true, published_at: '', is_pinned: false, listing_id: '',
   starts_at: '', ends_at: '', location: '', location_en: '', location_url: '', registration_url: '', audience: 'public' as string,
@@ -102,6 +100,7 @@ type Model = ReturnType<typeof blank>
 const need = (label: () => string) => (v: string | null | undefined, ctx: z.RefinementCtx) => { if (!v?.trim()) ctx.addIssue({ code: 'custom', message: vmsg('requiredNamed', { field: label() }) }) }
 const image = z.looseObject({ url: z.string(), alt_ar: optionalText(RULES.titleMax), alt_en: optionalText(RULES.titleMax) })
 const schema = z.object({
+  dated: z.boolean(),
   title_ar: optionalText(RULES.titleMax).superRefine(need(() => k('form.title'))),
   title_en: optionalText(RULES.titleMax),
   summary_ar: optionalText(SUMMARY_MAX), summary_en: optionalText(SUMMARY_MAX),
@@ -109,14 +108,16 @@ const schema = z.object({
   category_ar: optionalText(RULES.cmsSectorMax), category_en: optionalText(RULES.cmsSectorMax),
   slug: optionalSlugField,
   is_published: z.boolean(), published_at: z.string(), is_pinned: z.boolean(), listing_id: z.string().nullish(),
-  starts_at: isNews ? z.string() : z.string().superRefine(need(() => k('form.startsAt'))),
+  starts_at: z.string(),
   ends_at: z.string(),
   location: optionalText(RULES.cmsLocationMax), location_en: optionalText(RULES.cmsLocationMax),
   location_url: optionalUrl(RULES.cmsUrlMax, true), registration_url: optionalUrl(RULES.urlMax, true), audience: z.string().nullish(),
   author_name: optionalText(RULES.cmsAuthorNameMax), author_title: optionalText(RULES.cmsAuthorTitleMax), author_bio: optionalText(RULES.noteMax),
   author_avatar_url: optionalText(RULES.cmsUrlMax), author_linkedin_url: optionalUrl(RULES.cmsUrlMax, true),
   cover: image.nullable(), gallery: z.array(image), display: z.record(z.string(), z.boolean()),
-}).refine((v) => !v.starts_at || !v.ends_at || v.ends_at > v.starts_at, { path: ['ends_at'], error: () => vmsg('endAfterStart') })
+})
+  .refine((v) => !v.dated || !!v.starts_at.trim(), { path: ['starts_at'], error: () => vmsg('requiredNamed', { field: k('form.startsAt') }) })
+  .refine((v) => !v.dated || !v.starts_at || !v.ends_at || v.ends_at > v.starts_at, { path: ['ends_at'], error: () => vmsg('endAfterStart') })
 const pform = useZodForm(schema as unknown as ZodType<Model>, blank(), { aliases: { 'meta.cover.alt_ar': 'cover.alt_ar', 'meta.gallery': 'gallery', 'meta.display': 'display' } })
 const form = pform.values
 const err = computed(() => pform.errors.value)
@@ -130,6 +131,7 @@ const start = (c: ContentItem | null) => {
   pform.reset(c
     ? {
         ...Object.fromEntries(Object.keys(empty).map((key) => [key, from![key] ?? empty[key]])),
+        dated: c.kind === 'events',
         // the date fields hold Riyadh wall time, as it is shown everywhere (utils/platformTime)
         published_at: momentToField(c.published_at), starts_at: momentToField(c.starts_at), ends_at: momentToField(c.ends_at),
         listing_id: c.listing?.id ?? '', cover: c.meta?.cover ?? null, gallery: c.meta?.gallery ?? [], display: displayOf(c.display),
@@ -158,15 +160,16 @@ const payload = (v: Model): Record<string, unknown> => ({
   ...(text(v.slug) ? { slug: text(v.slug) } : {}),
   is_published: v.is_published, published_at: moment(v.published_at), listing_id: v.listing_id || null,
   author_linkedin_url: withProtocol(v.author_linkedin_url),
-  ...(isNews
-    ? { is_pinned: v.is_pinned }
+  is_pinned: v.is_pinned,
+  ...(!v.dated
+    ? {}
     : { starts_at: moment(v.starts_at), ends_at: moment(v.ends_at), location: text(v.location), location_en: text(v.location_en), location_url: withProtocol(v.location_url), registration_url: withProtocol(v.registration_url), audience: v.audience || 'public' }),
   meta: { cover: v.cover, gallery: v.gallery, display: v.display },
 })
 const save = () => pform.submit(async (v) => {
   const name = v.title_ar.trim()
-  if (editing.value) await api.patch(`/admin/content/${props.kind}/${editing.value.id}`, payload(v))
-  else await api.post(`/admin/content/${props.kind}`, payload(v))
+  if (editing.value) await api.patch(`/admin/content/${refOf(editing.value)}`, payload(v))
+  else await api.post(`/admin/content/${v.dated ? 'events' : 'news'}`, payload(v))
   void toastSuccess(k(editing.value ? 'saved' : v.is_published ? 'added' : 'addedDraft', { name }))
   open.value = false
   await load()
@@ -252,7 +255,7 @@ const preview = computed<ContentItem>(() => {
     id: editing.value?.id ?? 0, slug: '', is_published: true, title: form.title_ar || k('form.title'), title_ar: form.title_ar,
     body: form.body_ar, summary: d.summary ? text(form.summary_ar) : null, category: d.category ? text(form.category_ar) : null,
     published_at: d.date ? (moment(form.published_at) ?? new Date().toISOString()) : null, author: d.author && text(form.author_name) ? { name: form.author_name } : null,
-    starts_at: d.date ? moment(form.starts_at) : null, location: d.location ? text(form.location) : null,
+    starts_at: form.dated && d.date ? moment(form.starts_at) : null, location: form.dated && d.location ? text(form.location) : null,
     meta: { cover: form.cover }, display: d,
   }
 })
@@ -262,23 +265,23 @@ const preview = computed<ContentItem>(() => {
   <div class="card card-pad">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <input v-model="q" type="search" class="input max-w-sm" :placeholder="k('search')" :aria-label="k('search')">
-      <AppButton @click="start(null)"><UiIcon name="plus" />{{ own('add') }}</AppButton>
+      <AppButton @click="start(null)"><UiIcon name="plus" />{{ k('add') }}</AppButton>
     </div>
     <div class="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
       <Tabs :model-value="state" :tabs="tabs" variant="pills" class="max-w-full" @update:model-value="state = $event as State" />
       <div class="flex flex-wrap gap-x-6 text-sm">
-        <NuxtLink :to="localePath(`/${kind}`)" target="_blank" class="link inline-flex min-h-11 items-center">{{ own('view') }}</NuxtLink>
-        <NuxtLink :to="contentLink('sections', kind)" class="link inline-flex min-h-11 items-center">{{ k('editCopy') }}</NuxtLink>
-        <NuxtLink v-if="!isNews" :to="localePath('/app/admin/events')" class="link inline-flex min-h-11 items-center">{{ $t('portal.nav.events') }}</NuxtLink>
+        <NuxtLink :to="localePath('/news')" target="_blank" class="link inline-flex min-h-11 items-center">{{ k('view') }}</NuxtLink>
+        <NuxtLink :to="contentLink('sections', 'news')" class="link inline-flex min-h-11 items-center">{{ k('editCopy') }}</NuxtLink>
+        <NuxtLink :to="localePath('/app/admin/events')" class="link inline-flex min-h-11 items-center">{{ $t('portal.nav.events') }}</NuxtLink>
       </div>
     </div>
 
     <EmptyState v-if="failed" icon="alert" class="mt-6" :title="$t('directory.error.title')"><AppButton @click="load">{{ $t('common.tryAgain') }}</AppButton></EmptyState>
     <div v-else-if="!items" class="mt-6 space-y-3" aria-busy="true"><span v-for="n in 4" :key="n" class="skeleton block h-20 rounded-xl" /></div>
-    <EmptyState v-else-if="nothingYet" icon="file" class="mt-6" :title="own('emptyTitle')" :text="own('emptyText')"><AppButton @click="start(null)">{{ own('add') }}</AppButton></EmptyState>
+    <EmptyState v-else-if="nothingYet" icon="file" class="mt-6" :title="k('emptyTitle')" :text="k('emptyText')"><AppButton @click="start(null)">{{ k('add') }}</AppButton></EmptyState>
     <p v-else-if="!items.length" class="py-10 text-center text-muted">{{ k('noMatch') }}</p>
     <ul v-else class="mp">
-      <li v-for="c in items" :key="c.id" class="mp__row" :aria-busy="busy === c.id">
+      <li v-for="c in items" :key="refOf(c)" class="mp__row" :aria-busy="busy === refOf(c)">
         <span class="mp__pic"><img v-if="c.meta?.cover?.url" :src="c.meta.cover.url" alt="" width="112" height="72" loading="lazy" decoding="async"><UiIcon v-else name="image" class="!h-6 !w-6 text-muted" /></span>
         <div class="min-w-0">
           <p class="mp__name">{{ nameOf(c) }}</p>
@@ -292,28 +295,32 @@ const preview = computed<ContentItem>(() => {
           </p>
         </div>
         <div class="mp__acts">
-          <AppButton size="sm" variant="outline" :disabled="busy === c.id" @click="publish(c)">{{ k(postState(c) === 'published' ? 'hide' : 'show') }}</AppButton>
-          <button v-if="isNews" type="button" class="icon-btn" :class="c.is_pinned && '!text-accent-text'" :aria-pressed="!!c.is_pinned" :aria-label="k(c.is_pinned ? 'unpin' : 'pin', { name: nameOf(c) })" :disabled="busy === c.id" @click="patch(c, { is_pinned: !c.is_pinned }, c.is_pinned ? 'unpinnedNow' : 'pinnedNow')"><UiIcon name="bookmark" /></button>
-          <a v-if="postState(c) === 'published' && (isNews || c.audience === 'public')" :href="localePath(`/${kind}/${c.slug}`)" target="_blank" class="icon-btn" :aria-label="k('open', { name: nameOf(c) })"><UiIcon name="eye" /></a>
+          <AppButton size="sm" variant="outline" :disabled="busy === refOf(c)" @click="publish(c)">{{ k(postState(c) === 'published' ? 'hide' : 'show') }}</AppButton>
+          <button type="button" class="icon-btn" :class="c.is_pinned && '!text-accent-text'" :aria-pressed="!!c.is_pinned" :aria-label="k(c.is_pinned ? 'unpin' : 'pin', { name: nameOf(c) })" :disabled="busy === refOf(c)" @click="patch(c, { is_pinned: !c.is_pinned }, c.is_pinned ? 'unpinnedNow' : 'pinnedNow')"><UiIcon name="bookmark" /></button>
+          <a v-if="postState(c) === 'published' && (c.kind !== 'events' || c.audience === 'public')" :href="localePath(postPath(c))" target="_blank" class="icon-btn" :aria-label="k('open', { name: nameOf(c) })"><UiIcon name="eye" /></a>
           <button type="button" class="icon-btn" :aria-label="k('edit', { name: nameOf(c) })" @click="start(c)"><UiIcon name="pencil" /></button>
-          <button type="button" class="icon-btn hover:!text-danger" :aria-label="k('delete', { name: nameOf(c) })" :disabled="busy === c.id" @click="remove(c)"><UiIcon name="trash" /></button>
+          <button type="button" class="icon-btn hover:!text-danger" :aria-label="k('delete', { name: nameOf(c) })" :disabled="busy === refOf(c)" @click="remove(c)"><UiIcon name="trash" /></button>
         </div>
       </li>
     </ul>
     <Pagination v-model:page="page" class="mt-5" :last-page="meta.last_page" :total="meta.total" />
 
-    <Modal :open="open" :title="own(editing ? 'editTitle' : 'add')" size="lg" @close="close">
+    <Modal :open="open" :title="k(editing ? 'editTitle' : 'add')" size="lg" @close="close">
       <form class="mpf" novalidate @submit.prevent="save">
         <section>
           <h3>{{ k('form.text') }}</h3>
           <FormField v-model="form.title_ar" name="title_ar" :label="k('form.title')" :error="err.title_ar" :maxlength="RULES.titleMax" required data-autofocus />
           <FormField v-model="form.summary_ar" name="summary_ar" type="textarea" :rows="2" :label="k('form.summary')" :help="k('form.summaryHelp')" :error="err.summary_ar" :maxlength="SUMMARY_MAX" />
-          <PostBodyField v-model="form.body_ar" name="body_ar" :label="own('body')" :error="err.body_ar" />
+          <PostBodyField v-model="form.body_ar" name="body_ar" :label="k('form.body')" :error="err.body_ar" />
         </section>
 
-        <section v-if="!isNews">
+        <section v-if="!editing || form.dated">
           <h3>{{ k('form.whenWhere') }}</h3>
-          <div class="grid gap-4 sm:grid-cols-2">
+          <div v-if="!editing">
+            <label class="mpf__switch"><input v-model="form.dated" type="checkbox" name="dated" :aria-describedby="`${uid}-dated`">{{ k('form.dated') }}</label>
+            <p :id="`${uid}-dated`" class="help !mt-0">{{ k('form.datedHelp') }}</p>
+          </div>
+          <div v-if="form.dated" class="grid gap-4 sm:grid-cols-2">
             <FormField v-model="form.starts_at" name="starts_at" type="datetime-local" :label="k('form.startsAt')" :help="$t('events.zone')" :error="err.starts_at" required />
             <FormField v-model="form.ends_at" name="ends_at" type="datetime-local" :label="k('form.endsAt')" :error="err.ends_at" />
             <FormField v-model="form.location" name="location" :label="k('form.location')" :help="k('form.locationHelp')" :error="err.location" :maxlength="RULES.cmsLocationMax" />
@@ -392,7 +399,7 @@ const preview = computed<ContentItem>(() => {
               <label class="label" :for="`${uid}-cat`">{{ k('form.category') }}</label>
               <input :id="`${uid}-cat`" v-model="form.category_ar" class="input" :list="`${uid}-cats`" :maxlength="RULES.cmsSectorMax" autocomplete="off" :aria-describedby="`${uid}-cat-help`" @change="onCategory">
               <datalist :id="`${uid}-cats`"><option v-for="c in categories" :key="c.ar" :value="c.ar" /></datalist>
-              <p :id="`${uid}-cat-help`" class="help">{{ own('categoryHelp') }}</p>
+              <p :id="`${uid}-cat-help`" class="help">{{ k('form.categoryHelp') }}</p>
             </div>
             <FormField v-model="form.listing_id" name="listing_id" type="select" :label="$t('ladm.content.listing')" :help="$t('ladm.content.listingHelp')" :options="listingOptions" />
           </div>
@@ -402,7 +409,7 @@ const preview = computed<ContentItem>(() => {
           <h3>{{ k('form.display') }}</h3>
           <p class="help !mt-0">{{ k('form.displayHelp') }}</p>
           <div class="grid gap-x-6 sm:grid-cols-2">
-            <label v-for="p in PARTS_OF[kind]" :key="p" class="mpf__switch"><input v-model="form.display[p]" type="checkbox" :name="`display.${p}`">{{ k(`parts.${p === 'date' ? (isNews ? 'dateNews' : 'dateEvents') : p}`) }}</label>
+            <label v-for="p in PARTS_OF[form.dated ? 'events' : 'news']" :key="p" class="mpf__switch"><input v-model="form.display[p]" type="checkbox" :name="`display.${p}`">{{ k(`parts.${p === 'date' && form.dated ? 'dateHeld' : p}`) }}</label>
           </div>
         </section>
 
@@ -410,9 +417,9 @@ const preview = computed<ContentItem>(() => {
           <h3>{{ k('form.publishing') }}</h3>
           <div class="grid gap-x-6 sm:grid-cols-2">
             <label class="mpf__switch"><input v-model="form.is_published" type="checkbox" name="is_published">{{ k('form.published') }}</label>
-            <label v-if="isNews" class="mpf__switch"><input v-model="form.is_pinned" type="checkbox" name="is_pinned">{{ k('form.pin') }}</label>
+            <label class="mpf__switch"><input v-model="form.is_pinned" type="checkbox" name="is_pinned">{{ k('form.pin') }}</label>
           </div>
-          <FormField v-model="form.published_at" name="published_at" type="datetime-local" class="sm:max-w-xs" :label="own('publishedAt')" :help="k('form.publishedAtHelp')" :error="err.published_at" />
+          <FormField v-model="form.published_at" name="published_at" type="datetime-local" class="sm:max-w-xs" :label="k('form.publishedAt')" :help="k('form.publishedAtHelp')" :error="err.published_at" />
           <p class="text-sm font-medium text-ink" role="status">{{ publishNote }}</p>
         </section>
 
@@ -424,14 +431,14 @@ const preview = computed<ContentItem>(() => {
             <FormField v-model="form.summary_en" name="summary_en" type="textarea" :rows="2" :label="k('form.summaryEn')" :error="err.summary_en" :maxlength="SUMMARY_MAX" ltr />
             <PostBodyField v-model="form.body_en" name="body_en" :label="$t('admin.content.bodyEn')" :rows="6" ltr />
             <FormField v-model="form.category_en" name="category_en" :label="k('form.categoryEn')" :error="err.category_en" :maxlength="RULES.cmsSectorMax" ltr />
-            <FormField v-if="!isNews" v-model="form.location_en" name="location_en" :label="k('form.locationEn')" :error="err.location_en" :maxlength="RULES.cmsLocationMax" ltr />
+            <FormField v-if="form.dated" v-model="form.location_en" name="location_en" :label="k('form.locationEn')" :error="err.location_en" :maxlength="RULES.cmsLocationMax" ltr />
             <FormField v-model="form.slug" name="slug" :label="k('form.slug')" :help="k('form.slugHelp')" :error="err.slug" :maxlength="RULES.slugMax" ltr autocomplete="off" />
           </div>
         </details>
 
         <section :aria-label="k('form.preview')">
           <h3>{{ k('form.preview') }}</h3>
-          <div class="mpf__preview"><PostCard :item="preview" :kind="kind" still level="h3" /></div>
+          <div class="mpf__preview"><PostCard :item="preview" still level="h3" /></div>
         </section>
       </form>
       <template #footer><FormAlert :message="pform.formError.value" class="basis-full" /><AppButton variant="ghost" @click="close">{{ $t('common.cancel') }}</AppButton><AppButton :loading="pform.submitting.value" :disabled="!!uploading" @click="save">{{ k(form.is_published ? (waits ? 'form.saveScheduled' : 'form.savePublish') : 'form.saveDraft') }}</AppButton></template>

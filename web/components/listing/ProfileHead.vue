@@ -54,7 +54,7 @@ const share = async () => {
           <div class="flex flex-wrap items-center gap-2">
             <ListingSaveButton :item="item" kind="save" :text="!startup" />
             <ListingSaveButton v-if="startup" :item="item" kind="follow" text />
-            <button type="button" class="round kbd-focus" :aria-label="$t('directory.share')" :data-tip="$t('directory.share')" @click="share"><UiIcon name="M18 8a3 3 0 100-6 3 3 0 000 6zM6 15a3 3 0 100-6 3 3 0 000 6zM18 22a3 3 0 100-6 3 3 0 000 6zM8.600 13.500l6.800 4M15.400 6.500l-6.800 4" /></button>
+            <button v-if="$btn('listing.share')" type="button" class="round kbd-focus" :aria-label="$t('directory.share')" :data-tip="$t('directory.share')" @click="share"><UiIcon name="M18 8a3 3 0 100-6 3 3 0 000 6zM6 15a3 3 0 100-6 3 3 0 000 6zM18 22a3 3 0 100-6 3 3 0 000 6zM8.600 13.500l6.800 4M15.400 6.500l-6.800 4" /></button>
           </div>
           <ul v-if="links.length" class="flex gap-1">
             <li v-for="[k, url] in links" :key="k"><a :href="url" target="_blank" rel="noopener nofollow" class="round round--flat kbd-focus" :aria-label="$t(`directory.links.${k}`)" :data-tip="$t(`directory.links.${k}`)"><UiIcon :name="ICONS[k] ?? ICONS.website!" /></a></li>

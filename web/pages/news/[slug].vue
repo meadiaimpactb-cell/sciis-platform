@@ -104,7 +104,7 @@ useSeo({
       <PostGallery :images="gallery" :title="title" />
       <PostAuthor v-if="author && postShows(post, 'author_box')" :author="author" />
 
-      <div class="mt-8"><AppButton to="/news" variant="outline">{{ $t('news.backToList') }}</AppButton></div>
+      <div v-if="$btn('news.back')" class="mt-8"><AppButton to="/news" variant="outline">{{ $t('news.backToList') }}</AppButton></div>
     </section>
   </div>
 </template>

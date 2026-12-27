@@ -32,7 +32,7 @@ const opened = () => track('card_opened', { type: props.item.type, category: pro
     <footer class="spot__foot">
       <ListingScores :value="item.evaluation" variant="rings" />
       <dl v-if="ticket != null || item.ticket_band"><dt>{{ $t('directory.minTicket') }}</dt><dd><Money v-if="ticket != null" :value="ticket" /><MoneyBand v-else :value="item.ticket_band" /></dd></dl>
-      <NuxtLink v-if="to" :to="to" class="site-btn site-btn--primary site-btn--lg kbd-focus" @click="opened">{{ $t('directory.openProfile') }}</NuxtLink>
+      <NuxtLink v-if="to && $btn('listing.open')" :to="to" class="site-btn site-btn--primary site-btn--lg kbd-focus" @click="opened">{{ $t('directory.openProfile') }}</NuxtLink>
     </footer>
   </article>
 </template>

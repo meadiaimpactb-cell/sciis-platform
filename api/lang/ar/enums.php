@@ -311,7 +311,10 @@ return [
     'focus_area' => ['real_estate' => 'عقاري', 'tech' => 'تقني', 'education' => 'تعليمي', 'heritage' => 'تراثي', 'professional' => 'مهني', 'waqf' => 'وقفي'],
     'listing_stage' => ['seed' => 'بذرة', 'growth' => 'نمو', 'expansion' => 'توسع'],
     'listing_status' => ['draft' => 'مسودة', 'in_review' => 'قيد مراجعة المجلس', 'changes_requested' => 'مطلوب تعديلات', 'published' => 'منشور', 'unlisted' => 'غير معروض'],
-    'deal_status' => ['open' => 'مفتوحة', 'closing_soon' => 'تُغلق قريبًا', 'funded' => 'مكتملة الاكتتاب', 'closed' => 'مغلقة'],
+    'deal_status' => [
+        'coming_soon' => 'قريبًا', 'open' => 'مفتوحة', 'closing_soon' => 'تُغلق قريبًا', 'negotiating' => 'قيد التفاوض',
+        'paused' => 'متوقفة مؤقتًا', 'funded' => 'مكتملة الاكتتاب', 'closed' => 'مغلقة', 'cancelled' => 'ملغاة',
+    ],
     'entity_type' => ['association' => 'جمعية', 'waqf' => 'وقف', 'company' => 'شركة'],
     'round_type' => ['pre_seed' => 'ما قبل البذرة', 'seed' => 'بذرة', 'pre_series_a' => 'ما قبل الجولة أ', 'series_a' => 'الجولة أ', 'series_b' => 'الجولة ب', 'growth' => 'جولة نمو', 'bridge' => 'جولة تمهيدية', 'other' => 'أخرى'],
     'listing_instrument' => ['equity' => 'أسهم', 'safe' => 'SAFE', 'convertible_loan' => 'قرض قابل للتحويل', 'murabaha' => 'مرابحة', 'revenue_share' => 'مشاركة في الإيرادات', 'musharaka' => 'مشاركة', 'long_lease' => 'إجارة طويلة', 'bot' => 'بناء وتشغيل وتحويل', 'development_partnership' => 'شراكة تطوير'],

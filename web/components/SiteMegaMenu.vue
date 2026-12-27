@@ -42,7 +42,7 @@ const cards = computed(() => props.link.children.slice(1).map((c) => {
         </NuxtLink>
       </li>
     </ul>
-    <p class="mega__foot"><span>{{ $t('directory.opportunities.ctaTitle') }}</span><NuxtLink :to="$localePath('/for-opportunity-owners')" class="kbd-focus">{{ $t('directory.opportunities.cta') }}</NuxtLink><NuxtLink v-if="callRequest" :to="$localePath('/request-call')" class="kbd-focus">{{ $t('nav.requestCall') }}</NuxtLink></p>
+    <p v-if="$btn('header.menu_owner') || (callRequest && $btn('header.menu_call'))" class="mega__foot"><span>{{ $t('directory.opportunities.ctaTitle') }}</span><NuxtLink v-if="$btn('header.menu_owner')" :to="$localePath('/for-opportunity-owners')" class="kbd-focus">{{ $t('directory.opportunities.cta') }}</NuxtLink><NuxtLink v-if="callRequest && $btn('header.menu_call')" :to="$localePath('/request-call')" class="kbd-focus">{{ $t('nav.requestCall') }}</NuxtLink></p>
   </div>
 </template>
 

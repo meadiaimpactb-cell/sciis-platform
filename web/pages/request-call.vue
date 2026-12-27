@@ -75,9 +75,9 @@ const steps = ['send', 'call', 'next'] as const
         <h2 class="mt-4 font-display text-xl font-bold text-ink">{{ $t('requestCall.done.title') }}</h2>
         <p class="mt-2 leading-8 text-t2">{{ $t('requestCall.done.text') }}</p>
         <p class="mt-4 text-ink">{{ $t('requestCall.done.ref') }} <b class="num" dir="ltr">{{ reference }}</b></p>
-        <div class="mt-7 border-t border-border pt-6">
+        <div v-if="$btn('request-call.register') || $btn('request-call.prepare')" class="mt-7 border-t border-border pt-6">
           <p class="leading-8 text-t2">{{ $t('requestCall.done.register') }}</p>
-          <div class="mt-4 flex flex-wrap gap-3"><AppButton to="/auth/register?type=opportunity_owner">{{ $t('requestCall.done.registerCta') }}</AppButton><AppButton to="/for-opportunity-owners" variant="secondary">{{ $t('requestCall.done.prepare') }}</AppButton></div>
+          <div class="mt-4 flex flex-wrap gap-3"><AppButton v-if="$btn('request-call.register')" to="/auth/register?type=opportunity_owner">{{ $t('requestCall.done.registerCta') }}</AppButton><AppButton v-if="$btn('request-call.prepare')" to="/for-opportunity-owners" variant="secondary">{{ $t('requestCall.done.prepare') }}</AppButton></div>
         </div>
       </div>
       <EmptyState v-else-if="setup && !setup.open" icon="phone" :title="$t('requestCall.closed.title')" :text="$t('requestCall.closed.text')"><AppButton to="/contact">{{ $t('nav.contact') }}</AppButton></EmptyState>

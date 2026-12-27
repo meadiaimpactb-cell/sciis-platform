@@ -52,7 +52,7 @@ const label = (p: PortfolioProject) => t('portfolio.visitOf', { name: p.name })
           <h2 :id="`${id}-title`" class="show__title">{{ title }}</h2>
           <p class="show__lead">{{ lead }}</p>
         </div>
-        <NuxtLink :to="localePath('/portfolio')" class="site-btn site-btn--outline site-btn--lg kbd-focus show__all">{{ cta }}</NuxtLink>
+        <NuxtLink v-if="$btn('home.all_projects')" :to="localePath('/portfolio')" class="site-btn site-btn--outline site-btn--lg kbd-focus show__all">{{ cta }}</NuxtLink>
       </header>
 
       <div class="show__stage">
@@ -69,11 +69,11 @@ const label = (p: PortfolioProject) => t('portfolio.visitOf', { name: p.name })
             <h3 class="show__name">{{ p.name }}</h3>
             <p v-if="p.description ?? p.summary" class="show__text">{{ p.description ?? p.summary }}</p>
             <div class="show__foot">
-              <template v-if="p.url">
+              <template v-if="p.url && $btn('home.visit_project')">
                 <a :href="p.url" target="_blank" rel="noopener" class="site-btn site-btn--primary site-btn--lg kbd-focus" :aria-label="label(p)" @click="track('project_opened', { project: p.slug })">{{ $t('portfolio.visit') }}</a>
                 <bdi class="ltr show__host" aria-hidden="true">{{ p.host }}</bdi>
               </template>
-              <span v-else-if="p.is_soon" class="show__soon">{{ $t('portfolio.soon') }}</span>
+              <span v-else-if="!p.url && p.is_soon" class="show__soon">{{ $t('portfolio.soon') }}</span>
             </div>
           </article>
         </div>

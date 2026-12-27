@@ -63,3 +63,14 @@ it('returns unread_count and filters unread notifications', function (): void {
     $this->postJson('/api/v1/me/notifications/read')->assertOk();
     $this->getJson('/api/v1/me/notifications')->assertJsonPath('meta.unread_count', 0);
 });
+
+it('marks only the opened notification as read, and never one of someone else', function (): void {
+    [$user, $other] = [User::factory()->entrepreneur()->create(), User::factory()->entrepreneur()->create()];
+    $make = fn (User $u) => $u->notifications()->create(['id' => (string) Str::uuid(), 'type' => 'test', 'data' => ['title' => 'T', 'body' => 'B']]);
+    [$first, $second, $foreign] = [$make($user), $make($user), $make($other)];
+    $this->actingAs($user, 'api');
+
+    $this->postJson('/api/v1/me/notifications/read', ['ids' => [$first->id, $foreign->id]])->assertOk();
+    $this->getJson('/api/v1/me/notifications?unread=1')->assertJsonPath('meta.unread_count', 1)->assertJsonPath('data.0.id', $second->id)->assertJsonCount(1, 'data');
+    expect($foreign->fresh()->read_at)->toBeNull();
+});

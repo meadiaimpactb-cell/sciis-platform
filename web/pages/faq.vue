@@ -22,7 +22,7 @@ const tabs = computed(() => cats.map((c) => ({ key: c, label: c === 'all' ? t('c
 <template>
   <div>
     <PageHero :title="header.text('title', 'faq.title')" :lead="header.text('lead', 'faq.lead')" :image="PAGE_PHOTOS['faq']" :photo="header.photo.value">
-      <AppButton to="/glossary" variant="outline" size="lg">{{ $t('glossary.kicker') }}</AppButton>
+      <AppButton v-if="$btn('faq.glossary')" to="/glossary" variant="outline" size="lg">{{ $t('glossary.kicker') }}</AppButton>
     </PageHero>
     <section class="container-x section-y max-w-3xl">
       <label class="sr-only" for="faq-q">{{ $t('common.search') }}</label>
@@ -35,7 +35,7 @@ const tabs = computed(() => cats.map((c) => ({ key: c, label: c === 'all' ? t('c
         </div>
         <EmptyState v-if="!list.length" compact :title="$t('common.noResults')" class="border-0" />
       </div>
-      <div class="mt-8 card card-pad flex flex-col sm:flex-row items-center justify-between gap-4"><p class="text-base font-bold text-ink">{{ $t('faq.notFound') }}</p><AppButton to="/contact" variant="outline">{{ $t('faq.contactUs') }}</AppButton></div>
+      <div v-if="$btn('faq.contact')" class="mt-8 card card-pad flex flex-col sm:flex-row items-center justify-between gap-4"><p class="text-base font-bold text-ink">{{ $t('faq.notFound') }}</p><AppButton to="/contact" variant="outline">{{ $t('faq.contactUs') }}</AppButton></div>
     </section>
   </div>
 </template>

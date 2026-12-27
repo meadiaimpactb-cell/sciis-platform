@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** Event detail (CMS-02) — GET /public/events/{slug}; Event + BreadcrumbList JSON-LD. */
+/** An article of the media centre that has a date and a place (CMS-02) — GET /public/events/{slug}; Event + BreadcrumbList JSON-LD. */
 import type { ContentItem } from '~/types/api'
 import type { PostPart } from '~/utils/mediaPost'
 
@@ -30,7 +30,7 @@ const html = computed(() => renderCmsBody(body.value))
 // English page of an item without an English body: it shows the Arabic text, so it stays out of the index (the
 // Arabic page is the original) and gets its own description instead of duplicating the Arabic one.
 const untranslated = computed(() => locale.value === 'en' && /[؀-ۿ]/.test(body.value.slice(0, 400)))
-const description = computed(() => (untranslated.value ? `${title.value}: ${t('events.lead')}` : event.value ? postLead(event.value, 160) : ''))
+const description = computed(() => (untranslated.value ? `${title.value}: ${t('news.lead')}` : event.value ? postLead(event.value, 160) : ''))
 const cover = computed(() => event.value?.meta?.cover ?? null)
 const coverAlt = computed(() => (locale.value === 'en' && cover.value?.alt_en ? cover.value.alt_en : cover.value?.alt_ar) || title.value)
 const image = computed(() => cover.value?.url ?? firstBodyImage(body.value) ?? '/brand/og-image.jpg')
@@ -82,7 +82,7 @@ useSeo({
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: t('nav.home'), item: `${siteUrl}${localePath('/')}` },
-        { '@type': 'ListItem', position: 2, name: t('events.title'), item: `${siteUrl}${localePath('/events')}` },
+        { '@type': 'ListItem', position: 2, name: t('news.title'), item: `${siteUrl}${localePath('/news')}` },
         { '@type': 'ListItem', position: 3, name: title.value, item: canonical },
       ],
     },
@@ -92,12 +92,11 @@ useSeo({
 
 <template>
   <div v-if="event">
-    <PageHead :title="title" :crumbs="[{ to: '/', label: $t('nav.home') }, { to: '/events', label: $t('events.title') }]">
-      <p class="num">
+    <PageHead :title="title" :crumbs="[{ to: '/', label: $t('nav.home') }, { to: '/news', label: $t('news.title') }]">
+      <p v-if="event.category || event.starts_at || author" class="num">
         <span v-if="event.category" class="font-semibold text-accent-text">{{ event.category }}</span>
         <template v-if="event.starts_at"><i v-if="event.category" class="sep" aria-hidden="true" /><time class="font-semibold text-ink" :datetime="event.starts_at">{{ when(event.starts_at) }}</time></template>
-        <i v-if="event.category || event.starts_at" class="sep" aria-hidden="true" />{{ isPast ? $t('events.past') : $t('events.upcoming') }}
-        <template v-if="author"><i class="sep" aria-hidden="true" />{{ $t('news.by', { name: author.name }) }}</template>
+        <template v-if="author"><i v-if="event.category || event.starts_at" class="sep" aria-hidden="true" />{{ $t('news.by', { name: author.name }) }}</template>
       </p>
     </PageHead>
 
@@ -111,7 +110,7 @@ useSeo({
         <article v-if="html" class="prose-basic text-base" v-html="html" />
         <PostGallery :images="gallery" :title="title" />
         <PostAuthor v-if="author && shows('author_box')" :author="author" />
-        <div class="mt-8"><AppButton to="/events" variant="outline">{{ $t('events.backToList') }}</AppButton></div>
+        <div v-if="$btn('news.back')" class="mt-8"><AppButton to="/news" variant="outline">{{ $t('news.backToList') }}</AppButton></div>
       </div>
 
       <aside v-if="hasFacts" class="card card-pad lg:sticky lg:top-24">
@@ -119,10 +118,10 @@ useSeo({
           <div v-if="event.starts_at"><dt class="text-sm text-muted">{{ $t('events.when') }}</dt><dd class="mt-1 font-bold num"><time :datetime="event.starts_at">{{ when(event.starts_at) }}</time><template v-if="until"> – <time :datetime="event.ends_at ?? undefined">{{ until }}</time></template></dd><dd v-if="shows('time')" class="mt-1 text-xs text-muted">{{ $t('events.zone') }}</dd></div>
           <div v-if="event.location || event.location_url"><dt class="text-sm text-muted">{{ $t('events.where') }}</dt><dd v-if="event.location" class="mt-1 font-bold">{{ event.location }}</dd><dd v-if="event.location_url" class="mt-1 text-sm"><a :href="event.location_url" target="_blank" rel="noopener noreferrer" class="link tap">{{ $t(event.location ? 'events.map' : 'events.online') }}</a></dd></div>
         </dl>
-        <AppButton v-if="event.registration_url && !isPast" :href="event.registration_url" target="_blank" rel="noopener noreferrer" variant="accent" block class="mt-6">{{ $t('events.register') }}</AppButton>
+        <AppButton v-if="event.registration_url && !isPast && $btn('news.register')" :href="event.registration_url" target="_blank" rel="noopener noreferrer" variant="accent" block class="mt-6">{{ $t('events.register') }}</AppButton>
         <p v-else-if="isPast" class="mt-6 text-xs text-muted">{{ $t('events.ended') }}</p>
         <LazyEventRegistrationForm v-if="registrationEnabled && !isPast" :slug="slug" />
-        <LazyAddToCalendar v-if="calendarItem && !isPast" :item="calendarItem" :ics-href="icsHref" class="mt-6 pt-6 border-t border-border" />
+        <LazyAddToCalendar v-if="$btn('news.calendar') && calendarItem && !isPast" :item="calendarItem" :ics-href="icsHref" class="mt-6 pt-6 border-t border-border" />
       </aside>
     </section>
   </div>

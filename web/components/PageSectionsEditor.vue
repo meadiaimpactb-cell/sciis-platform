@@ -186,6 +186,7 @@ const save = () => sectionsForm.submit(async (v) => {
       <div class="flex flex-wrap items-end gap-3">
         <FormField v-model="slug" name="section_page" type="select" :label="$t('admin.content.sections.page')" :options="pageOptions" class="min-w-[16rem]" />
         <AppButton :href="previewHref" variant="outline">{{ $t('admin.content.sections.preview') }}</AppButton>
+        <AppButton v-if="SITE_BUTTON_PAGES.some((p) => p.key === slug)" :to="{ query: { tab: 'buttons', page: slug } }" variant="ghost">{{ $t('admin.content.buttons.ofPage') }}</AppButton>
       </div>
       <InlineAlert v-if="!loading && !page" tone="info" class="mt-4">{{ $t('admin.content.sections.noPage') }}</InlineAlert>
     </SectionCard>

@@ -203,18 +203,20 @@ class ListingEditor
     /**
      * Publishes the pending version. A changed section keeps its «متحقق منه» tag only when the reviewer ticks it again.
      *
-     * @param  array{verified?: array<int, string>, audience?: string, deal_status?: string, evaluation_summary_ar?: ?string, evaluation_summary_en?: ?string, early_access?: bool}  $options
+     * @param  array{verified?: array<int, string>, audience?: string, deal_status?: string, evaluation_summary_ar?: ?string, evaluation_summary_en?: ?string, early_access?: bool, opens_on?: ?string}  $options
      */
     public function publish(Listing $listing, User $staff, array $options = []): Listing
     {
-        $this->assertEligible($listing);
+        $deal = DealStatus::tryFrom((string) ($options['deal_status'] ?? '')) ?? $listing->deal_status;
+        $this->assertEligible($listing, $deal);
         $first = $listing->published_at === null;
         $before = (array) $listing->content;
         $changed = $this->changedSections($listing);
         $doc = $this->working($listing);
-        if ($this->content->completeness($listing->type, $doc)['missing'] !== []) {
+        if ($this->content->missingFor($listing->type, $doc, $deal) !== []) {
             throw new DomainException(__('listings.errors.incomplete'), 'listing_incomplete', 422);
         }
+        $wasSoon = ! $first && $listing->deal_status === DealStatus::ComingSoon;
 
         DB::transaction(function () use ($listing, $staff, $options, $changed, $doc, $first): void {
             $listing->content = $doc;
@@ -240,6 +242,10 @@ class ListingEditor
             } elseif ($listing->type === ListingType::Opportunity && in_array('ask', $changed, true) && $listing->deal_status === DealStatus::Closed) {
                 $listing->deal_status = DealStatus::Open; // reopened by the owner, checked by the council
             }
+            if (array_key_exists('opens_on', $options)) {
+                $listing->opens_on = $options['opens_on'];
+            }
+            $this->keepOpeningDay($listing);
             $this->syncEvaluation($listing);
             $listing->save();
             $this->audit->log('listing.published', $listing, null, ['sections' => $changed, 'audience' => $listing->audience], $staff);
@@ -247,6 +253,9 @@ class ListingEditor
 
         $this->notifications->send($listing->opportunity->owner, new ListingNotification($listing, 'published'));
         app(ListingAlerts::class)->published($listing, $first, $before);
+        if ($wasSoon && $listing->deal_status === DealStatus::Open) {
+            app(ListingAlerts::class)->opened($listing);
+        }
 
         return $listing;
     }
@@ -270,7 +279,8 @@ class ListingEditor
      */
     public function updateControls(Listing $listing, User $staff, array $data): Listing
     {
-        $before = $listing->only(['audience', 'deal_status', 'verifications', 'status', 'early_access_until']);
+        $before = $listing->only(['audience', 'deal_status', 'opens_on', 'verifications', 'status', 'early_access_until']);
+        $was = $listing->deal_status;
         foreach (['audience', 'evaluation_summary_ar', 'evaluation_summary_en'] as $field) {
             if (array_key_exists($field, $data)) {
                 $listing->{$field} = $data[$field];
@@ -278,7 +288,14 @@ class ListingEditor
         }
         if (isset($data['deal_status'])) {
             $listing->deal_status = DealStatus::from($data['deal_status']);
+            if ($listing->published_at !== null && $listing->deal_status !== $was) {
+                $this->assertReady($listing);
+            }
         }
+        if (array_key_exists('opens_on', $data)) {
+            $listing->opens_on = $data['opens_on'];
+        }
+        $this->keepOpeningDay($listing);
         if (array_key_exists('verified', $data)) {
             $listing->verifications = $this->verified($listing, ListingFields::VERIFIABLE[$listing->type->value], (array) $data['verified'], $staff, keepDates: true);
         }
@@ -290,9 +307,39 @@ class ListingEditor
         }
         $this->syncEvaluation($listing);
         $listing->save();
-        $this->audit->log('listing.controls_changed', $listing, $before, $listing->only(['audience', 'deal_status', 'verifications', 'status', 'early_access_until']), $staff);
+        $this->audit->log('listing.controls_changed', $listing, $before, $listing->only(['audience', 'deal_status', 'opens_on', 'verifications', 'status', 'early_access_until']), $staff);
+        if ($was === DealStatus::ComingSoon && $listing->deal_status === DealStatus::Open) {
+            app(ListingAlerts::class)->opened($listing);
+        }
 
         return $listing;
+    }
+
+    /** «قريبًا» whose opening day has come: opens by itself when its file is complete and approved, else it waits. */
+    public function openDue(): int
+    {
+        $opened = 0;
+        Listing::query()->published()->ofType(ListingType::Opportunity)->where('deal_status', DealStatus::ComingSoon->value)
+            ->whereDate('opens_on', '<=', now('Asia/Riyadh')->toDateString())->with(['sector', 'region', 'opportunity'])->get()
+            ->each(function (Listing $listing) use (&$opened): void {
+                if (! $this->isReadyToOpen($listing)) {
+                    return;
+                }
+                $listing->deal_status = DealStatus::Open;
+                $listing->opens_on = null;
+                $listing->save();
+                $this->audit->log('listing.controls_changed', $listing, ['deal_status' => DealStatus::ComingSoon->value], ['deal_status' => DealStatus::Open->value], null);
+                app(ListingAlerts::class)->opened($listing);
+                $opened++;
+            });
+
+        return $opened;
+    }
+
+    /** The published version has everything an open opportunity needs, and its application passed the evaluation. */
+    public function isReadyToOpen(Listing $listing): bool
+    {
+        return $this->isEligible($listing) && $this->content->completeness($listing->type, (array) $listing->content)['missing'] === [];
     }
 
     // ---------------------------------------------------------------- updates (news tab)
@@ -403,8 +450,40 @@ class ListingEditor
         return $status === OpportunityStatus::Eligible || $status->isConnectedOrLater();
     }
 
-    private function assertEligible(Listing $listing): void
+    /** The council may announce «قريبًا» while the evaluation is still running, never for a refused or withdrawn application. */
+    public function canAnnounce(Listing $listing): bool
     {
+        return $listing->type === ListingType::Opportunity
+            && ! in_array($listing->opportunity->status, [OpportunityStatus::Draft, OpportunityStatus::NotEligible, OpportunityStatus::Withdrawn, OpportunityStatus::Closed], true);
+    }
+
+    /** The opening day means something only while the opportunity is «قريبًا». */
+    private function keepOpeningDay(Listing $listing): void
+    {
+        if ($listing->deal_status !== DealStatus::ComingSoon) {
+            $listing->opens_on = null;
+        }
+    }
+
+    /** A published opportunity opens for requests only with a complete, approved file. */
+    private function assertReady(Listing $listing): void
+    {
+        if ($listing->deal_status !== DealStatus::Open) {
+            return;
+        }
+        $this->assertEligible($listing);
+        $missing = $this->content->completeness($listing->type, (array) $listing->content)['missing'];
+        if ($missing !== []) {
+            $message = __('listings.errors.open_incomplete', ['items' => implode('، ', array_column($missing, 'label'))]);
+            throw new DomainException($message, 'listing_incomplete', 422, ['deal_status' => [$message]]);
+        }
+    }
+
+    private function assertEligible(Listing $listing, ?DealStatus $deal = null): void
+    {
+        if ($deal === DealStatus::ComingSoon && $this->canAnnounce($listing)) {
+            return;
+        }
         if (! $this->isEligible($listing)) {
             throw new DomainException(__('listings.errors.not_eligible', ['status' => $listing->opportunity->status->label()]), 'listing_not_eligible', 422);
         }

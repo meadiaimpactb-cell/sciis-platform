@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Listings;
 
+use App\Enums\DealStatus;
 use App\Enums\ListingCategory;
 use App\Enums\ListingType;
 use App\Models\Listing;
@@ -48,6 +49,10 @@ class ListingEditorPresenter
                 'status' => $listing->opportunity->status->value, 'status_label' => $listing->opportunity->status->label(),
             ],
             'is_eligible' => $this->editor->isEligible($listing),
+            'opens_on' => $listing->opens_on?->toDateString(),
+            // «قريبًا» asks for less than an open opportunity
+            'announce' => ['allowed' => $this->editor->canAnnounce($listing), 'missing' => $this->content->missingFor($listing->type, $doc, DealStatus::ComingSoon)],
+            'opening_late' => $listing->isPublished() && $listing->deal_status === DealStatus::ComingSoon && $listing->opens_on?->lte(today()) === true,
         ];
     }
 

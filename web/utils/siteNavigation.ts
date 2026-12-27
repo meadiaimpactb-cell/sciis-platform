@@ -110,7 +110,7 @@ export const DEFAULT_HEADER: NavLink[] = [
   { key: 'opportunities', to: '/opportunities', children: [{ key: 'opportunitiesHub', to: '/opportunities' }, ...OPPORTUNITY_CATEGORY_LINKS] },
   { key: 'startups', to: '/startups', children: [{ key: 'startupsDir', to: '/startups' }, { key: 'forStartups', to: '/for-startups' }, { key: 'projectTool', to: '/tools/project-readiness' }] },
   { key: 'portfolio', to: '/portfolio' },
-  { key: 'media', to: '/news', children: [{ key: 'news', to: '/news' }, { key: 'events', to: '/events' }] },
+  { key: 'media', to: '/news' },
 ]
 
 export const DEFAULT_FOOTER: NavGroup[] = [
@@ -119,7 +119,7 @@ export const DEFAULT_FOOTER: NavGroup[] = [
   { key: 'g_opportunities', links: [{ key: 'opportunitiesHub', to: '/opportunities' }, ...OPPORTUNITY_CATEGORY_LINKS, { key: 'forOwners', to: '/for-opportunity-owners' }, { key: 'requestCall', to: '/request-call' }] },
   { key: 'g_startups', links: [{ key: 'startupsDir', to: '/startups' }, { key: 'forStartups', to: '/for-startups' }, { key: 'projectTool', to: '/tools/project-readiness' }] },
   // stories and resources show only once published content exists
-  { key: 'g_media', links: [{ key: 'news', to: '/news' }, { key: 'events', to: '/events' }, { key: 'stories', to: '/stories' }, { key: 'resources', to: '/resources' }] },
+  { key: 'g_media', links: [{ key: 'news', to: '/news' }, { key: 'stories', to: '/stories' }, { key: 'resources', to: '/resources' }] },
   { key: 'g_legal', links: [{ key: 'privacy', to: '/legal/privacy' }, { key: 'terms', to: '/legal/terms' }, { key: 'disclaimer', to: '/legal/disclaimer' }] },
 ]
 
@@ -128,7 +128,7 @@ export const NAV_PAGE_SUGGESTIONS = [
   '/', '/about', '/impact-investing', '/for-investors', '/membership', '/opportunities', '/opportunities/real-estate',
   '/opportunities/waqf', '/opportunities/heritage-tourism', '/opportunities/professional', '/for-opportunity-owners', '/request-call',
   '/startups', '/for-startups', '/for-entrepreneurs', '/portfolio', '/tools', '/tools/investor-readiness', '/tools/project-readiness',
-  '/glossary', '/faq', '/contact', '/news', '/events', '/stories', '/resources', '/auth/login',
+  '/glossary', '/faq', '/contact', '/news', '/stories', '/resources', '/auth/login',
   '/auth/register?type=investor_affiliate', '/auth/register?type=investor_partner', '/auth/register?type=startup',
   '/auth/register?type=opportunity_owner', '/legal/privacy', '/legal/terms', '/legal/disclaimer',
 ] as const
