@@ -23,7 +23,7 @@ const k = (key: string, params: Record<string, unknown> = {}) => t(`admin.conten
 const GALLERY_MAX = 20
 const SUMMARY_MAX = 400
 type State = 'all' | 'published' | 'scheduled' | 'draft'
-interface Meta { current_page: number; last_page: number; total: number; counts?: Record<State, number>; authors?: ContentAuthor[]; categories?: { ar: string; en: string | null }[] }
+interface Meta { current_page: number; last_page: number; total: number; counts?: Record<State, number>; authors?: ContentAuthor[]; categories?: { ar: string; en: string | null }[]; publishers?: { key: string; name: string | null }[] }
 
 // ---------------------------------------------------------------- the list
 const items = ref<ContentItem[] | null>(null)
@@ -31,13 +31,14 @@ const meta = ref<Meta>({ current_page: 1, last_page: 1, total: 0 })
 const failed = ref(false)
 const state = ref<State>('all')
 const q = ref('')
+const company = ref('')
 const page = ref(1)
 let asked = 0
 const load = async () => {
   const mine = ++asked
   failed.value = false
   try {
-    const r = await api.get<{ data: ContentItem[]; meta: Paginated<ContentItem>['meta'] & Meta }>('/admin/content/media', { page: page.value, per_page: 15, state: state.value === 'all' ? undefined : state.value, q: q.value.trim() || undefined })
+    const r = await api.get<{ data: ContentItem[]; meta: Paginated<ContentItem>['meta'] & Meta }>('/admin/content/media', { page: page.value, per_page: 15, state: state.value === 'all' ? undefined : state.value, q: q.value.trim() || undefined, publisher: company.value || undefined })
     if (mine !== asked) return
     items.value = r.data
     meta.value = r.meta
@@ -47,12 +48,14 @@ const load = async () => {
 onMounted(load)
 watch(page, load)
 const first = () => { if (page.value === 1) void load(); else page.value = 1 }
-watch(state, first)
+watch([state, company], first)
+/** «ترتيب الجهات»: whose news comes first on the visitor's page. */
+const ordering = ref(false)
 let typing: ReturnType<typeof setTimeout> | undefined
 watch(q, () => { clearTimeout(typing); typing = setTimeout(first, 300) })
 onBeforeUnmount(() => clearTimeout(typing))
 const tabs = computed(() => (['all', 'published', 'scheduled', 'draft'] as const).map((s) => ({ key: s, label: k(`state.${s}`), count: meta.value.counts?.[s] })))
-const nothingYet = computed(() => !items.value?.length && state.value === 'all' && !q.value.trim())
+const nothingYet = computed(() => !items.value?.length && state.value === 'all' && !company.value && !q.value.trim())
 
 const TONE = { published: 'approved', scheduled: 'in_progress', draft: 'pending' } as const
 const nameOf = (c: ContentItem) => c.title_ar || c.title || c.slug
@@ -279,9 +282,14 @@ const preview = computed<ContentItem>(() => {
 
 <template>
   <div class="card card-pad">
-    <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center gap-3">
       <input v-model="q" type="search" class="input max-w-sm" :placeholder="k('search')" :aria-label="k('search')">
-      <AppButton @click="start(null)"><UiIcon name="plus" />{{ k('add') }}</AppButton>
+      <select v-if="meta.publishers?.length" v-model="company" class="input !w-auto max-w-full" :aria-label="$t('news.find.company')">
+        <option value="">{{ k('companies.all') }}</option>
+        <option v-for="c in meta.publishers" :key="c.key" :value="c.key">{{ c.name ?? $t('news.council') }}</option>
+      </select>
+      <AppButton variant="secondary" @click="ordering = true"><UiIcon name="list" />{{ k('companies.title') }}</AppButton>
+      <AppButton class="ms-auto" @click="start(null)"><UiIcon name="plus" />{{ k('add') }}</AppButton>
     </div>
     <div class="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
       <Tabs :model-value="state" :tabs="tabs" variant="pills" class="max-w-full" @update:model-value="state = $event as State" />
@@ -319,7 +327,8 @@ const preview = computed<ContentItem>(() => {
         </div>
       </li>
     </ul>
-    <Pagination v-model:page="page" class="mt-5" :last-page="meta.last_page" :total="meta.total" />
+    <Pagination v-model:page="page" class="mt-5" :last-page="meta.last_page" :total="meta.total" :per-page="15" />
+    <MediaPublishersDialog :open="ordering" @close="ordering = false" @saved="load" />
 
     <Modal :open="open" :title="k(editing ? 'editTitle' : 'add')" size="lg" @close="close">
       <form class="mpf" novalidate @submit.prevent="save">

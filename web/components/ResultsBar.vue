@@ -25,7 +25,7 @@ const none = computed(() => !props.loading && props.total === 0 && narrowed.valu
       </template>
       <template v-else>
         <span class="flex h-5 w-5 items-center justify-center rounded-full bg-success/15 text-success" aria-hidden="true"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path :d="UI_ICONS.check" /></svg></span>
-        <span>{{ $t('components.results.found', { n: number(total) }) }}<template v-if="q"> {{ $t('components.results.for', { q }) }}</template></span>
+        <span>{{ $t('components.results.found', { n: number(total) }, total) }}<template v-if="q">{{ ` ${$t('components.results.for', { q })}` }}</template></span>
       </template>
     </span>
     <button v-if="narrowed && !loading" type="button" class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-accent-text hover:bg-accent/10 kbd-focus" @click="$emit('clear')">

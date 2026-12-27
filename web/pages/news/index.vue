@@ -1,31 +1,16 @@
 <script setup lang="ts">
-/** «المركز الإعلامي» (CMS-02) — GET /public/media: everything the council publishes in one list, pinned first, then the newest. */
-import type { ContentItem, Paginated } from '~/types/api'
-
+/** «المركز الإعلامي» (CMS-02) — GET /public/media: everything the council publishes, company by company, with a search that answers while typing. */
 definePageMeta({ layout: 'default' })
-const { t, locale } = useI18n()
+const { t } = useI18n()
 // CMS — the page header (label, title, lead) is editable in admin → content (utils/pageSections.ts).
 const header = await usePageContent('news')
-const api = useApi()
-const route = useRoute()
-const router = useRouter()
+const list = await useMediaList()
+const { items, meta, ask, narrowed, pending, error } = list
 
-const page = computed(() => Math.max(1, Number(route.query.page ?? 1) || 1))
-/** The leading article takes a row of its own; 18 more fill whole rows of two and of three. */
-const PER_PAGE = 19
-type NewsResponse = { data: ContentItem[]; meta?: Paginated<ContentItem>['meta'] }
-const { data, pending } = await useAsyncData<NewsResponse>(
-  () => `news-list-${locale.value}-${page.value}`,
-  () => api.get<NewsResponse>('/public/media', { page: page.value, per_page: PER_PAGE }).catch((): NewsResponse => ({ data: [] })),
-  { watch: [page] },
-)
-const items = computed(() => data.value?.data ?? [])
-const meta = computed(() => data.value?.meta)
-const list = useTemplateRef<HTMLElement>('list')
-const goPage = async (p: number) => {
-  await router.push({ query: { ...route.query, page: p > 1 ? String(p) : undefined } })
-  list.value?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-}
+const top = useTemplateRef<HTMLElement>('top')
+const toTop = () => top.value?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+const goPage = async (p: number) => { await list.set({ page: p > 1 ? String(p) : '' }); toTop() }
+const only = async (key: string) => { await list.set({ publisher: key }); toTop() }
 
 useSeo(() => ({ title: t('news.metaTitle'), description: header.text('lead', 'news.lead'), image: items.value[0]?.meta?.cover?.url ?? undefined }))
 </script>
@@ -34,19 +19,23 @@ useSeo(() => ({ title: t('news.metaTitle'), description: header.text('lead', 'ne
   <div>
     <PageHero :title="header.text('title', 'news.title')" :lead="header.text('lead', 'news.lead')" :image="PAGE_PHOTOS['news']" :photo="header.photo.value" />
 
-    <section ref="list" class="container-x section-y scroll-mt-8">
-      <div v-if="pending && !items.length" class="text-muted">{{ $t('common.loading') }}</div>
+    <section class="container-x pb-12 pt-8 md:pb-20 md:pt-12">
+      <PostFinder :list="list" />
 
-      <template v-else-if="items.length">
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          <PostCard v-for="(n, i) in items" :key="`${n.kind}-${n.id}`" :item="n" :wide="i === 0" :class="i === 0 && postShows(n, 'cover') && 'sm:col-span-2 lg:col-span-3'" />
-        </div>
-        <Pagination v-if="meta" class="mt-8" :page="meta.current_page" :last-page="meta.last_page" :total="meta.total" @update:page="goPage" />
-      </template>
+      <div ref="top" class="scroll-mt-28 pt-8">
+        <ResultsBar v-if="narrowed && !error" class="!mb-6" :total="meta?.total ?? 0" :loading="pending" :query="ask.q" :filtered="narrowed" @clear="list.clear()" />
 
-      <EmptyState v-else :title="$t('news.empty')" :text="$t('news.emptyText')" class="max-w-xl mx-auto">
-        <AppButton to="/" variant="outline">{{ $t('nav.home') }}</AppButton>
-      </EmptyState>
+        <EmptyState v-if="error" icon="alert" :title="$t('directory.error.title')" :text="$t('directory.error.text')"><AppButton @click="list.refresh()">{{ $t('common.tryAgain') }}</AppButton></EmptyState>
+        <div v-else-if="pending && !items.length" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true"><span v-for="n in 6" :key="n" class="skeleton block h-80 !rounded-3xl" /></div>
+        <template v-else-if="items.length">
+          <PostGroups :items="items" :meta="meta" :only="!!ask.publisher" class="transition-opacity duration-200" :class="pending && 'opacity-50'" @only="only" />
+          <Pagination v-if="meta" class="mt-12" :page="meta.current_page" :last-page="meta.last_page" :total="meta.total" :per-page="meta.per_page" @update:page="goPage" />
+        </template>
+        <EmptyState v-else-if="narrowed" icon="search" :title="$t('news.find.none')" :text="$t('news.find.noneText')" class="mx-auto max-w-xl"><AppButton variant="secondary" @click="list.clear()">{{ $t('news.find.showAll') }}</AppButton></EmptyState>
+        <EmptyState v-else :title="$t('news.empty')" :text="$t('news.emptyText')" class="mx-auto max-w-xl">
+          <AppButton to="/" variant="outline">{{ $t('nav.home') }}</AppButton>
+        </EmptyState>
+      </div>
     </section>
     <SiteClosing button="news.join" />
   </div>

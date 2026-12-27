@@ -17,14 +17,17 @@ use App\Models\Page;
 use App\Models\Partner;
 use App\Models\Story;
 use App\Services\AuditLogger;
+use App\Services\MediaPublishers;
 use App\Support\MediaFeed;
 use App\Support\PlatformNames;
+use App\Support\SearchText;
 use App\Support\WebpEncoder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -93,6 +96,7 @@ class AdminContentController extends Controller
     /** The media centre (`media`: news and events together, or one of them): search, state filter, counts, and the authors and categories already in use (offered by the form). */
     private function mediaIndex(Request $request, string $type): JsonResponse
     {
+        $publishers = app(MediaPublishers::class);
         $models = $type === 'media' ? [NewsPost::class, Event::class] : [$this->model($type)];
         $states = [
             'published' => fn (Builder $q): Builder => $q->where('is_published', true)->where(fn (Builder $w) => $w->whereNull('published_at')->orWhere('published_at', '<=', now())),
@@ -100,11 +104,19 @@ class AdminContentController extends Controller
             'draft' => fn (Builder $q): Builder => $q->where('is_published', false),
         ];
         $state = $request->string('state')->toString();
-        $term = '%'.addcslashes(trim($request->string('q')->toString()), '%_\\').'%';
+        $words = SearchText::words($request->string('q')->toString());
+        $company = collect($publishers->all())->firstWhere('key', $request->string('publisher')->toString())['key'] ?? null;
+        // the council's own news is whatever no company signed
+        $named = $company === MediaPublishers::COUNCIL ? array_values(array_diff($publishers->authors(), $publishers->authorsOf($company))) : ($company !== null ? $publishers->authorsOf($company) : []);
 
         $only = fn (Builder $query): Builder => $query
             ->when($request->filled('slug'), fn (Builder $q) => $q->where('slug', $request->string('slug')->toString()))
-            ->when($term !== '%%', fn (Builder $q) => $q->where(fn (Builder $w) => $w->where('title_ar', 'like', $term)->orWhere('title_en', 'like', $term)->orWhere('author_name', 'like', $term)))
+            // staff also find an article by an author hidden from visitors
+            ->when($words !== [], fn (Builder $q) => $q->where(fn (Builder $any) => $any->where(fn (Builder $w) => $w->mentions($words))
+                ->orWhere('author_name', 'like', '%'.addcslashes(trim($request->string('q')->toString()), '%_\\').'%')))
+            ->when($company !== null, fn (Builder $q) => $company === MediaPublishers::COUNCIL
+                ? $q->where(fn (Builder $w) => $w->whereNull('author_name')->orWhereNotIn('author_name', $named))
+                : $q->whereIn('author_name', $named))
             ->when(isset($states[$state]), fn (Builder $q) => $states[$state]($q));
         $paginator = $type === 'media'
             ? MediaFeed::paginate($only, $this->perPage($request))
@@ -124,6 +136,7 @@ class AdminContentController extends Controller
                 'current_page' => $paginator->currentPage(), 'last_page' => $paginator->lastPage(), 'total' => $paginator->total(),
                 'counts' => ['all' => $count(fn (Builder $q): Builder => $q)] + array_map($count, $states),
                 'authors' => $authors, 'categories' => $categories,
+                'publishers' => array_map(fn (array $p): array => ['key' => $p['key'], 'name' => app()->getLocale() === 'en' ? ($p['name_en'] ?? $p['name']) : $p['name']], $publishers->all()),
             ],
         ]);
     }
@@ -169,7 +182,7 @@ class AdminContentController extends Controller
 
         $before = $item->toArray();
         $item->fill($data + ['updated_by' => $request->user()->id])->save();
-        $this->audit->log('content.updated', $item, $before, $item->getChanges(), $request->user());
+        $this->audit->log('content.updated', $item, $before, Arr::except($item->getChanges(), 'search_text'), $request->user());
 
         return $this->ok((new CmsContentResource($item))->resolve($request));
     }

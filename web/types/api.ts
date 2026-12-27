@@ -1397,6 +1397,8 @@ export interface ContentItem {
   // faqs
   category?: string | null
   // media centre: news and events
+  /** The company it belongs to (admin → content → news → «ترتيب الجهات»); `council` for the council's own news. */
+  publisher?: string
   display?: Partial<import('~/utils/mediaPost').PostDisplay>
   summary?: string | null
   summary_ar?: string | null

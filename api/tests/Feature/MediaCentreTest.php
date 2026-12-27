@@ -150,3 +150,81 @@ it('merges news and events in the stored menus and keeps what the council added'
     $migration->up();
     expect($page->refresh()->meta['nav']['header'][0]['children'])->toBe([['to' => '/stories', 'key' => 'stories']]);
 });
+
+/** Published articles of several companies, newest last. @param list<array<string, mixed>> $rows */
+function mediaArticles(array $rows): void
+{
+    foreach ($rows as $i => $row) {
+        NewsPost::query()->create($row + ['slug' => "article-{$i}", 'title_ar' => "خبر {$i}", 'is_published' => true, 'published_at' => now()->subDays(100 - $i)]);
+    }
+}
+
+it('browses company by company in the order the council chose, newest first inside each', function (): void {
+    mediaArticles([
+        ['title_ar' => 'حرف قديم', 'author_name' => 'أمد الحِرف'],
+        ['title_ar' => 'رحلة', 'author_name' => 'الرحلات المهنية'],
+        ['title_ar' => 'زمالة', 'author_name' => 'الزمالات المهنية'],
+        ['title_ar' => 'حرف جديد', 'author_name' => 'أمد الحرف'],
+        ['title_ar' => 'بيان المجلس', 'author_name' => 'كاتب تجريبي'],
+        ['title_ar' => 'مثبت', 'author_name' => 'الرحلات المهنية', 'is_pinned' => true, 'published_at' => now()->subYear()],
+    ]);
+    $titles = fn (string $query): array => array_column($this->getJson('/api/v1/public/media'.$query)->assertOk()->json('data'), 'title');
+
+    expect($titles('?sort=grouped'))->toBe(['مثبت', 'حرف جديد', 'حرف قديم', 'زمالة', 'رحلة', 'بيان المجلس'])
+        ->and($titles(''))->toBe(['مثبت', 'بيان المجلس', 'حرف جديد', 'زمالة', 'رحلة', 'حرف قديم'])
+        ->and($titles('?sort=grouped&per_page=4&page=2'))->toBe(['رحلة', 'بيان المجلس'])
+        ->and($titles('?sort=grouped&per_page=4&page=9'))->toBe(['رحلة', 'بيان المجلس']);
+
+    $this->getJson('/api/v1/public/media?sort=grouped&publisher=amad-craft')->assertJsonPath('meta.total', 2)->assertJsonPath('data.0.publisher', 'amad-craft')->assertJsonPath('meta.sort', 'grouped')
+        ->assertJsonPath('meta.publishers.0', ['key' => 'amad-craft', 'name' => 'أمد الحِرف', 'count' => 2, 'logo' => $this->getJson('/api/v1/public/media')->json('meta.publishers.0.logo')])
+        ->assertJsonPath('meta.publishers.3.key', 'council')->assertJsonPath('meta.publishers.3.name', null);
+    $this->getJson('/api/v1/public/media?publisher=council')->assertJsonPath('meta.total', 1)->assertJsonPath('meta.sort', 'newest');
+    $this->getJson('/api/v1/public/media?publisher=gone&topic=gone')->assertJsonPath('meta.total', 6);
+
+    // the council moves its own news to the top, and names a company nobody listed before
+    $items = $this->actingAs($this->admin)->getJson('/api/v1/admin/content/publishers')->assertOk()->assertJsonPath('data.items.0.count', 2)->assertJsonPath('data.others.0.name', 'كاتب تجريبي')->json('data.items');
+    $order = [['key' => 'council'], ['name' => 'كاتب تجريبي', 'name_en' => 'Test Author'], $items[2], $items[1], $items[0]];
+    $this->putJson('/api/v1/admin/content/publishers', ['items' => $order])->assertOk()->assertJsonPath('data.items.1.key', 'test-author')->assertJsonPath('data.items.1.count', 1);
+    expect($titles('?sort=grouped'))->toBe(['مثبت', 'بيان المجلس', 'رحلة', 'زمالة', 'حرف جديد', 'حرف قديم']);
+    $this->putJson('/api/v1/admin/content/publishers', ['items' => [$items[0], ['name' => 'أمد الحرف']]])->assertUnprocessable()->assertJsonValidationErrors('items.1.name');
+    $this->putJson('/api/v1/admin/content/publishers', ['items' => [['name' => ' ']]])->assertUnprocessable();
+    $this->actingAs($this->staff('reviewer'))->putJson('/api/v1/admin/content/publishers', ['items' => $order])->assertForbidden();
+});
+
+it('finds an article by any of its words however they are typed, titles first', function (): void {
+    mediaArticles([
+        ['title_ar' => 'لقاء الحِرَف اليدوية', 'title_en' => 'Crafts meeting', 'body_ar' => 'نص أول', 'author_name' => 'أمد الحِرف', 'category_ar' => 'الحرف والتراث', 'category_en' => 'Crafts'],
+        ['title_ar' => 'زيارة', 'body_ar' => 'تحدثنا عن الحرف في [الموقع](https://example.com/hiddenword) وعن مسؤولية المؤسسات', 'author_name' => 'الزمالات المهنية', 'category_ar' => 'إنجازات', 'category_en' => 'Achievements'],
+        ['title_ar' => 'رحلة 2030', 'author_name' => 'الرحلات المهنية', 'category_ar' => 'إنجازات'],
+        ['title_ar' => 'سري', 'summary_ar' => 'ملخص مخفي', 'author_name' => 'أمد الحِرف', 'category_ar' => 'فئة', 'meta' => ['display' => ['author' => false, 'summary' => false, 'category' => false]]],
+    ]);
+    $found = fn (string $q, string $more = ''): array => array_column($this->getJson('/api/v1/public/media?q='.urlencode($q).$more)->assertOk()->json('data'), 'title');
+
+    expect($found('الحرف'))->toBe(['لقاء الحِرَف اليدوية', 'زيارة'])
+        ->and($found('امد الحرف'))->toBe(['لقاء الحِرَف اليدوية'])
+        ->and($found('Amad Craft'))->toBe(['لقاء الحِرَف اليدوية'])
+        ->and($found('مسئوليه المؤسسات'))->toBe([])
+        ->and($found('مسؤوليه الموسسات'))->toBe(['زيارة'])
+        ->and($found('٢٠٣٠'))->toBe(['رحلة 2030'])
+        ->and($found('hiddenword'))->toBe([])
+        ->and($found('مخفي'))->toBe([])
+        ->and($found('%'))->toHaveCount(4)
+        ->and($found('الحرف', '&publisher=professional-fellowships'))->toBe(['زيارة'])
+        ->and($found('', '&topic=achievements'))->toBe(['رحلة 2030', 'زيارة']);
+
+    // the numbers beside each choice follow the other choices
+    $meta = $this->getJson('/api/v1/public/media?topic=achievements')->json('meta');
+    expect(array_column($meta['publishers'], 'count', 'key'))->toBe(['amad-craft' => 0, 'professional-fellowships' => 1, 'professional-trips' => 1, 'council' => 0])
+        ->and(array_column($meta['topics'], 'count', 'key'))->toEqualCanonicalizing(['achievements' => 2, 'crafts' => 1]);
+    $hidden = $this->getJson('/api/v1/public/news/article-3')->assertJsonPath('data.publisher', 'council');
+    expect($hidden->getContent())->not->toContain('أمد')->not->toContain('search_text');
+    $this->getJson('/api/v1/public/news/article-0', ['Accept-Language' => 'en'])->assertJsonPath('data.author.name', 'Amad Craft');
+
+    // an edited text is searchable at once; staff also filter by company, and by an author hidden from visitors
+    $id = NewsPost::query()->where('slug', 'article-2')->value('id');
+    $this->actingAs($this->admin)->patchJson("/api/v1/admin/content/news/{$id}", ['body_ar' => 'كلمة نادرة'])->assertOk()->assertJsonMissingPath('data.search_text');
+    expect($found('نادره'))->toBe(['رحلة 2030']);
+    $this->getJson('/api/v1/admin/content/media?publisher=amad-craft')->assertJsonPath('meta.total', 2)->assertJsonPath('meta.publishers.0.name', 'أمد الحِرف');
+    $this->getJson('/api/v1/admin/content/media?publisher=council')->assertJsonPath('meta.total', 0);
+    $this->getJson('/api/v1/admin/content/media?q='.urlencode('أمد الحِرف'))->assertJsonPath('meta.total', 2);
+});

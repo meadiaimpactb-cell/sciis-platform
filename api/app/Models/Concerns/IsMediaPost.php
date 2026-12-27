@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Models\Concerns;
 
-/** Media centre (news and events): the author, and what visitors see of each item (`meta.display`). */
+use App\Services\MediaPublishers;
+use App\Support\SearchText;
+use Illuminate\Database\Eloquent\Builder;
+
+/** Media centre (news and events): the author, what visitors see of each item (`meta.display`), and its searchable text. */
 trait IsMediaPost
 {
     /** Every part the council can show or hide, with its state on an item where nobody chose. */
@@ -12,6 +16,51 @@ trait IsMediaPost
         'cover' => true, 'date' => true, 'time' => true, 'updated' => false, 'author' => true, 'author_box' => true,
         'category' => true, 'summary' => true, 'gallery' => true, 'location' => true, 'registration' => true,
     ];
+
+    public static function bootIsMediaPost(): void
+    {
+        static::saving(function (self $post): void {
+            $post->setAttribute('search_text', $post->searchText());
+        });
+    }
+
+    public function initializeIsMediaPost(): void
+    {
+        $this->makeHidden('search_text');
+    }
+
+    /** Every word a visitor can read in the item, in both languages; a part the council hid is not searchable. */
+    public function searchText(): string
+    {
+        $parts = [$this->title_ar, $this->title_en];
+        foreach (['summary' => ['summary_ar', 'summary_en'], 'category' => ['category_ar', 'category_en'], 'author' => ['author_name'], 'location' => ['location', 'location_en']] as $part => $columns) {
+            foreach ($this->shows($part) ? $columns : [] as $column) {
+                $parts[] = $this->getAttribute($column);
+            }
+        }
+
+        return SearchText::of(...$parts, ...[$this->body_ar, $this->body_en]);
+    }
+
+    /**
+     * The items that hold every word (SearchText::words) of a search. A company is also found by its other name: «Amad»
+     * finds what mentions «أمد الحِرف».
+     *
+     * @param  list<string>  $words
+     */
+    public function scopeMentions(Builder $query, array $words): Builder
+    {
+        foreach ($words as $word) {
+            $same = [$word, ...app(MediaPublishers::class)->namesWith($word)];
+            $query->where(function (Builder $any) use ($same): void {
+                foreach ($same as $text) {
+                    $any->orWhere('search_text', 'like', "%{$text}%");
+                }
+            });
+        }
+
+        return $query;
+    }
 
     /** @return array<string, bool> */
     public function display(): array

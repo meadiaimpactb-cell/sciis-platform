@@ -219,6 +219,9 @@
     "readMore": "Read more",
     "learnMore": "Learn more",
     "pageOf": "Page {page} of {total}",
+    "pages": "Pages of the list",
+    "goToPage": "Go to page",
+    "rangeOf": "{from} – {to} of {total}",
     "results": "no results | 1 result | {n} results",
     "items": "items | 1 item | {n} items",
     "of": "of",
@@ -284,15 +287,17 @@
     "forStartups": "For startups",
     "search": {
       "open": "Search",
-      "title": "Search the directory",
+      "title": "Search the platform",
       "label": "Search words",
-      "placeholder": "A company, an opportunity or a field",
+      "placeholder": "A company, an opportunity or a story",
       "hint": "Type at least two letters.",
       "none": "Nothing found. Try another word.",
       "startups": "Startups",
       "opportunities": "Impact opportunities",
       "allStartups": "Search startups",
-      "allOpportunities": "Search opportunities"
+      "allOpportunities": "Search opportunities",
+      "news": "News and articles",
+      "moreNews": "All results in the news ({n})"
     },
     "account": {
       "menu": "Account menu",
@@ -751,7 +756,25 @@
     "breadcrumb": "Breadcrumb",
     "gallery": "Photo album",
     "openPhoto": "Open photo: {name}",
-    "photoOf": "{n} of {total}"
+    "photoOf": "{n} of {total}",
+    "council": "Council news",
+    "count": "No articles | One article | {n} articles",
+    "only": "Only {name}",
+    "find": {
+      "label": "Search the news",
+      "placeholder": "Search for a story, a person or a city",
+      "wipe": "Clear the search",
+      "company": "Company",
+      "all": "All news",
+      "topic": "Topic",
+      "allTopics": "All topics",
+      "sort": "Order",
+      "byCompany": "By company",
+      "newest": "Newest first",
+      "none": "No article matches",
+      "noneText": "Try a shorter word, or choose another company or topic.",
+      "showAll": "Show all news"
+    }
   },
   "events": {
     "empty": "Nothing with a date yet",
@@ -3654,6 +3677,22 @@
         }
       },
       "media": {
+        "companies": {
+          "title": "Company order",
+          "all": "All companies",
+          "intro": "The media centre shows each company’s news in this order, newest first within each. An article belongs to the company written in its author field.",
+          "councilHint": "The council’s news, and any article whose author is not in this list",
+          "nameEn": "Name in English",
+          "nameEnOf": "{name} in English",
+          "remove": "Remove {name} from the list",
+          "moved": "{name} is now number {n}",
+          "add": "Add a company",
+          "choose": "Choose from the authors",
+          "addHelp": "Names written on articles and not in the list yet.",
+          "save": "Save the order",
+          "saved": "The order is saved and visitors see it now.",
+          "leaveText": "You have not saved the new order yet."
+        },
         "search": "Search by title or author",
         "editCopy": "Edit the page title and introduction",
         "noDate": "No date",
@@ -4052,7 +4091,7 @@
   "components": {
     "results": {
       "searching": "Searching…",
-      "found": "{n} results found",
+      "found": "No results | One result | {n} results",
       "for": "for “{q}”",
       "none": "No matching results. Try another word or clear the search and filters.",
       "clear": "Clear search and filters"

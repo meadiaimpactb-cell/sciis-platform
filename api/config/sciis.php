@@ -193,6 +193,13 @@ return [
         'membership.min_completion' => 80,
         'membership.benefits_approved' => false,
         'network.affiliate_limit' => 12,
+        // CMS-02 — the companies whose news the media centre shows, in order (App\Services\MediaPublishers).
+        'media.publishers' => [
+            ['key' => 'amad-craft', 'name' => 'أمد الحِرف', 'name_en' => 'Amad Craft'],
+            ['key' => 'professional-fellowships', 'name' => 'الزمالات المهنية', 'name_en' => 'Professional Fellowships'],
+            ['key' => 'professional-trips', 'name' => 'الرحلات المهنية', 'name_en' => 'Professional Trips'],
+            ['key' => 'council', 'name' => null, 'name_en' => null],
+        ],
     ],
 
     'pagination' => [

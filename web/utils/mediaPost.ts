@@ -37,6 +37,17 @@ export const tallCover = (img?: Pick<ContentImage, 'width' | 'height'> | null): 
   return ratio < 1.25 ? `${Math.min(35, 47.5 * ratio).toFixed(1)}rem` : null
 }
 
+/**
+ * How wide each card of a list is, so every row is full whatever the number of articles: on a grid of two columns
+ * (`two`: 1 or 2) and on one of six (`six`: 2 is a third, 3 a half, 6 the whole row). The wider ones come first. `lead`
+ * opens a longer list that already fills its rows with one wide article and two halves.
+ */
+export const postSpans = (count: number, lead = false): { two: 1 | 2; six: 2 | 3 | 6 }[] => {
+  const rest = count % 3
+  const open: (2 | 3 | 6)[] = rest === 1 ? [6] : rest === 2 ? [3, 3] : lead && count >= 6 ? [6, 3, 3] : []
+  return Array.from({ length: count }, (_, i) => ({ two: i === 0 && count % 2 ? 2 : 1, six: open[i] ?? 2 }))
+}
+
 export const isPastEvent = (e: ContentItem): boolean => {
   const end = e.ends_at ?? e.starts_at
   return end ? new Date(end).getTime() < Date.now() : !!e.is_past

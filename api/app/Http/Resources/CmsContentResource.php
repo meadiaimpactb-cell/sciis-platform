@@ -11,6 +11,7 @@ use App\Models\Listing;
 use App\Models\NewsPost;
 use App\Models\Partner;
 use App\Models\Story;
+use App\Services\MediaPublishers;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -103,7 +104,13 @@ class CmsContentResource extends JsonResource
         $data['summary'] = $sees('summary') ? $post->localized('summary') : null;
         $data['category'] = $sees('category') ? $post->localized('category') : null;
         $data['author'] = $sees('author') ? $post->author() : null;
+        // the company it belongs to in the media centre (MediaPublishers); a hidden author is not given away here
+        $publishers = app(MediaPublishers::class);
+        $data['publisher'] = $publishers->keyOf($sees('author') ? $post->author_name : null);
         if (! $all) {
+            if ($data['author'] !== null) {
+                $data['author']['name'] = $publishers->nameOf($data['author']['name']);
+            }
             $data['meta'] = array_diff_key((array) $post->meta, ['display' => 1] + ($show['cover'] ? [] : ['cover' => 1]) + ($show['gallery'] ? [] : ['gallery' => 1]));
         }
 

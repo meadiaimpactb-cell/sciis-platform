@@ -24,6 +24,7 @@ use App\Models\Story;
 use App\Models\User;
 use App\Notifications\ContactReceivedNotification;
 use App\Services\AuditLogger;
+use App\Services\MediaPublishers;
 use App\Services\ReferenceNumberGenerator;
 use App\Services\SettingsService;
 use App\Support\ContentVersion;
@@ -50,14 +51,22 @@ class PublicContentController extends Controller
         return response()->json(['data' => CmsContentResource::collection(Faq::query()->published()->orderBy('sort')->get())->resolve($request)]);
     }
 
-    /** GET /public/media — the media centre: articles and public dated items together, pinned first, then the newest. */
-    public function media(Request $request): JsonResponse
+    /**
+     * GET /public/media?q=&publisher=&topic=&sort=grouped — the media centre: articles and public dated items together,
+     * pinned first, then the newest; `sort=grouped` goes company by company in the council's order.
+     */
+    public function media(Request $request, MediaPublishers $publishers): JsonResponse
     {
-        $paginator = MediaFeed::paginate(fn (Builder $q): Builder => $q->getModel() instanceof Event ? $q->published()->where('audience', 'public') : $q->published(), $this->perPage($request));
+        $ask = array_map(fn (string $key): string => mb_substr($request->string($key)->toString(), 0, 200), ['q' => 'q', 'publisher' => 'publisher', 'topic' => 'topic', 'sort' => 'sort']);
+        $found = MediaFeed::browse(fn (Builder $q): Builder => $q->getModel() instanceof Event ? $q->published()->where('audience', 'public') : $q->published(), $publishers, $ask, $this->perPage($request));
+        $page = $found['page'];
 
         return response()->json([
-            'data' => CmsContentResource::collection($paginator->items())->resolve($request),
-            'meta' => ['current_page' => $paginator->currentPage(), 'last_page' => $paginator->lastPage(), 'total' => $paginator->total()],
+            'data' => CmsContentResource::collection($page->items())->resolve($request),
+            'meta' => [
+                'current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage(), 'total' => $page->total(),
+                'sort' => $found['sort'], 'publishers' => $found['publishers'], 'topics' => $found['topics'],
+            ],
         ]);
     }
 

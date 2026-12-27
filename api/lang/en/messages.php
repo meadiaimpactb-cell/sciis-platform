@@ -238,6 +238,8 @@ return [
     'content' => [
         'event_has_registrations' => 'People have registered for this event, and deleting it would erase their details and attendance. Unpublish it instead.',
         'image_failed' => 'The image could not be processed. Please upload a JPG, PNG or WebP image.',
+        'publisher_name' => 'Write the company name as it appears in the author field.',
+        'publisher_twice' => 'This company is already in the list. Remove the duplicate.',
         'partner_not_approved' => 'A partner cannot be published before approval to display its name and logo is confirmed.',
     ],
     // «مشاريعنا» — the showcase of the group's projects.

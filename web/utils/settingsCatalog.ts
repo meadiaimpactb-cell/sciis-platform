@@ -190,6 +190,9 @@ export const SETTINGS_SECTIONS: readonly SettingsSectionDef[] = [
   { id: 'advanced', icon: 'settings', keys: ['directory.visibility_limits', 'workflow.transition_permissions'] },
 ]
 
+/** Stored rows with a screen of their own in the content hub, named by the start of their key: here they would only be raw data. */
+export const SETTINGS_ELSEWHERE: readonly string[] = ['media.publishers', 'directory.filters.', 'calls.request_open']
+
 /** Stored rows that nothing in the platform reads; showing them would promise a switch that does nothing. */
 export const SETTINGS_UNUSED: readonly string[] = ['features.payments', 'features.english', 'features.browse_all', 'features.watermark', 'features.dark_mode', 'legal.nda_text']
 

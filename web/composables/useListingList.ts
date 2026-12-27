@@ -20,6 +20,7 @@ export async function useListingList(kind: ListingKind, fixed: ListQuery = {}, p
   const router = useRouter()
   const { track } = useTrack()
   const staticBuild = useRuntimeConfig().public.staticMode === 'true'
+  const nuxtApp = useNuxtApp()
 
   const fromRoute = (): ListQuery => {
     const out: ListQuery = {}
@@ -31,17 +32,19 @@ export async function useListingList(kind: ListingKind, fixed: ListQuery = {}, p
   }
   const same = (a: ListQuery, b: ListQuery) => LIST_PARAMS.every((p) => (a[p] ?? '') === (b[p] ?? ''))
   // A prerendered page was rendered without a query string: start from the same state, then read the address.
-  const query = ref<ListQuery>(staticBuild && useNuxtApp().isHydrating ? {} : fromRoute())
+  const query = ref<ListQuery>(staticBuild && nuxtApp.isHydrating ? {} : fromRoute())
   const params = computed(() => {
     const { view: _view, ...rest } = query.value
     return { ...defaults, ...rest, ...fixed, per_page: perPage }
   })
   // Everything that needs the component instance is registered before the first await.
   const syncRoute = () => {
+    // until the prerendered page is fully alive, Nuxt answers any request with the data built into the page
+    if (nuxtApp.isHydrating) return
     const now = fromRoute()
     if (!same(now, query.value)) query.value = now
   }
-  onMounted(syncRoute)
+  onMounted(() => onNuxtReady(syncRoute))
   watch(() => route.query, syncRoute)
 
   const scope = `${kind}-${fixed.category ?? 'all'}-${locale.value}`

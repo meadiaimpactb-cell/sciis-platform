@@ -74,7 +74,7 @@ const sections = computed<Section[]>(() => {
     else if (s) out.push(s)
   }
   // a setting added later and not yet given a place: shown under its stored description
-  const other = build('other', settings.filter((s) => !placed.has(s.key)).map((s) => s.key))
+  const other = build('other', settings.filter((s) => !placed.has(s.key) && !SETTINGS_ELSEWHERE.some((k) => s.key.startsWith(k))).map((s) => s.key))
   if (other) out.push(other)
   if (advanced && (advanced.blocks.length || flags.value.length)) out.push(advanced)
   return out

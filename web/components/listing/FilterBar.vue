@@ -37,7 +37,7 @@ const applied = computed(() => {
 })
 
 const term = ref(l.query.value.q ?? '')
-watch(() => l.query.value.q, (v) => { if ((v ?? '') !== term.value) term.value = v ?? '' })
+watch(() => l.query.value.q, (v) => { if ((v ?? '') !== term.value.trim()) term.value = v ?? '' })
 const search = useDebounceFn(() => l.set({ q: term.value.trim() || null }, { replace: true }), 350)
 const sorts = computed(() => (startups ? ['newest', 'score', 'name', ...(money.value ? ['amount', 'ticket', 'last_round'] : [])] : ['newest', 'closing', ...(money.value ? ['ticket'] : []), 'score']))
 const sheet = ref(false)
