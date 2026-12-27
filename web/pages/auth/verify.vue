@@ -11,7 +11,7 @@ import { parseApiError } from '~/utils/apiError'
 import { toastApiError, toastInfo, toastSuccess, toastWarning } from '~/utils/notify'
 definePageMeta({ layout: 'auth', middleware: 'auth' })
 const { t } = useI18n()
-useHead({ title: t('auth.verify.metaTitle') })
+useHead({ title: () => t('auth.verify.metaTitle') })
 const auth = useAuthStore()
 const tax = useTaxonomyStore()
 await tax.load().catch(() => {})

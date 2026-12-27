@@ -45,9 +45,9 @@ const updatedOn = computed(() => {
 const abs = (u: string) => (u.startsWith('http') ? u : `${siteUrl}${u.startsWith('/') ? '' : '/'}${u}`)
 const canonical = `${siteUrl}${localePath(`/news/${slug}`)}`
 // the council's name as set in admin → settings
-const orgName = usePlatformContact().name.value
+const { name: orgName } = usePlatformContact()
 
-useSeo({
+useSeo(() => ({
   title: title.value,
   description: description.value,
   noindex: untranslated.value,
@@ -67,8 +67,8 @@ useSeo({
       inLanguage: locale.value === 'ar' ? 'ar-SA' : 'en',
       author: author.value
         ? { '@type': 'Person', name: author.value.name, jobTitle: author.value.title ?? undefined, description: author.value.bio ?? undefined, image: author.value.avatar_url ?? undefined, sameAs: author.value.linkedin_url ? [author.value.linkedin_url] : undefined }
-        : { '@type': 'Organization', name: orgName, url: siteUrl },
-      publisher: { '@type': 'Organization', name: orgName, url: siteUrl, logo: { '@type': 'ImageObject', url: `${siteUrl}/brand/logo.png`, width: 900, height: 306 } },
+        : { '@type': 'Organization', name: orgName.value, url: siteUrl },
+      publisher: { '@type': 'Organization', name: orgName.value, url: siteUrl, logo: { '@type': 'ImageObject', url: `${siteUrl}/brand/logo.png`, width: 900, height: 306 } },
     },
     {
       '@type': 'BreadcrumbList',
@@ -79,7 +79,7 @@ useSeo({
       ],
     },
   ],
-})
+}))
 </script>
 
 <template>

@@ -18,6 +18,7 @@ use App\Models\Partner;
 use App\Models\Story;
 use App\Services\AuditLogger;
 use App\Support\MediaFeed;
+use App\Support\PlatformNames;
 use App\Support\WebpEncoder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -61,6 +62,14 @@ class AdminContentController extends Controller
     private const MEDIA_WEBP_QUALITY = 82;
 
     public function __construct(private readonly AuditLogger $audit) {}
+
+    /** GET /admin/content/names — the platform's own names of the statuses and types a visitor sees, for the page editor. */
+    public function names(Request $request): JsonResponse
+    {
+        $this->assertCan($request);
+
+        return response()->json(['data' => PlatformNames::editable()]);
+    }
 
     /** GET /admin/content/{type}?slug= */
     public function index(Request $request, string $type): JsonResponse

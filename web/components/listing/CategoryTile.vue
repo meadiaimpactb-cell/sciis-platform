@@ -9,7 +9,7 @@ defineProps<{ item: CategorySummary, eager?: boolean, door?: boolean }>()
 <template>
   <NuxtLink :to="$localePath(`/opportunities/${item.slug}`)" class="ctile kbd-focus" :class="door && 'ctile--door'">
     <span class="ctile__photo"><SitePhoto :name="CATEGORY_PHOTOS[item.key] ?? 'planning'" alt="" sizes="(min-width: 1024px) 290px, 50vw" :priority="eager" /></span>
-    <span class="ctile__name"><ListingCategoryIcon :category="item.key" size="sm" />{{ item.label }}</span>
+    <span class="ctile__name"><ListingCategoryIcon :category="item.key" size="sm" />{{ $t(`directory.category.${item.key}.title`) }}</span>
     <span class="ctile__facts">{{ item.open_count ? $t('directory.openCount', { n: item.open_count }, item.open_count) : $t(`directory.category.${item.key}.text`) }}</span>
     <span v-if="item.lowest_ticket != null" class="ctile__facts">{{ $t('directory.fromTicket') }} <Money :value="item.lowest_ticket" class="ctile__money" /></span>
   </NuxtLink>

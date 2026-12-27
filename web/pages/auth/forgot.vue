@@ -10,7 +10,7 @@ import { parseApiError } from '~/utils/apiError'
 import { toastSuccess } from '~/utils/notify'
 definePageMeta({ layout: 'auth', middleware: 'guest' })
 const { t } = useI18n()
-useHead({ title: t('auth.forgot.metaTitle') })
+useHead({ title: () => t('auth.forgot.metaTitle') })
 const api = useApi()
 const form = useZodForm(z.object({ email: emailField }), { email: '' })
 const sent = ref(false)

@@ -20,6 +20,7 @@ const load = () => api.get<{ data: DirectoryHome }>('/directory/home').then((r) 
 // shows), a full section before the directory itself: loading at once fills it before the visitor arrives, so nothing
 // under it moves while they read.
 onMounted(load)
+useContentRefresh(load)
 watch(locale, () => { if (data.value) load() })
 </script>
 

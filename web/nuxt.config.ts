@@ -1,3 +1,4 @@
+import pageTexts from './build/pageTexts'
 import { markButtons, SITE_STATE_BOOT } from './build/siteState'
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
@@ -48,7 +49,7 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   ssr: true,
 
-  modules: ['@nuxtjs/tailwindcss', '@nuxtjs/i18n', '@pinia/nuxt', '@vueuse/nuxt'],
+  modules: ['@nuxtjs/tailwindcss', '@nuxtjs/i18n', '@pinia/nuxt', '@vueuse/nuxt', pageTexts],
 
   css: [
     // Council specification — Almarai for headings, IBM Plex Sans Arabic for text (its Latin letters are IBM Plex Sans).

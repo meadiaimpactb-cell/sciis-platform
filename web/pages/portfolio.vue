@@ -37,7 +37,7 @@ const live = computed(() => projects.value.filter((p) => p.url).length)
 const facts = computed(() => [t('portfolio.countProjects', projects.value.length), fields.value.length > 1 && t('portfolio.countFields', fields.value.length), live.value > 0 && t('portfolio.countLive', live.value)])
 
 const siteUrl = useSiteUrl()
-useSeo({
+useSeo(() => ({
   title: t('portfolio.metaTitle'),
   description: header.text('lead', 'portfolio.lead'),
   noindex: !projects.value.length,
@@ -52,7 +52,7 @@ useSeo({
         })),
       }
     : undefined,
-})
+}))
 </script>
 
 <template>

@@ -26,6 +26,7 @@ const loadMore = async () => {
   news.value = n
 }
 onMounted(loadMore)
+useContentRefresh(loadMore)
 const reload = async () => { await refresh(); await loadMore() }
 watch(() => profile.value?.viewer, (v, old) => { if (old && v !== old) void loadMore() })
 
@@ -41,11 +42,14 @@ const sections = computed(() => [
 
 const hub = ref<{ ask: (t: RequestType) => void, show: (id: string) => void, view: (f: { share?: string | null, document?: string | null }) => void } | null>(null)
 const askMemo = () => hub.value?.ask('deck')
-if (profile.value) {
-  const o = profile.value
-  useSeo({
-    title: name.value, description: o.tagline ?? undefined, image: o.cover_url ?? undefined,
-    jsonLd: { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: t('nav.home'), item: `${siteUrl}${localePath('/')}` }, { '@type': 'ListItem', position: 2, name: t('directory.opportunities.short'), item: `${siteUrl}${localePath('/opportunities')}` }, ...(o.category ? [{ '@type': 'ListItem', position: 3, name: o.category.label, item: `${siteUrl}${localePath(`/opportunities/${o.category.slug}`)}` }] : []), { '@type': 'ListItem', position: o.category ? 4 : 3, name: name.value }] },
+const first = profile.value
+if (first) {
+  useSeo(() => {
+    const o = profile.value ?? first
+    return {
+      title: name.value, description: o.tagline ?? undefined, image: o.cover_url ?? undefined,
+      jsonLd: { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: t('nav.home'), item: `${siteUrl}${localePath('/')}` }, { '@type': 'ListItem', position: 2, name: t('directory.opportunities.short'), item: `${siteUrl}${localePath('/opportunities')}` }, ...(o.category ? [{ '@type': 'ListItem', position: 3, name: o.category.label, item: `${siteUrl}${localePath(`/opportunities/${o.category.slug}`)}` }] : []), { '@type': 'ListItem', position: o.category ? 4 : 3, name: name.value }] },
+    }
   })
 }
 </script>

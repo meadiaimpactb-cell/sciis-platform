@@ -3,8 +3,9 @@
 definePageMeta({ layout: 'default' })
 const { t } = useI18n()
 const { text, items, photo } = await usePageContent('for-entrepreneurs')
-const lead = text('lead', 'forEntrepreneurs.lead')
-useSeo({ title: t('forEntrepreneurs.metaTitle'), description: lead, jsonLd: { '@type': 'WebPage', name: text('title', 'forEntrepreneurs.title'), description: lead, isPartOf: { '@id': `${useSiteUrl()}/#website` } } })
+const lead = computed(() => text('lead', 'forEntrepreneurs.lead'))
+const siteUrl = useSiteUrl()
+useSeo(() => ({ title: t('forEntrepreneurs.metaTitle'), description: lead.value, jsonLd: { '@type': 'WebPage', name: text('title', 'forEntrepreneurs.title'), description: lead.value, isPartOf: { '@id': `${siteUrl}/#website` } } }))
 const stages = computed(() => items<{ title?: string; text?: string; sla?: string | null }>('stages', 'forEntrepreneurs.stages').map((x) => ({ title: x.title, text: x.text, sla: x.sla || null })))
 const paths = [
   { key: 'startup', to: '/for-startups' },

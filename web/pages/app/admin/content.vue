@@ -1,20 +1,19 @@
 <script setup lang="ts">
 /**
- * Admin content (CMS-02..05, BRD-03): pages / FAQs, the media centre (MediaPostsEditor), the home hero images editor,
+ * Admin content (CMS-02..05, BRD-03): one public page at a time (PageContentEditor), pages / FAQs, the media centre (MediaPostsEditor), page photos,
  * cover-image uploads (POST /admin/content/media → WebP) and the contact inbox with the API status vocabulary.
  * Growth content: impact stories, partners (published only with a confirmed display approval) and knowledge resources
  * (external link or a file uploaded through POST /admin/content/files) — these three can also be deleted.
  * Validation mirrors CmsContentRequest through utils/validation.ts (slug, lengths, URLs).
  */
 import { z, type ZodType } from 'zod'
-import type { ContentItem, ContactMessage, ContactMessageStatus, ContentFile, ContentImage, HeroImage, Paginated } from '~/types/api'
-import type { PublicPageSlug } from '~/utils/pageSections'
-import { imageFileError, optionalNumber, optionalSlugField, optionalText, optionalUrl, RULES, vmsg } from '~/utils/validation'
+import type { ContentItem, ContactMessage, ContactMessageStatus, ContentFile, ContentImage, Paginated } from '~/types/api'
+import { optionalNumber, optionalSlugField, optionalText, optionalUrl, RULES, vmsg } from '~/utils/validation'
 import { parseApiError } from '~/utils/apiError'
 import { confirmDialog, toastApiError, toastError, toastInfo, toastSuccess } from '~/utils/notify'
 import { CONTENT_GROUPS, CONTENT_ICONS, CONTENT_LABEL_KEYS, EDITOR_PAGE_SLUGS, contentGroupOf, isContentTab, type ContentTab } from '~/utils/adminContent'
 definePageMeta({ layout: 'portal', middleware: ['role'], roles: [] })
-const { t, locale } = useI18n()
+const { t } = useI18n()
 useHead({ title: t('admin.content.metaTitle') })
 const api = useApi()
 const { label } = useEnumLabel()
@@ -51,33 +50,14 @@ type PhotoPage = keyof typeof PAGE_PHOTOS
 const isPhotoPage = (s: string | undefined): s is PhotoPage => !!s && s in PAGE_PHOTOS
 const querySlug = publicPageDef(String(route.query.page ?? ''))?.slug
 const heroSlug = ref<PhotoPage>(isPhotoPage(querySlug) ? querySlug : 'home')
-const heroPage = ref<ContentItem | null>(null)
-const heroMax = computed(() => (heroSlug.value === 'home' ? RULES.heroImagesMax : 1))
 const heroPageOptions = PUBLIC_PAGE_SECTIONS.filter((p) => isPhotoPage(p.slug)).map((p) => ({ value: p.slug, label: p.label }))
 
-// ---------------------------------------------------------------- home hero images form (BRD-03)
-const altFields = { alt_ar: optionalText(RULES.titleMax), alt_en: optionalText(RULES.titleMax) }
-const heroAliases = Object.fromEntries(Array.from({ length: RULES.heroImagesMax }, (_, i) => [[`meta.hero_images.${i}.alt_ar`, `hero_images.${i}.alt_ar`], [`meta.hero_images.${i}.alt_en`, `hero_images.${i}.alt_en`]]).flat())
-const heroSchema = z.object({ hero_images: z.array(z.looseObject({ url: z.string(), ...altFields })).refine((a) => a.length <= heroMax.value, { error: () => t('admin.content.hero.maxN', { n: heroMax.value }) }) })
-// typed by the API shape (HeroImage), validated by the schema
-const heroForm = useZodForm(
-  heroSchema as unknown as ZodType<{ hero_images: HeroImage[] }>,
-  { hero_images: [] as HeroImage[] },
-  { aliases: heroAliases },
-)
-const heroImages = computed(() => heroForm.values.hero_images)
-
 const load = async () => {
-  if (kind.value === 'overview' || kind.value === 'sections' || kind.value === 'menus' || kind.value === 'buttons' || kind.value === 'texts' || kind.value === 'filters' || kind.value === 'portfolio' || isMedia.value) return // these editors load their own data
+  if (kind.value === 'overview' || kind.value === 'sections' || kind.value === 'home' || kind.value === 'menus' || kind.value === 'buttons' || kind.value === 'texts' || kind.value === 'filters' || kind.value === 'portfolio' || isMedia.value) return // these editors load their own data
   loading.value = true
   try {
     if (kind.value === 'messages') messages.value = (await api.get<Paginated<ContactMessage>>('/admin/contact-messages')).data
-    else if (kind.value === 'home') {
-      const slug = heroSlug.value
-      const list = (await api.get<{ data: ContentItem[] }>('/admin/content/pages', { slug })).data
-      heroPage.value = list.find((p) => p.slug === slug) ?? null
-      heroForm.reset({ hero_images: (heroPage.value?.meta?.hero_images ?? []).map((i) => ({ ...i })) })
-    } else {
+    else {
       const list = (await api.get<{ data: ContentItem[] }>(`/admin/content/${kind.value}`)).data
       // the pages behind the menus / texts / page-content / photo editors are kept by those editors, not listed here
       items.value = kind.value === 'pages' ? list.filter((c) => !EDITOR_PAGE_SLUGS.has(c.slug ?? '')) : list
@@ -89,7 +69,6 @@ onMounted(load); watch(kind, load)
 watch(heroSlug, (v) => {
   if (!v) { heroSlug.value = 'home'; return }
   void router.replace({ query: { ...route.query, page: v === 'home' ? undefined : v } })
-  void load()
 })
 
 // ---------------------------------------------------------------- item form (CmsContentRequest)
@@ -106,7 +85,7 @@ const titleEnLabel = computed(() => (contentKind.value === 'partners' ? t('admin
 const titleArField = optionalText(RULES.titleMax).superRefine((v, ctx) => {
   if (!v?.trim()) ctx.addIssue({ code: 'custom', message: vmsg('requiredNamed', { field: titleLabel.value }) })
 })
-const imageMeta = z.looseObject(altFields).nullable()
+const imageMeta = z.looseObject({ alt_ar: optionalText(RULES.titleMax), alt_en: optionalText(RULES.titleMax) }).nullable()
 const contentSchema = z.object({
   slug: optionalSlugField,
   title_ar: titleArField,
@@ -195,17 +174,7 @@ const remove = async (c: ContentItem) => {
 }
 
 // ---------------------------------------------------------------- media upload (WebP server-side)
-const uploading = ref(false)
-const upload = async (file: File, mime: RegExp = RULES.cmsImageMime): Promise<ContentImage | null> => {
-  const problem = imageFileError(file, RULES.cmsImageMaxMb, mime)
-  if (problem) { toastError(problem); return null }
-  uploading.value = true
-  try {
-    const fd = new FormData(); fd.append('file', file)
-    const res = await api.post<{ data: ContentImage }>('/admin/content/media', fd)
-    return res.data
-  } catch (e) { const p = parseApiError(e); if (p.status === 422 || (p.status ?? 0) >= 500) toastError(Object.values(p.errors)[0] ?? t('notify.uploadFailed')); else toastApiError(e); return null } finally { uploading.value = false }
-}
+const { uploading, upload } = useImageUpload()
 const coverName = () => t('admin.content.cover.legend')
 const logoName = () => t('admin.content.growth.logoLegend')
 const fileName = () => t('admin.content.growth.fileLegend')
@@ -241,34 +210,6 @@ const bodyLabel = computed(() => (isGrowth.value ? t('admin.content.growth.summa
 const bodyEnLabel = computed(() => (isGrowth.value ? t('admin.content.growth.summaryEn') : t('admin.content.bodyEn')))
 const partnerBlocked = computed(() => contentKind.value === 'partners' && form.is_published && !form.approved_for_display)
 const audiences = computed(() => (['all', 'investor', 'entrepreneur'] as const).map((a) => ({ value: a, label: t(`resources.audience.${a}`) })))
-
-// ---------------------------------------------------------------- home hero editor (BRD-03)
-const heroAlt = (img: HeroImage) => (locale.value === 'en' && img.alt_en ? img.alt_en : img.alt_ar) || ''
-const heroName = (img: HeroImage, i: number) => heroAlt(img) || `${t('admin.content.hero.image')} ${i + 1}`
-const onHeroFile = async (f: File) => {
-  // a page with one photo: the new one takes the place of the old one
-  const replace = heroMax.value === 1 && heroImages.value.length === 1
-  if (!replace && heroImages.value.length >= heroMax.value) return toastError(t('admin.content.hero.maxN', { n: heroMax.value }))
-  const img = await upload(f)
-  if (!img) return
-  heroForm.values.hero_images.splice(replace ? 0 : heroImages.value.length, replace ? 1 : 0, { ...img, alt_ar: '', alt_en: '' })
-  toastSuccess(t('admin.content.hero.uploaded'))
-}
-const moveHero = (i: number, dir: -1 | 1) => { const j = i + dir; const arr = heroForm.values.hero_images; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]] }
-const removeHero = async (i: number) => {
-  const name = heroName(heroImages.value[i], i)
-  if (!(await confirmDialog(t('notify.removeTitle'), t('notify.removeText', { name }), t('notify.removeConfirm'), 'danger'))) return
-  heroForm.values.hero_images.splice(i, 1)
-  heroForm.clearErrors(['hero_images'])
-  toastInfo(t('admin.content.pendingSave', { name }))
-}
-const saveHero = () => heroForm.submit(async (v) => {
-  const meta = { ...(heroPage.value?.meta ?? {}), hero_images: v.hero_images.map((i) => ({ url: i.url, path: i.path ?? null, alt_ar: nullable(i.alt_ar), alt_en: nullable(i.alt_en), width: i.width ?? null, height: i.height ?? null })) }
-  if (heroPage.value) await api.patch(`/admin/content/pages/${heroPage.value.id}`, { meta })
-  else await api.post('/admin/content/pages', { slug: heroSlug.value, title_ar: publicPageDef(heroSlug.value)?.label ?? heroSlug.value, title_en: heroSlug.value, is_published: true, meta })
-  toastSuccess(t('notify.updated', { item: t('notify.entities.heroImages') }))
-  await load()
-})
 
 // ---------------------------------------------------------------- contact inbox
 const statuses: ContactMessageStatus[] = ['new', 'in_progress', 'closed']
@@ -325,8 +266,8 @@ const statusTone = (s: ContactMessage['status']) => (s === 'closed' ? 'approved'
       <tr v-if="!messages.length"><td colspan="7" class="text-center text-muted py-6">{{ $t('common.noData') }}</td></tr>
     </tbody></table></div>
 
-    <!-- Public pages marketing copy (pages.meta.sections) -->
-    <PageSectionsEditor v-else-if="kind === 'sections'" />
+    <!-- One public page at a time: its photo and every text on it -->
+    <PageContentEditor v-else-if="kind === 'sections'" />
 
     <!-- Site menus: header links and footer link groups (meta.nav on the `navigation` page) -->
     <NavigationEditor v-else-if="kind === 'menus'" />
@@ -346,35 +287,8 @@ const statusTone = (s: ContactMessage['status']) => (s === 'closed' ? 'approved'
     <!-- Home hero images (BRD-03) -->
     <div v-else-if="kind === 'home'" class="space-y-5">
       <SectionCard :title="$t('admin.content.hero.title')" :sub="heroSlug === 'home' ? $t('admin.content.hero.sub') : $t('admin.content.hero.subPage')">
-        <form novalidate @submit.prevent="saveHero">
-          <FormField v-model="heroSlug" name="hero_page" type="select" :label="$t('admin.content.hero.page')" :options="heroPageOptions" :placeholder="$t('admin.content.hero.page')" class="mb-5 max-w-sm" />
-          <InlineAlert v-if="!heroPage" tone="info" class="mb-4">{{ $t('admin.content.hero.noPage') }}</InlineAlert>
-          <ul v-if="heroImages.length" class="space-y-4">
-            <li v-for="(img, i) in heroImages" :key="img.url" class="grid sm:grid-cols-[12rem_1fr_auto] gap-4 items-start rounded-xl border border-border bg-ink/[0.03] p-3">
-              <img :src="img.url" :alt="heroAlt(img)" :width="img.width ?? 400" :height="img.height ?? 300" loading="lazy" decoding="async" class="aspect-[4/3] w-full rounded-xl object-cover bg-surface">
-              <div class="space-y-3 min-w-0">
-                <FormField v-model="img.alt_ar" :name="`hero_images.${i}.alt_ar`" :label="$t('admin.content.hero.altAr')" :help="$t('admin.content.hero.altHelp')" :error="heroForm.errors.value[`hero_images.${i}.alt_ar`]" :maxlength="RULES.titleMax" />
-                <FormField v-model="img.alt_en" :name="`hero_images.${i}.alt_en`" :label="$t('admin.content.hero.altEn')" :error="heroForm.errors.value[`hero_images.${i}.alt_en`]" :maxlength="RULES.titleMax" ltr />
-                <p class="text-xs text-muted num ltr text-start">{{ img.width }}×{{ img.height }}<i class="sep" aria-hidden="true" />webp</p>
-              </div>
-              <div class="flex sm:flex-col gap-1">
-                <AppButton size="sm" variant="ghost" icon :disabled="i === 0" :aria-label="$t('admin.content.hero.moveUp')" @click="moveHero(i, -1)"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 15l-6-6-6 6" /></svg></AppButton>
-                <AppButton size="sm" variant="ghost" icon :disabled="i === heroImages.length - 1" :aria-label="$t('admin.content.hero.moveDown')" @click="moveHero(i, 1)"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></AppButton>
-                <AppButton size="sm" variant="ghost" icon class="!text-danger hover:!bg-danger/10" :aria-label="`${$t('common.delete')}: ${heroName(img, i)}`" @click="removeHero(i)"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></AppButton>
-              </div>
-            </li>
-          </ul>
-          <!-- nothing uploaded: the page shows its default photo -->
-          <div v-else class="grid sm:grid-cols-[12rem_1fr] gap-4 items-center rounded-xl border border-dashed border-border p-3">
-            <div class="aspect-[4/3] overflow-hidden rounded-xl bg-surface"><SitePhoto :name="PAGE_PHOTOS[heroSlug]" sizes="192px" /></div>
-            <div><p class="font-display font-bold text-ink">{{ $t('admin.content.hero.empty') }}</p><p class="mt-1 text-sm text-muted">{{ $t('admin.content.hero.emptyText') }}</p></div>
-          </div>
-          <p v-if="heroForm.errors.value.hero_images" class="error-text mt-2" role="alert">{{ heroForm.errors.value.hero_images }}</p>
-          <FileUpload v-if="heroMax === 1 || heroImages.length < heroMax" class="mt-4" :label="$t(heroImages.length && heroMax === 1 ? 'admin.content.hero.replace' : 'admin.content.hero.upload')" accept=".jpg,.jpeg,.png,.webp,.gif" :max-mb="RULES.cmsImageMaxMb" :disabled="uploading" @file="onHeroFile" @error="toastError($event)" />
-          <p v-if="heroMax > 1 && heroImages.length >= heroMax" class="mt-4 text-xs text-muted">{{ $t('admin.content.hero.maxN', { n: heroMax }) }}</p>
-          <p class="mt-3 text-sm leading-7 text-muted">{{ $t('admin.content.hero.noText') }}</p>
-          <FormAlert :message="heroForm.formError.value" class="mt-4" /><div class="mt-5 flex justify-end"><AppButton type="submit" :loading="heroForm.submitting.value" :disabled="uploading">{{ $t('common.save') }}</AppButton></div>
-        </form>
+        <FormField v-model="heroSlug" name="hero_page" type="select" :label="$t('admin.content.hero.page')" :options="heroPageOptions" :placeholder="$t('admin.content.hero.page')" class="mb-5 max-w-sm" />
+        <PagePhotosEditor :slug="heroSlug || 'home'" />
       </SectionCard>
     </div>
 

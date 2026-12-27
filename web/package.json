@@ -15,7 +15,8 @@
     "postinstall": "nuxt prepare",
     "typecheck": "nuxi typecheck",
     "lint": "eslint .",
-    "i18n:check": "node scripts/check-i18n.mjs"
+    "i18n:check": "node scripts/check-i18n.mjs",
+    "pages:check": "node scripts/check-page-editor.mjs"
   },
   "dependencies": {
     "@fontsource/almarai": "^5.3.1",

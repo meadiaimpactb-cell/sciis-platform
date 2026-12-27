@@ -22,7 +22,7 @@ const href = (r: ContentItem) => r.url ?? r.link_url ?? r.meta?.file?.url ?? nul
 const fileType = (r: ContentItem) => (r.file?.name?.split('.').pop() ?? '').toUpperCase()
 const size = (n?: number | null) => (n ? (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`) : '')
 
-useSeo({
+useSeo(() => ({
   title: t('resources.metaTitle'),
   description: header.text('lead', 'resources.lead'),
   noindex: !resources.value.length,
@@ -34,7 +34,7 @@ useSeo({
         itemListElement: resources.value.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: title(r), url: href(r) ?? `${siteUrl}/resources` })),
       }
     : undefined,
-})
+}))
 </script>
 
 <template>

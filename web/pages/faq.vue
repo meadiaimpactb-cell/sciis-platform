@@ -6,11 +6,11 @@ const { t } = useI18n()
 const header = await usePageContent('faq')
 const api = useApi()
 const { data: faqs } = await useAsyncData('faqs', () => api.get<{ data: PublicFaq[] }>('/public/faqs').then((r) => r.data).catch(() => []))
-useSeo({
+useSeo(() => ({
   title: t('faq.metaTitle'),
   description: header.text('lead', 'faq.lead'),
   jsonLd: { '@type': 'FAQPage', mainEntity: (faqs.value ?? []).map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })) },
-})
+}))
 const cat = ref<string>('all')
 const q = ref('')
 const open = ref<number | null>(null)

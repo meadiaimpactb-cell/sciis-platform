@@ -452,17 +452,6 @@
     ],
     "governance": "Governance structure",
     "governanceText": "The Council comprises a general assembly, a board, specialised committees (membership, evaluation, matching, impact) and an advisory committee. Details will be published once approved.",
-    "governancePlaceholder": "Organisational chart: pending approval",
-    "governanceBodies": {
-      "assembly": "General assembly",
-      "board": "Board of directors",
-      "membership": "Membership committee",
-      "evaluation": "Evaluation committee",
-      "matching": "Matching committee",
-      "impact": "Impact committee",
-      "advisory": "Advisory committee",
-      "secretariat": "Executive secretariat"
-    },
     "ecosystemTitle": "The partner ecosystem",
     "ecosystemLead": "Six groups the council brings together around measurable impact.",
     "ecosystem": [
@@ -489,6 +478,40 @@
       {
         "title": "Experts and evaluators",
         "text": "Specialists who assess readiness, feasibility and impact."
+      }
+    ],
+    "governanceChart": [
+      {
+        "name": "General assembly",
+        "level": "1"
+      },
+      {
+        "name": "Board of directors",
+        "level": "2"
+      },
+      {
+        "name": "Membership committee",
+        "level": "3"
+      },
+      {
+        "name": "Evaluation committee",
+        "level": "3"
+      },
+      {
+        "name": "Matching committee",
+        "level": "3"
+      },
+      {
+        "name": "Impact committee",
+        "level": "3"
+      },
+      {
+        "name": "Advisory committee",
+        "level": "3"
+      },
+      {
+        "name": "Executive secretariat",
+        "level": "4"
       }
     ]
   },
@@ -3327,7 +3350,7 @@
           "inbox": "What visitors of the site send you."
         },
         "desc": {
-          "sections": "Headings, paragraphs and cards of the home page and the «About», «For investors», «For entrepreneurs» pages and more.",
+          "sections": "Every page of the site on one screen: its photo, headings, texts and buttons in Arabic and English.",
           "home": "The rotating banner photos of the home page and the photo at the top of every page.",
           "menus": "The links of the top menu and the footer: their names, links, order and visibility.",
           "texts": "Any other text of the platform, in Arabic and English: buttons, messages, readiness-test questions, the glossary.",
@@ -3405,20 +3428,13 @@
       },
       "pendingSave": "“{name}” removed. Press Save to apply the change",
       "sections": {
-        "title": "Public pages content",
-        "sub": "Copy of the home, About, Impact investing, For investors and For entrepreneurs pages. Empty fields show the default text.",
-        "page": "Page",
-        "preview": "Preview",
         "ar": "Arabic",
         "en": "English",
         "addItem": "Add item",
         "reset": "Restore default text",
-        "fromDefault": "Default text",
-        "noPage": "This page has not been created yet. It will be created on save.",
         "maxItems": "Maximum {n} items.",
         "resetTitle": "Restore default text",
-        "resetText": "Restore the default text of “{name}”? Your current edits in this section will be replaced.",
-        "resetDone": "Default text of “{name}” restored. Press Save to apply it"
+        "resetText": "Restore the default text of “{name}”? Your current edits in this section will be replaced."
       },
       "texts": {
         "title": "Platform texts",
@@ -3770,7 +3786,8 @@
         "emptyTitle": "No articles yet",
         "emptyText": "Add the first article with its title, photos and text, and publish it now or at a time you choose.",
         "heldOn": "Date: {when}",
-        "hasRegistrations": "{n} people registered to attend, and deleting this would erase their details. Choose “Unpublish” instead."
+        "hasRegistrations": "{n} people registered to attend, and deleting this would erase their details. Choose “Unpublish” instead.",
+        "itemGone": "This article was not found. It may have been deleted or its address changed."
       },
       "buttons": {
         "tip": "Hide or show any button of the site, then press Save. Hiding a button does not close the page it opens. Buttons that send a form or move through a test are not listed, because the page cannot work without them.",
@@ -3819,6 +3836,140 @@
         },
         "warn": {
           "login": "Members and the council team will not find the sign-in button. The sign-in page stays available at /auth/login."
+        }
+      },
+      "page": {
+        "pick": "Page",
+        "find": "Find a text on this page",
+        "findHint": "Type a word you saw on the page",
+        "view": "View the page",
+        "index": "Sections of the page",
+        "photo": "Photo at the top of the page",
+        "document": "Text of the document",
+        "save": "Save the page",
+        "saved": "“{page}” is saved, and visitors see the changes now.",
+        "unsaved": "You have unsaved changes",
+        "allSaved": "No unsaved changes",
+        "leaveTitle": "Leave without saving?",
+        "leaveText": "Your changes to “{page}” are not saved and will be lost if you leave now.",
+        "leaveYes": "Leave without saving",
+        "failed": "The page content could not be loaded. Check your connection and try again.",
+        "count": "No texts on this page | One text on this page | {n} texts on this page",
+        "found": "No results | One result | {n} results",
+        "openAll": "Open all sections",
+        "closeAll": "Close all sections",
+        "none": "No text on this page has these words",
+        "noneText": "Try a shorter word, or check that the right page is chosen above.",
+        "edited": "Edited",
+        "toOriginal": "Restore the original",
+        "elsewhere": "This text also changes on: {pages}",
+        "andMore": "{pages} | {pages} and one more page | {pages} and {n} more pages",
+        "holes": "Keep {names} as written: the site puts the right number or name in its place.",
+        "lost": "You removed {names} from the text. Put it back so the number or name shows to the visitor.",
+        "figure": "What is between the square brackets is a number from the settings. The visitor reads:",
+        "perItem": "These fixed words repeat on every page of this kind, such as section names and buttons. To edit the content of one page, open it on the site and press “Edit this page”.",
+        "seoNote": "The title shows in the browser as soon as you save. Search results and the card of a shared link take the new text with the next published update of the site.",
+        "commonNote": "Words repeated across the whole site; changing one here changes it everywhere.",
+        "alsoTitle": "Shown on this page and kept on its own screen",
+        "also": {
+          "news": "Articles and events",
+          "stories": "Impact stories",
+          "partners": "Partners and their logos",
+          "resources": "Guides and files",
+          "faqs": "Questions and answers",
+          "portfolio": "Projects and their order",
+          "documents": "Documents",
+          "filters": "Filters and the call request form",
+          "menus": "Menu links",
+          "listings": "Company and opportunity profiles",
+          "figures": "Review and evaluation times",
+          "fees": "Membership fees and amounts",
+          "contacts": "Contact numbers and emails",
+          "fields": "Sectors, regions and impact areas",
+          "questions": "Questions of the call request form"
+        },
+        "areas": {
+          "main": "Main pages",
+          "directory": "Opportunities, companies and projects",
+          "media": "Media centre and knowledge",
+          "contact": "Contact",
+          "legal": "Legal documents",
+          "account": "Sign-in and registration",
+          "shared": "Shown on every page"
+        },
+        "kind": {
+          "title": "Heading",
+          "text": "Text",
+          "button": "Button or link",
+          "field": "Field name",
+          "hint": "Help text",
+          "aria": "Screen-reader description",
+          "seo": "Search results",
+          "other": "Short text"
+        },
+        "forms": {
+          "ar": {
+            "0": "For zero",
+            "1": "For one",
+            "2": "For two",
+            "3": "From 3 to 10",
+            "4": "11 and more"
+          },
+          "n2": {
+            "0": "For one",
+            "1": "For any other number"
+          },
+          "n3": {
+            "0": "For zero",
+            "1": "For one",
+            "2": "For more than one"
+          }
+        },
+        "parts": {
+          "top": "Top of the page",
+          "more": "Other texts",
+          "seo": "Search results and shared links",
+          "common": "Common words of the site",
+          "finder": "Quick search",
+          "filters": "Filters and sorting",
+          "cards": "Cards and results",
+          "quiz": "Steps of the test",
+          "quiz_axes": "What the test covers",
+          "quiz_bands": "Results of the test",
+          "quiz_faqs": "Questions about the test",
+          "requests": "Request windows",
+          "header": "Top menu",
+          "footer": "Bottom of the site",
+          "cookies": "Cookie notice",
+          "tabbar": "Bottom bar on phones",
+          "names": "Names of statuses and types"
+        },
+        "namesNote": "Short names shown on the cards, in the filters and on the detail pages. Changing one here changes it across the site and in e-mails.",
+        "names": {
+          "opportunityStatus": "Stage of the application",
+          "deal_status": "Status of the opportunity",
+          "entity_type": "Type of organisation",
+          "listing_stage": "Stage of the company",
+          "round_type": "Type of round",
+          "listing_instrument": "Investment instrument",
+          "indicator_frequency": "How often it is measured",
+          "listing_document_type": "Type of document",
+          "listing_update_type": "Type of news",
+          "listing_request_status": "Status of a sent request",
+          "listing_request_type": "Type of request to a company",
+          "listing_request_type_opportunity": "Type of request to an opportunity owner",
+          "call_sector": "Field of work in a call request",
+          "call_time": "Best time to call",
+          "listing_fact": "Opportunity fact",
+          "fact_development_stage": "Development stage",
+          "fact_deed_status": "Deed status",
+          "fact_social_use": "Social use",
+          "fact_partnership_form": "Form of partnership",
+          "fact_sharia_review": "Sharia review",
+          "vision_tag": "Vision 2030 link",
+          "valuation_kind": "Kind of valuation",
+          "request_topic": "Meeting topic",
+          "request_format": "Meeting format"
         }
       }
     }

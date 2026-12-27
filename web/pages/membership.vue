@@ -10,7 +10,7 @@ const { t } = useI18n()
 const { data: options } = await useDirectoryOptions()
 const { moneyText } = useMoney()
 const { photo } = await usePageContent('membership')
-useSeo({ title: t('membership.metaTitle'), description: t('membership.lead'), jsonLd: { '@type': 'WebPage', name: t('membership.title'), description: t('membership.lead') } })
+useSeo(() => ({ title: t('membership.metaTitle'), description: t('membership.lead'), jsonLd: { '@type': 'WebPage', name: t('membership.title'), description: t('membership.lead') } }))
 
 const terms = computed(() => options.value?.membership ?? { affiliate_fee: 10000, partner_minimum: 1000000, founding_free: true, benefits_approved: false })
 const founding = computed(() => options.value?.founding ?? { seats: 7, min: 5, taken: 0 })

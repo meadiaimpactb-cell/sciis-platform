@@ -32,8 +32,8 @@ const tabs = computed(() => TABS.map((key) => ({
 interface TabData { funding: FundingTab, results: ResultsTab, impact: ImpactSection, team: TeamTab, news: NewsTab, documents: { items: DocumentRow[] }, contact: ContactTab }
 const cache = reactive<{ [K in keyof TabData]?: TabData[K] }>({})
 const failed = ref(false)
-const load = async (key: TabKey) => {
-  if (key === 'overview' || key === 'ask' || cache[key as keyof TabData]) return
+const load = async (key: TabKey, again = false) => {
+  if (key === 'overview' || key === 'ask' || (cache[key as keyof TabData] && !again)) return
   failed.value = false
   try {
     const r = await api.get<{ data: never }>(`/directory/startups/${encodeURIComponent(slug)}/tabs/${key}`)
@@ -58,25 +58,33 @@ const reload = async () => {
   await load(tab.value)
 }
 watch(() => profile.value?.viewer, (v, old) => { if (old && v !== old) void reload() })
+// saved in the panel meanwhile: the open tab is read again in place, the others when they are opened
+useContentRefresh(() => {
+  for (const k of Object.keys(cache)) if (k !== tab.value) delete cache[k as keyof TabData]
+  return load(tab.value, true)
+})
 
 const hub = ref<{ ask: (t: RequestType) => void, show: (id: string) => void, view: (f: { share?: string | null, document?: string | null }) => void } | null>(null)
 const askDeck = () => hub.value?.ask('deck')
 
 const abs = (u: string) => (u.startsWith('http') ? u : `${siteUrl}${u}`)
-if (profile.value) {
-  const p = profile.value
-  useSeo({
-    title: name.value,
-    description: p.tagline ?? openValue(p.overview.about)?.slice(0, 160) ?? undefined,
-    image: p.cover_url ?? undefined,
-    jsonLd: [
-      {
-        '@type': 'Organization', name: name.value, alternateName: p.name_en ?? undefined, description: p.tagline ?? undefined, url: p.links.website ?? `${siteUrl}${localePath(p.path ?? '/startups')}`,
-        logo: p.logo_url ? abs(p.logo_url) : undefined, foundingDate: p.founded_year ? String(p.founded_year) : undefined, numberOfEmployees: p.team_size ? { '@type': 'QuantitativeValue', value: p.team_size } : undefined,
-        address: p.city ? { '@type': 'PostalAddress', addressLocality: p.city, addressCountry: 'SA' } : undefined, sameAs: Object.values(p.links).filter(Boolean),
-      },
-      { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: t('nav.home'), item: `${siteUrl}${localePath('/')}` }, { '@type': 'ListItem', position: 2, name: t('directory.startups.short'), item: `${siteUrl}${localePath('/startups')}` }, { '@type': 'ListItem', position: 3, name: name.value }] },
-    ],
+const first = profile.value
+if (first) {
+  useSeo(() => {
+    const p = profile.value ?? first
+    return {
+      title: name.value,
+      description: p.tagline ?? openValue(p.overview.about)?.slice(0, 160) ?? undefined,
+      image: p.cover_url ?? undefined,
+      jsonLd: [
+        {
+          '@type': 'Organization', name: name.value, alternateName: p.name_en ?? undefined, description: p.tagline ?? undefined, url: p.links.website ?? `${siteUrl}${localePath(p.path ?? '/startups')}`,
+          logo: p.logo_url ? abs(p.logo_url) : undefined, foundingDate: p.founded_year ? String(p.founded_year) : undefined, numberOfEmployees: p.team_size ? { '@type': 'QuantitativeValue', value: p.team_size } : undefined,
+          address: p.city ? { '@type': 'PostalAddress', addressLocality: p.city, addressCountry: 'SA' } : undefined, sameAs: Object.values(p.links).filter(Boolean),
+        },
+        { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: t('nav.home'), item: `${siteUrl}${localePath('/')}` }, { '@type': 'ListItem', position: 2, name: t('directory.startups.short'), item: `${siteUrl}${localePath('/startups')}` }, { '@type': 'ListItem', position: 3, name: name.value }] },
+      ],
+    }
   })
 }
 </script>

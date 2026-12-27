@@ -12,11 +12,12 @@ import { PAGE_PHOTOS, type SitePhotoName } from '~/utils/sitePhotos'
 definePageMeta({ layout: 'default' })
 const { t } = useI18n()
 const { moduleOpen, joinPath } = usePlatformContact()
-useSeo({
+const siteUrl = useSiteUrl()
+useSeo(() => ({
   title: t('home.seoTitle'),
   description: t('home.seoDescription'),
-  jsonLd: { '@type': 'WebPage', name: t('home.seoTitle'), description: t('home.seoDescription'), isPartOf: { '@id': `${useSiteUrl()}/#website` }, about: { '@id': `${useSiteUrl()}/#organization` } },
-})
+  jsonLd: { '@type': 'WebPage', name: t('home.seoTitle'), description: t('home.seoDescription'), isPartOf: { '@id': `${siteUrl}/#website` }, about: { '@id': `${siteUrl}/#organization` } },
+}))
 const api = useApi()
 // Copy from the CMS (home → meta.sections, editable in admin → content) with the landing.* texts as the fallback.
 const { page: homePage, text, list, items } = await usePageContent('home')

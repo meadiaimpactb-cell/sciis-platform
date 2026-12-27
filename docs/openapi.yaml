@@ -2860,6 +2860,31 @@ paths:
                         items: { $ref: '#/components/schemas/AuditLog' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  /admin/content/names:
+    get:
+      tags: [Admin]
+      operationId: adminContentNames
+      summary: الأسماء الأصلية للحالات والأنواع كما يعرضها محرر الصفحات (ما يكتبه المجلس فوقها يُحفظ في صفحة ui-texts)
+      x-requirement: [CMS-02]
+      responses:
+        '200':
+          description: Names by group and value
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    additionalProperties:
+                      type: object
+                      additionalProperties:
+                        type: object
+                        properties:
+                          ar: { type: string }
+                          en: { type: string }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
   /admin/content/{type}:
     get:
       tags: [Admin]

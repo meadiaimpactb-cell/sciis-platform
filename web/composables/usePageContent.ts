@@ -38,7 +38,10 @@ export async function usePageContent(slug: string) {
     const entry = sections.value[key]
     if (!entry) return undefined
     const v = entry[locale.value === 'en' ? 'en' : 'ar']
-    return isFilled(v) ? v : undefined
+    if (!isFilled(v)) return undefined
+    // figures from the settings inside the copy: «خلال [[workdays:sla_review]]» (utils/settingTokens.ts)
+    if (Array.isArray(v)) return v.map((x) => (x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, f]) => [k, nuxtApp.$figures(f)])) : nuxtApp.$figures(x))) as SectionValue
+    return nuxtApp.$figures(v)
   }
 
   /** i18n raw messages as a list (objects keyed 1..n — e.g. `home.how` — become arrays). */

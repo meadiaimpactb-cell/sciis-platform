@@ -5,7 +5,7 @@ import type { StartupSummary } from '~/types/directory'
 definePageMeta({ layout: 'default' })
 const { t, locale } = useI18n()
 const api = useApi()
-useSeo({ title: t('directory.startups.title'), description: t('directory.startups.meta'), jsonLd: { '@type': 'CollectionPage', name: t('directory.startups.title'), description: t('directory.startups.meta') } })
+useSeo(() => ({ title: t('directory.startups.title'), description: t('directory.startups.meta'), jsonLd: { '@type': 'CollectionPage', name: t('directory.startups.title'), description: t('directory.startups.meta') } }))
 const summaryReq = useAsyncData(`startups-summary-${locale.value}`, () => api.get<{ data: StartupSummary }>('/directory/startups/summary').then((r) => r.data).catch(() => null), { deep: true })
 useMemberRefresh(summaryReq.refresh)
 const [list] = await Promise.all([useListingList('startups'), summaryReq])

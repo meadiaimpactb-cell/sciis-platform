@@ -5,7 +5,7 @@ import type { OpportunitySummary } from '~/types/directory'
 definePageMeta({ layout: 'default' })
 const { t, locale } = useI18n()
 const api = useApi()
-useSeo({ title: t('directory.opportunities.title'), description: t('directory.opportunities.meta'), jsonLd: { '@type': 'CollectionPage', name: t('directory.opportunities.title'), description: t('directory.opportunities.meta') } })
+useSeo(() => ({ title: t('directory.opportunities.title'), description: t('directory.opportunities.meta'), jsonLd: { '@type': 'CollectionPage', name: t('directory.opportunities.title'), description: t('directory.opportunities.meta') } }))
 const req = useAsyncData(`opportunities-summary-${locale.value}`, () => api.get<{ data: OpportunitySummary }>('/directory/opportunities/summary').then((r) => r.data).catch(() => null), { deep: true })
 useMemberRefresh(req.refresh)
 // The hub lists what can still be joined and what is announced; choosing a status shows the others too.

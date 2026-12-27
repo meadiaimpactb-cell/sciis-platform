@@ -2,16 +2,25 @@
 /**
  * The council team's own bar on the public site. The site itself looks to them exactly as it does to a visitor (no name,
  * no account menu), so this is their way back to the control panel and, for those who manage the content
- * (settings.manage), to the editor of what they are looking at: utils/adminContent.ts maps the address. Mounted
- * client-side by layouts/default.vue, so visitors never download it.
+ * (settings.manage), to the editor of the very page they are looking at: utils/adminContent.ts maps the address, and a
+ * company or an opportunity opens as its own profile. Mounted client-side by layouts/default.vue, so visitors never
+ * download it.
  */
+import type { ListingProfile } from '~/types/directory'
 import { contentEditLink } from '~/utils/adminContent'
 
 defineProps<{ edit?: boolean }>()
 const auth = useAuthStore()
 const route = useRoute()
 const localePath = useLocalePath()
-const to = computed(() => localePath(contentEditLink(route.path)))
+const { locale } = useI18n()
+/** The profile on this page (useListingProfile keeps it under this name). */
+const listing = computed(() => {
+  const kind = /^\/(?:en\/)?(startups|opportunities)\//.exec(route.path)?.[1]
+  if (!kind || !route.params.slug || !auth.canAny('teasers.approve')) return null
+  return useNuxtData<ListingProfile>(`profile-${kind}-${String(route.params.slug)}-${locale.value}`).data.value?.id ?? null
+})
+const to = computed(() => localePath(contentEditLink(route.path, listing.value)))
 </script>
 
 <template>

@@ -1,6 +1,9 @@
 /**
- * Editable marketing copy of the public pages (CMS → pages.meta.sections).
- * Each section is stored as `{ ar: value, en: value }`; the value shape follows `type`:
+ * The public pages as the page editor knows them (admin → content → «محتوى الصفحات العامة», PageContentEditor.vue):
+ * where each one is, which file it is written in, the copy it takes from the CMS and what else on it is kept on another
+ * screen. Every other text of a page is found by reading its file (`source`) at build time: build/pageTexts.ts.
+ *
+ * `sections` is the copy stored on the page itself (CMS → pages.meta.sections). Each section is stored as `{ ar: value, en: value }`; the value shape follows `type`:
  *  - text / textarea → string
  *  - list            → string[]
  *  - items           → flat objects whose fields are listed in `fields` (same shapes as the i18n fallback).
@@ -11,7 +14,9 @@ export type PageSectionType = 'text' | 'textarea' | 'list' | 'items'
 export interface PageSectionField {
   key: string
   label: string
-  type: 'text' | 'textarea' | 'boolean'
+  type: 'text' | 'textarea' | 'boolean' | 'select'
+  /** the choices of a `select` */
+  options?: { value: string; label: string }[]
 }
 
 export interface PageSectionDef {
@@ -23,16 +28,40 @@ export interface PageSectionDef {
   group?: string
 }
 
+/** Groups of the page list. */
+export type PublicPageArea = 'main' | 'directory' | 'media' | 'contact' | 'legal' | 'account' | 'shared'
+/** What a page shows and another screen keeps: the questions, the projects, the photos of the news … */
+export type PageExtra = 'news' | 'stories' | 'partners' | 'resources' | 'faqs' | 'portfolio' | 'documents' | 'filters' | 'menus' | 'listings' | 'figures' | 'fees' | 'contacts' | 'fields' | 'questions'
+
 export interface PublicPageDef {
   slug: PublicPageSlug
   label: string
+  /** its address; for a page made once per item (a company, an article) the address of their list */
   path: string
   sections: PageSectionDef[]
+  /** the file it is written in: its texts are read from there */
+  source: string
+  area: PublicPageArea
+  /** the values of a file that serves several pages (the category of the opportunities) */
+  vars?: Record<string, string>
+  /** texts the file does not name itself (locale keys, `*` for one part) */
+  texts?: string[]
+  /** names of statuses and types the page gets from the API (App\Support\PlatformNames), by their group there */
+  names?: string[]
+  /** the questions of a readiness test (utils/assessments.ts) */
+  quiz?: 'investor-readiness' | 'project-readiness'
+  also?: PageExtra[]
+  /** one file for many items: the page is only the words around them */
+  perItem?: boolean
 }
 
 export type PublicPageSlug =
-  | 'home' | 'about' | 'impact-investing' | 'for-investors' | 'for-entrepreneurs' | 'for-startups' | 'for-opportunity-owners'
-  | 'news' | 'stories' | 'resources' | 'tools' | 'faq' | 'contact' | 'glossary' | 'request-call' | 'portfolio'
+  | 'home' | 'about' | 'impact-investing' | 'for-investors' | 'for-entrepreneurs' | 'for-startups' | 'for-opportunity-owners' | 'membership'
+  | 'opportunities' | 'opportunities-real-estate' | 'opportunities-waqf' | 'opportunities-heritage-tourism' | 'opportunities-professional'
+  | 'startups' | 'startup-profile' | 'opportunity-profile' | 'portfolio'
+  | 'news' | 'news-article' | 'event-page' | 'stories' | 'resources' | 'tools' | 'investor-readiness' | 'project-readiness' | 'faq' | 'glossary'
+  | 'contact' | 'request-call' | 'legal-terms' | 'legal-privacy' | 'legal-disclaimer'
+  | 'login' | 'register' | 'forgot-password' | 'reset-password' | 'verify-account' | 'invitation' | 'site-frame'
 
 export type SectionScalar = string | boolean | number | null
 export type SectionItem = Record<string, SectionScalar>
@@ -47,11 +76,23 @@ const TITLE_TEXT: PageSectionField[] = [
   { key: 'text', label: 'النص', type: 'textarea' },
 ]
 
+const NAMES = {
+  cards: ['deal_status', 'entity_type', 'listing_stage', 'round_type'],
+  opportunities: ['deal_status', 'entity_type'],
+  startups: ['listing_stage', 'round_type'],
+  profile: ['listing_instrument', 'indicator_frequency', 'listing_document_type', 'listing_update_type', 'listing_request_status', 'valuation_kind', 'vision_tag', 'request_topic', 'request_format'],
+  facts: ['listing_fact', 'fact_development_stage', 'fact_deed_status', 'fact_social_use', 'fact_partnership_form', 'fact_sharia_review'],
+}
+
 export const PUBLIC_PAGE_SECTIONS: PublicPageDef[] = [
   {
     slug: 'home',
     label: 'الصفحة الرئيسية',
     path: '/',
+    source: 'pages/index.vue',
+    area: 'main',
+    also: ['portfolio', 'news', 'partners', 'stories', 'listings', 'filters', 'fees'],
+    names: NAMES.cards,
     // Design v3 (landing.*). New keys on purpose: copy saved for the previous home design is not shown here.
     sections: [
       { group: 'القسم الرئيسي', key: 'headline', label: 'العنوان الرئيسي', type: 'textarea', i18nKey: 'landing.hero.title' },
@@ -96,6 +137,9 @@ export const PUBLIC_PAGE_SECTIONS: PublicPageDef[] = [
     slug: 'about',
     label: 'عن المجلس',
     path: '/about',
+    source: 'pages/about.vue',
+    area: 'main',
+    also: ['partners'],
     sections: [
       { key: 'title', label: 'عنوان الصفحة', type: 'text', i18nKey: 'about.title' },
       { key: 'lead', label: 'المقدمة', type: 'textarea', i18nKey: 'about.lead' },
@@ -103,6 +147,10 @@ export const PUBLIC_PAGE_SECTIONS: PublicPageDef[] = [
       { key: 'mission_text', label: 'الرسالة', type: 'textarea', i18nKey: 'about.missionText' },
       { key: 'goals', label: 'الأهداف', type: 'list', i18nKey: 'about.goalsList' },
       { key: 'governance_text', label: 'نص هيكل الحوكمة', type: 'textarea', i18nKey: 'about.governanceText' },
+      {
+        key: 'governance_bodies', label: 'مخطط هيكل الحوكمة', type: 'items', i18nKey: 'about.governanceChart',
+        fields: [{ key: 'name', label: 'الاسم', type: 'text' }, { key: 'level', label: 'مكانه في المخطط', type: 'select', options: ['الصف الأول (الأعلى)', 'الصف الثاني', 'الصف الثالث', 'الصف الرابع', 'الصف الخامس'].map((label, i) => ({ value: String(i + 1), label })) }],
+      },
       { key: 'ecosystem_title', label: 'عنوان منظومة الشركاء', type: 'text', i18nKey: 'about.ecosystemTitle' },
       { key: 'ecosystem_lead', label: 'مقدمة منظومة الشركاء', type: 'textarea', i18nKey: 'about.ecosystemLead' },
       { key: 'ecosystem', label: 'منظومة الشركاء (أصحاب المصلحة)', type: 'items', i18nKey: 'about.ecosystem', fields: TITLE_TEXT },
@@ -112,6 +160,8 @@ export const PUBLIC_PAGE_SECTIONS: PublicPageDef[] = [
     slug: 'impact-investing',
     label: 'الاستثمار الاجتماعي',
     path: '/impact-investing',
+    source: 'pages/impact-investing.vue',
+    area: 'main',
     sections: [
       { key: 'title', label: 'عنوان الصفحة', type: 'text', i18nKey: 'impactInvesting.title' },
       { key: 'lead', label: 'المقدمة', type: 'textarea', i18nKey: 'impactInvesting.lead' },
@@ -129,6 +179,9 @@ export const PUBLIC_PAGE_SECTIONS: PublicPageDef[] = [
     slug: 'for-investors',
     label: 'للمستثمرين',
     path: '/for-investors',
+    source: 'pages/for-investors.vue',
+    area: 'main',
+    also: ['faqs', 'fees'],
     sections: [
       { key: 'title', label: 'عنوان الصفحة', type: 'text', i18nKey: 'forInvestors.title' },
       { key: 'lead', label: 'المقدمة', type: 'textarea', i18nKey: 'forInvestors.lead' },
@@ -143,6 +196,9 @@ export const PUBLIC_PAGE_SECTIONS: PublicPageDef[] = [
     slug: 'for-entrepreneurs',
     label: 'لأصحاب المشاريع',
     path: '/for-entrepreneurs',
+    source: 'pages/for-entrepreneurs.vue',
+    area: 'main',
+    also: ['faqs', 'figures'],
     sections: [
       { key: 'title', label: 'عنوان الصفحة', type: 'text', i18nKey: 'forEntrepreneurs.title' },
       { key: 'lead', label: 'المقدمة', type: 'textarea', i18nKey: 'forEntrepreneurs.lead' },
@@ -156,6 +212,9 @@ export const PUBLIC_PAGE_SECTIONS: PublicPageDef[] = [
     slug: 'for-startups',
     label: 'للشركات الناشئة',
     path: '/for-startups',
+    source: 'pages/for-startups.vue',
+    area: 'main',
+    also: ['faqs', 'figures'],
     sections: [
       { key: 'title', label: 'عنوان الصفحة', type: 'text', i18nKey: 'intro.startup.title' },
       { key: 'lead', label: 'المقدمة', type: 'textarea', i18nKey: 'intro.startup.lead' },
@@ -170,6 +229,9 @@ export const PUBLIC_PAGE_SECTIONS: PublicPageDef[] = [
     slug: 'for-opportunity-owners',
     label: 'لأصحاب الفرص',
     path: '/for-opportunity-owners',
+    source: 'pages/for-opportunity-owners.vue',
+    area: 'main',
+    also: ['faqs', 'figures'],
     sections: [
       { key: 'title', label: 'عنوان الصفحة', type: 'text', i18nKey: 'intro.owner.title' },
       { key: 'lead', label: 'المقدمة', type: 'textarea', i18nKey: 'intro.owner.lead' },
@@ -182,27 +244,56 @@ export const PUBLIC_PAGE_SECTIONS: PublicPageDef[] = [
   },
 ]
 
-/** Page header (label above the title, title, lead) of a listing / utility page whose items are managed elsewhere in the CMS. */
-const header = (slug: PublicPageSlug, label: string, path: string, ns: string): PublicPageDef => ({
-  slug,
-  label,
-  path,
+/** A page whose own copy is its title and lead; the rest of its texts are read from its file. */
+const header = (slug: PublicPageSlug, label: string, path: string, ns: string, source: string, area: PublicPageArea, also?: PageExtra[], names?: string[]): PublicPageDef => ({
+  slug, label, path, source, area, also, names,
   sections: [
     { key: 'title', label: 'عنوان الصفحة', type: 'text', i18nKey: `${ns}.title` },
     { key: 'lead', label: 'المقدمة', type: 'textarea', i18nKey: `${ns}.lead` },
   ],
 })
+/** A page with no copy of its own in the CMS: every text is read from its file. */
+const plain = (slug: PublicPageSlug, label: string, path: string, source: string, area: PublicPageArea, more: Partial<PublicPageDef> = {}): PublicPageDef => ({ slug, label, path, source, area, sections: [], ...more })
+
+const CATEGORIES = [['real-estate', 'الفرص العقارية'], ['waqf', 'الفرص الوقفية'], ['heritage-tourism', 'فرص التراث والسياحة'], ['professional', 'الفرص المهنية']] as const
 
 PUBLIC_PAGE_SECTIONS.push(
-  header('news', 'المركز الإعلامي', '/news', 'news'),
-  header('portfolio', 'مشاريعنا', '/portfolio', 'portfolio'),
-  header('stories', 'قصص الأثر', '/stories', 'stories'),
-  header('resources', 'الأدلة والمراجع', '/resources', 'resources'),
-  header('tools', 'أدوات التقييم الذاتي', '/tools', 'tools'),
-  header('faq', 'الأسئلة الشائعة', '/faq', 'faq'),
-  header('contact', 'تواصل معنا', '/contact', 'contact'),
-  header('request-call', 'اطلب اتصالًا', '/request-call', 'requestCall'),
-  header('glossary', 'دليل المصطلحات', '/glossary', 'glossary'),
+  plain('membership', 'العضوية', '/membership', 'pages/membership.vue', 'main', { also: ['fees'] }),
+
+  plain('opportunities', 'فرص الأثر', '/opportunities', 'pages/opportunities/index.vue', 'directory', { also: ['listings', 'filters', 'fields'], names: NAMES.opportunities }),
+  ...CATEGORIES.map(([c, label]) => plain(`opportunities-${c}`, label, `/opportunities/${c}`, 'pages/opportunities/[category]/index.vue', 'directory', { vars: { slug: c, key: c.replace('-', '_') }, also: ['listings', 'filters', 'fields'], names: NAMES.opportunities })),
+  plain('opportunity-profile', 'صفحة الفرصة الواحدة', '/opportunities', 'pages/opportunities/[category]/[slug].vue', 'directory', { perItem: true, also: ['listings', 'fields'], texts: ['directory.category.*.title'], names: [...NAMES.opportunities, ...NAMES.profile, 'listing_request_type_opportunity', ...NAMES.facts] }),
+  plain('startups', 'دليل الشركات الناشئة', '/startups', 'pages/startups/index.vue', 'directory', { also: ['listings', 'filters', 'fields'], names: NAMES.startups }),
+  plain('startup-profile', 'صفحة الشركة الواحدة', '/startups', 'pages/startups/[slug].vue', 'directory', { perItem: true, also: ['listings', 'fields'], names: [...NAMES.startups, ...NAMES.profile, 'listing_request_type'] }),
+  header('portfolio', 'مشاريعنا', '/portfolio', 'portfolio', 'pages/portfolio.vue', 'directory', ['portfolio']),
+
+  header('news', 'المركز الإعلامي', '/news', 'news', 'pages/news/index.vue', 'media', ['news']),
+  plain('news-article', 'صفحة الخبر الواحد', '/news', 'pages/news/[slug].vue', 'media', { perItem: true, also: ['news'] }),
+  plain('event-page', 'صفحة الفعالية الواحدة', '/news', 'pages/events/[slug].vue', 'media', { perItem: true, also: ['news'] }),
+  header('stories', 'قصص الأثر', '/stories', 'stories', 'pages/stories.vue', 'media', ['stories']),
+  header('resources', 'الأدلة والمراجع', '/resources', 'resources', 'pages/resources.vue', 'media', ['resources']),
+  header('tools', 'أدوات التقييم الذاتي', '/tools', 'tools', 'pages/tools/index.vue', 'media', ['resources']),
+  plain('investor-readiness', 'اختبار جاهزية المستثمر', '/tools/investor-readiness', 'pages/tools/investor-readiness.vue', 'media', { quiz: 'investor-readiness' }),
+  plain('project-readiness', 'اختبار جاهزية المشروع', '/tools/project-readiness', 'pages/tools/project-readiness.vue', 'media', { quiz: 'project-readiness' }),
+  header('faq', 'الأسئلة الشائعة', '/faq', 'faq', 'pages/faq.vue', 'media', ['faqs']),
+  { ...header('glossary', 'دليل المصطلحات', '/glossary', 'glossary', 'pages/glossary.vue', 'media'), texts: ['glossary.terms.*.*'] },
+
+  header('contact', 'تواصل معنا', '/contact', 'contact', 'pages/contact.vue', 'contact', ['contacts']),
+  header('request-call', 'اطلب اتصالًا', '/request-call', 'requestCall', 'pages/request-call.vue', 'contact', ['questions', 'filters'], ['call_sector', 'call_time']),
+
+  plain('legal-terms', 'الشروط والأحكام', '/legal/terms', 'pages/legal/terms.vue', 'legal', { also: ['documents'] }),
+  plain('legal-privacy', 'سياسة الخصوصية', '/legal/privacy', 'pages/legal/privacy.vue', 'legal', { also: ['documents'] }),
+  plain('legal-disclaimer', 'إخلاء المسؤولية', '/legal/disclaimer', 'pages/legal/disclaimer.vue', 'legal', { also: ['documents'] }),
+
+  plain('login', 'تسجيل الدخول', '/auth/login', 'pages/auth/login.vue', 'account'),
+  plain('register', 'إنشاء حساب', '/auth/register', 'pages/auth/register.vue', 'account'),
+  plain('forgot-password', 'نسيت كلمة المرور', '/auth/forgot', 'pages/auth/forgot.vue', 'account'),
+  plain('reset-password', 'كلمة مرور جديدة', '/auth/reset', 'pages/auth/reset.vue', 'account'),
+  plain('verify-account', 'التحقق من الحساب', '/auth/verify', 'pages/auth/verify.vue', 'account'),
+  plain('invitation', 'قبول دعوة الانضمام إلى جهة', '/auth/invitation', 'pages/auth/invitation.vue', 'account'),
+
+  plain('site-frame', 'أعلى الموقع وأسفله ونافذة «انضم»', '/', 'layouts/default.vue', 'shared', { also: ['menus'] }),
 )
 
+export const PUBLIC_PAGE_AREAS: PublicPageArea[] = ['main', 'directory', 'media', 'contact', 'legal', 'account', 'shared']
 export const publicPageDef = (slug: string) => PUBLIC_PAGE_SECTIONS.find((p) => p.slug === slug)

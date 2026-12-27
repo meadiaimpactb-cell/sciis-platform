@@ -5,7 +5,7 @@ import { currentPasswordField, emailField, toLatinDigits, twoFactorCodeField, RU
 import { toastApiError, toastInfo, toastSuccess } from '~/utils/notify'
 definePageMeta({ layout: 'auth', middleware: 'guest' })
 const { t, locale } = useI18n()
-useHead({ title: t('auth.login.metaTitle') })
+useHead({ title: () => t('auth.login.metaTitle') })
 const auth = useAuthStore()
 const router = useRouter()
 const route = useRoute()

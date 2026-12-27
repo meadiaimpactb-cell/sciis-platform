@@ -40,52 +40,58 @@ export function useSiteUrl() {
 
 const DEFAULT_IMAGE = '/brand/og-image.jpg'
 
-export function useSeo(opts: SeoOptions) {
+/**
+ * Give a function (`useSeo(() => ({ title: t('…'), … }))`) for texts the council can edit: the browser tab and the shared
+ * data then follow an edit like the rest of the page. A plain object is read once.
+ */
+export function useSeo(opts: SeoOptions | (() => SeoOptions)) {
   const route = useRoute()
   const { locale } = useI18n()
   const siteUrl = useSiteUrl()
+  const seo = computed(() => (typeof opts === 'function' ? opts() : opts))
   const abs = (u?: string) => {
     const v = u || DEFAULT_IMAGE
     return v.startsWith('http') ? v : `${siteUrl}${v.startsWith('/') ? '' : '/'}${v}`
   }
   const canonical = `${siteUrl}${route.path === '/' ? '' : route.path.replace(/\/$/, '')}` || siteUrl
   const { name: brand, shortName } = usePlatformContact()
-  const fullTitle = () => withBrand(opts.title, brand.value, shortName.value)
-  const isDefaultImage = !opts.image
+  const title = () => seo.value.title
+  const description = () => seo.value.description
+  const fullTitle = () => withBrand(seo.value.title, brand.value, shortName.value)
+  const image = () => abs(seo.value.image)
 
   useSeoMeta({
-    title: opts.title,
-    description: opts.description,
+    title,
+    description,
     ogTitle: fullTitle,
-    ogDescription: opts.description,
-    ogImage: abs(opts.image),
-    ogImageWidth: isDefaultImage ? 1200 : undefined,
-    ogImageHeight: isDefaultImage ? 630 : undefined,
-    ogImageAlt: () => opts.imageAlt ?? brand.value,
+    ogDescription: description,
+    ogImage: image,
+    ogImageWidth: () => (seo.value.image ? undefined : 1200),
+    ogImageHeight: () => (seo.value.image ? undefined : 630),
+    ogImageAlt: () => seo.value.imageAlt ?? brand.value,
     ogUrl: canonical,
-    ogType: opts.type ?? 'website',
+    ogType: () => seo.value.type ?? 'website',
     ogSiteName: () => brand.value,
     ogLocale: locale.value === 'ar' ? 'ar_SA' : 'en_US',
     ogLocaleAlternate: locale.value === 'ar' ? 'en_US' : 'ar_SA',
     twitterCard: 'summary_large_image',
     twitterTitle: fullTitle,
-    twitterDescription: opts.description,
-    twitterImage: abs(opts.image),
-    robots: opts.noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1',
-    articlePublishedTime: opts.publishedTime,
-    articleModifiedTime: opts.modifiedTime,
+    twitterDescription: description,
+    twitterImage: image,
+    robots: () => (seo.value.noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1'),
+    articlePublishedTime: () => seo.value.publishedTime,
+    articleModifiedTime: () => seo.value.modifiedTime,
   })
-
-  const scripts = opts.jsonLd
-    ? (Array.isArray(opts.jsonLd) ? opts.jsonLd : [opts.jsonLd]).map((ld) => ({
-        type: 'application/ld+json',
-        innerHTML: JSON.stringify({ '@context': 'https://schema.org', ...ld }),
-      }))
-    : []
 
   useHead({
     link: [{ rel: 'canonical', href: canonical }],
-    script: scripts,
+    script: () => {
+      const ld = seo.value.jsonLd
+      return (!ld ? [] : Array.isArray(ld) ? ld : [ld]).map((x) => ({
+        type: 'application/ld+json' as const,
+        innerHTML: JSON.stringify({ '@context': 'https://schema.org', ...x }),
+      }))
+    },
   })
 
   return { canonical, siteUrl }

@@ -7,17 +7,18 @@ definePageMeta({ layout: 'default' })
 const { t } = useI18n()
 // CMS — the page header (label, title, lead) is editable in admin → content (utils/pageSections.ts).
 const header = await usePageContent('contact')
-useSeo({
+const siteUrl = useSiteUrl()
+useSeo(() => ({
   title: t('contact.metaTitle'),
   description: t('contact.metaDescription'),
-  jsonLd: { '@type': 'ContactPage', name: t('contact.title'), description: t('contact.metaDescription'), about: { '@id': `${useSiteUrl()}/#organization` } },
-})
+  jsonLd: { '@type': 'ContactPage', name: t('contact.title'), description: t('contact.metaDescription'), about: { '@id': `${siteUrl}/#organization` } },
+}))
 const api = useApi()
 const schema = z.object({ category: requiredChoice('contact.category'), name: requiredString('common.name', RULES.nameMin, RULES.staffNameMax), email: emailField, phone: optionalPhoneField, message: messageField, website: z.string().optional() })
 const form = useZodForm(schema as never, { category: 'investor', name: '', email: '', phone: '', message: '', website: '' })
 const contact = usePlatformContact()
 const reference = ref<string | null>(null)
-const categories = ['investor', 'entrepreneur', 'partnership', 'media', 'other'].map((c) => ({ value: c, label: t(`contact.categories.${c}`) }))
+const categories = computed(() => ['investor', 'entrepreneur', 'partnership', 'media', 'other'].map((c) => ({ value: c, label: t(`contact.categories.${c}`) })))
 const submit = () => form.submit(async (v) => {
   // Laravel wraps in { data }, the mock returns the object directly. Empty phone is not sent (E.164 or nothing).
   const res = await api.post<{ data?: { reference_no: string }; reference_no?: string }>('/public/contact', { ...v, email: v.email.trim(), phone: v.phone || undefined })

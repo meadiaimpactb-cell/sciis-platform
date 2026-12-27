@@ -18,28 +18,28 @@ const L = (v: { ar: string; en: string }) => override(assessmentTextKey(v)) ?? p
 const config = props.tool === 'investor' ? investorReadiness : projectReadiness
 const other = props.tool === 'investor' ? 'project' : 'investor'
 const otherPath = props.tool === 'investor' ? '/tools/project-readiness' : '/tools/investor-readiness'
-const title = t(`tools.${props.tool}.title`)
-const lead = t(`tools.${props.tool}.lead`)
+const title = computed(() => t(`tools.${props.tool}.title`))
+const lead = computed(() => t(`tools.${props.tool}.lead`))
 const { joinPath } = usePlatformContact()
 const cta = computed(() => (props.tool === 'investor'
   ? { to: joinPath.value, label: t('tools.investor.cta') }
   : { to: '/for-entrepreneurs', label: t('tools.project.cta') }))
-const learn = props.tool === 'investor'
+const learn = computed(() => (props.tool === 'investor'
   ? { to: '/for-investors', label: t('tools.investor.learn') }
-  : { to: '/for-entrepreneurs', label: t('tools.project.learn') }
+  : { to: '/for-entrepreneurs', label: t('tools.project.learn') }))
 const minutes = props.tool === 'investor' ? 3 : 4
 
 const url = `${siteUrl}${route.path === '/' ? '' : route.path.replace(/\/$/, '')}`
-useSeo({
+useSeo(() => ({
   title: t(`tools.${props.tool}.metaTitle`),
   description: t(`tools.${props.tool}.metaDescription`),
   jsonLd: [
     {
       '@type': 'WebApplication',
       '@id': `${url}#app`,
-      name: title,
+      name: title.value,
       url,
-      description: lead,
+      description: lead.value,
       applicationCategory: 'BusinessApplication',
       operatingSystem: 'Any',
       browserRequirements: 'Requires JavaScript',
@@ -57,11 +57,11 @@ useSeo({
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: t('nav.home'), item: `${siteUrl}${localePath('/') === '/' ? '' : localePath('/')}` },
         { '@type': 'ListItem', position: 2, name: t('tools.title'), item: `${siteUrl}${localePath('/tools')}` },
-        { '@type': 'ListItem', position: 3, name: title, item: url },
+        { '@type': 'ListItem', position: 3, name: title.value, item: url },
       ],
     },
   ],
-})
+}))
 </script>
 
 <template>

@@ -24,9 +24,10 @@ const times = computed(() => [
   { key: 'evaluation', span: figure('workdays', 'sla_evaluation') },
 ])
 const directory = props.kind === 'startup' ? '/startups' : '/opportunities'
-const title = text('title', `intro.${k}.title`)
-const lead = text('lead', `intro.${k}.lead`)
-useSeo({ title, description: lead, jsonLd: { '@type': 'WebPage', name: title, description: lead, isPartOf: { '@id': `${useSiteUrl()}/#website` } } })
+const title = computed(() => text('title', `intro.${k}.title`))
+const lead = computed(() => text('lead', `intro.${k}.lead`))
+const siteUrl = useSiteUrl()
+useSeo(() => ({ title: title.value, description: lead.value, jsonLd: { '@type': 'WebPage', name: title.value, description: lead.value, isPartOf: { '@id': `${siteUrl}/#website` } } }))
 </script>
 
 <template>

@@ -15,7 +15,7 @@ const tools = [
   { key: 'project', to: '/tools/project-readiness', n: projectReadiness.questions.length, min: 4 },
 ] as const
 
-useSeo({
+useSeo(() => ({
   title: t('tools.metaTitle'),
   description: header.text('lead', 'tools.lead'),
   jsonLd: {
@@ -28,7 +28,7 @@ useSeo({
       itemListElement: tools.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: t(`tools.${x.key}.title`), url: `${siteUrl}${localePath(x.to)}` })),
     },
   },
-})
+}))
 </script>
 
 <template>

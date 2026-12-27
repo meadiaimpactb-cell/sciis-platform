@@ -4,7 +4,8 @@
  * (layouts/portal.vue) and the «تعديل هذه الصفحة» button shown to admins on the public site (AdminEditButton.vue).
  * Each section is a `?tab=` of /app/admin/content, so every editor has its own link.
  */
-import { PUBLIC_PAGE_SECTIONS } from '~/utils/pageSections'
+import { PUBLIC_PAGE_SECTIONS, type PageExtra, type PublicPageDef } from '~/utils/pageSections'
+import { PAGE_PHOTOS } from '~/utils/sitePhotos'
 
 export type ContentTab = 'sections' | 'home' | 'menus' | 'buttons' | 'texts' | 'filters' | 'portfolio' | 'news' | 'stories' | 'partners' | 'resources' | 'faqs' | 'pages' | 'messages'
 export type ContentGroupKey = 'site' | 'posts' | 'inbox'
@@ -55,21 +56,52 @@ export const CONTENT_ICONS: Record<ContentTab, string> = {
 }
 
 /** Pages kept by the editors themselves (menus, texts, page content and photos): not listed under «الصفحات والسياسات». */
-export const EDITOR_PAGE_SLUGS = new Set<string>(['navigation', 'site-buttons', 'ui-texts', 'events', ...PUBLIC_PAGE_SECTIONS.map((p) => p.slug)])
+export const EDITOR_PAGE_SLUGS = new Set<string>(['navigation', 'site-buttons', 'ui-texts', 'events', 'governance', ...PUBLIC_PAGE_SECTIONS.filter((p) => p.sections.length || p.slug in PAGE_PHOTOS).map((p) => p.slug)])
 
 /** Route of a content section (optionally on one public page: page content / page photos). */
 export const contentLink = (tab?: ContentTab, page?: string) => ({ path: '/app/admin/content', query: { ...(tab ? { tab } : {}), ...(page && page !== 'home' ? { page } : {}) } })
 
-/** Where the public page at `path` (any locale) is edited — used by the admin's «تعديل هذه الصفحة» button. */
-export function contentEditLink(path: string) {
+/** The document a legal page prints, by its page in the editor. */
+export const LEGAL_DOCUMENTS: Record<string, string> = { 'legal-terms': 'terms', 'legal-privacy': 'privacy-policy', 'legal-disclaimer': 'disclaimer' }
+
+/** The screen of what a page shows and does not keep itself (utils/pageSections.ts, `also`). */
+export const pageExtraLink = (extra: PageExtra) => {
+  switch (extra) {
+    case 'menus': case 'filters': case 'portfolio': case 'news': case 'stories': case 'partners': case 'resources': case 'faqs': return contentLink(extra)
+    case 'documents': return contentLink('pages')
+    case 'listings': return { path: '/app/admin/listings', query: {} }
+    case 'fees': return { path: '/app/admin/settings', query: { sec: 'membership' } }
+    case 'figures': return { path: '/app/admin/settings', query: { sec: 'sla' } }
+    case 'contacts': return { path: '/app/admin/settings', query: { sec: 'platform' } }
+    case 'fields': return { path: '/app/admin/settings', query: { tab: 'taxonomies' } }
+    case 'questions': return { path: '/app/admin/calls/guide', query: {} }
+  }
+}
+export const PAGE_EXTRA_ICONS: Record<PageExtra, string> = {
+  menus: CONTENT_ICONS.menus, filters: CONTENT_ICONS.filters, portfolio: CONTENT_ICONS.portfolio, news: CONTENT_ICONS.news, stories: CONTENT_ICONS.stories,
+  partners: CONTENT_ICONS.partners, resources: CONTENT_ICONS.resources, faqs: CONTENT_ICONS.faqs, documents: CONTENT_ICONS.pages,
+  listings: 'M4 6h6v6H4zM14 6h6v6h-6zM4 16h16', fees: 'M4 7h16v10H4zM12 14.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z', figures: 'M12 7v5l3 2M12 21a9 9 0 100-18 9 9 0 000 18z',
+  fields: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01', questions: CONTENT_ICONS.faqs,
+  contacts: 'M6 3h4l2 5-2.5 1.5a11 11 0 005 5L16 12l5 2v4a2 2 0 01-2 2A16 16 0 013 5a2 2 0 012-2',
+}
+/** The page of «الأزرار» that holds the buttons of a page. */
+export const buttonsPageOf = (def: Pick<PublicPageDef, 'slug'>): string => {
+  if (def.slug.startsWith('opportunities-')) return 'opportunities'
+  return ({ 'startup-profile': 'listing', 'opportunity-profile': 'listing', 'investor-readiness': 'tools', 'project-readiness': 'tools', 'site-frame': 'header' } as Record<string, string>)[def.slug] ?? def.slug
+}
+
+/**
+ * Where the public page at `path` (any locale) is edited: «تعديل هذه الصفحة» opens the editor of that very page. An
+ * article, an event and a company or opportunity open as the item itself (`listing`: the id of the profile on the page,
+ * when the person may edit it).
+ */
+export function contentEditLink(path: string, listing?: string | null) {
   const p = (path.replace(/^\/en(?=\/|$)/, '').replace(/\/+$/, '') || '/')
-  if (p === '/portfolio') return contentLink('portfolio') // its projects first; the editor links to the page's title and lead
-  const def = PUBLIC_PAGE_SECTIONS.find((d) => d.path === p)
+  const def = PUBLIC_PAGE_SECTIONS.find((d) => d.path === p && !d.perItem && d.area !== 'shared')
   if (def) return contentLink('sections', def.slug)
-  if (/^\/(news|events)\//.test(p)) return contentLink('news')
-  if (p.startsWith('/stories/')) return contentLink('stories')
-  if (p.startsWith('/legal/')) return contentLink('pages')
-  if (/^\/(opportunities|startups)(\/|$)/.test(p)) return contentLink('filters')
-  if (p.startsWith('/tools/')) return contentLink('texts')
-  return contentLink()
+  const post = /^\/(news|events)\/([^/]+)$/.exec(p)
+  if (post) return { path: '/app/admin/content', query: { tab: 'news', item: `${post[1]}/${decodeURIComponent(post[2])}` } }
+  const profile = /^\/(startups\/[^/]+|opportunities\/[^/]+\/[^/]+)$/.test(p)
+  if (profile) return listing ? { path: `/app/admin/listings/${listing}`, query: { tab: 'edit' } } : contentLink('sections', p.startsWith('/startups') ? 'startup-profile' : 'opportunity-profile')
+  return contentLink('sections', 'site-frame')
 }

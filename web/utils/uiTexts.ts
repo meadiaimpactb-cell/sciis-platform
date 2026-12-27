@@ -23,6 +23,20 @@ export function toMessage(text: string, plural = false): string {
   return text.replace(/\{(\w+)\}|[{}@|]/g, (m: string, name?: string) => (name || (m === '|' && plural) ? m : `{'${m}'}`))
 }
 
+/** The locale file's own spelling of a literal sign, `{'@'}`, as a person writes it: the opposite of `toMessage`. */
+export const fromMessage = (message: string): string => message.replace(/\{'([^']*)'\}/g, '$1')
+
+/** Figures from the settings inside a text: `[[days:sla_review]]` (utils/settingTokens.ts). */
+export const figuresOf = (text: string) => [...new Set(text.match(/\[\[[a-z_]+:[a-z_]+\]\]/g) ?? [])]
+
+/** What the original fills in by itself (a name, a figure from the settings) and the new text no longer has. */
+export const lostIn = (original: string, text: string) => (text.trim()
+  ? [...placeholdersOf(original).map((p) => `{${p}}`), ...figuresOf(original)].filter((x) => !text.includes(x))
+  : [])
+
+/** Arabic text for searching: without diacritics, and one spelling for the letters people write in several ways. */
+export const foldText = (s: string) => s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+
 /** Placeholders a text uses ({n}, {name} …) — the editor warns when an override drops one of the original's. */
 export const placeholdersOf = (text: string) => [...new Set([...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))]
 
@@ -47,7 +61,7 @@ export function uiTextMessages(entries: UiTextEntry[], lang: 'ar' | 'en', exists
 
 /** Areas of the editor's filter, by the first part of the key. */
 export const UI_TEXT_AREAS = {
-  site: ['landing', 'home', 'nav', 'footer', 'about', 'impactInvesting', 'forInvestors', 'forEntrepreneurs', 'contact', 'news', 'events', 'legal', 'faq', 'join', 'tools', 'stories', 'partners', 'resources', 'glossary', 'help', 'photos', 'app'],
+  site: ['landing', 'home', 'nav', 'footer', 'about', 'impactInvesting', 'forInvestors', 'forEntrepreneurs', 'contact', 'news', 'events', 'legal', 'faq', 'join', 'tools', 'stories', 'partners', 'resources', 'glossary', 'help', 'photos', 'app', 'names', 'intro', 'membership', 'directory', 'homeDir', 'portfolio', 'requestCall', 'closing'],
   // the readiness-test question banks (utils/assessments.ts — not in the locale files)
   quiz: ['quiz'],
   auth: ['auth', 'account', 'security'],

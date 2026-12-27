@@ -13,6 +13,9 @@ export default defineNuxtPlugin({
     const { data } = useNuxtData<{ numbers?: SettingNumbers }>('platform-contact')
     const key = computed(() => JSON.stringify(data.value?.numbers ?? {}))
     const numbers = computed<SettingNumbers>(() => JSON.parse(key.value))
-    i18n.setPostTranslationHandler(((text: unknown) => (typeof text === 'string' && text.includes('[[') ? fillSettingTokens(text, numbers.value, i18n.locale.value) : text)) as Parameters<typeof i18n.setPostTranslationHandler>[0])
+    const fill = <T>(text: T): T => (typeof text === 'string' && text.includes('[[') ? fillSettingTokens(text, numbers.value, i18n.locale.value) as T : text)
+    i18n.setPostTranslationHandler(fill as Parameters<typeof i18n.setPostTranslationHandler>[0])
+    // page copy kept in the CMS does not pass through the translations: usePageContent fills it in
+    return { provide: { figures: fill } }
   },
 })

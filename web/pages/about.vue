@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { PublicPage } from '~/types/api'
 definePageMeta({ layout: 'default' })
 const { t } = useI18n()
 const { moduleOpen } = usePlatformContact()
@@ -8,26 +7,17 @@ const { text, list, items, photo } = await usePageContent('about')
 const goals = computed(() => list('goals', 'about.goalsList'))
 // Partner ecosystem (council specification: six stakeholders) — CMS `about` → ecosystem, hidden while empty.
 const ecosystem = computed(() => items<{ title?: string; text?: string }>('ecosystem', 'about.ecosystem').filter((e) => e.title))
-useSeo({
+const siteUrl = useSiteUrl()
+useSeo(() => ({
   title: t('about.metaTitle'),
   description: text('lead', 'about.lead'),
-  jsonLd: { '@type': 'AboutPage', name: text('title', 'about.title'), description: text('lead', 'about.lead'), about: { '@id': `${useSiteUrl()}/#organization` } },
+  jsonLd: { '@type': 'AboutPage', name: text('title', 'about.title'), description: text('lead', 'about.lead'), about: { '@id': `${siteUrl}/#organization` } },
+}))
+// the governance chart: each body stands on its level, 1 at the top
+const chart = computed(() => {
+  const bodies = items<{ name?: string; level?: string }>('governance_bodies', 'about.governanceChart').filter((b) => b.name)
+  return [...new Set(bodies.map((b) => Number(b.level) || 1))].sort((a, b) => a - b).map((level) => bodies.filter((b) => (Number(b.level) || 1) === level).map((b) => b.name!))
 })
-const bodies = ['assembly', 'board', 'membership', 'evaluation', 'matching', 'impact', 'advisory', 'secretariat'] as const
-
-// Optional CMS override: a published `governance` page whose meta.bodies lists {name_ar, name_en, level} (level 1 = top).
-const api = useApi()
-const { locale } = useI18n()
-const { data: governance } = await useAsyncData(`governance-page-${locale.value}`, () => api.get<{ data: PublicPage }>('/public/pages/governance').then((r): Partial<PublicPage> => r.data).catch((): Partial<PublicPage> => ({})))
-const cmsBodies = computed(() => {
-  const list = governance.value?.meta?.bodies
-  if (!Array.isArray(list) || !list.length) return null
-  const named = list.filter((b) => b && typeof b.name_ar === 'string').map((b, i) => ({ name: (locale.value === 'en' && b.name_en) || b.name_ar, level: Number(b.level ?? i + 1) || i + 1 }))
-  const levels = [...new Set(named.map((b) => b.level))].sort((a, b) => a - b)
-  return levels.map((lv) => named.filter((b) => b.level === lv).map((b) => b.name))
-})
-const chart = computed(() => cmsBodies.value ?? [[bodies[0]], [bodies[1]], bodies.slice(2, 7), [bodies[7]]].map((tier) => tier.map((b) => t(`about.governanceBodies.${b}`))))
-const cmsGovernanceText = computed(() => cmsExcerpt(governance.value?.body ?? governance.value?.body_ar, 400))
 const ECO_ICONS = ['trend', 'rocket', 'layers', 'flag', 'heart', 'search']
 </script>
 
@@ -59,11 +49,10 @@ const ECO_ICONS = ['trend', 'rocket', 'layers', 'flag', 'heart', 'search']
     <section class="section-y">
       <div class="container-x">
         <h2 class="section-title">{{ $t('about.governance') }}</h2>
-        <p class="section-sub max-w-3xl">{{ cmsBodies && cmsGovernanceText ? cmsGovernanceText : text('governance_text', 'about.governanceText') }}</p>
-        <div class="org" role="img" :aria-label="$t(cmsBodies ? 'about.governance' : 'about.governancePlaceholder')">
+        <p class="section-sub max-w-3xl">{{ text('governance_text', 'about.governanceText') }}</p>
+        <div class="org" role="img" :aria-label="`${$t('about.governance')}: ${chart.flat().join($t('common.listSep'))}`">
           <div v-for="(tier, ti) in chart" :key="ti" class="org__tier"><span v-for="b in tier" :key="b" class="org__body" :class="ti === 0 && 'org__body--top'">{{ b }}</span></div>
         </div>
-        <p v-if="!cmsBodies" class="mt-5 text-sm text-t3">{{ $t('about.governancePlaceholder') }}. {{ $t('app.pendingLegal') }}</p>
       </div>
     </section>
     <SiteClosing button="about.join" :more="$btn('about.membership') && moduleOpen('/membership') ? { label: $t('nav.membership'), to: '/membership', button: 'about.membership' } : null" />

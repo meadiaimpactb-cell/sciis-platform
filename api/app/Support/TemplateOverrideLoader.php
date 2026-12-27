@@ -9,8 +9,9 @@ use Illuminate\Contracts\Translation\Loader;
 use Illuminate\Support\Arr;
 
 /**
- * NTF-01 — wraps the file loader and lays admin overrides over the `notifications` group.
- * Every other group is passed through untouched.
+ * NTF-01 — wraps the file loader and lays what the council wrote over `notifications` (the texts of the
+ * messages) and the files that hold names of statuses and types (`enums`, `calls`, `listings`: App\Support\PlatformNames). Every
+ * other group is passed through untouched.
  */
 class TemplateOverrideLoader implements Loader
 {
@@ -20,7 +21,21 @@ class TemplateOverrideLoader implements Loader
     {
         $lines = $this->inner->load($locale, $group, $namespace);
 
-        if ($group !== NotificationTemplateService::GROUP || ($namespace !== null && $namespace !== '*')) {
+        if ($namespace !== null && $namespace !== '*') {
+            return $lines;
+        }
+
+        if (in_array($group, PlatformNames::files(), true)) {
+            foreach (PlatformNames::overrides($locale, $group) as $key => $value) {
+                if (Arr::has($lines, $key)) {
+                    Arr::set($lines, $key, $value);
+                }
+            }
+
+            return $lines;
+        }
+
+        if ($group !== NotificationTemplateService::GROUP) {
             return $lines;
         }
 

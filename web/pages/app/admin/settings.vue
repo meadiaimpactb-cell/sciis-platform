@@ -14,8 +14,10 @@ useHead({ title: t('admin.settings.metaTitle') })
 const api = useApi()
 const tax = useTaxonomyStore()
 await tax.load().catch(() => {})
-const tab = ref('keys')
+// a link from elsewhere may open one of the tabs (`?tab=taxonomies`, utils/adminContent.ts)
+const asked = useRoute().query.tab
 const tabs = [{ key: 'keys', label: t('admin.settings.tabs.keys') }, { key: 'taxonomies', label: t('admin.settings.tabs.taxonomies') }, { key: 'templates', label: t('admin.settings.tabs.templates') }, { key: 'forms', label: t('platform.builder.tab') }, { key: 'system', label: t('admin.settings.tabs.system') }]
+const tab = ref(tabs.find((x) => x.key === asked)?.key ?? 'keys')
 /** A choice list by the name people know it by; one added later falls back to its code. */
 const taxLabel = (g: string) => (te(`admin.settings.taxGroups.${g}`) ? t(`admin.settings.taxGroups.${g}`) : g)
 

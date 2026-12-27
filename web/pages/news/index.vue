@@ -21,7 +21,7 @@ const items = computed(() => data.value?.data ?? [])
 const meta = computed(() => data.value?.meta)
 const goPage = (p: number) => router.push({ query: { ...route.query, page: p > 1 ? String(p) : undefined } })
 
-useSeo({ title: t('news.metaTitle'), description: header.text('lead', 'news.lead'), image: items.value[0]?.meta?.cover?.url ?? undefined })
+useSeo(() => ({ title: t('news.metaTitle'), description: header.text('lead', 'news.lead'), image: items.value[0]?.meta?.cover?.url ?? undefined }))
 </script>
 
 <template>

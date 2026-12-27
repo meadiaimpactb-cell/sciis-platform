@@ -13,7 +13,7 @@ import { toastError, toastSuccess } from '~/utils/notify'
 import type { Me } from '~/types/api'
 definePageMeta({ layout: 'auth' })
 const { t, locale } = useI18n()
-useHead({ title: t('collab.invitation.metaTitle') })
+useHead({ title: () => t('collab.invitation.metaTitle') })
 const api = useApi()
 const auth = useAuthStore()
 const tax = useTaxonomyStore()
@@ -55,7 +55,7 @@ const schema = z
     if (isInvestor.value && !v.consent_accuracy) ctx.addIssue({ code: 'custom', path: ['consent_accuracy'], message: vmsg('mustAccept') })
   })
 const form = useZodForm(schema as never, { name: '', phone: '', password: '', password_confirmation: '', preferred_contact: 'email', consent_privacy: false, consent_terms: false, consent_accuracy: false }, { aliases: { consents: 'consent_terms', 'consents.data_accuracy': 'consent_accuracy' } })
-const contactOpts = [{ value: 'email', label: t('common.email') }, { value: 'phone', label: t('common.phone') }, { value: 'whatsapp', label: t('contact.whatsapp') }]
+const contactOpts = computed(() => [{ value: 'email', label: t('common.email') }, { value: 'phone', label: t('common.phone') }, { value: 'whatsapp', label: t('contact.whatsapp') }])
 
 /** The accept call already sent the phone code — /auth/verify starts its resend countdown from this. */
 const otpSentAt = useState<number | null>('otp-sent-at', () => null)

@@ -1342,8 +1342,6 @@ export interface ContentMeta {
   logo?: ContentImage | null
   /** Knowledge resource file. */
   file?: ContentFile | null
-  /** Governance bodies for the `governance` page (about page diagram). */
-  bodies?: { name_ar: string; name_en?: string | null; level?: number }[]
   /** Public-page marketing copy `{ key: { ar, en } }` — see utils/pageSections.ts. */
   sections?: Record<string, { ar?: unknown; en?: unknown }>
   /** Site menus on the `navigation` page — see utils/siteNavigation.ts. */

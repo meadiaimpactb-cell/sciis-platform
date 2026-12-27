@@ -6,19 +6,16 @@
  * the overrides are saved on the `ui-texts` page as meta.texts and applied by plugins/ui-texts.ts. Search by text or
  * key, filter by area, show only edited texts; an empty field keeps the original.
  */
-import type { ContentItem } from '~/types/api'
-import { UI_TEXT_AREAS, UI_TEXT_LIMITS, placeholdersOf, uiTextArea, type UiTextArea, type UiTextEntry } from '~/utils/uiTexts'
+import { UI_TEXT_AREAS, UI_TEXT_LIMITS, figuresOf, foldText, lostIn, uiTextArea, type UiTextArea, type UiTextEntry } from '~/utils/uiTexts'
 import { toastApiError, toastError, toastSuccess } from '~/utils/notify'
 
 type Row = { key: string; area: UiTextArea; ar: string; en: string; plural: boolean; newAr: string; newEn: string; savedAr: string; savedEn: string }
 
 const { t } = useI18n()
-const api = useApi()
-const { $uiTexts } = useNuxtApp()
+const store = useUiTextsAdmin()
 
 const PER_PAGE = 25
 const rows = ref<Row[]>([])
-const page = ref<ContentItem | null>(null)
 const loading = ref(true)
 const saving = ref(false)
 const q = ref('')
@@ -26,49 +23,27 @@ const area = ref<UiTextArea | 'all'>('all')
 const onlyEdited = ref(false)
 const current = ref(1)
 
-/** Leaves of a locale file (lists rendered as a whole are left out: they are edited in «محتوى الصفحات العامة»). */
-const flatten = (o: Record<string, unknown>, prefix = '', out: Record<string, string> = {}) => {
-  for (const [k, v] of Object.entries(o)) {
-    if (typeof v === 'string') out[prefix + k] = v
-    else if (v && typeof v === 'object' && !Array.isArray(v)) flatten(v as Record<string, unknown>, `${prefix}${k}.`, out)
-  }
-  return out
-}
-
 const load = async () => {
   loading.value = true
   try {
-    const [ar, en, list] = await Promise.all([
-      import('~/locales/ar.json?raw').then((m) => flatten(JSON.parse(m.default))),
-      import('~/locales/en.json?raw').then((m) => flatten(JSON.parse(m.default))),
-      api.get<{ data: ContentItem[] }>('/admin/content/pages', { slug: 'ui-texts' }).then((r) => r.data),
-    ])
-    page.value = list.find((p) => p.slug === 'ui-texts') ?? null
-    const saved = new Map(((page.value?.meta?.texts ?? []) as UiTextEntry[]).map((e) => [e.key, e]))
-    // the readiness-test questions live in utils/assessments.ts, not in the locale files
-    for (const { key, value } of assessmentTexts()) { ar[key] = value.ar; en[key] = value.en }
-    rows.value = Object.keys(ar).map((key) => {
-      const s = saved.get(key)
-      const enText = en[key] ?? ''
-      return {
-        key, area: uiTextArea(key), ar: ar[key], en: enText, plural: ar[key].includes('|') && enText.includes('|'),
-        newAr: s?.ar ?? '', newEn: s?.en ?? '', savedAr: s?.ar ?? '', savedEn: s?.en ?? '',
-      }
+    await store.load()
+    rows.value = Object.keys(store.originals.ar).map((key) => {
+      const s = store.saved.value.get(key)
+      const { ar, en } = store.original(key)
+      return { key, area: uiTextArea(key), ar, en, plural: store.isPlural(key), newAr: s?.ar ?? '', newEn: s?.en ?? '', savedAr: s?.ar ?? '', savedEn: s?.en ?? '' }
     })
   } catch (e) { toastApiError(e) } finally { loading.value = false }
 }
 onMounted(load)
 
 // ---------------------------------------------------------------- filtering
-// Arabic search ignores diacritics and the hamza / taa-marbuta / alif-maqsura spelling variants.
-const fold = (s: string) => s.toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
 const isEdited = (r: Row) => !!(r.newAr.trim() || r.newEn.trim())
 const filtered = computed(() => {
-  const needle = fold(q.value.trim())
+  const needle = foldText(q.value.trim())
   return rows.value.filter((r) => {
     if (area.value !== 'all' && r.area !== area.value) return false
     if (onlyEdited.value && !isEdited(r)) return false
-    return !needle || fold(`${r.key} ${r.ar} ${r.en} ${r.newAr} ${r.newEn}`).includes(needle)
+    return !needle || foldText(`${r.key} ${r.ar} ${r.en} ${r.newAr} ${r.newEn}`).includes(needle)
   })
 })
 watch([q, area, onlyEdited], () => { current.value = 1 })
@@ -78,13 +53,8 @@ const editedCount = computed(() => rows.value.filter(isEdited).length)
 const dirty = computed(() => rows.value.some((r) => r.newAr !== r.savedAr || r.newEn !== r.savedEn))
 const areas = computed(() => (['all', ...Object.keys(UI_TEXT_AREAS), 'general'] as const).map((a) => ({ value: a, label: t(`admin.content.texts.areas.${a}`) })))
 
-/** Placeholders of the original that the new text dropped (the value would then not show). */
-const missing = (original: string, value: string) => (value.trim() ? placeholdersOf(original).filter((p) => !value.includes(`{${p}}`)) : [])
-/** Figures from the settings (`[[days:sla_review]]`, utils/settingTokens.ts) the new text dropped: it would stop following the setting. */
-const tokensOf = (text: string) => text.match(/\[\[[a-z_]+:[a-z_]+\]\]/g) ?? []
-const lostTokens = (original: string, value: string) => (value.trim() ? tokensOf(original).filter((token) => !value.includes(token)) : [])
 const rowWarning = (r: Row) => {
-  const names = [...new Set([...missing(r.ar, r.newAr), ...missing(r.en, r.newEn)].map((n) => `{${n}}`).concat(lostTokens(r.ar, r.newAr), lostTokens(r.en, r.newEn)))]
+  const names = [...new Set([...lostIn(r.ar, r.newAr), ...lostIn(r.en, r.newEn)])]
   // the names go in after the translation: a figure token inside them must stay as written, not be filled in (plugins/setting-tokens.ts)
   return names.length ? t('admin.content.texts.placeholderWarn', { names: '%names%' }).replace('%names%', names.join('، ')) : ''
 }
@@ -92,20 +62,12 @@ const resetRow = (r: Row) => { r.newAr = ''; r.newEn = '' }
 
 // ---------------------------------------------------------------- save
 const save = async () => {
-  const entries: UiTextEntry[] = rows.value.filter(isEdited).map((r) => ({
-    key: r.key, ar: r.newAr.trim() || null, en: r.newEn.trim() || null, ...(r.plural ? { plural: true } : {}),
-  }))
-  if (entries.length > UI_TEXT_LIMITS.entries) return toastError(t('admin.content.texts.tooMany', { n: UI_TEXT_LIMITS.entries }))
+  const changed: UiTextEntry[] = rows.value.filter((r) => r.newAr !== r.savedAr || r.newEn !== r.savedEn).map((r) => ({ key: r.key, ar: r.newAr.trim() || null, en: r.newEn.trim() || null }))
   if (rows.value.some((r) => r.newAr.length > UI_TEXT_LIMITS.value || r.newEn.length > UI_TEXT_LIMITS.value)) return toastError(t('admin.content.texts.tooLong', { n: UI_TEXT_LIMITS.value }))
   saving.value = true
   try {
-    const meta = { ...(page.value?.meta ?? {}), texts: entries }
-    if (page.value) await api.patch(`/admin/content/pages/${page.value.id}`, { meta })
-    else await api.post('/admin/content/pages', { slug: 'ui-texts', title_ar: t('admin.content.texts.title'), title_en: 'Platform texts', is_published: true, meta })
+    await store.save(changed)
     for (const r of rows.value) { r.savedAr = r.newAr; r.savedEn = r.newEn }
-    const list = (await api.get<{ data: ContentItem[] }>('/admin/content/pages', { slug: 'ui-texts' })).data
-    page.value = list.find((p) => p.slug === 'ui-texts') ?? page.value
-    await $uiTexts.refresh()
     toastSuccess(t('notify.updated', { item: t('notify.entities.uiTexts') }))
   } catch (e) { toastApiError(e) } finally { saving.value = false }
 }
@@ -147,7 +109,7 @@ onBeforeRouteLeave(() => (dirty.value ? window.confirm(t('admin.content.texts.le
             </div>
           </div>
           <p v-if="r.plural" class="help">{{ $t('admin.content.texts.pluralNote') }}</p>
-          <p v-if="tokensOf(r.ar).length || tokensOf(r.en).length" class="mt-2 text-xs text-muted">{{ $t('admin.content.texts.tokenNote') }}</p>
+          <p v-if="figuresOf(r.ar).length || figuresOf(r.en).length" class="mt-2 text-xs text-muted">{{ $t('admin.content.texts.tokenNote') }}</p>
           <p v-if="rowWarning(r)" class="mt-2 text-xs text-warning" role="status">{{ rowWarning(r) }}</p>
         </li>
       </ul>

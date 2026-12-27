@@ -30,7 +30,7 @@ const shown = computed(() => {
 })
 const shownGroups = computed(() => groups.map((key) => ({ key, items: shown.value.filter((x) => x.group === key) })).filter((g) => g.items.length))
 
-useSeo({
+useSeo(() => ({
   title: t('glossary.metaTitle'),
   description: header.text('lead', 'glossary.lead'),
   jsonLd: {
@@ -39,7 +39,7 @@ useSeo({
     url: `${siteUrl}/glossary`,
     hasDefinedTerm: all.map((x) => ({ '@type': 'DefinedTerm', name: entry(x.key).term, description: entry(x.key).def, url: `${siteUrl}/glossary#${x.key}` })),
   },
-})
+}))
 </script>
 
 <template>

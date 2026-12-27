@@ -10,7 +10,7 @@ import { REGISTER_KINDS, kindFromQuery } from '~/utils/registerKinds'
 
 definePageMeta({ layout: 'auth', middleware: 'guest' })
 const { t } = useI18n()
-useHead({ title: t('auth.register.metaTitle') })
+useHead({ title: () => t('auth.register.metaTitle') })
 const tax = useTaxonomyStore()
 await tax.load().catch(() => {})
 const route = useRoute()

@@ -54,9 +54,9 @@ const icsHref = `${useApiBase().baseURL}/public/events/${encodeURIComponent(slug
 const abs = (u: string) => (u.startsWith('http') ? u : `${siteUrl}${u.startsWith('/') ? '' : '/'}${u}`)
 const canonical = `${siteUrl}${localePath(`/events/${slug}`)}`
 // the council's name as set in admin → settings
-const orgName = usePlatformContact().name.value
+const { name: orgName } = usePlatformContact()
 
-useSeo({
+useSeo(() => ({
   title: title.value,
   description: description.value,
   noindex: untranslated.value,
@@ -75,7 +75,7 @@ useSeo({
         eventAttendanceMode: event.value?.location ? 'https://schema.org/OfflineEventAttendanceMode' : 'https://schema.org/OnlineEventAttendanceMode',
         location: event.value?.location ? { '@type': 'Place', name: event.value.location, address: event.value.location } : { '@type': 'VirtualLocation', url: event.value?.location_url ?? event.value?.registration_url ?? canonical },
       } : {}),
-      organizer: { '@type': 'Organization', name: orgName, url: siteUrl },
+      organizer: { '@type': 'Organization', name: orgName.value, url: siteUrl },
       ...(event.value?.registration_url ? { offers: { '@type': 'Offer', url: event.value.registration_url, availability: 'https://schema.org/InStock' } } : {}),
     }] : []),
     {
@@ -87,7 +87,7 @@ useSeo({
       ],
     },
   ],
-})
+}))
 </script>
 
 <template>

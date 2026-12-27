@@ -29,6 +29,15 @@ export function useMemberRefresh(refresh: () => unknown) {
   })
 }
 
+/**
+ * What a component fetched by itself, outside useAsyncData, read again when the page reads its data again: something was
+ * saved in the panel while the page is open (plugins/static-refresh.ts).
+ */
+export function useContentRefresh(again: () => unknown) {
+  if (import.meta.server) return
+  onScopeDispose(useNuxtApp().hook('app:data:refresh', async (keys) => { if (!keys) await again() }))
+}
+
 /** «حفظ» (opportunities) and «متابعة» (startups). Visitors are sent to sign in and come back to the same page. */
 export function useBookmark() {
   const api = useApi()

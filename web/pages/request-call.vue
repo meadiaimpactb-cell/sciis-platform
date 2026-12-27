@@ -15,9 +15,10 @@ const api = useApi()
 const applicant = useApplicant()
 const localePath = useLocalePath()
 const { text } = await usePageContent('request-call')
-const title = text('title', 'requestCall.title')
-const lead = text('lead', 'requestCall.lead')
-useSeo({ title, description: lead, jsonLd: { '@type': 'ContactPage', name: title, description: lead, about: { '@id': `${useSiteUrl()}/#organization` } } })
+const title = computed(() => text('title', 'requestCall.title'))
+const lead = computed(() => text('lead', 'requestCall.lead'))
+const siteUrl = useSiteUrl()
+useSeo(() => ({ title: title.value, description: lead.value, jsonLd: { '@type': 'ContactPage', name: title.value, description: lead.value, about: { '@id': `${siteUrl}/#organization` } } }))
 const { data: setup, refresh, status } = await useAsyncData(`call-request-${locale.value}`, () => api.get<{ data: CallForm }>('/public/call-request').then((r) => r.data).catch(() => null))
 onMounted(() => { void refresh() }) // the page may be older than the guide
 

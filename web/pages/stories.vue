@@ -10,7 +10,7 @@ const { data: stories } = await usePublicStories()
 const { title } = useContentText()
 
 const pageUrl = `${siteUrl}${route.path.replace(/\/$/, '')}`
-useSeo({
+useSeo(() => ({
   title: t('stories.metaTitle'),
   description: header.text('lead', 'stories.lead'),
   image: stories.value.find((s) => s.meta?.cover?.url)?.meta?.cover?.url ?? undefined,
@@ -23,7 +23,7 @@ useSeo({
         itemListElement: stories.value.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: title(s), url: `${pageUrl}#${s.slug}` })),
       }
     : undefined,
-})
+}))
 </script>
 
 <template>

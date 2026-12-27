@@ -141,6 +141,22 @@ const start = (c: ContentItem | null) => {
   open.value = true
   void loadListings()
 }
+// «تعديل هذه الصفحة» on an article or an event opens it here: ?item=news/<slug>
+const route = useRoute()
+const router = useRouter()
+const openAsked = async () => {
+  const asked = /^(news|events)\/(.+)$/.exec(String(route.query.item ?? ''))
+  if (!asked) return
+  try {
+    const found = (await api.get<{ data: ContentItem[] }>(`/admin/content/${asked[1]}`, { slug: asked[2] })).data.find((c) => c.slug === asked[2])
+    if (found) start({ ...found, kind: asked[1] as 'news' | 'events' })
+    else void toastError(k('itemGone'))
+  } catch (e) { void toastApiError(e) }
+}
+onMounted(openAsked)
+watch(() => route.query.item, (v) => { if (v) void openAsked() })
+// closed: a reload of the list must not open it again
+watch(open, (v) => { if (!v && route.query.item) void router.replace({ query: { ...route.query, item: undefined } }) })
 let asking = false
 const close = async () => {
   if (asking) return

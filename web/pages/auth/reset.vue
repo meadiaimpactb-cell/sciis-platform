@@ -4,7 +4,7 @@ import { emailField, withPasswordConfirmation } from '~/utils/validation'
 import { toastSuccess } from '~/utils/notify'
 definePageMeta({ layout: 'auth', middleware: 'guest' })
 const { t } = useI18n()
-useHead({ title: t('auth.reset.metaTitle') })
+useHead({ title: () => t('auth.reset.metaTitle') })
 const api = useApi()
 const route = useRoute()
 const router = useRouter()

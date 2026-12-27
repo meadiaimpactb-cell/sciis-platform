@@ -56,41 +56,6 @@ class PublicPagesContentSeeder extends Seeder
             $page->meta = $meta;
             $page->save();
         }
-
-        $this->seedGovernance();
-    }
-
-    /**
-     * About → governance chart (CMS-editable): `governance` page with meta.bodies [{name_ar, name_en, level}].
-     * Created only when missing; the structure mirrors the profile document (pending final approval).
-     */
-    private function seedGovernance(): void
-    {
-        if (Page::query()->where('slug', 'governance')->exists()) {
-            return;
-        }
-
-        Page::query()->create([
-            'slug' => 'governance',
-            'title_ar' => 'هيكل الحوكمة',
-            'title_en' => 'Governance structure',
-            'body_ar' => 'يتألف المجلس من جمعية عمومية ومجلس إدارة ولجان متخصصة (العضوية، التقييم، الربط، الأثر)، إضافة إلى لجنة استشارية. تفاصيل الهيكل والأسماء ستُنشر بعد اعتمادها.',
-            'body_en' => 'The council comprises a general assembly, a board of directors and specialised committees (membership, evaluation, matching, impact), plus an advisory committee. Names and details will be published once approved.',
-            'version' => null,
-            'is_published' => true,
-            'published_at' => now(),
-            'sort' => 6,
-            'meta' => ['bodies' => [
-                ['name_ar' => 'الجمعية العمومية', 'name_en' => 'General assembly', 'level' => 1],
-                ['name_ar' => 'مجلس الإدارة', 'name_en' => 'Board of directors', 'level' => 2],
-                ['name_ar' => 'لجنة العضوية', 'name_en' => 'Membership committee', 'level' => 3],
-                ['name_ar' => 'لجنة التقييم', 'name_en' => 'Evaluation committee', 'level' => 3],
-                ['name_ar' => 'لجنة الربط', 'name_en' => 'Matching committee', 'level' => 3],
-                ['name_ar' => 'لجنة الأثر', 'name_en' => 'Impact committee', 'level' => 3],
-                ['name_ar' => 'اللجنة الاستشارية', 'name_en' => 'Advisory committee', 'level' => 3],
-                ['name_ar' => 'الأمانة التنفيذية', 'name_en' => 'Executive secretariat', 'level' => 4],
-            ]],
-        ]);
     }
 
     /** @return array<string, array<string, array{ar: mixed, en: mixed}>> */

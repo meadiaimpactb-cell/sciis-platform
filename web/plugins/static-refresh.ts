@@ -22,10 +22,11 @@ export default defineNuxtPlugin(async (nuxtApp) => {
   const route = useRouter().currentRoute
   // the panel and the sign-in screens hold forms being filled in: never fetched again under someone's hands
   const isPublic = () => !/^\/(en\/)?(app|auth)(\/|$)/.test(route.value.path)
-  const refreshers = [nuxtApp.$siteButtons, nuxtApp.$uiTexts] as ({ refresh?: () => Promise<void> } | undefined)[]
   const readAgain = async () => {
     if (!isPublic()) return
-    await Promise.allSettled([...refreshers.map((r) => r?.refresh?.()), refreshNuxtData()])
+    // looked up when needed, never kept: the texts plugin (ui-texts.ts) is set up after this one
+    const again = [nuxtApp.$siteButtons, nuxtApp.$uiTexts] as ({ refresh?: () => Promise<void> } | undefined)[]
+    await Promise.allSettled([...again.map((r) => r?.refresh?.()), refreshNuxtData()])
   }
   const apply = (current: string | null) => {
     // unreachable API → keep what is on the page

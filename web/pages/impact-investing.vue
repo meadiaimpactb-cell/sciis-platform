@@ -4,8 +4,9 @@ const { t } = useI18n()
 const { moduleOpen } = usePlatformContact()
 // CMS copy (`impact-investing` page → meta.sections) with the i18n texts as fallback.
 const { text, items, photo } = await usePageContent('impact-investing')
-const lead = text('lead', 'impactInvesting.lead')
-useSeo({ title: t('impactInvesting.metaTitle'), description: lead, jsonLd: { '@type': 'WebPage', name: text('title', 'impactInvesting.title'), description: lead, isPartOf: { '@id': `${useSiteUrl()}/#website` } } })
+const lead = computed(() => text('lead', 'impactInvesting.lead'))
+const siteUrl = useSiteUrl()
+useSeo(() => ({ title: t('impactInvesting.metaTitle'), description: lead.value, jsonLd: { '@type': 'WebPage', name: text('title', 'impactInvesting.title'), description: lead.value, isPartOf: { '@id': `${siteUrl}/#website` } } }))
 const chars = computed(() => items<{ title?: string; text?: string }>('characteristics', 'impactInvesting.chars'))
 const networks = computed(() => items<{ name?: string; desc?: string }>('networks', 'impactInvesting.networksList'))
 </script>
