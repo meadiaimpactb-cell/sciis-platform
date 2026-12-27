@@ -65,7 +65,10 @@ useSeo(() => ({
       datePublished: post.value?.published_at ?? undefined,
       dateModified: post.value?.updated_at ?? post.value?.published_at ?? undefined,
       inLanguage: locale.value === 'ar' ? 'ar-SA' : 'en',
-      author: author.value
+      // an item brought over from a company's own account is signed by the company, not by a person
+      author: author.value && post.value?.meta?.source
+        ? { '@type': 'Organization', name: author.value.name }
+        : author.value
         ? { '@type': 'Person', name: author.value.name, jobTitle: author.value.title ?? undefined, description: author.value.bio ?? undefined, image: author.value.avatar_url ?? undefined, sameAs: author.value.linkedin_url ? [author.value.linkedin_url] : undefined }
         : { '@type': 'Organization', name: orgName.value, url: siteUrl },
       publisher: { '@type': 'Organization', name: orgName.value, url: siteUrl, logo: { '@type': 'ImageObject', url: `${siteUrl}/brand/logo.png`, width: 900, height: 306 } },
@@ -95,11 +98,11 @@ useSeo(() => ({
 
     <section class="container-x max-w-3xl pb-20 pt-12 md:pb-[6.25rem]">
       <figure v-if="cover?.url" class="mb-10">
-        <img :src="cover.url" :alt="coverAlt" :width="cover.width ?? 1200" :height="cover.height ?? 675" loading="eager" fetchpriority="high" decoding="async" class="w-full rounded-2xl object-cover aspect-video bg-surface">
+        <img :src="cover.url" :alt="coverAlt" :width="cover.width ?? 1200" :height="cover.height ?? 675" loading="eager" fetchpriority="high" decoding="async" :class="tallCover(cover) ? 'mx-auto h-auto border border-border' : 'object-cover aspect-video'" :style="{ maxWidth: tallCover(cover) ?? undefined }" class="w-full rounded-2xl bg-surface">
       </figure>
-      <p v-if="post.summary" class="mb-8 text-lg font-medium leading-9 text-ink">{{ post.summary }}</p>
+      <p v-if="post.summary" v-bind="arabicOn(locale, post.summary)" class="mb-8 text-lg font-medium leading-9 text-ink">{{ post.summary }}</p>
       <!-- eslint-disable-next-line vue/no-v-html -- body is sanitized/escaped by renderCmsBody -->
-      <article class="prose-basic text-base" v-html="html" />
+      <article v-bind="arabicOn(locale, body)" class="prose-basic text-base" v-html="html" />
 
       <PostGallery :images="gallery" :title="title" />
       <PostAuthor v-if="author && postShows(post, 'author_box')" :author="author" />

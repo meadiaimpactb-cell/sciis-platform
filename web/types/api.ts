@@ -1336,6 +1336,8 @@ export interface ContentMeta {
   cover?: ContentImage | null
   /** The photo album of an article or an event (max 20). */
   gallery?: ContentImage[]
+  /** Where an article was first published, for one brought over from a company's own account. */
+  source?: { platform: string; id: string; url: string } | null
   /** What visitors see of an article or an event (staff only; the public answer carries `display` beside `meta`). */
   display?: Partial<import('~/utils/mediaPost').PostDisplay>
   /** Partner / story logo. */

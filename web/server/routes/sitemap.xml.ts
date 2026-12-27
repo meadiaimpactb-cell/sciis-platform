@@ -21,15 +21,26 @@ export default defineCachedEventHandler(
     const modules = await $fetch<{ data: { modules?: Record<string, boolean> } }>(`${apiBase}/settings/public`, { headers: { Accept: 'application/json' } }).then((r) => r.data?.modules ?? {}).catch(() => ({} as Record<string, boolean>))
     const open = (path: string) => { const area = siteModuleOf(path); return !area || modules[area] !== false }
 
+    // the API answers 100 items at a time at most
+    const everyPage = async (kind: 'news' | 'events', headers: Record<string, string>) => {
+      const all: Item[] = []
+      for (let page = 1, last = 1; page <= last; page++) {
+        const res = await $fetch<{ data: Item[], meta?: { last_page?: number } }>(`${apiBase}/public/${kind}?per_page=100&page=${page}`, { headers: { Accept: 'application/json', ...headers } })
+        all.push(...(res.data ?? []))
+        last = res.meta?.last_page ?? 1
+      }
+      return all
+    }
+
     const dynamic: { path: string; lastmod?: string; en?: boolean }[] = []
     for (const kind of ['news', 'events'] as const) {
       try {
-        const res = await $fetch<{ data: Item[] }>(`${apiBase}/public/${kind}?per_page=200`, { headers: { Accept: 'application/json' } })
+        const items = await everyPage(kind, {})
         // The English URL of an item without an English body shows the Arabic text (and is noindex): list it only
         // when the English body exists.
-        const english = await $fetch<{ data: Item[] }>(`${apiBase}/public/${kind}?per_page=200`, { headers: { Accept: 'application/json', 'Accept-Language': 'en' } }).catch(() => ({ data: [] as Item[] }))
-        const translated = new Set((english.data ?? []).filter((it) => !/[؀-ۿ]/.test((it.body ?? '').slice(0, 400))).map((it) => it.slug))
-        for (const it of res.data ?? []) dynamic.push({ path: `/${kind}/${it.slug}`, lastmod: (it.updated_at ?? it.published_at ?? '').slice(0, 10) || undefined, en: translated.has(it.slug) })
+        const english = await everyPage(kind, { 'Accept-Language': 'en' }).catch(() => [] as Item[])
+        const translated = new Set(english.filter((it) => !/[؀-ۿ]/.test((it.body ?? '').slice(0, 400))).map((it) => it.slug))
+        for (const it of items) dynamic.push({ path: `/${kind}/${it.slug}`, lastmod: (it.updated_at ?? it.published_at ?? '').slice(0, 10) || undefined, en: translated.has(it.slug) })
       } catch {
         /* API unavailable → static pages only */
       }

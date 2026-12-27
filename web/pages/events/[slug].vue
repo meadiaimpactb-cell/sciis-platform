@@ -103,11 +103,11 @@ useSeo(() => ({
     <section class="container-x section-y" :class="hasFacts ? 'grid items-start gap-10 lg:grid-cols-[1fr_20rem]' : '!max-w-3xl'">
       <div class="min-w-0">
         <figure v-if="cover?.url" class="mb-10">
-          <img :src="cover.url" :alt="coverAlt" :width="cover.width ?? 1200" :height="cover.height ?? 675" loading="eager" fetchpriority="high" decoding="async" class="w-full rounded-2xl border border-border object-cover aspect-video bg-surface">
+          <img :src="cover.url" :alt="coverAlt" :width="cover.width ?? 1200" :height="cover.height ?? 675" loading="eager" fetchpriority="high" decoding="async" :class="tallCover(cover) ? 'mx-auto h-auto' : 'object-cover aspect-video'" :style="{ maxWidth: tallCover(cover) ?? undefined }" class="w-full rounded-2xl border border-border bg-surface">
         </figure>
-        <p v-if="event.summary" class="mb-8 text-lg font-medium leading-9 text-ink">{{ event.summary }}</p>
+        <p v-if="event.summary" v-bind="arabicOn(locale, event.summary)" class="mb-8 text-lg font-medium leading-9 text-ink">{{ event.summary }}</p>
         <!-- eslint-disable-next-line vue/no-v-html -- body is sanitized/escaped by renderCmsBody -->
-        <article v-if="html" class="prose-basic text-base" v-html="html" />
+        <article v-if="html" v-bind="arabicOn(locale, body)" class="prose-basic text-base" v-html="html" />
         <PostGallery :images="gallery" :title="title" />
         <PostAuthor v-if="author && shows('author_box')" :author="author" />
         <div v-if="$btn('news.back')" class="mt-8"><AppButton to="/news" variant="outline">{{ $t('news.backToList') }}</AppButton></div>

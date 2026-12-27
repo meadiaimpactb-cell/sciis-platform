@@ -350,7 +350,7 @@ const preview = computed<ContentItem>(() => {
           <h3>{{ k('form.photos') }}</h3>
           <div class="grid gap-4 sm:grid-cols-[15rem_minmax(0,1fr)]">
             <div class="mpf__cover" :aria-busy="uploading?.what === 'cover'">
-              <img v-if="form.cover" :src="form.cover.url" alt=""><UiIcon v-else name="image" class="!h-7 !w-7 text-muted" />
+              <img v-if="form.cover" :src="form.cover.url" alt="" :class="tallCover(form.cover) && 'is-whole'"><UiIcon v-else name="image" class="!h-7 !w-7 text-muted" />
               <span v-if="uploading?.what === 'cover'" class="skeleton absolute inset-0" />
             </div>
             <div class="min-w-0">
@@ -476,6 +476,7 @@ const preview = computed<ContentItem>(() => {
 .mpf h3 { font: 700 17px/1.5 var(--fd); color: rgb(var(--c-ink)); }
 .mpf__cover { position: relative; display: grid; place-items: center; overflow: hidden; aspect-ratio: 16 / 9; border: 1px solid rgb(var(--c-border)); border-radius: 14px; background: rgb(var(--c-ink) / 0.04); }
 .mpf__cover img { width: 100%; height: 100%; object-fit: cover; }
+.mpf__cover img.is-whole { object-fit: contain; }
 .mpf__album { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; margin-top: 12px; }
 .mpf__album li { display: grid; gap: 6px; min-width: 0; }
 .mpf__album img { width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; object-fit: cover; background: rgb(var(--c-ink) / 0.05); }

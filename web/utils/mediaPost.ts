@@ -3,7 +3,7 @@
  * content (API: IsMediaPost::DISPLAY). The API already leaves a hidden part out of its public answer; the pages ask
  * here when «hidden» and «not filled in» must look different (a hidden cover leaves no photo at all).
  */
-import type { ContentItem } from '~/types/api'
+import type { ContentImage, ContentItem } from '~/types/api'
 
 export const POST_PARTS = {
   cover: true, date: true, time: true, updated: false, author: true, author_box: true,
@@ -26,6 +26,16 @@ export const postPath = (item: Pick<ContentItem, 'kind' | 'slug'>): string => `/
 
 /** The line under a title: the council's own summary, else the opening of the text. */
 export const postLead = (item: ContentItem, max = 180): string => item.summary || cmsExcerpt(item.body ?? item.body_ar, max)
+
+/** An Arabic text on the English page (not translated yet) still reads from right to left. */
+export const arabicOn = (locale: string, text?: string | null): { dir?: 'rtl'; lang?: 'ar' } =>
+  locale === 'en' && /[؀-ۿ]/.test((text ?? '').slice(0, 400)) ? { dir: 'rtl', lang: 'ar' } : {}
+
+/** A poster taller than wide is shown whole: cut to a wide strip it would lose its words. Its width on the article's page, or null for a photo that fills the frame. */
+export const tallCover = (img?: Pick<ContentImage, 'width' | 'height'> | null): string | null => {
+  const ratio = img?.width && img.height ? img.width / img.height : 2
+  return ratio < 1.25 ? `${Math.min(35, 47.5 * ratio).toFixed(1)}rem` : null
+}
 
 export const isPastEvent = (e: ContentItem): boolean => {
   const end = e.ends_at ?? e.starts_at

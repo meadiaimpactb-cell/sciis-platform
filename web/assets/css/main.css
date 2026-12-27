@@ -260,6 +260,9 @@
   .prose-basic ol {
     @apply list-decimal ps-6 space-y-1.5 mb-4;
   }
+  .prose-basic a {
+    @apply font-medium text-accent-text underline decoration-1 underline-offset-4 transition hover:text-ink [overflow-wrap:anywhere];
+  }
 }
 
 @layer utilities {
