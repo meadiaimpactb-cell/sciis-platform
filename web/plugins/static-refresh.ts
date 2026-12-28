@@ -22,10 +22,12 @@ export default defineNuxtPlugin(async (nuxtApp) => {
   const route = useRouter().currentRoute
   // the panel and the sign-in screens hold forms being filled in: never fetched again under someone's hands
   const isPublic = () => !/^\/(en\/)?(app|auth)(\/|$)/.test(route.value.path)
+  // the photo frame comes whole in /site-state.js: while that file gives it, the API is not asked for it as well
+  let frameInFile = !!(window as Window & { __SITE_STATE?: { frame?: unknown } }).__SITE_STATE?.frame
   const readAgain = async () => {
     if (!isPublic()) return
     // looked up when needed, never kept: the texts plugin (ui-texts.ts) is set up after this one
-    const again = [nuxtApp.$siteButtons, nuxtApp.$uiTexts] as ({ refresh?: () => Promise<void> } | undefined)[]
+    const again = [nuxtApp.$siteButtons, nuxtApp.$uiTexts, frameInFile ? undefined : nuxtApp.$photoFrames] as ({ refresh?: () => Promise<void> } | undefined)[]
     await Promise.allSettled([...again.map((r) => r?.refresh?.()), refreshNuxtData()])
   }
   const apply = (current: string | null) => {
@@ -43,7 +45,7 @@ export default defineNuxtPlugin(async (nuxtApp) => {
   // An open page follows what is saved. A tab being looked at asks every few seconds for /site-state.js, a small plain
   // file that the API writes again after each save (slower on a page left open for long, and at once when the visitor
   // comes back to it).
-  // The switched-off buttons are in the file itself, so they go without another request.
+  // The switched-off buttons and the photo frame are in the file itself, so they change without another request.
   let known: string | null = null
   let since = Date.now()
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -55,14 +57,20 @@ export default defineNuxtPlugin(async (nuxtApp) => {
     if (isPublic()) {
       const now = await fetch('/site-state.js', { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : null)).catch(() => null)
       if (now?.startsWith('window.__SITE_STATE=')) {
-        if (known !== null && now !== known) {
-          const state = JSON.parse(now.slice('window.__SITE_STATE='.length).trim().replace(/;$/, '')) as { v?: string; hidden?: string[] }
-          if (state.hidden) (nuxtApp.$siteButtons as { set: (list: string[]) => void }).set(state.hidden)
-          built.value = state.v ?? built.value
-          void readAgain()
+        if (now !== known) {
+          const state = JSON.parse(now.slice('window.__SITE_STATE='.length).trim().replace(/;$/, '')) as { v?: string; hidden?: string[]; frame?: unknown }
+          // the frame is taken from every new reading of the file, the first one and the one after the panel's own
+          // message too (`known` emptied below), since nothing else reads it
+          frameInFile = !!state.frame
+          if (state.frame) (nuxtApp.$photoFrames as { set: (frame: unknown) => void }).set(state.frame)
+          if (known !== null) {
+            if (state.hidden) (nuxtApp.$siteButtons as { set: (list: string[]) => void }).set(state.hidden)
+            built.value = state.v ?? built.value
+            void readAgain()
+          }
         }
         known = now
-      } else pause = 20_000
+      } else { pause = 20_000; frameInFile = false }
     }
     clearTimeout(timer)
     timer = setTimeout(look, pause)

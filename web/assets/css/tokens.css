@@ -59,6 +59,7 @@
   --c-teal-50: 227 241 240;
   --c-teal-100: 205 232 229;
   --c-teal-700: 39 119 112;
+  --c-accent: 88 176 168;
   --c-accent-hi: 63 165 151;
   --c-input-border: 140 150 184;
   --c-link: 36 48 108;
@@ -179,6 +180,7 @@
   --c-teal-50: 28 62 100;
   --c-teal-100: 32 74 110;
   --c-teal-700: 127 211 201;   /* accent text */
+  --c-accent: 88 176 168;
   --c-accent-hi: 127 211 201;
   --c-input-border: 128 140 188;
   --c-link: 127 211 201;       /* text-navy / text-blue: brand emphasis on the dark palette */

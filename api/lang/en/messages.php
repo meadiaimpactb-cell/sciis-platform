@@ -245,6 +245,15 @@ return [
         'order_section' => 'The list changed before the order was saved. Move the article again among the articles of its company.',
         'partner_not_approved' => 'A partner cannot be published before approval to display its name and logo is confirmed.',
     ],
+    // «الملف التعريفي» — the PDF the site header offers for download.
+    'profile_file' => [
+        'saved' => 'The file is saved, and visitors download it now from the profile button.',
+        'removed' => 'The file was removed.',
+        'choose' => 'Choose a PDF file from your device.',
+        'pdf_only' => 'The profile is uploaded as a PDF only.',
+        'too_big' => 'The file is larger than :max MB. Make it smaller, then upload it.',
+        'none' => 'There is no profile file now.',
+    ],
     // «مشاريعنا» — the showcase of the group's projects.
     'portfolio' => [
         'reordered' => 'The new order is saved.',

@@ -73,7 +73,7 @@ const opened = () => track('card_opened', { type: 'opportunity', category: props
   <!-- card: the photograph leads, the text stands on the page without a frame -->
   <article v-else class="pcard">
     <div class="pcard__photo">
-      <ListingCover :item="item" />
+      <ListingCover :item="item" class="pframe-card" />
       <ListingSaveButton :item="item" class="pcard__save" />
       <span class="pcard__state"><StateChip v-if="item.early_access" tone="ok" icon="star" :label="$t('directory.earlyAccess')" /><StateChip v-else-if="item.partners_only" tone="off" icon="users" :label="$t('directory.partnersOnly')" /><ListingDealChip v-if="item.status && item.status.key !== 'open'" :status="item.status" /></span>
     </div>

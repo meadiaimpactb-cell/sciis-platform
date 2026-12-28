@@ -38,6 +38,7 @@ export const SITE_BUTTONS = [
       { key: 'header.language', label: 'admin.content.buttons.names.language', place: 'top' },
       { key: 'header.theme', label: 'admin.content.buttons.names.theme', place: 'top' },
       { key: 'header.login', label: 'nav.login', to: '/auth/login', place: 'top', warn: 'admin.content.buttons.warn.login' },
+      { key: 'header.profile', label: 'nav.profileFile', place: 'top' },
       { key: 'header.join', label: 'nav.joinCouncil', to: '/membership', place: 'top' },
       { key: 'header.menu_owner', label: 'directory.opportunities.cta', to: '/for-opportunity-owners', place: 'inside' },
       { key: 'header.menu_call', label: 'nav.requestCall', to: '/request-call', place: 'inside' },

@@ -7,11 +7,11 @@
 import { PUBLIC_PAGE_SECTIONS, type PageExtra, type PublicPageDef } from '~/utils/pageSections'
 import { PAGE_PHOTOS } from '~/utils/sitePhotos'
 
-export type ContentTab = 'sections' | 'home' | 'menus' | 'buttons' | 'join' | 'texts' | 'filters' | 'portfolio' | 'news' | 'stories' | 'partners' | 'resources' | 'faqs' | 'pages' | 'messages'
+export type ContentTab = 'sections' | 'home' | 'menus' | 'buttons' | 'join' | 'profile' | 'frames' | 'texts' | 'filters' | 'portfolio' | 'news' | 'stories' | 'partners' | 'resources' | 'faqs' | 'pages' | 'messages'
 export type ContentGroupKey = 'site' | 'posts' | 'inbox'
 
 export const CONTENT_GROUPS: { key: ContentGroupKey; tabs: ContentTab[] }[] = [
-  { key: 'site', tabs: ['sections', 'home', 'portfolio', 'menus', 'buttons', 'join', 'texts', 'filters'] },
+  { key: 'site', tabs: ['sections', 'home', 'portfolio', 'menus', 'buttons', 'join', 'profile', 'frames', 'texts', 'filters'] },
   { key: 'posts', tabs: ['news', 'stories', 'partners', 'resources', 'faqs', 'pages'] },
   { key: 'inbox', tabs: ['messages'] },
 ]
@@ -26,6 +26,8 @@ export const CONTENT_LABEL_KEYS: Record<ContentTab, string> = {
   menus: 'admin.content.tabs.menus',
   buttons: 'admin.content.tabs.buttons',
   join: 'admin.content.tabs.join',
+  profile: 'admin.content.tabs.profile',
+  frames: 'admin.content.tabs.frames',
   texts: 'admin.content.tabs.texts',
   filters: 'admin.content.tabs.filters',
   portfolio: 'admin.content.tabs.portfolio',
@@ -45,6 +47,8 @@ export const CONTENT_ICONS: Record<ContentTab, string> = {
   menus: 'M4 6h16M4 12h16M4 18h10',
   buttons: 'M7 8h10a4 4 0 010 8H7a4 4 0 010-8zM9 12h6',
   join: 'M4 5h16v14H4zM4 9h16M7.5 12.5h3v3h-3zM13.5 12.5h3v3h-3z',
+  profile: 'M7 3h7l5 5v13H7V3zM14 3v5h5M13 11v6M10.5 14.5L13 17l2.5-2.5',
+  frames: 'M4 10V4h6M20 14v6h-6M8 8h8v8H8z',
   texts: 'M5 7V5h14v2M12 5v14M9 19h6',
   filters: 'M4 6h16M7 12h10M10 18h4',
   portfolio: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16M12 12v2',
@@ -58,7 +62,7 @@ export const CONTENT_ICONS: Record<ContentTab, string> = {
 }
 
 /** Pages kept by the editors themselves (menus, texts, page content and photos): not listed under «الصفحات والسياسات». */
-export const EDITOR_PAGE_SLUGS = new Set<string>(['navigation', 'site-buttons', 'join-window', 'admin-menu', 'ui-texts', 'events', 'governance', ...PUBLIC_PAGE_SECTIONS.filter((p) => p.sections.length || p.slug in PAGE_PHOTOS).map((p) => p.slug)])
+export const EDITOR_PAGE_SLUGS = new Set<string>(['navigation', 'site-buttons', 'join-window', 'profile-file', 'photo-frames', 'admin-menu', 'ui-texts', 'events', 'governance', ...PUBLIC_PAGE_SECTIONS.filter((p) => p.sections.length || p.slug in PAGE_PHOTOS).map((p) => p.slug)])
 
 /** Route of a content section (optionally on one public page: page content / page photos). */
 export const contentLink = (tab?: ContentTab, page?: string) => ({ path: '/app/admin/content', query: { ...(tab ? { tab } : {}), ...(page && page !== 'home' ? { page } : {}) } })
@@ -69,7 +73,7 @@ export const LEGAL_DOCUMENTS: Record<string, string> = { 'legal-terms': 'terms',
 /** The screen of what a page shows and does not keep itself (utils/pageSections.ts, `also`). */
 export const pageExtraLink = (extra: PageExtra) => {
   switch (extra) {
-    case 'menus': case 'join': case 'filters': case 'portfolio': case 'news': case 'stories': case 'partners': case 'resources': case 'faqs': return contentLink(extra)
+    case 'menus': case 'join': case 'profile': case 'frames': case 'filters': case 'portfolio': case 'news': case 'stories': case 'partners': case 'resources': case 'faqs': return contentLink(extra)
     case 'documents': return contentLink('pages')
     case 'listings': return { path: '/app/admin/listings', query: {} }
     case 'fees': return { path: '/app/admin/settings', query: { sec: 'membership' } }
@@ -80,7 +84,7 @@ export const pageExtraLink = (extra: PageExtra) => {
   }
 }
 export const PAGE_EXTRA_ICONS: Record<PageExtra, string> = {
-  menus: CONTENT_ICONS.menus, join: CONTENT_ICONS.join, filters: CONTENT_ICONS.filters, portfolio: CONTENT_ICONS.portfolio, news: CONTENT_ICONS.news, stories: CONTENT_ICONS.stories,
+  menus: CONTENT_ICONS.menus, join: CONTENT_ICONS.join, profile: CONTENT_ICONS.profile, frames: CONTENT_ICONS.frames, filters: CONTENT_ICONS.filters, portfolio: CONTENT_ICONS.portfolio, news: CONTENT_ICONS.news, stories: CONTENT_ICONS.stories,
   partners: CONTENT_ICONS.partners, resources: CONTENT_ICONS.resources, faqs: CONTENT_ICONS.faqs, documents: CONTENT_ICONS.pages,
   listings: 'M4 6h6v6H4zM14 6h6v6h-6zM4 16h16', fees: 'M4 7h16v10H4zM12 14.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z', figures: 'M12 7v5l3 2M12 21a9 9 0 100-18 9 9 0 000 18z',
   fields: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01', questions: CONTENT_ICONS.faqs,

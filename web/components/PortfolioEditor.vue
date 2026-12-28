@@ -94,7 +94,7 @@ const step = async (from: number, by: -1 | 1) => {
   if (!moveTo(from, from + by, 700)) return
   await nextTick()
   const row = rowsEl.value?.children[from + by]
-  const btn = row?.querySelectorAll<HTMLButtonElement>('.pf__acts button')[by < 0 ? 0 : 1]
+  const btn = row?.querySelector<HTMLButtonElement>(`[data-act="${by < 0 ? 'up' : 'down'}"]`)
   ;(btn && !btn.disabled ? btn : row?.querySelector<HTMLElement>('.row-grip'))?.focus({ preventScroll: true })
 }
 const onGripKey = async (e: KeyboardEvent, i: number) => {
@@ -251,25 +251,24 @@ const preview = computed<PortfolioProject>(() => {
           <AppButton @click="start(null)">{{ k('add') }}</AppButton>
         </div>
         <InlineAlert v-if="chosen.length > meta.home_limit" tone="info" class="mt-4">{{ k('homeFull', { max: meta.home_limit }) }}</InlineAlert>
-        <ol ref="rowsEl" class="pf row-drag" :class="drag && 'row-drag--live'">
-          <li v-for="(p, i) in list" :key="p.id" class="pf__row" :class="[held(i) && 'row-drag__held', !p.is_visible && 'pf__row--off']" :style="shift(i)">
-            <button type="button" class="row-grip kbd-focus" data-no-tip :aria-label="k('drag', { name: p.name_ar })" @pointerdown="down($event, i)" @pointermove="move" @pointerup="end(true)" @pointercancel="end(false)" @keydown="onGripKey($event, i)" @contextmenu.prevent>
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle v-for="n in 6" :key="n" :cx="n % 2 ? 9 : 15" :cy="6 + Math.floor((n - 1) / 2) * 6" r="1.6" /></svg>
-            </button>
-            <PortfolioLogo :name="p.name_ar" :logo="p.logo" class="pf__logo" />
-            <div class="pf__id">
-              <p class="pf__name">{{ p.name_ar }}</p>
-              <p class="pf__host"><span v-if="p.is_soon" class="text-sand-text">{{ $t('portfolio.soon') }}</span><a v-else-if="p.url" :href="p.url" target="_blank" rel="noopener" class="kbd-focus hover:underline"><bdi class="ltr">{{ p.host }}</bdi></a><template v-else>{{ k('noSite') }}</template></p>
+        <ol ref="rowsEl" class="pf ord row-drag" :class="drag && 'row-drag--live'">
+          <li v-for="(p, i) in list" :key="p.id" class="ord__row pf__row" :class="held(i) && 'row-drag__held'" :style="shift(i)">
+            <RowGrip :aria-label="k('drag', { name: p.name_ar })" @pointerdown="down($event, i)" @pointermove="move" @pointerup="end(true)" @pointercancel="end(false)" @keydown="onGripKey($event, i)" />
+            <div class="ord__name" :class="!p.is_visible && 'ord__name--off'">
+              <PortfolioLogo :name="p.name_ar" :logo="p.logo" class="pf__logo" />
+              <span class="min-w-0">
+                <span class="ord__label">{{ p.name_ar }}</span>
+                <span class="ord__note"><span v-if="p.is_soon" class="text-sand-text">{{ $t('portfolio.soon') }}</span><a v-else-if="p.url" :href="p.url" target="_blank" rel="noopener" class="pf__host kbd-focus hover:underline"><bdi class="ltr">{{ p.host }}</bdi></a><template v-else>{{ k('noSite') }}</template></span>
+              </span>
+            </div>
+            <div class="ord__tools">
+              <RowArrows :first="i === 0" :last="i === list.length - 1" :up="k('up', { name: p.name_ar })" :down="k('down', { name: p.name_ar })" @move="step(i, $event)" />
+              <button type="button" class="ord__btn kbd-focus" :aria-label="k('editOf', { name: p.name_ar })" @click="start(p)"><UiIcon name="pencil" /></button>
+              <button type="button" class="ord__btn ord__btn--danger kbd-focus" :aria-label="k('deleteOf', { name: p.name_ar })" @click="remove(p)"><UiIcon name="trash" /></button>
             </div>
             <div class="pf__marks">
-              <label class="pf__mark"><input type="checkbox" :checked="p.is_visible" :disabled="busy.has(p.id)" :aria-label="k('visibleOf', { name: p.name_ar })" @change="toggle(p, 'is_visible', $event)">{{ k('visible') }}</label>
-              <label class="pf__mark"><input type="checkbox" :checked="p.is_featured" :disabled="busy.has(p.id) || !p.is_visible" :aria-label="k('homeOf', { name: p.name_ar })" @change="toggle(p, 'is_featured', $event)"><span>{{ k('home') }}<small v-if="noRoom(p)" class="block text-xs text-muted">{{ k('homeNoRoom') }}</small></span></label>
-            </div>
-            <div class="pf__acts">
-              <button type="button" class="icon-btn" :disabled="i === 0" :aria-label="k('up', { name: p.name_ar })" @click="step(i, -1)"><UiIcon name="chevron-up" /></button>
-              <button type="button" class="icon-btn" :disabled="i === list.length - 1" :aria-label="k('down', { name: p.name_ar })" @click="step(i, 1)"><UiIcon name="chevron-down" /></button>
-              <button type="button" class="icon-btn" :aria-label="k('editOf', { name: p.name_ar })" @click="start(p)"><UiIcon name="pencil" /></button>
-              <button type="button" class="icon-btn hover:!text-danger" :aria-label="k('deleteOf', { name: p.name_ar })" @click="remove(p)"><UiIcon name="trash" /></button>
+              <label class="ord__switch"><input type="checkbox" class="rounded accent-accent" :checked="p.is_visible" :disabled="busy.has(p.id)" :aria-label="k('visibleOf', { name: p.name_ar })" @change="toggle(p, 'is_visible', $event)">{{ k('visible') }}</label>
+              <label class="ord__switch pf__home"><input type="checkbox" class="rounded accent-accent" :checked="p.is_featured" :disabled="busy.has(p.id) || !p.is_visible" :aria-label="k('homeOf', { name: p.name_ar })" @change="toggle(p, 'is_featured', $event)"><span>{{ k('home') }}<small v-if="noRoom(p)" class="block text-xs font-normal text-muted">{{ k('homeNoRoom') }}</small></span></label>
             </div>
           </li>
         </ol>
@@ -337,20 +336,16 @@ const preview = computed<PortfolioProject>(() => {
 
 <style scoped>
 .pf__switch { display: flex; min-height: 44px; align-items: center; gap: 12px; font-weight: 500; color: rgb(var(--c-ink)); cursor: pointer; }
-.pf__switch input, .pf__mark input { flex: none; width: 20px; height: 20px; accent-color: rgb(var(--c-navy, 36 48 108)); cursor: pointer; }
-.pf { margin-top: 16px; border-top: 1px solid rgb(var(--c-border)); }
-.pf__row { position: relative; display: grid; grid-template-columns: 40px 96px minmax(0, 1fr) auto auto; align-items: center; gap: 8px 16px; padding-block: 10px; border-bottom: 1px solid rgb(var(--c-border)); background: rgb(var(--c-surface)); }
-.pf__logo { --k: 40px; width: 96px; height: 60px; border: 1px solid rgb(var(--c-border)); border-radius: 10px; }
+.pf__switch input { flex: none; width: 20px; height: 20px; accent-color: rgb(var(--c-navy, 36 48 108)); cursor: pointer; }
+.pf { margin-top: 16px; }
+/* a project of the list: the shared row (assets/css/main.css, `ord`), with its logo and its two switches */
+.pf__row { padding-block: 8px; }
+.pf__logo { --k: 40px; flex: none; width: 96px; height: 60px; border: 1px solid rgb(var(--c-border)); border-radius: 10px; }
 .pf__logo :deep(.plogo__name) { padding: 4px; font-size: 11px; }
-.pf__id { min-width: 0; }
-.pf__name { font-weight: 600; line-height: 1.6; color: rgb(var(--c-ink)); overflow-wrap: anywhere; }
-.pf__host { font-size: 14px; line-height: 1.6; color: rgb(var(--c-muted)); overflow-wrap: anywhere; }
-.pf__host a { display: inline-block; padding-block: 6px; margin-block: -3px; }
-.pf__row--off .pf__logo, .pf__row--off .pf__id { opacity: 0.55; }
-.pf__marks { display: grid; grid-template-columns: auto 11.5rem; gap: 4px 20px; }
-.pf__mark { display: flex; min-height: 44px; align-items: center; gap: 10px; font-size: 14px; line-height: 1.45; color: rgb(var(--c-ink)); cursor: pointer; }
-.pf__mark:has(input:disabled) { opacity: 0.55; cursor: default; }
-.pf__acts { display: flex; }
+.ord__name--off .pf__logo { opacity: 0.55; }
+.pf__host { display: inline-block; padding-block: 6px; margin-block: -6px; }
+.pf__marks { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin-inline-start: 6px; }
+.pf__home { white-space: normal; line-height: 1.4; }
 .pf__pic { position: relative; display: grid; place-items: center; height: 150px; overflow: hidden; border: 1px solid rgb(var(--c-border)); border-radius: 14px; background: rgb(var(--c-ink) / 0.04); }
 .pf__pic img { width: 100%; height: 100%; object-fit: cover; }
 .pf__pic--logo { background: #fff; }
@@ -361,18 +356,22 @@ details[open] .pf__chev { transform: rotate(180deg); }
 .pf__tile { max-width: 290px; }
 .pf__tile--photo { max-width: 480px; }
 .pf__preview { padding: 20px; border-radius: 16px; background: var(--bg0, rgb(var(--c-ink) / 0.04)); }
-@media (max-width: 1279px) {
-  .pf__row { grid-template-columns: 40px 96px minmax(0, 1fr) auto; }
-  .pf__marks { grid-column: 3 / -1; grid-row: 2; }
+/* the list is narrower than a row: the switches go under the name, then the buttons too */
+@container (max-width: 839px) {
+  .pf__row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-areas: 'grip name tools' 'grip marks marks'; gap: 0 8px; }
+  .pf__row > .row-grip { grid-area: grip; align-self: start; height: 60px; }
+  .pf__row > .ord__name { grid-area: name; }
+  .pf__row > .ord__tools { grid-area: tools; }
+  .pf__marks { grid-area: marks; margin-inline-start: 0; }
+}
+@container (max-width: 599px) {
+  .pf__row { grid-template-areas: 'grip name name' 'tools tools tools' 'marks marks marks'; }
+  .pf__row > .ord__tools { margin-inline-start: 0; }
+  .pf__marks { padding-inline-start: 6px; }
+  .pf__logo { --k: 32px; width: 76px; height: 52px; }
 }
 @media (max-width: 639px) {
-  .pf__row { grid-template-columns: 36px 76px minmax(0, 1fr); gap: 4px 12px; }
-  .pf .row-grip { width: 36px; }
-  .pf__logo { --k: 32px; width: 76px; height: 52px; }
-  .pf__marks { grid-column: 1 / -1; grid-row: auto; grid-template-columns: auto minmax(0, 1fr); padding-inline-start: 8px; }
-  .pf__acts { grid-column: 1 / -1; justify-content: flex-end; }
   .pf__preview { padding: 12px; }
   .pf__tile { max-width: none; }
-  .pf__host { font-size: 13px; }
 }
 </style>

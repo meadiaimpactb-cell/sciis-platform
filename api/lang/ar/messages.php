@@ -276,6 +276,16 @@ return [
         'partner_not_approved' => 'لا يمكن نشر شريك قبل تأكيد الموافقة على عرض اسمه وشعاره.',
     ],
 
+    // «الملف التعريفي» — the PDF the site header offers for download.
+    'profile_file' => [
+        'saved' => 'حُفظ الملف، ويحمّله الزوار الآن من زر «الملف التعريفي».',
+        'removed' => 'حُذف الملف.',
+        'choose' => 'اختر ملف PDF من جهازك.',
+        'pdf_only' => 'الملف التعريفي يُرفع بصيغة PDF فقط.',
+        'too_big' => 'حجم الملف أكبر من :max ميجابايت. صغّر حجمه ثم ارفعه.',
+        'none' => 'لا يوجد ملف تعريفي الآن.',
+    ],
+
     // «مشاريعنا» — the showcase of the group's projects.
     'portfolio' => [
         'reordered' => 'حُفظ الترتيب الجديد.',

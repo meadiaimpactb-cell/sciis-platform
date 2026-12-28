@@ -25,6 +25,9 @@ export interface SiteNav {
   header?: NavLink[]
   footer?: NavGroup[]
 }
+/** A link and a group as «القوائم» holds them while they are edited: both names filled in, and a number of their own on the screen. */
+export interface NavEditLink { uid: number; key: string | null; to: string; label_ar: string; label_en: string; visible: boolean; children: NavEditLink[] }
+export interface NavEditGroup { uid: number; key: string | null; title_ar: string; title_en: string; visible: boolean; links: NavEditLink[] }
 
 export const NAV_LIMITS = { header: 8, children: 10, groups: 6, links: 10, label: 80, title: 80, link: 300 } as const
 /** An internal path (/about, /auth/register?type=…), an https:// address or a mailto: link — nothing else. */

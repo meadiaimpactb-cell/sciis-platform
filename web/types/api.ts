@@ -80,6 +80,8 @@ export interface PublicSettings {
   idle_timeout_minutes?: number
   /** CMS-04: analytics ids, loaded only after cookie consent. */
   analytics?: { ga4: string | null }
+  /** «الملف التعريفي» of the site header: the size in bytes of the PDF kept per language, null where there is none */
+  profile_file?: { ar?: number | null; en?: number | null } | null
   documents?: { max_size_mb: number; allowed_mimes: string[] }
   membership?: { fee_sar: number; min_completion?: number }
   featured_public?: boolean
@@ -1325,6 +1327,17 @@ export interface ContentAuthor {
 }
 
 /** A document uploaded through POST /admin/content/files (knowledge resources). */
+/** A profile PDF the council uploaded (App\Support\ProfileFile); `sample` marks the trial file the platform started with. */
+export interface ProfileFileInfo {
+  path: string
+  url?: string | null
+  name: string
+  size: number
+  mime?: string | null
+  uploaded_at?: string | null
+  sample?: boolean
+}
+
 export interface ContentFile {
   url: string
   path?: string | null
@@ -1354,6 +1367,10 @@ export interface ContentMeta {
   buttons?: { hidden?: string[] }
   /** The look of the join window on the `join-window` page — see utils/joinWindow.ts. */
   window?: Partial<import('~/utils/joinWindow').JoinWindowLook> | null
+  /** «الملف التعريفي» of the site header, on the `profile-file` page: the PDF kept for each language (composables/useProfileFile.ts) */
+  files?: { ar?: ProfileFileInfo | null; en?: ProfileFileInfo | null } | null
+  /** `photo-frames` page: the frame round the site's photographs (utils/photoFrames.ts) */
+  frame?: Partial<import('~/utils/photoFrames').PhotoFrame> | null
   /** how the council arranged the side menu of the panel, on the `admin-menu` page (utils/adminMenu.ts) */
   menu?: import('~/utils/adminMenu').AdminMenuSaved | null
   [key: string]: unknown

@@ -1,10 +1,11 @@
 /**
  * Build-time half of «what the visitor sees first». The static pages are made when the site is published; a button
  * switched off or a page photo replaced after that is written by the API into /site-state.js (App\Support\SiteState):
- *   window.__SITE_STATE = { hidden: ['page.button'], photos: { 'page-slug': { url, width, height, alt_ar, alt_en } | null } }
+ *   window.__SITE_STATE = { hidden: ['page.button'], photos: { 'page-slug': { url, width, height, alt_ar, alt_en } | null },
+ *                           frame: { style, cards, motion } }
  * SITE_STATE_BOOT applies it while the page is still being read, before anything is drawn. The app takes over from it:
- * composables/usePageContent.ts starts with the same photo, plugins/site-buttons.ts with the same buttons, and
- * plugins/static-refresh.ts reads the rest again.
+ * composables/usePageContent.ts starts with the same photo, plugins/site-buttons.ts with the same buttons,
+ * plugins/photo-frames.ts with the same photo frame, and plugins/static-refresh.ts reads the rest again.
  */
 import type { DirectiveNode, ElementNode, NodeTransform, SimpleExpressionNode, TemplateChildNode } from '@vue/compiler-core'
 
@@ -51,11 +52,14 @@ export const markButtons: NodeTransform = (root) => {
   walk(root.children)
 }
 
-/** Runs in <head>: hides the switched-off buttons by style and swaps the page photo as soon as its <img> is read. */
+/** Runs in <head>: hides the switched-off buttons by style, puts the photo frame on <html> (utils/photoFrames.ts `frameAttrs`) and swaps the page photo as soon as its <img> is read. */
 export const SITE_STATE_BOOT = `(function(){try{
 var s=window.__SITE_STATE;if(!s)return;
 var c=document.createElement('style');c.id='site-buttons-off';
 c.textContent=(s.hidden||[]).map(function(k){return '[data-btn="'+k+'"]{display:none!important}'}).join('');document.head.appendChild(c);
+var f=s.frame,h=document.documentElement;if(f){var on=/^(logo|corners|line)$/.test(f.style),
+at=function(n,v,y){y?h.setAttribute(n,v):h.removeAttribute(n)};
+at('data-frame',f.style,on);at('data-frame-cards','',on&&f.cards!==false);at('data-frame-still','',on&&f.motion===false)}
 var en=/^\\/en(\\/|$)/.test(location.pathname),slug=location.pathname.replace(/^\\/en(?=\\/|$)/,'').replace(/^\\/+|\\/+$/g,'')||'home',photos=s.photos||{};
 if(!(slug in photos))return;
 var p=photos[slug],o=new MutationObserver(swap);

@@ -102,7 +102,7 @@ useSeo(() => ({
 
     <section class="container-x section-y" :class="hasFacts ? 'grid items-start gap-10 lg:grid-cols-[1fr_20rem]' : '!max-w-3xl'">
       <div class="min-w-0">
-        <figure v-if="cover?.url" class="mb-10">
+        <figure v-if="cover?.url" class="mb-10" :class="!tallCover(cover) && 'pframe cover-frame'">
           <img :src="cover.url" :alt="coverAlt" :width="cover.width ?? 1200" :height="cover.height ?? 675" loading="eager" fetchpriority="high" decoding="async" :class="tallCover(cover) ? 'mx-auto h-auto' : 'object-cover aspect-video'" :style="{ maxWidth: tallCover(cover) ?? undefined }" class="w-full rounded-2xl border border-border bg-surface">
         </figure>
         <p v-if="event.summary" v-bind="arabicOn(locale, event.summary)" class="mb-8 text-lg font-medium leading-9 text-ink">{{ event.summary }}</p>

@@ -24,7 +24,7 @@ export const ADMIN_MENU_GROUPS: { key: string; label: string }[] = [
 ]
 
 /** The content editors that have an item of their own; the others are reached from «كل أقسام المحتوى». */
-const CONTENT_TABS: ContentTab[] = ['news', 'sections', 'home', 'portfolio', 'menus', 'buttons', 'join', 'texts', 'filters']
+const CONTENT_TABS: ContentTab[] = ['news', 'sections', 'home', 'portfolio', 'menus', 'buttons', 'join', 'profile', 'frames', 'texts', 'filters']
 const manage = ['settings.manage']
 
 export const ADMIN_MENU_ITEMS: AdminMenuItemDef[] = [

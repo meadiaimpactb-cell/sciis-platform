@@ -16,8 +16,10 @@ const summary = computed(() => cmsExcerpt(body(props.story), 220))
 <template>
   <article :id="story.slug" class="flex flex-col scroll-mt-24">
     <div class="relative">
-      <img v-if="cover?.url" :src="cover.url" :alt="alt(cover, title(story))" :width="cover.width ?? 1200" :height="cover.height ?? 675" loading="lazy" decoding="async" class="aspect-[3/2] w-full rounded-[14px] object-cover bg-surface">
-      <div v-else class="aspect-[3/2] w-full overflow-hidden rounded-[14px]"><SitePhoto :name="photo" alt="" sizes="(min-width: 1024px) 400px, 100vw" /></div>
+      <div class="pframe-card aspect-[3/2] w-full overflow-hidden rounded-[14px]">
+        <img v-if="cover?.url" :src="cover.url" :alt="alt(cover, title(story))" :width="cover.width ?? 1200" :height="cover.height ?? 675" loading="lazy" decoding="async" class="h-full w-full object-cover bg-surface">
+        <SitePhoto v-else :name="photo" alt="" sizes="(min-width: 1024px) 400px, 100vw" />
+      </div>
       <span v-if="logo?.url" data-theme="light" class="absolute bottom-3 start-3 h-12 w-12 rounded-xl bg-surface shadow-card p-1.5 flex items-center justify-center">
         <img :src="logo.url" :alt="alt(logo, title(story))" :width="logo.width ?? 96" :height="logo.height ?? 96" loading="lazy" decoding="async" class="max-h-full max-w-full object-contain">
       </span>

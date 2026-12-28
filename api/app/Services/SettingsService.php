@@ -10,6 +10,7 @@ use App\Enums\MembershipStatus;
 use App\Models\Membership;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\ProfileFile;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -206,6 +207,8 @@ class SettingsService
             'phone_verification' => (bool) config('sciis.verification.phone'),
             // ACC-07: the portal signs out after this many idle minutes (0 = off).
             'idle_timeout_minutes' => $this->int('security.idle_timeout_minutes', 30),
+            // «الملف التعريفي» of the site header: the size of the PDF kept per language, null where there is none.
+            'profile_file' => ProfileFile::sizes(),
             // CMS-04: analytics loads only after the visitor accepts analytics cookies.
             'analytics' => ['ga4' => $this->nullableString('analytics.ga4_measurement_id')],
             'features' => [

@@ -277,6 +277,8 @@
     "aboutUs": "About us",
     "media": "Media centre",
     "joinCouncil": "Join the Council",
+    "profileFile": "Our profile",
+    "profileFileTip": "Download our profile (PDF, {size})",
     "investors": "Investors",
     "membership": "Membership",
     "opportunities": "Impact opportunities",
@@ -3394,7 +3396,9 @@
         "filters": "Filters and call requests",
         "portfolio": "Our projects",
         "buttons": "Buttons",
-        "join": "Join window"
+        "join": "Join window",
+        "profile": "Profile file",
+        "frames": "Photo frames"
       },
       "editThisPage": "Edit this page",
       "hub": {
@@ -3425,7 +3429,9 @@
           "filters": "The quick search and filters of the opportunities and startups pages: what appears and in what order, and the “Request a call” form.",
           "portfolio": "The projects of your companies as visitors see them: logo, description and website, their order, and which are shown or hidden.",
           "buttons": "Every button on the site: show or hide them one by one, or all those that open a given page.",
-          "join": "The window that opens from “Join the Council”: the colours of its header, middle, footer and cards, its icons, its texts and what shows in it."
+          "join": "The window that opens from “Join the Council”: the colours of its header, middle, footer and cards, its icons, its texts and what shows in it.",
+          "profile": "The file visitors download from the profile button at the top of the site: upload or replace it at any time, in Arabic and in English.",
+          "frames": "The frame taken from the council's mark around the site's photos: choose its style and where it shows, or turn it off."
         }
       },
       "growth": {
@@ -3536,22 +3542,17 @@
       "menus": {
         "title": "Site menus",
         "header": "Header menu",
-        "headerSub": "Shown at the top of every page and in the phone menu. Change the Arabic and English names, the link or the order, or hide a link. Up to {n} links.",
+        "headerSub": "Shown at the top of every page and in the phone menu. Up to {n} links.",
         "footer": "Footer links",
         "footerSub": "The link groups at the bottom of every page. Up to {groups} groups, each with up to {links} links.",
         "labelAr": "Name (Arabic)",
         "labelEn": "Name (English)",
         "link": "Link",
         "visible": "Shown",
-        "group": "Group",
         "groupTitleAr": "Group title (Arabic)",
         "groupTitleEn": "Group title (English)",
         "addLink": "Add link",
         "addGroup": "Add group",
-        "removeLink": "Remove link",
-        "removeGroup": "Remove group",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "linkHelp": "A page of the site starting with / (e.g. /about, or pick from the suggestions), or an external link starting with https:// that opens in a new tab. Leave the English name empty to use the default.",
         "conditionalNote": "The «Impact stories» and «Guides & references» links appear to visitors automatically once content is published there.",
         "reset": "Restore default menus",
@@ -3568,7 +3569,7 @@
         "maxHeader": "Maximum {n} links in the header menu.",
         "maxGroups": "Maximum {n} groups.",
         "maxLinks": "Maximum {n} links in a group.",
-        "childrenHelp": "Links of its drop-down menu (leave empty for a plain link):",
+        "childrenHelp": "To make this link open a drop-down menu, add its links. Without them it stays a plain link.",
         "megaHelp": "Opens the panel of opportunity categories with their open counts. The first link is the opportunities page:",
         "addChild": "Add a menu link",
         "buttonsLeft": "The link left the menu. | One button on the site still opens this page. | {n} buttons on the site still open this page.",
@@ -3577,7 +3578,31 @@
         "buttonsShow": "Show them",
         "buttonsSee": "See the buttons",
         "buttonsHidden": "Nothing changed | One button hidden | {n} buttons hidden",
-        "buttonsShown": "Nothing changed | One button shown | {n} buttons shown"
+        "buttonsShown": "Nothing changed | One button shown | {n} buttons shown",
+        "how": "Drag a link by its handle, or move it with the two arrows. The pencil opens its Arabic and English names and the page it opens, and “Shown” shows it to visitors or hides it. The site changes only after you press Save.",
+        "drag": "Drag to move “{name}”, or use the arrow keys",
+        "up": "Move “{name}” up",
+        "down": "Move “{name}” down",
+        "groupUp": "Move the group “{name}” up",
+        "groupDown": "Move the group “{name}” down",
+        "edit": "Edit “{name}”: its name and link",
+        "editGroup": "Change the title of the group “{name}”",
+        "removeNamed": "Delete “{name}”",
+        "removeGroupNamed": "Delete the group “{name}” and its links",
+        "show": "Show “{name}” to visitors",
+        "showGroup": "Show the group “{name}” to visitors",
+        "hidden": "Hidden from visitors",
+        "newLink": "New link",
+        "newGroup": "New group",
+        "done": "Done",
+        "dropdown": "No drop-down menu | Opens a drop-down menu of one link | Opens a drop-down menu of {n} links",
+        "count": "No links yet | One link | {n} links",
+        "subTitle": "The drop-down menu under “{name}”",
+        "addLinkTo": "Add a link to “{name}”",
+        "moved": "“{name}” is now number {n} of {total}",
+        "movedTo": "“{name}” moved to the group “{group}”, place {n}",
+        "groupMoved": "The group “{name}” is now in place {n}",
+        "unsaved": "You have changes to the menus that are not saved yet"
       },
       "hero": {
         "page": "Page",
@@ -3647,14 +3672,14 @@
         "pageOffYes": "Close the page",
         "displaySaved": "Display setting saved.",
         "list": "Projects and their order",
-        "listSub": "Drag a project by its handle and drop it in place. The order here is the order visitors see.",
+        "listSub": "Drag a project by its handle or move it with the two arrows. The order here is the order visitors see, and it saves by itself.",
         "counts": "{visible} of {total} visible to visitors",
         "homeCount": "{n} of {max} on the home page",
         "homeFull": "The home page shows the first {max} chosen projects in this order. The others stay off it until you move them up or remove one.",
         "homeNoRoom": "Not shown, the section is full",
-        "drag": "Drag to reorder: {name}. Or use the up and down arrow keys.",
-        "up": "Move {name} up",
-        "down": "Move {name} down",
+        "drag": "Drag to move “{name}”, or use the arrow keys",
+        "up": "Move “{name}” up",
+        "down": "Move “{name}” down",
         "moved": "{name} is now number {n} of {total}",
         "orderSaved": "Order saved.",
         "visible": "Visible to visitors",
@@ -3718,9 +3743,9 @@
       "media": {
         "order": {
           "grouped": "As visitors see it",
-          "hint": "Drag an article by its handle and drop it in its place, or type the number of the place you want. The order saves by itself and visitors see it. A new article opens the list of its company.",
+          "hint": "Drag an article by its handle, move it with the two arrows, or type the number of the place you want. The order saves by itself and visitors see it. A new article opens the list of its company.",
           "pinned": "Pinned at the top of the page",
-          "drag": "Drag to move: {name}. Or use the up and down arrow keys.",
+          "drag": "Drag to move “{name}”, or use the arrow keys",
           "place": "Place out of {total}: {name}",
           "moved": "{name} is now number {n} of {total}",
           "saved": "“{name}” is now number {n} of {total}.",
@@ -3729,12 +3754,15 @@
           "resetTitle": "Order “{name}” by date again?",
           "resetText": "The newest article comes first, and the order you set for these articles is removed.",
           "resetYes": "Yes, newest first",
-          "resetDone": "The articles of “{name}” are back to newest first."
+          "resetDone": "The articles of “{name}” are back to newest first.",
+          "up": "Move “{name}” up",
+          "down": "Move “{name}” down",
+          "rank": "Place"
         },
         "companies": {
           "title": "Company order",
           "all": "All companies",
-          "intro": "The media centre shows each company’s news in this order. An article belongs to the company written in its author field, and the articles of each company are ordered by dragging them in the list.",
+          "intro": "The media centre shows each company’s news in this order. Drag a company by its handle or move it with the two arrows. An article belongs to the company written in its author field, and the articles of each company are ordered in the list.",
           "councilHint": "The council’s news, and any article whose author is not in this list",
           "nameEn": "Name in English",
           "nameEnOf": "{name} in English",
@@ -3745,7 +3773,8 @@
           "addHelp": "Names written on articles and not in the list yet.",
           "save": "Save the order",
           "saved": "The order is saved and visitors see it now.",
-          "leaveText": "You have not saved the new order yet."
+          "leaveText": "You have not saved the new order yet.",
+          "drag": "Drag to move “{name}”, or use the arrow keys"
         },
         "search": "Search by title or author",
         "editCopy": "Edit the page title and introduction",
@@ -3980,7 +4009,9 @@
           "contacts": "Contact numbers and emails",
           "fields": "Sectors, regions and impact areas",
           "questions": "Questions of the call request form",
-          "join": "The “Join the Council” window: colours and cards"
+          "join": "The “Join the Council” window: colours and cards",
+          "profile": "The profile button and the file it downloads",
+          "frames": "The frames around the site's photos"
         },
         "areas": {
           "main": "Main pages",
@@ -4064,6 +4095,82 @@
           "valuation_kind": "Kind of valuation",
           "request_topic": "Meeting topic",
           "request_format": "Meeting format"
+        }
+      },
+      "frames": {
+        "title": "Photo frames",
+        "sub": "A frame taken from the council's mark around the site's photos: a fine straight line, a gap, the photo, and two corners in the mark's colours.",
+        "styleLegend": "Frame style",
+        "style": {
+          "logo": {
+            "name": "The mark's frame",
+            "text": "A fine line and two corners in the mark's colours. The closest to the council's identity."
+          },
+          "corners": {
+            "name": "Two corners only",
+            "text": "The two coloured corners without the line. The lightest style."
+          },
+          "line": {
+            "name": "Whole frame",
+            "text": "One continuous line that runs from teal to navy."
+          },
+          "none": {
+            "name": "No frames",
+            "text": "Photos show as they did before, without a frame."
+          }
+        },
+        "preview": "How photos look on the site",
+        "previewOff": "Photos now have no frames.",
+        "replay": "Draw the frame again",
+        "sampleBig": "A photo inside a page",
+        "sampleCard": "A card in a list",
+        "sampleLine": "Move the pointer over the card and the frame closes around it.",
+        "cards": "Frame the cards too",
+        "cardsHelp": "Cards of fields, companies, opportunities and stories. When off, the frame stays on the large photos inside pages only.",
+        "motion": "Draw the frame when the photo appears",
+        "motionHelp": "The two corners are drawn as the photo reaches the screen. Anyone who set their device to reduce motion always sees a still frame.",
+        "on": "On",
+        "off": "Off",
+        "where": "The frame shows on photos inside pages, on an article's photo and on an opportunity's photo. The wide photo at the top of each page and the photos of news cards stay as they are.",
+        "unsaved": "You have a change that is not saved yet",
+        "allSaved": "What you see here is what visitors see",
+        "saved": "The frame is saved, and visitors see it now.",
+        "view": "See it on the site"
+      },
+      "profile": {
+        "title": "The council's profile file",
+        "sub": "A PDF visitors download from the profile button at the top of the site, beside “Join the Council”. What you upload here reaches visitors at once.",
+        "ar": "Arabic version",
+        "arHelp": "Visitors of the site download it. With no English version, those who read in English download it too.",
+        "en": "English version",
+        "enHelp": "Optional. Downloaded by those who read the site in English.",
+        "empty": "No file uploaded yet",
+        "drop": "Drag a PDF here, or choose it from your device.",
+        "choose": "Choose a file",
+        "replace": "Replace the file",
+        "open": "Open the file",
+        "remove": "Remove",
+        "chooseFor": "Choose the file of the {part}",
+        "replaceFor": "Replace the file of the {part}",
+        "openFor": "Open the file of the {part}",
+        "removeFor": "Remove the file of the {part}",
+        "uploading": "Uploading the file…",
+        "uploadedOn": "Uploaded on {when}",
+        "sample": "A trial file the platform placed to try the button. Upload the council's file to take its place.",
+        "rules": "One PDF per language, up to {max} MB. A file under 10 MB downloads faster on a phone.",
+        "pdfOnly": "Choose a PDF file. “{name}” is another format.",
+        "tooBig": "The file is {size} and the limit is {max} MB. Make it smaller, then upload it.",
+        "removeTitle": "Remove “{name}”?",
+        "removeText": "Visitors will no longer download it. The other file stays as it is.",
+        "removeLast": "This is the only file: once removed, the profile button leaves the top of the site until you upload another.",
+        "removeYes": "Remove the file",
+        "state": {
+          "on": "The button shows at the top of the site now, and visitors download the file from it.",
+          "noFile": "The button does not show on the site now because there is no file. Upload one and it appears.",
+          "off": "The file is kept, but the button is hidden from the “Buttons” screen, so visitors do not see it.",
+          "show": "Show the button",
+          "shown": "The profile button now shows at the top of the site.",
+          "view": "See it on the site"
         }
       },
       "join": {

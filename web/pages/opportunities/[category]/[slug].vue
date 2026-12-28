@@ -61,7 +61,7 @@ if (first) {
     <div class="container-x grid gap-8 py-8 lg:grid-cols-[minmax(0,1fr)_372px] lg:items-start">
       <div class="min-w-0 space-y-14">
         <div id="overview" class="scroll-mt-36 space-y-8">
-          <ListingCover class="!aspect-[2/1] rounded-[18px]" :item="p" eager note sizes="(min-width: 1024px) 800px, 100vw" />
+          <ListingCover class="pframe !aspect-[2/1] rounded-[18px]" :item="p" eager note sizes="(min-width: 1024px) 800px, 100vw" />
           <ListingGated v-if="p.added_value && !isLocked(p.added_value)" :value="p.added_value" shape="none"><template #default="{ value }"><p class="text-xl font-medium leading-9 text-ink"><span class="mb-1 block text-sm font-normal text-muted">{{ $t('directory.addedValue') }}</span>{{ value }}</p></template></ListingGated>
           <ListingTabOverview :item="p" single />
           <ListingSection v-if="funds.length" :title="$t('directory.panel.funds')" :meta="p.ask.meta" note><ul class="space-y-4 rounded-3xl border border-border bg-surface p-6"><li v-for="f in funds" :key="f.item ?? ''"><span class="flex justify-between gap-3"><span class="text-text">{{ f.item }}</span><span class="num font-semibold text-ink">{{ f.percent }}%</span></span><span class="mt-1.5 block h-2 rounded-full bg-ink/10" aria-hidden="true"><span class="block h-full rounded-full bg-[var(--series-1)]" :style="{ width: `${f.percent}%` }" /></span></li></ul></ListingSection>

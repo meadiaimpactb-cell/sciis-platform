@@ -522,6 +522,65 @@ body.swal2-toast-shown .swal2-container.sciis-swal-layer {
 .row-grip:hover, .row-drag__held .row-grip { background: rgb(var(--c-ink) / 0.06); color: rgb(var(--c-ink)); }
 .row-drag--live .row-grip { cursor: grabbing; }
 @media (prefers-reduced-motion: reduce) { .row-drag--live > li { transition: none; } }
+
+/* ORDER — the one look of every list the council arranges (the panel menu, the site menus, the articles, the projects):
+   `ord` is the list, `ord__head` a section name among its rows, `ord__item` a row that moves. A row holds its handle
+   (`row-grip`), its name (`ord__name`), the buttons that move or open it (`ord__tools` of `ord__btn`) and its switch. */
+.ord { display: grid; margin: 0; padding: 0; list-style: none; container-type: inline-size; }
+.ord > li { border: 1px solid rgb(var(--c-border)); }
+.ord > li + li { margin-top: -1px; }
+.ord > li:first-child { border-start-start-radius: 14px; border-start-end-radius: 14px; }
+.ord > li.ord__head { margin-top: 14px; border-radius: 14px 14px 0 0; background: rgb(var(--c-navy-50)); }
+.ord > li.ord__head:first-child { margin-top: 0; }
+/* the last row of a section, and a section without rows, close their corners */
+.ord > li:has(+ .ord__head), .ord > li:last-child { border-end-start-radius: 14px; border-end-end-radius: 14px; }
+/* the same section name, standing above a list of its own */
+.ord-head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; min-height: 60px; padding: 6px 16px; border: 1px solid rgb(var(--c-border)); border-radius: 14px 14px 0 0; background: rgb(var(--c-navy-50)); }
+.ord-head + .ord { margin-top: -1px; }
+.ord-head + .ord > li:first-child { border-start-start-radius: 0; border-start-end-radius: 0; }
+.ord__row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-height: 60px; padding-block: 4px; padding-inline: 6px 12px; }
+.ord__head > .ord__row { padding-inline-start: 16px; }
+.ord__name { display: flex; flex: 1 1 190px; min-width: 0; align-items: center; gap: 10px; font-size: 0.9375rem; font-weight: 600; color: rgb(var(--c-ink)); }
+.ord__head > .ord__row > .ord__name { flex-basis: 110px; }
+.ord__name--off { color: rgb(var(--c-muted)); font-weight: 500; }
+.ord__label { display: block; line-height: 1.5; overflow-wrap: anywhere; }
+.ord__title { display: block; font-family: var(--fd); font-size: 1rem; font-weight: 700; overflow-wrap: anywhere; }
+.ord__note { display: block; font-size: 0.8125rem; font-weight: 400; line-height: 1.5; color: rgb(var(--c-muted)); overflow-wrap: anywhere; }
+.ord__icon { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: rgb(var(--c-ink) / 0.05); color: rgb(var(--c-text)); }
+.ord__icon svg { width: 20px; height: 20px; }
+.ord__name--off .ord__icon { opacity: 0.55; }
+.ord__tools { display: flex; align-items: center; gap: 2px 4px; margin-inline-start: auto; }
+.ord__btn { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: rgb(var(--c-text)); transition: background-color 0.15s ease, color 0.15s ease; }
+.ord__btn svg { width: 18px; height: 18px; }
+.ord__btn:hover:not(:disabled), .ord__btn[aria-expanded='true'], .ord__btn[aria-pressed='true'] { background: rgb(var(--c-ink) / 0.07); color: rgb(var(--c-ink)); }
+.ord__btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.ord__btn--danger:hover:not(:disabled) { background: rgb(var(--c-bad) / 0.1); color: rgb(var(--c-bad)); }
+/* a place chosen beside the arrows: a section of the menu, the number of an article */
+.ord__to { display: inline-flex; align-items: center; gap: 8px; margin-inline: 4px; font-size: 0.8125rem; color: rgb(var(--c-muted)); white-space: nowrap; }
+.ord__to select { width: auto; min-width: 132px; max-width: 190px; min-height: 44px; padding-block: 6px; font-size: 0.875rem; }
+.ord__switch { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; padding-inline: 6px 2px; font-size: 0.875rem; font-weight: 500; color: rgb(var(--c-ink)); white-space: nowrap; cursor: pointer; }
+.ord__switch input { flex: none; width: 20px; height: 20px; cursor: pointer; }
+.ord__switch:has(input:disabled) { opacity: 0.55; cursor: default; }
+.ord__edit { display: grid; gap: 12px 16px; padding: 16px; border-top: 1px solid rgb(var(--c-border)); background: rgb(var(--c-surface)); }
+@container (min-width: 560px) { .ord__edit { grid-template-columns: 1fr 1fr; } .ord__edit > :not(label) { grid-column: 1 / -1; } }
+/* a narrow list (a phone, a tablet, the panel beside its menu): the name with its switch, then the tools that move it */
+@container (max-width: 719px) {
+  .ord__item > .ord__row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-areas: 'grip name shown' 'tools tools tools'; gap: 0 8px; padding-block: 4px 8px; }
+  .ord__item > .ord__row > .row-grip { grid-area: grip; }
+  .ord__item > .ord__row > .ord__name { grid-area: name; }
+  .ord__item > .ord__row > .ord__switch { grid-area: shown; }
+  .ord__item > .ord__row > .ord__tools { grid-area: tools; margin-inline-start: 0; }
+  .ord__item .ord__to { flex: 0 1 340px; min-width: 0; }
+  .ord__item .ord__to select { flex: 1 1 auto; width: 100%; min-width: 0; max-width: none; }
+}
+/* a phone: the tools keep room for a whole name */
+@container (max-width: 419px) {
+  .ord__icon { display: none; }
+  .ord__item > .ord__row .ord__btn { width: 40px; }
+  .ord__item .ord__to { margin-inline: 2px; }
+  .ord__item .ord__tools .ord__to select { padding-inline: 10px 34px; }
+  .ord__to > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 .btn-file { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid rgb(var(--c-ink) / 0.25); font-size: 0.875rem; font-weight: 600; color: rgb(var(--c-ink)); cursor: pointer; }
 .btn-file:hover { background: rgb(var(--c-ink) / 0.06); }
 .btn-file:focus-within { outline: 2px solid rgb(var(--c-accent, 88 180 168)); outline-offset: 2px; }

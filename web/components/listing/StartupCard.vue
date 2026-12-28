@@ -36,7 +36,7 @@ const opened = () => track('card_opened', { type: 'startup', sector: props.item.
   <!-- card: the photograph leads, the company's logo stands on its lower edge -->
   <article v-else class="pcard">
     <div class="pcard__photo">
-      <ListingCover :item="item" />
+      <ListingCover :item="item" class="pframe-card" />
       <ListingSaveButton v-if="to" :item="item" class="pcard__save" />
       <span class="pcard__state"><StateChip v-if="item.is_raising" tone="ok" icon="trend" :label="$t('directory.raisingNow')" /><StateChip v-if="item.early_access" tone="ok" icon="star" :label="$t('directory.earlyAccess')" /></span>
     </div>

@@ -187,6 +187,77 @@ main:has(.closing) ~ .site-footer { margin-top: 0; }
 .photo-drift img { scale: 1.1; translate: 0 calc((0.5 - var(--p)) * 7%); }
 @media (prefers-reduced-motion: reduce) { .photo-drift img { scale: 1; translate: none; } }
 
+/* ── Photo frames (admin → content → «براويز الصور»; plugins/photo-frames.ts writes the choice on <html>) ───────────
+   The council's mark is a straight frame, a clear gap, then the sign inside it. A framed photograph is built the same
+   way: a fine straight line at the edge of its place, a gap through which the page shows, and the photograph inside
+   with its own round corners. The two corners where the pieces of the sign turn are drawn in the mark's teal-to-navy:
+   the upper one where a line of text starts and the lower one where it ends (so in Arabic the frame is the mirror of
+   the English one, like the rest of the page, and what sits on the lower starting corner of a card, a company's logo
+   or the note of a photograph, never lies on a stroke). They close into a whole frame under the pointer of a card.
+   Nothing is added to the page and no place changes size: the line is the background of the place under a clear
+   border (a photograph is never drawn under its border), and the gap is cut out of the place by a mask.
+   `.pframe` = a photograph of a section, `.pframe-card` = the photograph of a card (framed only when the council asked
+   for cards too). A place whose photograph has other corners says so: `--pf-r`. */
+:root { --pf-a: #58b4a8; --pf-m: #3c6e8e; --pf-z: #24306c; --pf-s: left; --pf-e: right; --pf-x: 90deg; }
+[dir='rtl'] { --pf-s: right; --pf-e: left; --pf-x: 270deg; }
+[data-theme='dark'], :root[data-mode='night']:not([data-theme]) { --pf-m: #8fd0c6; --pf-z: #e4e9ff; }
+.pframe-card { --pf-r: 14px; }
+.cover-frame { --pf-r: 16px; overflow: hidden; border-radius: 16px; } /* the photograph that opens an article */
+[data-frame] { --pf-w: 2px; --pf-g: 7px; --pf-hair: rgba(var(--fg-rgb), 0.2); --pf-arm: clamp(26px, 22%, 120px); }
+[data-frame='corners'] { --pf-hair: transparent; }
+[data-frame='line'] { --pf-w: 1.5px; --pf-hair: transparent; --pf-arm: 100%; }
+[data-frame] .pframe.pframe,
+[data-frame-cards] .pframe-card.pframe-card {
+  --pf-o: calc(var(--pf-w) + var(--pf-g));
+  --pf-c: var(--pf-r, 18px);
+  --pf-t: calc(var(--pf-w) + 1px); /* the strokes are painted a little deeper than the border, which cuts them to its own width */
+  --pf-arm2: var(--pf-arm); /* the lower corner: a place with something resting on that corner draws none (0px) */
+  border: var(--pf-w) solid transparent;
+  /* nothing of the photograph comes within a dot of the line, whatever the zoom of the screen */
+  padding: 1px;
+  overflow: clip;
+  overflow-clip-margin: content-box;
+  border-radius: 0 !important; /* straight like the mark's frame; the photograph keeps its round corners in the mask */
+  background:
+    linear-gradient(var(--pf-x), var(--pf-a), var(--pf-m)) var(--pf-s) top / var(--pf-arm) var(--pf-t) no-repeat border-box,
+    linear-gradient(180deg, var(--pf-a), var(--pf-m)) var(--pf-s) top / var(--pf-t) var(--pf-arm) no-repeat border-box,
+    linear-gradient(var(--pf-x), var(--pf-m), var(--pf-z)) var(--pf-e) bottom / var(--pf-arm2) var(--pf-t) no-repeat border-box,
+    linear-gradient(180deg, var(--pf-m), var(--pf-z)) var(--pf-e) bottom / var(--pf-t) var(--pf-arm2) no-repeat border-box,
+    linear-gradient(var(--pf-hair) 0 0) top / 100% 1px no-repeat border-box,
+    linear-gradient(var(--pf-hair) 0 0) bottom / 100% 1px no-repeat border-box,
+    linear-gradient(var(--pf-hair) 0 0) left / 1px 100% no-repeat border-box,
+    linear-gradient(var(--pf-hair) 0 0) right / 1px 100% no-repeat border-box;
+  /* what stays of the place: the photograph, with round corners, inside the gap … */
+  --pf-photo:
+    radial-gradient(circle at 100% 100%, #000 calc(var(--pf-c) - 0.5px), transparent calc(var(--pf-c) + 0.5px)) var(--pf-o) var(--pf-o) / var(--pf-c) var(--pf-c) no-repeat,
+    radial-gradient(circle at 0 100%, #000 calc(var(--pf-c) - 0.5px), transparent calc(var(--pf-c) + 0.5px)) calc(100% - var(--pf-o)) var(--pf-o) / var(--pf-c) var(--pf-c) no-repeat,
+    radial-gradient(circle at 100% 0, #000 calc(var(--pf-c) - 0.5px), transparent calc(var(--pf-c) + 0.5px)) var(--pf-o) calc(100% - var(--pf-o)) / var(--pf-c) var(--pf-c) no-repeat,
+    radial-gradient(circle at 0 0, #000 calc(var(--pf-c) - 0.5px), transparent calc(var(--pf-c) + 0.5px)) calc(100% - var(--pf-o)) calc(100% - var(--pf-o)) / var(--pf-c) var(--pf-c) no-repeat,
+    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--pf-o) - 2 * var(--pf-c) + 2px) calc(100% - 2 * var(--pf-o)) no-repeat,
+    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--pf-o)) calc(100% - 2 * var(--pf-o) - 2 * var(--pf-c) + 2px) no-repeat;
+  /* … and the four sides, where the line is: the place less its inside. A border is drawn in whole dots of the
+     screen, so at 125% it is a hair narrower than its nominal width; strips of the nominal width would let a thread
+     of the photograph show beside the line. The last two layers leave exactly the border the screen draws. */
+  -webkit-mask: var(--pf-photo), linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0) border-box;
+  mask: var(--pf-photo), linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0) border-box;
+  -webkit-mask-composite: source-over, source-over, source-over, source-over, source-over, source-over, xor, source-over;
+  mask-composite: add, add, add, add, add, add, exclude, add;
+  transition: background-size 900ms var(--ease-out);
+}
+/* a card answers the pointer and the keyboard: its two corners run on until the frame is whole
+   (`.pf-live` = a sample of a card that is not a link: the admin's preview) */
+.pf-live:hover .pframe-card.pframe-card,
+[data-frame-cards] a:hover .pframe-card.pframe-card,
+[data-frame-cards] a:focus-visible .pframe-card.pframe-card,
+[data-frame-cards] .pcard:hover .pframe-card.pframe-card,
+[data-frame-cards] .pcard:focus-within .pframe-card.pframe-card,
+[data-frame] a:hover .pframe.pframe,
+[data-frame] a:focus-visible .pframe.pframe { background-size: 100% var(--pf-t), var(--pf-t) 100%, 100% var(--pf-t), var(--pf-t) 100%, 100% 1px, 100% 1px, 1px 100%, 1px 100%; transition-duration: 600ms; }
+/* still below the screen: the corners wait, and are drawn when the photograph arrives (plugins/reveal.ts). An
+   attribute and not a class: a part of the page that wakes later must find the classes it wrote. */
+[data-pf-wait][data-pf-wait][data-pf-wait] { background-size: 0 var(--pf-t), var(--pf-t) 0, 0 var(--pf-t), var(--pf-t) 0, 100% 1px, 100% 1px, 1px 100%, 1px 100%; transition: none; }
+@media (prefers-reduced-motion: reduce) { [data-frame] .pframe.pframe, [data-frame-cards] .pframe-card.pframe-card { transition: none; } }
+
 .q-list { display: grid; gap: 16px; }
 .q-list > li { position: relative; padding-inline-start: 34px; line-height: 1.8; color: var(--fg); }
 .q-list > li::before { content: ''; position: absolute; inset-inline-start: 0; top: 0.38em; width: 20px; height: 20px; background: var(--accent-text); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.500 12.800l4.800 4.700L19.500 7'/%3E%3C/svg%3E") center / contain no-repeat; }

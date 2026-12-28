@@ -31,7 +31,7 @@ export interface PageSectionDef {
 /** Groups of the page list. */
 export type PublicPageArea = 'main' | 'directory' | 'media' | 'contact' | 'legal' | 'account' | 'shared'
 /** What a page shows and another screen keeps: the questions, the projects, the photos of the news … */
-export type PageExtra = 'news' | 'stories' | 'partners' | 'resources' | 'faqs' | 'portfolio' | 'documents' | 'filters' | 'menus' | 'join' | 'listings' | 'figures' | 'fees' | 'contacts' | 'fields' | 'questions'
+export type PageExtra = 'news' | 'stories' | 'partners' | 'resources' | 'faqs' | 'portfolio' | 'documents' | 'filters' | 'menus' | 'join' | 'profile' | 'frames' | 'listings' | 'figures' | 'fees' | 'contacts' | 'fields' | 'questions'
 
 export interface PublicPageDef {
   slug: PublicPageSlug
@@ -292,7 +292,7 @@ PUBLIC_PAGE_SECTIONS.push(
   plain('verify-account', 'التحقق من الحساب', '/auth/verify', 'pages/auth/verify.vue', 'account'),
   plain('invitation', 'قبول دعوة الانضمام إلى جهة', '/auth/invitation', 'pages/auth/invitation.vue', 'account'),
 
-  plain('site-frame', 'أعلى الموقع وأسفله ونافذة «انضم»', '/', 'layouts/default.vue', 'shared', { also: ['menus', 'join'] }),
+  plain('site-frame', 'أعلى الموقع وأسفله ونافذة «انضم»', '/', 'layouts/default.vue', 'shared', { also: ['menus', 'join', 'profile', 'frames'] }),
 )
 
 export const PUBLIC_PAGE_AREAS: PublicPageArea[] = ['main', 'directory', 'media', 'contact', 'legal', 'account', 'shared']

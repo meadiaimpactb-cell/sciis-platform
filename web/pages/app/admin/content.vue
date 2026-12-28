@@ -55,7 +55,7 @@ const heroSlug = ref<PhotoPage>(isPhotoPage(querySlug) ? querySlug : 'home')
 const heroPageOptions = PUBLIC_PAGE_SECTIONS.filter((p) => isPhotoPage(p.slug)).map((p) => ({ value: p.slug, label: p.label }))
 
 const load = async () => {
-  if (kind.value === 'overview' || kind.value === 'sections' || kind.value === 'home' || kind.value === 'menus' || kind.value === 'buttons' || kind.value === 'join' || kind.value === 'texts' || kind.value === 'filters' || kind.value === 'portfolio' || isMedia.value) return // these editors load their own data
+  if (kind.value === 'overview' || kind.value === 'sections' || kind.value === 'home' || kind.value === 'menus' || kind.value === 'buttons' || kind.value === 'join' || kind.value === 'profile' || kind.value === 'frames' || kind.value === 'texts' || kind.value === 'filters' || kind.value === 'portfolio' || isMedia.value) return // these editors load their own data
   loading.value = true
   try {
     if (kind.value === 'messages') messages.value = (await api.get<Paginated<ContactMessage>>('/admin/contact-messages')).data
@@ -279,6 +279,12 @@ const statusTone = (s: ContactMessage['status']) => (s === 'closed' ? 'approved'
 
     <!-- The window «انضم إلى المجلس» opens: its colours, cards and words (meta.window on the `join-window` page) -->
     <JoinWindowEditor v-else-if="kind === 'join'" />
+
+    <!-- «الملف التعريفي»: the PDF the site header offers for download, in Arabic and in English (the `profile-file` page) -->
+    <ProfileFileEditor v-else-if="kind === 'profile'" />
+
+    <!-- «براويز الصور»: the frame drawn around the site's photos, from the identity's logo (meta.frame on the `photo-frames` page) -->
+    <PhotoFramesEditor v-else-if="kind === 'frames'" />
 
     <!-- Any text of the platform, Arabic / English (meta.texts on the `ui-texts` page) -->
     <UiTextsEditor v-else-if="kind === 'texts'" />

@@ -22,4 +22,6 @@ const own = computed(() => !!props.item.cover_url && !failed.value)
 .cover { position: relative; display: block; overflow: hidden; background: rgb(var(--c-navy-50)); aspect-ratio: 3 / 2; }
 .cover :deep(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .cover__note { position: absolute; inset-inline-start: 14px; bottom: 12px; padding: 3px 12px; border-radius: 999px; font-size: 0.8125rem; line-height: 1.4rem; color: #fff; background: rgb(24 36 85 / 0.85); }
+/* inside a frame (theme-site.css) the photograph begins further in, and the note with it */
+[data-frame] .cover.pframe .cover__note, [data-frame-cards] .cover.pframe-card .cover__note { inset-inline-start: 20px; bottom: 18px; }
 </style>

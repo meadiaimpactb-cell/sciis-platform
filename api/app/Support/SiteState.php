@@ -11,8 +11,8 @@ use Throwable;
 
 /**
  * Static hosting: the public pages are HTML files made when the site was last published, so on their own they would show
- * a switched-off button or a replaced page photo until the browser has asked the API. `/site-state.js` holds what the
- * council decided since: the page reads it before it draws anything (web build/siteState.ts), so the first thing a
+ * a switched-off button, a replaced page photo or another photo frame until the browser has asked the API.
+ * `/site-state.js` holds what the council decided since: the page reads it before it draws anything (web build/siteState.ts), so the first thing a
  * visitor sees is already right. `v` is the version of the whole public content: a page already open asks for this file
  * every few seconds and reads its data again when the file changed. A plain file in the web root, written again after
  * everything saved in the panel (App\Http\Middleware\RefreshSiteState).
@@ -24,13 +24,25 @@ class SiteState
     /** The page (admin → content → «الأزرار») that lists the switched-off buttons. */
     private const BUTTONS = 'site-buttons';
 
-    /** @return array{hidden: list<string>, photos: array<string, array<string, mixed>|null>} */
+    /** @return array{hidden: list<string>, photos: array<string, array<string, mixed>|null>, frame: array{style: string, cards: bool, motion: bool}} */
     public static function data(): array
     {
         $hidden = [];
         $photos = [];
+        $profile = false;
+        $frame = PhotoFrames::settings([]);
         foreach (Page::query()->published()->orderBy('slug')->get(['id', 'slug', 'meta']) as $page) {
             $meta = (array) $page->meta;
+            if ($page->slug === ProfileFile::SLUG) {
+                $profile = ProfileFile::has($meta);
+
+                continue;
+            }
+            if ($page->slug === PhotoFrames::SLUG) {
+                $frame = PhotoFrames::settings($meta);
+
+                continue;
+            }
             if ($page->slug === self::BUTTONS) {
                 $list = array_filter((array) data_get($meta, 'buttons.hidden', []), fn (mixed $k): bool => is_string($k) && preg_match('/^[a-z0-9_-]+\.[a-z0-9_]+$/', $k) === 1);
                 $hidden = array_values($list);
@@ -43,8 +55,12 @@ class SiteState
                 ? array_intersect_key($photo, array_flip(['url', 'width', 'height', 'alt_ar', 'alt_en']))
                 : null;
         }
+        // «الملف التعريفي» of the header has nothing to download until the council keeps a file
+        if (! $profile && ! in_array(ProfileFile::BUTTON, $hidden, true)) {
+            $hidden[] = ProfileFile::BUTTON;
+        }
 
-        return ['hidden' => $hidden, 'photos' => $photos];
+        return ['hidden' => $hidden, 'photos' => $photos, 'frame' => $frame];
     }
 
     public static function script(): string
@@ -52,7 +68,7 @@ class SiteState
         $data = self::data();
 
         return 'window.__SITE_STATE='.json_encode(
-            ['v' => ContentVersion::current(), 'hidden' => $data['hidden'], 'photos' => (object) $data['photos']],
+            ['v' => ContentVersion::current(), 'hidden' => $data['hidden'], 'photos' => (object) $data['photos'], 'frame' => $data['frame']],
             JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR,
         ).";\n";
     }

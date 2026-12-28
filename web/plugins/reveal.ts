@@ -5,7 +5,7 @@
 // Inner public pages need no markup: after each navigation the blocks of their sections (`.section-y > .container-x`)
 // are treated the same way; their lists (`.tcols`, `.drows`, `.q-list`) arrive item by item; the line of a `.steps`
 // list fills as the visitor reads down it and each step lights when the line reaches it; a `.photo-drift` picture
-// drifts a little slower than the page.
+// drifts a little slower than the page; a framed photograph (`.pframe`, theme-site.css) draws its two corners.
 // Rules that keep it safe and fast: an element already on screen is never hidden (no flash while the page hydrates);
 // positions are read once per frame for all new elements together; one IntersectionObserver serves the whole page;
 // the helper classes are removed when the movement ends; with reduced motion, or without JavaScript, nothing is hidden.
@@ -31,6 +31,16 @@ export default defineNuxtPlugin((nuxtApp) => {
       targets.delete(e.target)
     }
   }, { rootMargin: '0px 0px -9% 0px' }))
+
+  // framed photographs that wait below the screen: their corners are drawn a moment after they arrive
+  let fio: IntersectionObserver | undefined
+  const frames = () => (fio ??= new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue
+      fio!.unobserve(e.target)
+      window.setTimeout(() => e.target.removeAttribute('data-pf-wait'), 260)
+    }
+  }, { rootMargin: '0px 0px -14% 0px' }))
 
   const flush = () => {
     frame = 0
@@ -85,6 +95,14 @@ export default defineNuxtPlugin((nuxtApp) => {
           trackers.push(trackViewProgress(el, { from: row ? 0.86 : 0.8, to: row ? 0.5 : 0.3, onUpdate: (p) => { const reached = Math.ceil(p * items.length); items.forEach((li, n) => li.classList.toggle('is-reached', n < reached)) } }))
         }
         main.querySelectorAll<HTMLElement>('.photo-drift').forEach((el) => { trackers.push(trackViewProgress(el, { from: 1, to: -0.35 })) })
+
+        // photo frames (utils/photoFrames.ts): only a photograph still below the screen waits, so nothing on screen changes
+        const root = document.documentElement
+        if (root.hasAttribute('data-frame') && !root.hasAttribute('data-frame-still')) {
+          const framed = [...main.querySelectorAll<HTMLElement>(root.hasAttribute('data-frame-cards') ? '.pframe, .pframe-card' : '.pframe')]
+          const waiting = framed.filter((el) => !el.hasAttribute('data-pf-wait') && !el.closest('[data-still]') && el.getBoundingClientRect().top > vh * 0.94)
+          for (const el of waiting) { el.setAttribute('data-pf-wait', ''); frames().observe(el) }
+        }
       }))
     })
   }

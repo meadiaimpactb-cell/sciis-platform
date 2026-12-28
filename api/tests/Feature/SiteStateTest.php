@@ -27,7 +27,8 @@ it('is written again after everything saved in the panel, with the switched-off 
     $save('POST', 'content/pages', ['slug' => 'draft', 'title_ar' => 'مسودة', 'is_published' => false, 'meta' => ['hero_images' => [$image('secret')]]]);
     $first = ($this->state)();
     expect($first['v'])->toMatch('/^[0-9a-f]{16}$/')
-        ->and($first['hidden'])->toBe(['for-startups.browse'])
+        // «الملف التعريفي» of the header stays off while no file is kept (ProfileFileTest)
+        ->and($first['hidden'])->toBe(['for-startups.browse', 'header.profile'])
         ->and($first['photos'])->toEqual(['for-startups' => ['url' => '/storage/a.webp', 'width' => 640, 'height' => 359, 'alt_ar' => null, 'alt_en' => null]]);
 
     // any other content moves the version too, so open pages know to read again
@@ -42,7 +43,8 @@ it('is written again after everything saved in the panel, with the switched-off 
 it('leaves broken button names out and never fails a save', function (): void {
     Page::query()->create(['slug' => 'site-buttons', 'title_ar' => 'الأزرار', 'is_published' => true, 'meta' => ['buttons' => ['hidden' => ['a.b', 'x"]{}']]]]);
     Page::query()->create(['slug' => 'about', 'title_ar' => 'من نحن', 'is_published' => true, 'meta' => []]);
-    expect(SiteState::data())->toBe(['hidden' => ['a.b'], 'photos' => ['about' => null]]);
+    // the photo frame is the one the site starts with until the council chooses (PhotoFramesTest)
+    expect(SiteState::data())->toBe(['hidden' => ['a.b', 'header.profile'], 'photos' => ['about' => null], 'frame' => ['style' => 'logo', 'cards' => true, 'motion' => true]]);
 });
 
 it('makes the file for the first visitor after a publish, and writes nothing where there is no static site', function (): void {
@@ -51,5 +53,5 @@ it('makes the file for the first visitor after a publish, and writes nothing whe
 
     File::put($this->root.'/200.html', '<html></html>');
     $this->get('/site-state.js')->assertOk();
-    expect(($this->state)())->toMatchArray(['hidden' => [], 'photos' => []]);
+    expect(($this->state)())->toMatchArray(['hidden' => ['header.profile'], 'photos' => []]);
 });

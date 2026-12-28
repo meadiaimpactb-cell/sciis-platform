@@ -33,7 +33,7 @@ const sides = computed(() => [
       <h2 id="home-start" v-reveal class="section-title">{{ text('start_heading', 'landing.start.title') }}</h2>
       <div ref="stage" class="meet__stage">
         <template v-for="s in sides" :key="s.key">
-          <div class="meet__photo" :class="`meet__photo--${s.key}`"><SitePhoto :name="s.photo" alt="" sizes="(min-width: 1024px) 700px, 100vw" /></div>
+          <div class="meet__photo pframe" :class="`meet__photo--${s.key}`"><SitePhoto :name="s.photo" alt="" sizes="(min-width: 1024px) 700px, 100vw" /></div>
           <article v-reveal class="meet__side" :class="`meet__side--${s.key}`" :aria-labelledby="`meet-${s.key}`">
             <h3 :id="`meet-${s.key}`" class="meet__title">{{ s.title }}</h3>
             <p class="meet__promise">{{ s.promise }}</p>
@@ -62,11 +62,20 @@ const sides = computed(() => [
 [dir='rtl'] .meet__stage { --side: 1; }
 [dir='ltr'] .meet__stage { --side: -1; }
 
-.meet__photo { overflow: hidden; border-radius: 22px; will-change: transform; }
+.meet__photo { --pf-r: 22px; overflow: hidden; border-radius: 22px; will-change: transform; }
 .meet__photo :deep(img) { width: 100%; height: 100%; object-fit: cover; }
 /* the second photograph rests on the first, with a rim of the page between them */
 .meet__photo--investor { grid-column: 1 / span 7; grid-row: 1; aspect-ratio: 16 / 11; transform: translate3d(calc((1 - var(--p)) * var(--side) * var(--travel)), calc((1 - var(--p)) * -2.4cqw), 0); }
-.meet__photo--project { grid-column: 6 / span 7; grid-row: 2; aspect-ratio: 16 / 11; margin-top: -6.2cqw; box-shadow: 0 0 0 10px var(--bg0); transform: translate3d(calc((1 - var(--p)) * var(--side) * -1 * var(--travel)), calc((1 - var(--p)) * 2.4cqw), 0); }
+.meet__photo--project { grid-column: 6 / span 7; grid-row: 2; aspect-ratio: 16 / 11; margin-top: -6.2cqw; box-shadow: 0 0 0 10px var(--bg1); transform: translate3d(calc((1 - var(--p)) * var(--side) * -1 * var(--travel)), calc((1 - var(--p)) * 2.4cqw), 0); }
+
+/* framed (theme-site.css): the second still rests on the first, so its gap is the page's colour, not a cut that would let the first show through */
+/* where the second photograph rests on the lower corner of the first (wide screens), the first draws only its upper one */
+@media (min-width: 1024px) {
+  [data-frame] .meet__photo--investor.pframe { --pf-arm2: 0px; }
+  [data-frame='line'] .meet__photo--investor.pframe { --pf-arm2: 100%; }
+}
+[data-frame] .meet__photo--project.pframe { --pf-t: var(--pf-w); -webkit-mask: none; mask: none; padding: var(--pf-g); background-color: var(--bg1); }
+[data-frame] .meet__photo--project.pframe :deep(img) { border-radius: var(--pf-c); }
 
 .meet__side { display: flex; flex-direction: column; align-items: flex-start; }
 .meet__side--investor { grid-column: 8 / span 5; grid-row: 1; align-self: start; padding-top: 8px; }

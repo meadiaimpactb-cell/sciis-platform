@@ -64,7 +64,7 @@ const newsDate = computed(() => {
         <div v-reveal class="how__head">
           <h2 id="home-how" class="section-title">{{ text('how_heading', 'landing.how.title') }}</h2>
           <p class="how__note">{{ text('how_note', 'landing.how.note') }}</p>
-          <div class="how__photo"><SitePhoto name="heritage-terrace" sizes="(min-width: 900px) 380px, 100vw" /></div>
+          <div class="how__photo pframe"><SitePhoto name="heritage-terrace" sizes="(min-width: 900px) 380px, 100vw" /></div>
         </div>
         <ol ref="rail" class="how__steps">
           <li v-for="(s, i) in steps" :key="i" class="how__step" :class="i < reached && 'is-reached'">

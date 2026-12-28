@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\V1\Admin\AdminNotificationTemplateController;
 use App\Http\Controllers\Api\V1\Admin\AdminOpportunityController;
 use App\Http\Controllers\Api\V1\Admin\AdminPeriodicReportController;
 use App\Http\Controllers\Api\V1\Admin\AdminPortfolioController;
+use App\Http\Controllers\Api\V1\Admin\AdminProfileFileController;
 use App\Http\Controllers\Api\V1\Admin\AdminReportBuilderController;
 use App\Http\Controllers\Api\V1\Admin\AdminReportController;
 use App\Http\Controllers\Api\V1\Admin\AdminRoleController;
@@ -56,6 +57,7 @@ use App\Http\Controllers\Api\V1\Organization\OrganizationTeamController;
 use App\Http\Controllers\Api\V1\Payments\PaymentController;
 use App\Http\Controllers\Api\V1\Public\CallRequestController;
 use App\Http\Controllers\Api\V1\Public\FormSchemaController;
+use App\Http\Controllers\Api\V1\Public\ProfileFileController;
 use App\Http\Controllers\Api\V1\Public\PublicContentController;
 use App\Http\Controllers\Api\V1\Public\PublicPeriodicReportController;
 use App\Http\Controllers\Api\V1\Public\TaxonomyController;
@@ -63,6 +65,7 @@ use App\Http\Controllers\Api\V1\System\DocumentStreamController;
 use App\Http\Controllers\Api\V1\System\HealthController;
 use App\Http\Controllers\Api\V1\System\OwnDocumentController;
 use App\Http\Middleware\PublicCache;
+use App\Support\ProfileFile;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -117,6 +120,8 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::get('events/{slug}/registration', [EventRegistrationController::class, 'status'])->name('events.registration');
         Route::post('events/{slug}/registrations', [EventRegistrationController::class, 'store'])->middleware('throttle:event-registration')->name('events.registrations.store');
         Route::get('events/{slug}/calendar.ics', [EventRegistrationController::class, 'ics'])->name('events.ics');
+        // «الملف التعريفي» of the site header: a download, always the file kept at that moment
+        Route::get('profile-file', ProfileFileController::class)->middleware('throttle:downloads')->name('profile-file');
     });
     // MTG-05 — personal calendar subscription feed (secret token in the URL; Google / Microsoft 365 poll it).
     Route::get('calendar/{token}.ics', [CalendarFeedController::class, 'feed'])->where('token', '[A-Za-z0-9]{20,80}')->middleware('throttle:calendar-feed')->name('calendar.feed');
@@ -503,6 +508,9 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::post('content/media', [AdminContentController::class, 'media'])->name('content.media');
         Route::post('content/files', [AdminContentController::class, 'file'])->name('content.files');
         Route::get('content/names', [AdminContentController::class, 'names'])->name('content.names');
+        Route::get('content/profile-file', [AdminProfileFileController::class, 'show'])->name('content.profile-file.show');
+        Route::post('content/profile-file', [AdminProfileFileController::class, 'store'])->name('content.profile-file.store');
+        Route::delete('content/profile-file/{lang}', [AdminProfileFileController::class, 'destroy'])->whereIn('lang', ProfileFile::LANGS)->name('content.profile-file.destroy');
         Route::get('content/publishers', [AdminMediaPublishersController::class, 'show'])->name('content.publishers.show');
         Route::put('content/publishers', [AdminMediaPublishersController::class, 'update'])->name('content.publishers.update');
         Route::put('content/media/order', [AdminMediaOrderController::class, 'update'])->name('content.media.order');

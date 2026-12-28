@@ -7,6 +7,7 @@ namespace App\Http\Requests\Admin;
 use App\Http\Requests\ApiRequest;
 use App\Models\NewsPost;
 use App\Rules\PageSections;
+use App\Support\PhotoFrames;
 
 /** CMS-02 — slug is optional on create (auto-generated server-side, #32). */
 class CmsContentRequest extends ApiRequest
@@ -145,6 +146,11 @@ class CmsContentRequest extends ApiRequest
             'meta.window.cards.*.icon' => ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z][A-Za-z-]*$/'],
             'meta.window.cards.*.color' => ['nullable', 'string', self::HEX_COLOR],
             'meta.window.intro' => ['nullable', 'boolean'],
+            // the frame round the site's photographs on the `photo-frames` page (App\Support\PhotoFrames)
+            'meta.frame' => ['nullable', 'array:style,cards,motion'],
+            'meta.frame.style' => ['required_with:meta.frame', 'string', 'in:'.implode(',', PhotoFrames::STYLES)],
+            'meta.frame.cards' => ['nullable', 'boolean'],
+            'meta.frame.motion' => ['nullable', 'boolean'],
             // side menu of the admin panel on the `admin-menu` page (web utils/adminMenu.ts): its sections in order, then
             // its items in order, each with the section it sits in; a name left empty is the panel's own
             'meta.menu' => ['nullable', 'array:groups,items'],

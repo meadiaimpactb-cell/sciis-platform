@@ -97,7 +97,7 @@ useSeo(() => ({
     </PageHead>
 
     <section class="container-x max-w-3xl pb-20 pt-12 md:pb-[6.25rem]">
-      <figure v-if="cover?.url" class="mb-10">
+      <figure v-if="cover?.url" class="mb-10" :class="!tallCover(cover) && 'pframe cover-frame'">
         <img :src="cover.url" :alt="coverAlt" :width="cover.width ?? 1200" :height="cover.height ?? 675" loading="eager" fetchpriority="high" decoding="async" :class="tallCover(cover) ? 'mx-auto h-auto border border-border' : 'object-cover aspect-video'" :style="{ maxWidth: tallCover(cover) ?? undefined }" class="w-full rounded-2xl bg-surface">
       </figure>
       <p v-if="post.summary" v-bind="arabicOn(locale, post.summary)" class="mb-8 text-lg font-medium leading-9 text-ink">{{ post.summary }}</p>

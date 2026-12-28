@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * Admin → content → «المركز الإعلامي»: everything the council publishes in one list (search, published / scheduled / draft, publish, pin, delete),
- * in the order visitors see: company by company, each article dragged by its handle or given the number of its place (saved by itself),
+ * in the order visitors see: company by company, each article dragged by its handle, moved with the two arrows or given the number of its place (saved by itself),
  * and the form: text, dates and place, cover and photo album, author, category, and a switch for every part a visitor
  * sees. What is switched off is left out by the API itself. An article with a date and a place (`dated`, chosen when it is
  * added) is kept with the events, so people can register for it; nobody has to know the difference.
@@ -54,14 +54,19 @@ const load = async () => {
     items.value = r.data
     meta.value = r.meta
     if (!r.data.length && page.value > 1) page.value = Math.max(1, r.meta.last_page)
-    if (!focusOn) return
-    const { ref: at, part } = focusOn
-    focusOn = null
-    await nextTick()
-    const el = listEl.value?.querySelector<HTMLElement>(`[data-ref="${at}"] ${part}`)
-    el?.focus({ preventScroll: true })
-    el?.scrollIntoView({ block: 'nearest' })
+    await refocus()
   } catch { if (mine === asked) failed.value = true }
+}
+/** The article that moved gets the focus back, on what moved it. It waits while the article's controls are locked. */
+const refocus = async () => {
+  if (!focusOn || busy.value) return
+  const { ref: at, part } = focusOn
+  focusOn = null
+  await nextTick()
+  const row = listEl.value?.querySelector<HTMLElement>(`[data-ref="${at}"]`)
+  const el = row?.querySelector<HTMLElement>(`${part}:not(:disabled)`) ?? row?.querySelector<HTMLElement>('.row-grip')
+  el?.focus({ preventScroll: true })
+  row?.scrollIntoView({ block: 'nearest' })
 }
 const first = () => { if (page.value === 1) void load(); else page.value = 1 }
 onMounted(load)
@@ -129,11 +134,8 @@ const { step, toPlace, settle } = useMediaOrder({
   failed: (e) => { void toastApiError(e); void load() },
 })
 const { drag, down, move, end, shift, held } = useRowDrag((from, to, section) => { step(section, from, to) })
-const onGripKey = async (e: KeyboardEvent, g: Group, i: number) => {
-  if (drag.value) { if (e.key === 'Escape') { e.preventDefault(); end(false) } return }
-  const to = { ArrowUp: i - 1, ArrowDown: i + 1, Home: 0, End: g.rows.length - 1 }[e.key]
-  if (to === undefined) return
-  e.preventDefault()
+/** One place up or down, from the arrow keys on the handle or from the two buttons. `part` is what keeps the focus. */
+const nudge = async (g: Group, i: number, to: number, part: string) => {
   const c = g.rows[i]!
   const by = to < i ? -1 : 1
   if (to < 0 || to >= g.rows.length) {
@@ -141,7 +143,7 @@ const onGripKey = async (e: KeyboardEvent, g: Group, i: number) => {
     const place = c.place! + by
     if (busy.value || place < 1 || place > g.section!.total || page.value + by < 1 || page.value + by > meta.value.last_page) return
     busy.value = mediaRef(c)
-    focusOn = { ref: mediaRef(c), part: '.row-grip' }
+    focusOn = { ref: mediaRef(c), part }
     await toPlace(c, place)
     busy.value = null
     page.value += by
@@ -151,9 +153,17 @@ const onGripKey = async (e: KeyboardEvent, g: Group, i: number) => {
   if (!moved) return
   said.value = k('order.moved', { name: nameOf(moved), n: moved.place, total: g.section!.total })
   await nextTick()
-  const grip = listEl.value?.querySelector<HTMLElement>(`[data-ref="${mediaRef(moved)}"] .row-grip`)
-  grip?.focus({ preventScroll: true })
-  grip?.closest('li')?.scrollIntoView({ block: 'nearest' })
+  const row = listEl.value?.querySelector<HTMLElement>(`[data-ref="${mediaRef(moved)}"]`)
+  const el = row?.querySelector<HTMLElement>(`${part}:not(:disabled)`) ?? row?.querySelector<HTMLElement>('.row-grip')
+  el?.focus({ preventScroll: true })
+  row?.scrollIntoView({ block: 'nearest' })
+}
+const onGripKey = (e: KeyboardEvent, g: Group, i: number) => {
+  if (drag.value) { if (e.key === 'Escape') { e.preventDefault(); end(false) } return }
+  const to = { ArrowUp: i - 1, ArrowDown: i + 1, Home: 0, End: g.rows.length - 1 }[e.key]
+  if (to === undefined) return
+  e.preventDefault()
+  void nudge(g, i, to, '.row-grip')
 }
 /** The number beside an article: typing another one moves it there, from any page. */
 const typePlace = async (g: Group, c: ContentItem, box: HTMLInputElement) => {
@@ -163,6 +173,7 @@ const typePlace = async (g: Group, c: ContentItem, box: HTMLInputElement) => {
   await toPlace(c, n)
   await load()
   busy.value = null
+  await refocus()
 }
 const enterPlace = (c: ContentItem, box: HTMLInputElement) => {
   if (box.value !== String(c.place)) focusOn = { ref: mediaRef(c), part: '.mp__no' }
@@ -399,22 +410,17 @@ const preview = computed<ContentItem>(() => {
     <div v-else ref="listEl">
       <p v-if="groups.some(canDrag)" class="mt-5 max-w-4xl text-sm leading-7 text-muted">{{ k('order.hint') }}</p>
       <section v-for="g in groups" :key="g.key" class="mp" :aria-labelledby="g.section ? `${uid}-${g.key}` : undefined">
-        <header v-if="g.section" class="mp__head">
-          <h3 :id="`${uid}-${g.key}`">{{ sectionName(g.section) }}</h3>
-          <p class="num">{{ $t('news.count', { n: g.section.total }, g.section.total) }}</p>
+        <header v-if="g.section" class="ord-head">
+          <h3 :id="`${uid}-${g.key}`" class="ord__title">{{ sectionName(g.section) }}</h3>
+          <p class="ord__note num">{{ $t('news.count', { n: g.section.total }, g.section.total) }}</p>
           <button v-if="g.section.manual" type="button" class="link kbd-focus mp__reset" @click="resetOrder(g.section)">{{ k('order.reset') }}</button>
         </header>
-        <ol class="mp__list row-drag" :class="drag?.list === g.key && 'row-drag--live'">
-          <li v-for="(c, i) in g.rows" :key="mediaRef(c)" class="mp__row" :class="[held(i, g.key) && 'row-drag__held', placed(g) && 'mp__row--placed']" :style="shift(i, g.key)" :data-ref="mediaRef(c)" :aria-busy="busy === mediaRef(c)">
-            <div v-if="placed(g)" class="mp__order">
-              <button v-if="canDrag(g)" type="button" class="row-grip kbd-focus" data-no-tip :aria-label="k('order.drag', { name: nameOf(c) })" @pointerdown="down($event, i, g.key)" @pointermove="move" @pointerup="end(true)" @pointercancel="end(false)" @keydown="onGripKey($event, g, i)" @contextmenu.prevent>
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle v-for="n in 6" :key="n" :cx="n % 2 ? 9 : 15" :cy="6 + Math.floor((n - 1) / 2) * 6" r="1.6" /></svg>
-              </button>
-              <input class="mp__no num" type="text" inputmode="numeric" autocomplete="off" maxlength="4" :value="c.place" :disabled="busy === mediaRef(c)" :aria-label="k('order.place', { name: nameOf(c), total: g.section!.total })" @focus="($event.target as HTMLInputElement).select()" @keydown.enter.prevent="enterPlace(c, $event.target as HTMLInputElement)" @change="typePlace(g, c, $event.target as HTMLInputElement)">
-            </div>
+        <ol class="ord row-drag" :class="drag?.list === g.key && 'row-drag--live'">
+          <li v-for="(c, i) in g.rows" :key="mediaRef(c)" class="ord__row mp__row" :class="[held(i, g.key) && 'row-drag__held', canDrag(g) && 'mp__row--moves']" :style="shift(i, g.key)" :data-ref="mediaRef(c)" :aria-busy="busy === mediaRef(c)">
+            <RowGrip v-if="canDrag(g)" :aria-label="k('order.drag', { name: nameOf(c) })" @pointerdown="down($event, i, g.key)" @pointermove="move" @pointerup="end(true)" @pointercancel="end(false)" @keydown="onGripKey($event, g, i)" />
             <span class="mp__pic"><img v-if="c.meta?.cover?.url" :src="c.meta.cover.url" alt="" width="112" height="72" loading="lazy" decoding="async"><UiIcon v-else name="image" class="!h-6 !w-6 text-muted" /></span>
-            <div class="min-w-0">
-              <p class="mp__name">{{ nameOf(c) }}</p>
+            <div class="mp__text">
+              <p class="ord__label">{{ nameOf(c) }}</p>
               <p class="mp__facts num">
                 <AppBadge kind="generic" :value="TONE[postState(c)]" :label="postState(c) === 'scheduled' ? k('scheduledFor', { when: dateTime(c.published_at) }) : k(`state.${postState(c)}`)" />
                 <span>{{ whenOf(c) }}</span>
@@ -424,12 +430,18 @@ const preview = computed<ContentItem>(() => {
                 <span v-if="c.is_pinned && !g.section" class="font-semibold text-accent-text">{{ k('pinned') }}</span>
               </p>
             </div>
-            <div class="mp__acts">
-              <AppButton size="sm" variant="outline" :disabled="busy === mediaRef(c)" @click="publish(c)">{{ k(postState(c) === 'published' ? 'hide' : 'show') }}</AppButton>
-              <button type="button" class="icon-btn" :class="c.is_pinned && '!text-accent-text'" :aria-pressed="!!c.is_pinned" :aria-label="k(c.is_pinned ? 'unpin' : 'pin', { name: nameOf(c) })" :disabled="busy === mediaRef(c)" @click="patch(c, { is_pinned: !c.is_pinned }, c.is_pinned ? 'unpinnedNow' : 'pinnedNow')"><UiIcon name="bookmark" /></button>
-              <a v-if="postState(c) === 'published' && (c.kind !== 'events' || c.audience === 'public')" :href="localePath(postPath(c))" target="_blank" class="icon-btn" :aria-label="k('open', { name: nameOf(c) })"><UiIcon name="eye" /></a>
-              <button type="button" class="icon-btn" :aria-label="k('edit', { name: nameOf(c) })" @click="start(c)"><UiIcon name="pencil" /></button>
-              <button type="button" class="icon-btn hover:!text-danger" :aria-label="k('delete', { name: nameOf(c) })" :disabled="busy === mediaRef(c)" @click="remove(c)"><UiIcon name="trash" /></button>
+            <div class="mp__bar">
+              <div v-if="placed(g)" class="ord__tools mp__order">
+                <RowArrows v-if="canDrag(g)" :first="c.place === 1" :last="c.place === g.section!.total" :disabled="busy === mediaRef(c)" :up="k('order.up', { name: nameOf(c) })" :down="k('order.down', { name: nameOf(c) })" @move="nudge(g, i, i + $event, `[data-act='${$event < 0 ? 'up' : 'down'}']`)" />
+                <label class="ord__to"><span>{{ k('order.rank') }}</span><input class="mp__no num" type="text" inputmode="numeric" autocomplete="off" maxlength="4" :value="c.place" :disabled="busy === mediaRef(c)" :aria-label="k('order.place', { name: nameOf(c), total: g.section!.total })" @focus="($event.target as HTMLInputElement).select()" @keydown.enter.prevent="enterPlace(c, $event.target as HTMLInputElement)" @change="typePlace(g, c, $event.target as HTMLInputElement)"></label>
+              </div>
+              <div class="ord__tools mp__acts">
+                <AppButton variant="secondary" :disabled="busy === mediaRef(c)" @click="publish(c)">{{ k(postState(c) === 'published' ? 'hide' : 'show') }}</AppButton>
+                <button type="button" class="ord__btn kbd-focus" :class="c.is_pinned && 'mp__pinned'" :aria-pressed="!!c.is_pinned" :aria-label="k(c.is_pinned ? 'unpin' : 'pin', { name: nameOf(c) })" :disabled="busy === mediaRef(c)" @click="patch(c, { is_pinned: !c.is_pinned }, c.is_pinned ? 'unpinnedNow' : 'pinnedNow')"><UiIcon name="bookmark" /></button>
+                <a v-if="postState(c) === 'published' && (c.kind !== 'events' || c.audience === 'public')" :href="localePath(postPath(c))" target="_blank" class="ord__btn kbd-focus" :aria-label="k('open', { name: nameOf(c) })"><UiIcon name="eye" /></a>
+                <button type="button" class="ord__btn kbd-focus" :aria-label="k('edit', { name: nameOf(c) })" @click="start(c)"><UiIcon name="pencil" /></button>
+                <button type="button" class="ord__btn ord__btn--danger kbd-focus" :aria-label="k('delete', { name: nameOf(c) })" :disabled="busy === mediaRef(c)" @click="remove(c)"><UiIcon name="trash" /></button>
+              </div>
             </div>
           </li>
         </ol>
@@ -582,23 +594,49 @@ const preview = computed<ContentItem>(() => {
 
 <style scoped>
 .mp { margin-top: 20px; }
-.mp + .mp { margin-top: 36px; }
-.mp__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; min-height: 44px; }
-.mp__head h3 { font: 700 17px/1.6 var(--fd); color: rgb(var(--c-ink)); }
-.mp__head p { font-size: 14px; color: rgb(var(--c-muted)); }
+.mp + .mp { margin-top: 28px; }
 .mp__reset { display: inline-flex; align-items: center; min-height: 44px; margin-inline-start: auto; font-size: 14px; }
-.mp__list { border-top: 1px solid rgb(var(--c-border)); }
-.mp__row { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; align-items: center; gap: 8px 18px; padding-block: 12px; border-bottom: 1px solid rgb(var(--c-border)); }
-.mp__row--placed { grid-template-columns: auto 112px minmax(0, 1fr) auto; }
-.mp__order { display: flex; align-items: center; gap: 4px; }
-.mp__no { width: 48px; height: 44px; border: 1px solid rgb(var(--c-border)); border-radius: 12px; background: transparent; text-align: center; font-size: 15px; font-weight: 600; color: rgb(var(--c-ink)); }
+/* an article of the list: the shared row (assets/css/main.css, `ord`). Its picture stands beside its title, and under
+   the title the bar that moves it (the arrows, its place) and acts on it (publish, pin, open, edit, delete). */
+.mp__row { display: grid; grid-template-columns: 112px minmax(0, 1fr); grid-template-areas: 'pic text' 'pic bar'; align-items: start; gap: 2px 14px; padding: 10px 12px; }
+.mp__row--moves { grid-template-columns: 40px 112px minmax(0, 1fr); grid-template-areas: 'grip pic text' 'grip pic bar'; padding-inline-start: 6px; }
+.mp__row > .row-grip { grid-area: grip; align-self: center; }
+.mp__pic { grid-area: pic; display: grid; place-items: center; width: 112px; height: 72px; overflow: hidden; border-radius: 10px; background: rgb(var(--c-ink) / 0.05); }
+.mp__pic img { width: 100%; height: 100%; object-fit: cover; }
+.mp__text { grid-area: text; min-width: 0; padding-top: 2px; font-size: 0.9375rem; font-weight: 600; color: rgb(var(--c-ink)); }
+.mp__facts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 4px; font-size: 13px; font-weight: 400; line-height: 1.7; color: rgb(var(--c-muted)); }
+.mp__bar { grid-area: bar; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; min-width: 0; margin-inline-start: -10px; }
+.mp__bar > .ord__tools { margin-inline-start: 0; }
+.mp__bar > .mp__acts { margin-inline-start: auto; }
+.mp__no { width: 52px; height: 40px; border: 1px solid rgb(var(--c-border)); border-radius: 12px; background: transparent; text-align: center; font-size: 15px; font-weight: 600; color: rgb(var(--c-ink)); }
 .mp__no:hover { border-color: rgb(var(--c-ink) / 0.35); }
 .mp__no:focus { outline: 2px solid rgb(var(--c-accent)); outline-offset: 1px; }
-.mp__pic { display: grid; place-items: center; width: 112px; height: 72px; overflow: hidden; border-radius: 10px; background: rgb(var(--c-ink) / 0.05); }
-.mp__pic img { width: 100%; height: 100%; object-fit: cover; }
-.mp__name { font-weight: 600; line-height: 1.7; color: rgb(var(--c-ink)); overflow-wrap: anywhere; }
-.mp__facts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 4px; font-size: 13px; line-height: 1.7; color: rgb(var(--c-muted)); }
-.mp__acts { display: flex; align-items: center; }
+.mp__pinned { color: rgb(var(--c-teal-700)); }
+/* a wide list holds the whole article on one line */
+@container (min-width: 1180px) {
+  .mp__row { grid-template-columns: 112px minmax(0, 1fr) auto; grid-template-areas: 'pic text bar'; align-items: center; }
+  .mp__row--moves { grid-template-columns: 40px 112px minmax(0, 1fr) auto; grid-template-areas: 'grip pic text bar'; }
+  .mp__bar { flex-wrap: nowrap; margin-inline-start: 0; }
+}
+/* a phone: the bar takes the whole width under the picture and the title */
+@container (max-width: 599px) {
+  .mp__row { grid-template-columns: 64px minmax(0, 1fr); grid-template-areas: 'pic text' 'bar bar'; gap: 6px 10px; }
+  .mp__row--moves { grid-template-columns: 36px 64px minmax(0, 1fr); grid-template-areas: 'grip pic text' 'bar bar bar'; }
+  .mp__row > .row-grip { align-self: start; width: 36px; height: 64px; }
+  .mp__pic { width: 64px; height: 64px; }
+  .mp__bar { gap: 2px 8px; margin-inline-start: 0; }
+  .mp__bar .ord__btn { width: 40px; }
+  /* what is done to the article takes a line of its own: publishing at the start edge, the rest at the far edge.
+     Should the words of a language be too long for the line, the icons go under the button and nothing leaves the row. */
+  .mp__bar > .mp__acts { flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-end; }
+  .mp__acts > :first-child { margin-inline-end: auto; }
+}
+@container (max-width: 419px) {
+  .mp__row { padding-inline: 8px; }
+  .mp__row--moves { padding-inline-start: 4px; }
+  .mp__bar .ord__btn { width: 38px; }
+  .mp__acts > :first-child { padding-inline: 16px; }
+}
 .mpf { position: relative; display: grid; gap: 28px; }
 .mpf > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .mpf > section + section { padding-top: 24px; border-top: 1px solid rgb(var(--c-border)); }
@@ -618,13 +656,4 @@ const preview = computed<ContentItem>(() => {
 .mpf__chev { transition: transform 200ms; }
 details[open] .mpf__chev { transform: rotate(180deg); }
 .mpf__preview { max-width: 380px; }
-@media (max-width: 767px) {
-  .mp__row { grid-template-columns: 84px minmax(0, 1fr); align-items: start; }
-  .mp__row--placed { grid-template-columns: 44px 64px minmax(0, 1fr); gap: 8px 12px; }
-  .mp__order { flex-direction: column; }
-  .mp__no { width: 44px; }
-  .mp__pic { width: 84px; height: 60px; }
-  .mp__row--placed .mp__pic { width: 64px; height: 64px; }
-  .mp__acts { grid-column: 1 / -1; justify-content: flex-end; }
-}
 </style>

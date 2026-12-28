@@ -76,7 +76,7 @@ const put = async (mark: Mark) => {
 <style scoped>
 .pb { overflow: hidden; border: 1px solid rgb(var(--c-border)); border-radius: 14px; background: rgb(var(--c-field, var(--c-surface))); }
 .pb:focus-within { border-color: rgb(var(--c-accent)); }
-.pb--bad { border-color: rgb(var(--c-danger)); }
+.pb--bad { border-color: rgb(var(--c-bad)); }
 .pb__bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 6px; border-bottom: 1px solid rgb(var(--c-border)); }
 .pb__look { min-height: 40px; flex: none; padding-inline: 14px; border-radius: 999px; font-size: 14px; font-weight: 500; color: rgb(var(--c-ink)); }
 .pb__look:hover { background: rgb(var(--c-ink) / 0.06); }

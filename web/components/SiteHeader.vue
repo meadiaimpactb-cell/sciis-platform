@@ -3,9 +3,11 @@
  * Public header (council specification). The logo leads the bar from the side the language starts on: the right
  * edge in Arabic, the left edge in English. Beside it the navigation — about, investors, impact opportunities (a
  * panel of categories), startups, media centre, each a short menu — and at the far end search, language, theme,
- * sign-in and «انضم إلى المجلس» (→ /membership, or sign-up while that page is closed); for a signed-in member the account
- * menu takes their place, while the council's team sees the site as a visitor does (its way back is AdminEditButton). Below 1100 px: the logo, search, and the button of a full-screen menu at the far end. The links
- * come from the layout (useSiteNavigation — editable in admin → content → «القوائم»).
+ * sign-in, «الملف التعريفي» (the council's profile PDF, a download: useProfileFile) and «انضم إلى المجلس» (→ /membership,
+ * or sign-up while that page is closed); for a signed-in member the account menu takes the place of the two session
+ * buttons, while the council's team sees the site as a visitor does (its way back is AdminEditButton). Below 1100 px:
+ * the logo, search, and the button of a full-screen menu at the far end. The links come from the layout
+ * (useSiteNavigation — editable in admin → content → «القوائم»).
  */
 import type { ResolvedNavLink } from '~/composables/useSiteNavigation'
 import { NAV_MEGA_KEY } from '~/utils/siteNavigation'
@@ -16,6 +18,10 @@ const localePath = useLocalePath()
 const route = useRoute()
 const { joinPath, moduleOpen, name: councilName } = usePlatformContact()
 const canSearch = computed(() => moduleOpen('/startups') || moduleOpen('/opportunities'))
+const { t } = useI18n()
+const { fileSize } = useFormat()
+const { file: profile, href: profileHref } = useProfileFile()
+const profileTip = computed(() => (profile.value ? t('nav.profileFileTip', { size: fileSize(profile.value.size) }) : ''))
 const open = ref(false)
 const searching = ref(false)
 const menu = ref<string | null>(null)
@@ -37,6 +43,27 @@ const closeMenu = (focus?: string) => {
   if (focus && k) nav.value?.querySelector<HTMLElement>(`[data-menu="${k}"]`)?.focus()
 }
 onClickOutside(nav, () => { menu.value = null })
+
+// «الملف التعريفي» keeps its words only while the menu beside it has the room. A council that adds links to the menu,
+// or gives them longer names, gets the button as an icon instead of a bar where the two run into each other.
+const profileEl = ref<HTMLElement | null>(null)
+const tight = ref(false)
+let words = 0 // the width the words took, known from when they last showed
+const fit = () => {
+  const el = nav.value
+  const items = el?.children
+  if (!el || !items?.length || !el.clientWidth) return
+  const a = items[0]!.getBoundingClientRect()
+  const z = items[items.length - 1]!.getBoundingClientRect()
+  const spare = el.clientWidth - (Math.max(a.right, z.right) - Math.min(a.left, z.left))
+  if (!tight.value && spare < 0) {
+    words = Math.max(0, (profileEl.value?.offsetWidth ?? 0) - 44)
+    tight.value = words > 0
+  } else if (tight.value && spare > words + 16) tight.value = false
+}
+useResizeObserver(nav, fit)
+onMounted(() => { void document.fonts?.ready.then(fit) })
+watch(profile, () => nextTick(fit))
 watch(() => route.fullPath, () => { open.value = false; menu.value = null })
 watch(open, (v) => { if (import.meta.client) document.documentElement.classList.toggle('menu-open', v) })
 </script>
@@ -80,13 +107,19 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
         <!-- Session-dependent: public pages are cached for everyone, so this renders on the client; the fallback is the
              signed-out pair (same size) so nothing shifts. -->
         <ClientOnly>
-          <AccountMenu v-if="auth.isMember" />
-          <template v-else>
-            <NuxtLink v-if="$btn('header.login')" :to="localePath('/auth/login')" class="site-btn site-btn--outline site-header__wide kbd-focus">{{ $t('nav.login') }}</NuxtLink>
-            <NuxtLink v-if="$btn('header.join')" :to="localePath(joinPath)" class="site-btn site-btn--primary site-header__join kbd-focus">{{ $t('nav.joinCouncil') }}</NuxtLink>
-          </template>
+          <NuxtLink v-if="!auth.isMember && $btn('header.login')" :to="localePath('/auth/login')" class="site-btn site-btn--outline site-header__wide kbd-focus">{{ $t('nav.login') }}</NuxtLink>
           <template #fallback>
             <NuxtLink v-if="$btn('header.login')" :to="localePath('/auth/login')" class="site-btn site-btn--outline site-header__wide">{{ $t('nav.login') }}</NuxtLink>
+          </template>
+        </ClientOnly>
+        <!-- The council's profile, a PDF: the same for everyone, so it is part of the page as built. No file, no button. -->
+        <a v-if="profile && $btn('header.profile')" ref="profileEl" :href="profileHref" class="site-btn site-header__profile kbd-focus" :class="tight && 'site-header__profile--icon'" :title="profileTip" download rel="nofollow">
+          <UiIcon name="download" /><span>{{ $t('nav.profileFile') }}</span>
+        </a>
+        <ClientOnly>
+          <AccountMenu v-if="auth.isMember" />
+          <NuxtLink v-else-if="$btn('header.join')" :to="localePath(joinPath)" class="site-btn site-btn--primary site-header__join kbd-focus">{{ $t('nav.joinCouncil') }}</NuxtLink>
+          <template #fallback>
             <NuxtLink v-if="$btn('header.join')" :to="localePath(joinPath)" class="site-btn site-btn--primary site-header__join">{{ $t('nav.joinCouncil') }}</NuxtLink>
           </template>
         </ClientOnly>
@@ -125,6 +158,7 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
           <LangSwitch v-if="$btn('header.language')" pill />
           <SiteThemeToggle v-if="$btn('header.theme')" />
           <CalendarSwitch site />
+          <a v-if="profile && $btn('header.profile')" :href="profileHref" class="site-btn site-btn--outline" :title="profileTip" download rel="nofollow"><UiIcon name="download" />{{ $t('nav.profileFile') }}</a>
           <ClientOnly>
             <NuxtLink v-if="auth.isMember" :to="localePath(auth.homePath)" class="site-btn site-btn--primary">{{ $t('nav.account.home') }}</NuxtLink>
             <template v-else>
@@ -221,6 +255,16 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
 .site-header__end :deep(.site-icon-btn) { border-color: transparent; font-size: 14px; }
 .site-header__end :deep(.site-btn--outline) { padding-inline: 12px; }
 .site-header__join { margin-inline-start: 8px; }
+/* «الملف التعريفي»: a download beside the main button. An outline, so the filled button still leads the bar. */
+.site-header__profile { gap: 7px; margin-inline-start: 6px; padding-inline: 13px; border-color: rgba(var(--fg-rgb), 0.26); color: var(--fg); font-weight: 600; }
+.site-header__profile:hover { border-color: rgba(var(--fg-rgb), 0.45); background: rgba(var(--fg-rgb), 0.06); }
+.site-header__profile svg { width: 17px; height: 17px; color: var(--accent-text); }
+.site-header__profile + .site-header__join,
+.site-header__profile ~ .site-header__join { margin-inline-start: 6px; }
+/* no room for its words (set by `fit`, and always between 1100 and 1199 px): the icon alone, as the other icon buttons */
+.site-header__profile--icon { width: 44px; height: 44px; margin-inline-start: 0; padding: 0; border-color: transparent; }
+.site-header__profile--icon span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.site-header__profile--icon svg { width: 19px; height: 19px; color: currentColor; }
 
 .site-header__panel {
   position: fixed;
@@ -249,12 +293,32 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
 .site-header__sub-link { display: flex; align-items: center; gap: 10px; min-height: 48px; padding-inline: 12px; border-radius: 12px; font: 500 15.5px var(--fb); color: var(--t2); }
 .site-header__sub-link[aria-current='page'] { background: rgba(var(--accent-rgb), 0.12); color: var(--fg); }
 .site-header__panel-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; padding-top: 18px; border-top: 1px solid rgba(var(--fg-rgb), 0.1); }
+/* pressed with a thumb: a full target */
+.site-header__panel-actions .site-btn { height: 44px; }
 
-@media (min-width: 1100px) and (max-width: 1199px) {
-  .site-header__bar { column-gap: 14px; }
+/* a desktop bar holds six links and six controls: the links stand closer so each of them keeps its words */
+@media (min-width: 1100px) {
+  .site-header__nav { gap: 1px; }
   .site-header__link { padding-inline: 4px; font-size: 13px; }
+  .site-header__profile:not(.site-header__profile--icon) svg { display: none; }
+}
+@media (min-width: 1280px) {
+  .site-header__bar { column-gap: 20px; }
+  .site-header__end :deep(.site-btn--outline) { padding-inline: 10px; }
+}
+@media (min-width: 1100px) and (max-width: 1279px) {
+  .site-header__bar { column-gap: 14px; }
   .site-header__logo img { height: 40px; }
   .site-header__end .site-btn { padding-inline: 10px; font-size: 13px; }
+  .site-header__profile ~ .site-header__join { margin-inline-start: 4px; }
+}
+@media (min-width: 1100px) and (max-width: 1199px) {
+  .site-header__bar { column-gap: 10px; }
+  .site-header__link { padding-inline: 3px; }
+  .site-header__profile { width: 44px; height: 44px; margin-inline-start: 0; padding: 0; border-color: transparent; }
+  .site-header__profile span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .site-header__profile:not(.site-header__profile--icon) svg,
+  .site-header__profile svg { display: block; width: 19px; height: 19px; color: currentColor; }
 }
 @media (max-width: 1099px) {
   .site-header__nav,
@@ -266,6 +330,10 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
 }
 @media (min-width: 1100px) {
   .site-header__panel { display: none !important; }
+}
+@media (max-width: 639px) {
+  /* a phone bar has room for the logo and one button: the profile is in the menu */
+  .site-header__profile { display: none; }
 }
 @media (max-width: 480px) {
   .site-header__join { display: none; }
