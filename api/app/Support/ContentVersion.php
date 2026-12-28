@@ -34,6 +34,8 @@ class ContentVersion
         // an article or event with a publishing date ahead appears by itself when its time comes
         foreach ([NewsPost::class, Event::class] as $model) {
             $parts[] = 'live:'.$model::query()->published()->count();
+            // moving an article is not an edit of it (MediaOrder), so its place is counted here
+            $parts[] = 'order:'.$model::query()->toBase()->selectRaw('COALESCE(SUM(id * sort), 0) as a, COALESCE(SUM(id * sort * sort), 0) as b')->get()->map(fn (object $r): string => "{$r->a}#{$r->b}")->first();
         }
         $listed = Opportunity::query()->where('status', OpportunityStatus::Eligible->value)->where('is_listed', true);
         $parts[] = 'featured:'.(clone $listed)->max('updated_at').'#'.$listed->count();

@@ -6,6 +6,7 @@ namespace App\Support;
 
 use App\Models\Event;
 use App\Models\NewsPost;
+use App\Services\MediaOrder;
 use App\Services\MediaPublishers;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -18,7 +19,7 @@ use Illuminate\Support\Str;
 /** Media centre: articles and dated items in one list, pinned first, then the newest by publishing date. */
 final class MediaFeed
 {
-    private const MODELS = ['news' => NewsPost::class, 'events' => Event::class];
+    public const MODELS = ['news' => NewsPost::class, 'events' => Event::class];
 
     /** @param  callable(Builder): Builder  $only */
     public static function paginate(callable $only, int $perPage): LengthAwarePaginator
@@ -34,7 +35,7 @@ final class MediaFeed
 
     /**
      * What the visitor browses: a search in every word of the articles, one company, one topic, and the order — `grouped`
-     * goes company by company in the council's order, otherwise the newest first (while searching, titles that hold the
+     * goes company by company in the council's order (MediaOrder), otherwise the newest first (while searching, titles that hold the
      * words come first). Each choice also carries how many articles it would leave, counted with the others applied.
      * The rows are light (no text), so ordering and counting them here is cheaper than one query per number.
      *
@@ -51,7 +52,7 @@ final class MediaFeed
             $found = $words === [] ? null : $only($model::query())->mentions($words)->pluck('id')->flip();
 
             return $only($model::query())->toBase()
-                ->select('id', 'is_pinned', 'title_ar', 'title_en', 'author_name', 'category_ar', 'category_en', 'meta->display as display')
+                ->select('id', 'is_pinned', 'sort', 'title_ar', 'title_en', 'author_name', 'category_ar', 'category_en', 'meta->display as display')
                 ->selectRaw('COALESCE(published_at, created_at) as at')->get()
                 ->map(function (object $r) use ($kind, $publishers, $words, $found, &$topics, &$companies): object {
                     // a part the council hid from visitors is not something they can choose by
@@ -59,7 +60,7 @@ final class MediaFeed
                     $author = ($shows['author'] ?? true) ? (string) $r->author_name : '';
 
                     return (object) [
-                        'kind' => $kind, 'id' => (int) $r->id, 'pinned' => (bool) $r->is_pinned, 'at' => (string) $r->at,
+                        'kind' => $kind, 'id' => (int) $r->id, 'pinned' => (bool) $r->is_pinned, 'sort' => (int) $r->sort, 'at' => (string) $r->at,
                         'publisher' => $companies[$author] ??= $publishers->keyOf($author),
                         'topic' => ($shows['category'] ?? true) ? self::topic($topics, $r->category_ar, $r->category_en) : null,
                         'found' => $found === null || $found->has($r->id),
@@ -76,8 +77,8 @@ final class MediaFeed
         $grouped = ($ask['sort'] ?? '') === 'grouped' && $words === [];
 
         $list = $of($of($found, 'publisher', $publisher), 'topic', $topic)
-            ->sort(fn (object $a, object $b): int => [$b->titled, $words === [] && $b->pinned, $grouped ? $order[$a->publisher] : 0, $b->at, $a->kind, $b->id]
-                <=> [$a->titled, $words === [] && $a->pinned, $grouped ? $order[$b->publisher] : 0, $a->at, $b->kind, $a->id])
+            ->sort(fn (object $a, object $b): int => $grouped ? MediaOrder::compare($a, $b, $order)
+                : [$b->titled, $words === [] && $b->pinned, $b->at, $a->kind, $b->id] <=> [$a->titled, $words === [] && $a->pinned, $a->at, $b->kind, $a->id])
             ->values();
         $last = max(1, (int) ceil($list->count() / $perPage));
         $current = min(Paginator::resolveCurrentPage(), $last);
@@ -122,7 +123,7 @@ final class MediaFeed
     }
 
     /** The articles themselves, in the order of the rows. @param Collection<int, object> $rows @return Collection<int, NewsPost|Event> */
-    private static function load(Collection $rows): Collection
+    public static function load(Collection $rows): Collection
     {
         $models = [];
         foreach (self::MODELS as $kind => $model) {

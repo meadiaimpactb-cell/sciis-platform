@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\V1\Admin\AdminEvaluationController;
 use App\Http\Controllers\Api\V1\Admin\AdminFollowUpController;
 use App\Http\Controllers\Api\V1\Admin\AdminFormController;
 use App\Http\Controllers\Api\V1\Admin\AdminMatchingController;
+use App\Http\Controllers\Api\V1\Admin\AdminMediaOrderController;
 use App\Http\Controllers\Api\V1\Admin\AdminMediaPublishersController;
 use App\Http\Controllers\Api\V1\Admin\AdminMeetingController;
 use App\Http\Controllers\Api\V1\Admin\AdminMembershipController;
@@ -504,6 +505,8 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::get('content/names', [AdminContentController::class, 'names'])->name('content.names');
         Route::get('content/publishers', [AdminMediaPublishersController::class, 'show'])->name('content.publishers.show');
         Route::put('content/publishers', [AdminMediaPublishersController::class, 'update'])->name('content.publishers.update');
+        Route::put('content/media/order', [AdminMediaOrderController::class, 'update'])->name('content.media.order');
+        Route::delete('content/media/order/{section}', [AdminMediaOrderController::class, 'destroy'])->name('content.media.order.reset');
         Route::get('content/{type}', [AdminContentController::class, 'index'])->whereIn('type', ['pages', 'faqs', 'media', 'news', 'events', 'stories', 'partners', 'resources'])->name('content.index');
         Route::post('content/{type}', [AdminContentController::class, 'store'])->whereIn('type', ['pages', 'faqs', 'news', 'events', 'stories', 'partners', 'resources'])->name('content.store');
         Route::patch('content/{type}/{id}', [AdminContentController::class, 'update'])->whereIn('type', ['pages', 'faqs', 'news', 'events', 'stories', 'partners', 'resources'])->name('content.update');

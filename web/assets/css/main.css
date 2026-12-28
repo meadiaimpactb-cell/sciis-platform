@@ -508,6 +508,16 @@ body.swal2-toast-shown .swal2-container.sciis-swal-layer {
 .icon-btn:hover:not(:disabled) { background: rgb(var(--c-ink) / 0.06); color: rgb(var(--c-ink)); }
 .icon-btn:focus-visible { outline: 2px solid rgb(var(--c-accent, 88 180 168)); outline-offset: 2px; }
 .icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+/* A list whose rows are dragged by their handle (composables/useRowDrag.ts) */
+.row-drag > li { position: relative; background: rgb(var(--c-surface)); }
+.row-drag--live { user-select: none; }
+.row-drag--live > li { transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+.row-drag--live > li.row-drag__held { z-index: 2; border-radius: 14px; border-color: transparent; box-shadow: 0 14px 34px -12px rgb(19 28 74 / 0.4); transition: none; }
+.row-grip { display: grid; place-items: center; width: 40px; height: 56px; border-radius: 12px; color: rgb(var(--c-muted)); cursor: grab; touch-action: none; }
+.row-grip svg { width: 22px; height: 22px; pointer-events: none; }
+.row-grip:hover, .row-drag__held .row-grip { background: rgb(var(--c-ink) / 0.06); color: rgb(var(--c-ink)); }
+.row-drag--live .row-grip { cursor: grabbing; }
+@media (prefers-reduced-motion: reduce) { .row-drag--live > li { transition: none; } }
 .btn-file { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid rgb(var(--c-ink) / 0.25); font-size: 0.875rem; font-weight: 600; color: rgb(var(--c-ink)); cursor: pointer; }
 .btn-file:hover { background: rgb(var(--c-ink) / 0.06); }
 .btn-file:focus-within { outline: 2px solid rgb(var(--c-accent, 88 180 168)); outline-offset: 2px; }

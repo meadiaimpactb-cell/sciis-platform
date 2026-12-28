@@ -95,77 +95,21 @@ const step = async (from: number, by: -1 | 1) => {
   await nextTick()
   const row = rowsEl.value?.children[from + by]
   const btn = row?.querySelectorAll<HTMLButtonElement>('.pf__acts button')[by < 0 ? 0 : 1]
-  ;(btn && !btn.disabled ? btn : row?.querySelector<HTMLElement>('.pf__grip'))?.focus({ preventScroll: true })
+  ;(btn && !btn.disabled ? btn : row?.querySelector<HTMLElement>('.row-grip'))?.focus({ preventScroll: true })
 }
 const onGripKey = async (e: KeyboardEvent, i: number) => {
-  if (drag.value) { if (e.key === 'Escape') { e.preventDefault(); endDrag(false) } return }
+  if (drag.value) { if (e.key === 'Escape') { e.preventDefault(); end(false) } return }
   const to = { ArrowUp: i - 1, ArrowDown: i + 1, Home: 0, End: list.value.length - 1 }[e.key]
   if (to === undefined) return
   e.preventDefault()
   if (!moveTo(i, to, 700)) return
   await nextTick()
-  const grip = rowsEl.value?.children[to]?.querySelector<HTMLElement>('.pf__grip')
+  const grip = rowsEl.value?.children[to]?.querySelector<HTMLElement>('.row-grip')
   grip?.focus({ preventScroll: true })
   grip?.closest('li')?.scrollIntoView({ block: 'nearest' })
 }
 
-// dragging: the row follows the pointer, the others make room, and the page scrolls by itself near its edges
-interface Drag { from: number; to: number; dy: number; h: number }
-const drag = ref<Drag | null>(null)
-let boxes: { top: number; h: number }[] = []
-let startY = 0
-let pointerY = 0
-let frame = 0
-let grip: { el: HTMLElement; id: number } | null = null
-const follow = () => {
-  const d = drag.value
-  if (!d) return
-  const me = boxes[d.from]!
-  const last = boxes[boxes.length - 1]!
-  d.dy = Math.min(Math.max(pointerY + window.scrollY - startY, boxes[0]!.top - me.top), last.top + last.h - me.top - me.h)
-  const top = me.top + d.dy
-  let to = d.from
-  while (to < boxes.length - 1 && top + me.h > boxes[to + 1]!.top + boxes[to + 1]!.h / 2) to++
-  if (to === d.from) while (to > 0 && top < boxes[to - 1]!.top + boxes[to - 1]!.h / 2) to--
-  d.to = to
-}
-const tick = () => {
-  if (!drag.value) return
-  const above = 130 - pointerY
-  const below = pointerY - (window.innerHeight - 90)
-  const by = above > 0 ? -Math.min(18, above / 5) : below > 0 ? Math.min(18, below / 5) : 0
-  if (by) { window.scrollBy({ top: by, behavior: 'instant' }); follow() }
-  frame = requestAnimationFrame(tick)
-}
-const onGripDown = (e: PointerEvent, i: number) => {
-  if (e.button !== 0 || drag.value || !rowsEl.value) return
-  const el = e.currentTarget as HTMLElement
-  boxes = [...rowsEl.value.children].map((row) => { const r = row.getBoundingClientRect(); return { top: r.top + window.scrollY, h: r.height } })
-  pointerY = e.clientY
-  startY = e.clientY + window.scrollY
-  grip = { el, id: e.pointerId }
-  el.setPointerCapture(e.pointerId)
-  drag.value = { from: i, to: i, dy: 0, h: boxes[i]!.h }
-  frame = requestAnimationFrame(tick)
-}
-const onGripMove = (e: PointerEvent) => { if (drag.value && e.pointerId === grip?.id) { pointerY = e.clientY; follow() } }
-function endDrag(keep: boolean) {
-  const d = drag.value
-  cancelAnimationFrame(frame)
-  if (grip?.el.hasPointerCapture(grip.id)) grip.el.releasePointerCapture(grip.id)
-  grip = null
-  drag.value = null
-  if (d && keep) moveTo(d.from, d.to, 0)
-}
-onBeforeUnmount(() => cancelAnimationFrame(frame))
-const shift = (i: number) => {
-  const d = drag.value
-  if (!d) return undefined
-  if (i === d.from) return { transform: `translate3d(0, ${d.dy}px, 0)` }
-  if (i > d.from && i <= d.to) return { transform: `translate3d(0, ${-d.h}px, 0)` }
-  if (i < d.from && i >= d.to) return { transform: `translate3d(0, ${d.h}px, 0)` }
-  return undefined
-}
+const { drag, down, move, end, shift, held } = useRowDrag((from, to) => moveTo(from, to, 0))
 
 // ---------------------------------------------------------------- show / hide, home page, delete
 const busy = ref(new Set<number>())
@@ -307,9 +251,9 @@ const preview = computed<PortfolioProject>(() => {
           <AppButton @click="start(null)">{{ k('add') }}</AppButton>
         </div>
         <InlineAlert v-if="chosen.length > meta.home_limit" tone="info" class="mt-4">{{ k('homeFull', { max: meta.home_limit }) }}</InlineAlert>
-        <ol ref="rowsEl" class="pf" :class="drag && 'pf--live'">
-          <li v-for="(p, i) in list" :key="p.id" class="pf__row" :class="[drag?.from === i && 'pf__row--held', !p.is_visible && 'pf__row--off']" :style="shift(i)">
-            <button type="button" class="pf__grip kbd-focus" data-no-tip :aria-label="k('drag', { name: p.name_ar })" @pointerdown="onGripDown($event, i)" @pointermove="onGripMove" @pointerup="endDrag(true)" @pointercancel="endDrag(false)" @keydown="onGripKey($event, i)" @contextmenu.prevent>
+        <ol ref="rowsEl" class="pf row-drag" :class="drag && 'row-drag--live'">
+          <li v-for="(p, i) in list" :key="p.id" class="pf__row" :class="[held(i) && 'row-drag__held', !p.is_visible && 'pf__row--off']" :style="shift(i)">
+            <button type="button" class="row-grip kbd-focus" data-no-tip :aria-label="k('drag', { name: p.name_ar })" @pointerdown="down($event, i)" @pointermove="move" @pointerup="end(true)" @pointercancel="end(false)" @keydown="onGripKey($event, i)" @contextmenu.prevent>
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle v-for="n in 6" :key="n" :cx="n % 2 ? 9 : 15" :cy="6 + Math.floor((n - 1) / 2) * 6" r="1.6" /></svg>
             </button>
             <PortfolioLogo :name="p.name_ar" :logo="p.logo" class="pf__logo" />
@@ -396,13 +340,6 @@ const preview = computed<PortfolioProject>(() => {
 .pf__switch input, .pf__mark input { flex: none; width: 20px; height: 20px; accent-color: rgb(var(--c-navy, 36 48 108)); cursor: pointer; }
 .pf { margin-top: 16px; border-top: 1px solid rgb(var(--c-border)); }
 .pf__row { position: relative; display: grid; grid-template-columns: 40px 96px minmax(0, 1fr) auto auto; align-items: center; gap: 8px 16px; padding-block: 10px; border-bottom: 1px solid rgb(var(--c-border)); background: rgb(var(--c-surface)); }
-.pf--live { user-select: none; }
-.pf--live .pf__row { transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1); }
-.pf--live .pf__row--held { z-index: 2; border-radius: 14px; border-color: transparent; box-shadow: 0 14px 34px -12px rgb(19 28 74 / 0.4); transition: none; }
-.pf__grip { display: grid; place-items: center; width: 40px; height: 56px; border-radius: 12px; color: rgb(var(--c-muted)); cursor: grab; touch-action: none; }
-.pf__grip svg { width: 22px; height: 22px; pointer-events: none; }
-.pf__grip:hover, .pf__row--held .pf__grip { background: rgb(var(--c-ink) / 0.06); color: rgb(var(--c-ink)); }
-.pf--live .pf__grip { cursor: grabbing; }
 .pf__logo { --k: 40px; width: 96px; height: 60px; border: 1px solid rgb(var(--c-border)); border-radius: 10px; }
 .pf__logo :deep(.plogo__name) { padding: 4px; font-size: 11px; }
 .pf__id { min-width: 0; }
@@ -430,7 +367,7 @@ details[open] .pf__chev { transform: rotate(180deg); }
 }
 @media (max-width: 639px) {
   .pf__row { grid-template-columns: 36px 76px minmax(0, 1fr); gap: 4px 12px; }
-  .pf__grip { width: 36px; }
+  .pf .row-grip { width: 36px; }
   .pf__logo { --k: 32px; width: 76px; height: 52px; }
   .pf__marks { grid-column: 1 / -1; grid-row: auto; grid-template-columns: auto minmax(0, 1fr); padding-inline-start: 8px; }
   .pf__acts { grid-column: 1 / -1; justify-content: flex-end; }
@@ -438,5 +375,4 @@ details[open] .pf__chev { transform: rotate(180deg); }
   .pf__tile { max-width: none; }
   .pf__host { font-size: 13px; }
 }
-@media (prefers-reduced-motion: reduce) { .pf--live .pf__row { transition: none; } }
 </style>

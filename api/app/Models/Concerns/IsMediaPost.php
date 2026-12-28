@@ -17,11 +17,36 @@ trait IsMediaPost
         'category' => true, 'summary' => true, 'gallery' => true, 'location' => true, 'registration' => true,
     ];
 
+    /** Where an item stands: seen by visitors, waiting for its publishing date, or not published. */
+    public const STATES = ['published', 'scheduled', 'draft'];
+
     public static function bootIsMediaPost(): void
     {
         static::saving(function (self $post): void {
             $post->setAttribute('search_text', $post->searchText());
+            // the place given by hand (MediaOrder) belongs to the section: another company or pinning starts without one
+            if ($post->exists && (int) $post->sort > 0 && ! $post->isDirty('sort')
+                && ($post->isDirty('is_pinned') || ($post->isDirty(['author_name', 'meta']) && $post->publisherKey() !== (new static)->setRawAttributes($post->getRawOriginal())->publisherKey()))) {
+                $post->setAttribute('sort', 0);
+            }
         });
+    }
+
+    /** The company whose news it is, as visitors see it: a hidden author is not given away. */
+    public function publisherKey(): string
+    {
+        return app(MediaPublishers::class)->keyOf($this->shows('author') ? $this->author_name : null);
+    }
+
+    /** One of STATES; anything else leaves the list whole. */
+    public function scopeInState(Builder $query, ?string $state): Builder
+    {
+        return match ($state) {
+            'published' => $query->where('is_published', true)->where(fn (Builder $w) => $w->whereNull('published_at')->orWhere('published_at', '<=', now())),
+            'scheduled' => $query->where('is_published', true)->where('published_at', '>', now()),
+            'draft' => $query->where('is_published', false),
+            default => $query,
+        };
     }
 
     public function initializeIsMediaPost(): void

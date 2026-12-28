@@ -62,5 +62,12 @@ const go = (p: number) => { if (p >= 1 && p <= props.lastPage && p !== props.pag
   .pgn__jump { display: block; }
   .pgn__bar { width: 100%; max-width: 26rem; }
 }
+/* a card on a small phone: the arrows alone, their words are still read out */
+@container (max-width: 339px) {
+  .pgn__step { position: relative; width: 44px; padding: 0; justify-content: center; }
+  .pgn__step span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .pgn__jump { min-width: 0; }
+  .pgn__jump select { max-width: 100%; }
+}
 @media (prefers-reduced-motion: reduce) { .pgn__no, .pgn__step { transition: none; } }
 </style>

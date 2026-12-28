@@ -3677,10 +3677,25 @@
         }
       },
       "media": {
+        "order": {
+          "grouped": "As visitors see it",
+          "hint": "Drag an article by its handle and drop it in its place, or type the number of the place you want. The order saves by itself and visitors see it. A new article opens the list of its company.",
+          "pinned": "Pinned at the top of the page",
+          "drag": "Drag to move: {name}. Or use the up and down arrow keys.",
+          "place": "Place out of {total}: {name}",
+          "moved": "{name} is now number {n} of {total}",
+          "saved": "“{name}” is now number {n} of {total}.",
+          "savedShort": "The order is saved.",
+          "reset": "Back to newest first",
+          "resetTitle": "Order “{name}” by date again?",
+          "resetText": "The newest article comes first, and the order you set for these articles is removed.",
+          "resetYes": "Yes, newest first",
+          "resetDone": "The articles of “{name}” are back to newest first."
+        },
         "companies": {
           "title": "Company order",
           "all": "All companies",
-          "intro": "The media centre shows each company’s news in this order, newest first within each. An article belongs to the company written in its author field.",
+          "intro": "The media centre shows each company’s news in this order. An article belongs to the company written in its author field, and the articles of each company are ordered by dragging them in the list.",
           "councilHint": "The council’s news, and any article whose author is not in this list",
           "nameEn": "Name in English",
           "nameEnOf": "{name} in English",

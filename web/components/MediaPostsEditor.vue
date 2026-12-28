@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /**
- * Admin → content → «المركز الإعلامي»: everything the council publishes in one list (search, published / scheduled / draft, publish, pin, delete)
+ * Admin → content → «المركز الإعلامي»: everything the council publishes in one list (search, published / scheduled / draft, publish, pin, delete),
+ * in the order visitors see: company by company, each article dragged by its handle or given the number of its place (saved by itself),
  * and the form: text, dates and place, cover and photo album, author, category, and a switch for every part a visitor
  * sees. What is switched off is left out by the API itself. An article with a date and a place (`dated`, chosen when it is
  * added) is kept with the events, so people can register for it; nobody has to know the difference.
@@ -8,7 +9,8 @@
 import { z, type ZodType } from 'zod'
 import type { ContentAuthor, ContentImage, ContentItem, Paginated } from '~/types/api'
 import { displayOf, PARTS_OF, postPath, postState, type PostDisplay } from '~/utils/mediaPost'
-import { imageFileError, optionalSlugField, optionalText, optionalUrl, RULES, vmsg, withProtocol } from '~/utils/validation'
+import type { MediaSection } from '~/composables/useMediaOrder'
+import { imageFileError, optionalSlugField, optionalText, optionalUrl, RULES, toLatinDigits, vmsg, withProtocol } from '~/utils/validation'
 import { parseApiError } from '~/utils/apiError'
 import { contentLink } from '~/utils/adminContent'
 import { preparePhoto } from '~/utils/photoFile'
@@ -23,7 +25,7 @@ const k = (key: string, params: Record<string, unknown> = {}) => t(`admin.conten
 const GALLERY_MAX = 20
 const SUMMARY_MAX = 400
 type State = 'all' | 'published' | 'scheduled' | 'draft'
-interface Meta { current_page: number; last_page: number; total: number; counts?: Record<State, number>; authors?: ContentAuthor[]; categories?: { ar: string; en: string | null }[]; publishers?: { key: string; name: string | null }[] }
+interface Meta { current_page: number; last_page: number; total: number; counts?: Record<State, number>; authors?: ContentAuthor[]; categories?: { ar: string; en: string | null }[]; publishers?: { key: string; name: string | null }[]; sections?: MediaSection[] }
 
 // ---------------------------------------------------------------- the list
 const items = ref<ContentItem[] | null>(null)
@@ -33,22 +35,38 @@ const state = ref<State>('all')
 const q = ref('')
 const company = ref('')
 const page = ref(1)
+/** As the visitor sees it (company by company, movable), or the newest first. */
+const sort = ref<'grouped' | 'newest'>('grouped')
+const perPage = computed(() => (sort.value === 'grouped' ? 30 : 15))
+const listEl = ref<HTMLElement | null>(null)
+/** What gets the focus back once the list was read again: the handle or the number of an article that moved. */
+let focusOn: { ref: string; part: string } | null = null
 let asked = 0
 const load = async () => {
   const mine = ++asked
   failed.value = false
+  await settle()
+  if (mine !== asked) return
   try {
-    const r = await api.get<{ data: ContentItem[]; meta: Paginated<ContentItem>['meta'] & Meta }>('/admin/content/media', { page: page.value, per_page: 15, state: state.value === 'all' ? undefined : state.value, q: q.value.trim() || undefined, publisher: company.value || undefined })
+    const r = await api.get<{ data: ContentItem[]; meta: Paginated<ContentItem>['meta'] & Meta }>('/admin/content/media', { page: page.value, per_page: perPage.value, sort: sort.value === 'grouped' ? 'grouped' : undefined, state: state.value === 'all' ? undefined : state.value, q: q.value.trim() || undefined, publisher: company.value || undefined })
     if (mine !== asked) return
+    end(false)
     items.value = r.data
     meta.value = r.meta
     if (!r.data.length && page.value > 1) page.value = Math.max(1, r.meta.last_page)
+    if (!focusOn) return
+    const { ref: at, part } = focusOn
+    focusOn = null
+    await nextTick()
+    const el = listEl.value?.querySelector<HTMLElement>(`[data-ref="${at}"] ${part}`)
+    el?.focus({ preventScroll: true })
+    el?.scrollIntoView({ block: 'nearest' })
   } catch { if (mine === asked) failed.value = true }
 }
+const first = () => { if (page.value === 1) void load(); else page.value = 1 }
 onMounted(load)
 watch(page, load)
-const first = () => { if (page.value === 1) void load(); else page.value = 1 }
-watch([state, company], first)
+watch([state, company, sort], first)
 /** «ترتيب الجهات»: whose news comes first on the visitor's page. */
 const ordering = ref(false)
 let typing: ReturnType<typeof setTimeout> | undefined
@@ -60,14 +78,12 @@ const nothingYet = computed(() => !items.value?.length && state.value === 'all' 
 const TONE = { published: 'approved', scheduled: 'in_progress', draft: 'pending' } as const
 const nameOf = (c: ContentItem) => c.title_ar || c.title || c.slug
 const whenOf = (c: ContentItem) => (c.starts_at ? k('heldOn', { when: dateTime(c.starts_at) }) : c.published_at ? date(c.published_at) : k('noDate'))
-/** Articles and dated ones are numbered apart: the address of an item needs both. */
-const refOf = (c: ContentItem) => `${c.kind === 'events' ? 'events' : 'news'}/${c.id}`
 
 const busy = ref<string | null>(null)
 const patch = async (c: ContentItem, body: Record<string, unknown>, done: string) => {
-  busy.value = refOf(c)
+  busy.value = mediaRef(c)
   try {
-    await api.patch(`/admin/content/${refOf(c)}`, body)
+    await api.patch(`/admin/content/${mediaRef(c)}`, body)
     void toastSuccess(k(done, { name: nameOf(c) }))
     await load()
   } catch (e) { void toastApiError(e) } finally { busy.value = null }
@@ -79,15 +95,87 @@ const publish = (c: ContentItem) => (postState(c) === 'published'
 const remove = async (c: ContentItem) => {
   if (c.registrations_count) return void toastError(k('hasRegistrations', { n: c.registrations_count }))
   if (!(await confirmDialog(k('deleteTitle', { name: nameOf(c) }), k('deleteText'), k('deleteYes'), 'danger'))) return
-  busy.value = refOf(c)
+  busy.value = mediaRef(c)
   try {
-    await api.del(`/admin/content/${refOf(c)}`)
+    await api.del(`/admin/content/${mediaRef(c)}`)
     void toastSuccess(k('deleted', { name: nameOf(c) }))
     await load()
   } catch (e) {
     const p = parseApiError(e)
     void toastError(Object.values(p.errors)[0] ?? p.message)
   } finally { busy.value = null }
+}
+
+// ---------------------------------------------------------------- the order visitors see
+interface Group { key: string; section: MediaSection | null; rows: ContentItem[] }
+const groups = computed<Group[]>(() => {
+  const sections = meta.value.sections
+  if (!sections) return [{ key: '', section: null, rows: items.value ?? [] }]
+  return sections.map((s) => ({ key: s.key, section: s, rows: (items.value ?? []).filter((c) => c.section === s.key) })).filter((g) => g.rows.length)
+})
+const sectionName = (s: MediaSection) => (s.key === 'pinned' ? k('order.pinned') : s.name ?? t('news.council'))
+/** Drafts and scheduled articles take their place in the whole list, where their neighbours are. */
+const placed = (g: Group) => (g.section?.total ?? 0) > 1 && (state.value === 'all' || state.value === 'published')
+const canDrag = (g: Group) => placed(g) && !q.value.trim() && !(g.key === 'pinned' && company.value)
+const said = ref('')
+const { step, toPlace, settle } = useMediaOrder({
+  items,
+  sections: () => meta.value.sections ?? [],
+  state: () => (state.value === 'all' ? undefined : state.value),
+  done: (ref, moved) => {
+    const c = items.value?.find((x) => mediaRef(x) === ref)
+    void toastSuccess(c ? k('order.saved', { name: nameOf(c), n: moved.place, total: moved.total }) : k('order.savedShort'))
+  },
+  failed: (e) => { void toastApiError(e); void load() },
+})
+const { drag, down, move, end, shift, held } = useRowDrag((from, to, section) => { step(section, from, to) })
+const onGripKey = async (e: KeyboardEvent, g: Group, i: number) => {
+  if (drag.value) { if (e.key === 'Escape') { e.preventDefault(); end(false) } return }
+  const to = { ArrowUp: i - 1, ArrowDown: i + 1, Home: 0, End: g.rows.length - 1 }[e.key]
+  if (to === undefined) return
+  e.preventDefault()
+  const c = g.rows[i]!
+  const by = to < i ? -1 : 1
+  if (to < 0 || to >= g.rows.length) {
+    // the section goes on, on the page before or after: the article crosses over, and the list follows it
+    const place = c.place! + by
+    if (busy.value || place < 1 || place > g.section!.total || page.value + by < 1 || page.value + by > meta.value.last_page) return
+    busy.value = mediaRef(c)
+    focusOn = { ref: mediaRef(c), part: '.row-grip' }
+    await toPlace(c, place)
+    busy.value = null
+    page.value += by
+    return
+  }
+  const moved = step(g.key, i, to, 700)
+  if (!moved) return
+  said.value = k('order.moved', { name: nameOf(moved), n: moved.place, total: g.section!.total })
+  await nextTick()
+  const grip = listEl.value?.querySelector<HTMLElement>(`[data-ref="${mediaRef(moved)}"] .row-grip`)
+  grip?.focus({ preventScroll: true })
+  grip?.closest('li')?.scrollIntoView({ block: 'nearest' })
+}
+/** The number beside an article: typing another one moves it there, from any page. */
+const typePlace = async (g: Group, c: ContentItem, box: HTMLInputElement) => {
+  const n = Math.min(Number(toLatinDigits(box.value).replace(/\D/g, '')), g.section!.total)
+  if (!n || n === c.place) { box.value = String(c.place); return }
+  busy.value = mediaRef(c)
+  await toPlace(c, n)
+  await load()
+  busy.value = null
+}
+const enterPlace = (c: ContentItem, box: HTMLInputElement) => {
+  if (box.value !== String(c.place)) focusOn = { ref: mediaRef(c), part: '.mp__no' }
+  box.blur()
+}
+const resetOrder = async (s: MediaSection) => {
+  if (!(await confirmDialog(k('order.resetTitle', { name: sectionName(s) }), k('order.resetText'), k('order.resetYes'), 'warning'))) return
+  try {
+    await settle()
+    await api.del(`/admin/content/media/order/${s.key}`)
+    void toastSuccess(k('order.resetDone', { name: sectionName(s) }))
+  } catch (e) { void toastApiError(e) }
+  await load()
 }
 
 // ---------------------------------------------------------------- the form
@@ -187,7 +275,7 @@ const payload = (v: Model): Record<string, unknown> => ({
 })
 const save = () => pform.submit(async (v) => {
   const name = v.title_ar.trim()
-  if (editing.value) await api.patch(`/admin/content/${refOf(editing.value)}`, payload(v))
+  if (editing.value) await api.patch(`/admin/content/${mediaRef(editing.value)}`, payload(v))
   else await api.post(`/admin/content/${v.dated ? 'events' : 'news'}`, payload(v))
   void toastSuccess(k(editing.value ? 'saved' : v.is_published ? 'added' : 'addedDraft', { name }))
   open.value = false
@@ -283,10 +371,14 @@ const preview = computed<ContentItem>(() => {
 <template>
   <div class="card card-pad">
     <div class="flex flex-wrap items-center gap-3">
-      <input v-model="q" type="search" class="input max-w-sm" :placeholder="k('search')" :aria-label="k('search')">
+      <input v-model="q" type="search" class="input min-w-[13rem] max-w-sm flex-1" :placeholder="k('search')" :aria-label="k('search')">
       <select v-if="meta.publishers?.length" v-model="company" class="input !w-auto max-w-full" :aria-label="$t('news.find.company')">
         <option value="">{{ k('companies.all') }}</option>
         <option v-for="c in meta.publishers" :key="c.key" :value="c.key">{{ c.name ?? $t('news.council') }}</option>
+      </select>
+      <select v-model="sort" class="input !w-auto max-w-full" :aria-label="$t('news.find.sort')">
+        <option value="grouped">{{ k('order.grouped') }}</option>
+        <option value="newest">{{ $t('news.find.newest') }}</option>
       </select>
       <AppButton variant="secondary" @click="ordering = true"><UiIcon name="list" />{{ k('companies.title') }}</AppButton>
       <AppButton class="ms-auto" @click="start(null)"><UiIcon name="plus" />{{ k('add') }}</AppButton>
@@ -304,30 +396,47 @@ const preview = computed<ContentItem>(() => {
     <div v-else-if="!items" class="mt-6 space-y-3" aria-busy="true"><span v-for="n in 4" :key="n" class="skeleton block h-20 rounded-xl" /></div>
     <EmptyState v-else-if="nothingYet" icon="file" class="mt-6" :title="k('emptyTitle')" :text="k('emptyText')"><AppButton @click="start(null)">{{ k('add') }}</AppButton></EmptyState>
     <p v-else-if="!items.length" class="py-10 text-center text-muted">{{ k('noMatch') }}</p>
-    <ul v-else class="mp">
-      <li v-for="c in items" :key="refOf(c)" class="mp__row" :aria-busy="busy === refOf(c)">
-        <span class="mp__pic"><img v-if="c.meta?.cover?.url" :src="c.meta.cover.url" alt="" width="112" height="72" loading="lazy" decoding="async"><UiIcon v-else name="image" class="!h-6 !w-6 text-muted" /></span>
-        <div class="min-w-0">
-          <p class="mp__name">{{ nameOf(c) }}</p>
-          <p class="mp__facts num">
-            <AppBadge kind="generic" :value="TONE[postState(c)]" :label="postState(c) === 'scheduled' ? k('scheduledFor', { when: dateTime(c.published_at) }) : k(`state.${postState(c)}`)" />
-            <span>{{ whenOf(c) }}</span>
-            <span v-if="c.category_ar">{{ c.category_ar }}</span>
-            <span v-if="c.author_name">{{ $t('news.by', { name: c.author_name }) }}</span>
-            <span v-if="c.meta?.gallery?.length">{{ $t('admin.content.media.photos', c.meta.gallery.length) }}</span>
-            <span v-if="c.is_pinned" class="font-semibold text-accent-text">{{ k('pinned') }}</span>
-          </p>
-        </div>
-        <div class="mp__acts">
-          <AppButton size="sm" variant="outline" :disabled="busy === refOf(c)" @click="publish(c)">{{ k(postState(c) === 'published' ? 'hide' : 'show') }}</AppButton>
-          <button type="button" class="icon-btn" :class="c.is_pinned && '!text-accent-text'" :aria-pressed="!!c.is_pinned" :aria-label="k(c.is_pinned ? 'unpin' : 'pin', { name: nameOf(c) })" :disabled="busy === refOf(c)" @click="patch(c, { is_pinned: !c.is_pinned }, c.is_pinned ? 'unpinnedNow' : 'pinnedNow')"><UiIcon name="bookmark" /></button>
-          <a v-if="postState(c) === 'published' && (c.kind !== 'events' || c.audience === 'public')" :href="localePath(postPath(c))" target="_blank" class="icon-btn" :aria-label="k('open', { name: nameOf(c) })"><UiIcon name="eye" /></a>
-          <button type="button" class="icon-btn" :aria-label="k('edit', { name: nameOf(c) })" @click="start(c)"><UiIcon name="pencil" /></button>
-          <button type="button" class="icon-btn hover:!text-danger" :aria-label="k('delete', { name: nameOf(c) })" :disabled="busy === refOf(c)" @click="remove(c)"><UiIcon name="trash" /></button>
-        </div>
-      </li>
-    </ul>
-    <Pagination v-model:page="page" class="mt-5" :last-page="meta.last_page" :total="meta.total" :per-page="15" />
+    <div v-else ref="listEl">
+      <p v-if="groups.some(canDrag)" class="mt-5 max-w-4xl text-sm leading-7 text-muted">{{ k('order.hint') }}</p>
+      <section v-for="g in groups" :key="g.key" class="mp" :aria-labelledby="g.section ? `${uid}-${g.key}` : undefined">
+        <header v-if="g.section" class="mp__head">
+          <h3 :id="`${uid}-${g.key}`">{{ sectionName(g.section) }}</h3>
+          <p class="num">{{ $t('news.count', { n: g.section.total }, g.section.total) }}</p>
+          <button v-if="g.section.manual" type="button" class="link kbd-focus mp__reset" @click="resetOrder(g.section)">{{ k('order.reset') }}</button>
+        </header>
+        <ol class="mp__list row-drag" :class="drag?.list === g.key && 'row-drag--live'">
+          <li v-for="(c, i) in g.rows" :key="mediaRef(c)" class="mp__row" :class="[held(i, g.key) && 'row-drag__held', placed(g) && 'mp__row--placed']" :style="shift(i, g.key)" :data-ref="mediaRef(c)" :aria-busy="busy === mediaRef(c)">
+            <div v-if="placed(g)" class="mp__order">
+              <button v-if="canDrag(g)" type="button" class="row-grip kbd-focus" data-no-tip :aria-label="k('order.drag', { name: nameOf(c) })" @pointerdown="down($event, i, g.key)" @pointermove="move" @pointerup="end(true)" @pointercancel="end(false)" @keydown="onGripKey($event, g, i)" @contextmenu.prevent>
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle v-for="n in 6" :key="n" :cx="n % 2 ? 9 : 15" :cy="6 + Math.floor((n - 1) / 2) * 6" r="1.6" /></svg>
+              </button>
+              <input class="mp__no num" type="text" inputmode="numeric" autocomplete="off" maxlength="4" :value="c.place" :disabled="busy === mediaRef(c)" :aria-label="k('order.place', { name: nameOf(c), total: g.section!.total })" @focus="($event.target as HTMLInputElement).select()" @keydown.enter.prevent="enterPlace(c, $event.target as HTMLInputElement)" @change="typePlace(g, c, $event.target as HTMLInputElement)">
+            </div>
+            <span class="mp__pic"><img v-if="c.meta?.cover?.url" :src="c.meta.cover.url" alt="" width="112" height="72" loading="lazy" decoding="async"><UiIcon v-else name="image" class="!h-6 !w-6 text-muted" /></span>
+            <div class="min-w-0">
+              <p class="mp__name">{{ nameOf(c) }}</p>
+              <p class="mp__facts num">
+                <AppBadge kind="generic" :value="TONE[postState(c)]" :label="postState(c) === 'scheduled' ? k('scheduledFor', { when: dateTime(c.published_at) }) : k(`state.${postState(c)}`)" />
+                <span>{{ whenOf(c) }}</span>
+                <span v-if="c.category_ar">{{ c.category_ar }}</span>
+                <span v-if="c.author_name && (!g.section || g.key === 'pinned' || g.key === 'council')">{{ $t('news.by', { name: c.author_name }) }}</span>
+                <span v-if="c.meta?.gallery?.length">{{ $t('admin.content.media.photos', c.meta.gallery.length) }}</span>
+                <span v-if="c.is_pinned && !g.section" class="font-semibold text-accent-text">{{ k('pinned') }}</span>
+              </p>
+            </div>
+            <div class="mp__acts">
+              <AppButton size="sm" variant="outline" :disabled="busy === mediaRef(c)" @click="publish(c)">{{ k(postState(c) === 'published' ? 'hide' : 'show') }}</AppButton>
+              <button type="button" class="icon-btn" :class="c.is_pinned && '!text-accent-text'" :aria-pressed="!!c.is_pinned" :aria-label="k(c.is_pinned ? 'unpin' : 'pin', { name: nameOf(c) })" :disabled="busy === mediaRef(c)" @click="patch(c, { is_pinned: !c.is_pinned }, c.is_pinned ? 'unpinnedNow' : 'pinnedNow')"><UiIcon name="bookmark" /></button>
+              <a v-if="postState(c) === 'published' && (c.kind !== 'events' || c.audience === 'public')" :href="localePath(postPath(c))" target="_blank" class="icon-btn" :aria-label="k('open', { name: nameOf(c) })"><UiIcon name="eye" /></a>
+              <button type="button" class="icon-btn" :aria-label="k('edit', { name: nameOf(c) })" @click="start(c)"><UiIcon name="pencil" /></button>
+              <button type="button" class="icon-btn hover:!text-danger" :aria-label="k('delete', { name: nameOf(c) })" :disabled="busy === mediaRef(c)" @click="remove(c)"><UiIcon name="trash" /></button>
+            </div>
+          </li>
+        </ol>
+      </section>
+    </div>
+    <Pagination v-model:page="page" class="mt-5" :last-page="meta.last_page" :total="meta.total" :per-page="perPage" />
+    <p class="sr-only" role="status">{{ said }}</p>
     <MediaPublishersDialog :open="ordering" @close="ordering = false" @saved="load" />
 
     <Modal :open="open" :title="k(editing ? 'editTitle' : 'add')" size="lg" @close="close">
@@ -472,8 +581,19 @@ const preview = computed<ContentItem>(() => {
 </template>
 
 <style scoped>
-.mp { margin-top: 16px; border-top: 1px solid rgb(var(--c-border)); }
+.mp { margin-top: 20px; }
+.mp + .mp { margin-top: 36px; }
+.mp__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; min-height: 44px; }
+.mp__head h3 { font: 700 17px/1.6 var(--fd); color: rgb(var(--c-ink)); }
+.mp__head p { font-size: 14px; color: rgb(var(--c-muted)); }
+.mp__reset { display: inline-flex; align-items: center; min-height: 44px; margin-inline-start: auto; font-size: 14px; }
+.mp__list { border-top: 1px solid rgb(var(--c-border)); }
 .mp__row { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; align-items: center; gap: 8px 18px; padding-block: 12px; border-bottom: 1px solid rgb(var(--c-border)); }
+.mp__row--placed { grid-template-columns: auto 112px minmax(0, 1fr) auto; }
+.mp__order { display: flex; align-items: center; gap: 4px; }
+.mp__no { width: 48px; height: 44px; border: 1px solid rgb(var(--c-border)); border-radius: 12px; background: transparent; text-align: center; font-size: 15px; font-weight: 600; color: rgb(var(--c-ink)); }
+.mp__no:hover { border-color: rgb(var(--c-ink) / 0.35); }
+.mp__no:focus { outline: 2px solid rgb(var(--c-accent)); outline-offset: 1px; }
 .mp__pic { display: grid; place-items: center; width: 112px; height: 72px; overflow: hidden; border-radius: 10px; background: rgb(var(--c-ink) / 0.05); }
 .mp__pic img { width: 100%; height: 100%; object-fit: cover; }
 .mp__name { font-weight: 600; line-height: 1.7; color: rgb(var(--c-ink)); overflow-wrap: anywhere; }
@@ -500,7 +620,11 @@ details[open] .mpf__chev { transform: rotate(180deg); }
 .mpf__preview { max-width: 380px; }
 @media (max-width: 767px) {
   .mp__row { grid-template-columns: 84px minmax(0, 1fr); align-items: start; }
+  .mp__row--placed { grid-template-columns: 44px 64px minmax(0, 1fr); gap: 8px 12px; }
+  .mp__order { flex-direction: column; }
+  .mp__no { width: 44px; }
   .mp__pic { width: 84px; height: 60px; }
+  .mp__row--placed .mp__pic { width: 64px; height: 64px; }
   .mp__acts { grid-column: 1 / -1; justify-content: flex-end; }
 }
 </style>

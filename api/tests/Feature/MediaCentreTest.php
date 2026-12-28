@@ -6,6 +6,7 @@ use App\Models\Event;
 use App\Models\EventRegistration;
 use App\Models\NewsPost;
 use App\Models\Page;
+use App\Support\ContentVersion;
 
 /** Media centre: news and events written in admin → content, and what visitors see of them. */
 beforeEach(function (): void {
@@ -189,6 +190,73 @@ it('browses company by company in the order the council chose, newest first insi
     $this->putJson('/api/v1/admin/content/publishers', ['items' => [$items[0], ['name' => 'أمد الحرف']]])->assertUnprocessable()->assertJsonValidationErrors('items.1.name');
     $this->putJson('/api/v1/admin/content/publishers', ['items' => [['name' => ' ']]])->assertUnprocessable();
     $this->actingAs($this->staff('reviewer'))->putJson('/api/v1/admin/content/publishers', ['items' => $order])->assertForbidden();
+});
+
+it('lets the council drag the articles of a company into its own order, which visitors see at once', function (): void {
+    mediaArticles([
+        ['title_ar' => 'أ', 'author_name' => 'الزمالات المهنية'],
+        ['title_ar' => 'ب', 'author_name' => 'الزمالات المهنية', 'is_published' => false],
+        ['title_ar' => 'ج', 'author_name' => 'الزمالات المهنية'],
+        ['title_ar' => 'د', 'author_name' => 'الزمالات المهنية'],
+        ['title_ar' => 'رحلة', 'author_name' => 'الرحلات المهنية'],
+    ]);
+    $event = Event::query()->create(['slug' => 'meetup', 'title_ar' => 'لقاء', 'starts_at' => now()->addWeek(), 'is_published' => true, 'published_at' => now()->subDay(), 'author_name' => 'الزمالات المهنية']);
+    $ref = NewsPost::query()->pluck('id', 'title_ar')->map(fn (int $id): string => "news/{$id}")->all() + ['لقاء' => "events/{$event->id}"];
+    $desk = fn (string $query = ''): array => $this->actingAs($this->admin)->getJson('/api/v1/admin/content/media?sort=grouped'.$query)->assertOk()->json();
+    $titles = fn (string $query = ''): array => array_column($desk($query)['data'], 'title_ar');
+    $public = fn (): array => array_column($this->getJson('/api/v1/public/media?sort=grouped')->json('data'), 'title');
+    $move = fn (string $item, array $to) => $this->actingAs($this->admin)->putJson('/api/v1/admin/content/media/order', ['item' => $ref[$item]] + $to);
+    $edited = NewsPost::query()->pluck('updated_at', 'id')->all();
+    $this->travel(5)->minutes();
+
+    // the visitor's order, each article with its section and place; nothing was moved yet
+    expect($titles())->toBe(['لقاء', 'د', 'ج', 'ب', 'أ', 'رحلة']);
+    expect($desk()['meta']['sections'])->toBe([
+        ['key' => 'professional-fellowships', 'name' => 'الزمالات المهنية', 'total' => 5, 'manual' => false],
+        ['key' => 'professional-trips', 'name' => 'الرحلات المهنية', 'total' => 1, 'manual' => false],
+    ])->and($desk()['data'][3]['place'])->toBe(4)->and($desk('&state=published')['data'][3])->toMatchArray(['title_ar' => 'أ', 'place' => 4, 'section' => 'professional-fellowships']);
+
+    // dropped where it was: the dates still decide
+    $move('ج', ['after' => $ref['د']])->assertOk();
+    expect($desk()['meta']['sections'][0]['manual'])->toBeFalse();
+
+    $version = ContentVersion::current();
+    $move('أ', ['before' => $ref['لقاء']])->assertOk()->assertJsonPath('data', ['section' => 'professional-fellowships', 'from' => 5, 'place' => 1, 'total' => 5]);
+    expect($titles())->toBe(['أ', 'لقاء', 'د', 'ج', 'ب', 'رحلة'])->and($public())->toBe(['أ', 'لقاء', 'د', 'ج', 'رحلة'])->and($desk()['meta']['sections'][0]['manual'])->toBeTrue()
+        ->and(ContentVersion::current())->not->toBe($version)->and(NewsPost::query()->pluck('updated_at', 'id')->all())->toEqual($edited);
+    $version = ContentVersion::current();
+    $move('لقاء', ['after' => $ref['د']])->assertOk();
+    expect($public())->toBe(['أ', 'د', 'لقاء', 'ج', 'رحلة'])->and(ContentVersion::current())->not->toBe($version);
+
+    // a typed place counts what the list shows: the third published one, whatever drafts stand between
+    $move('أ', ['place' => 3, 'state' => 'published'])->assertOk()->assertJsonPath('data.place', 3)->assertJsonPath('data.total', 4);
+    expect($public())->toBe(['د', 'لقاء', 'أ', 'ج', 'رحلة']);
+    $move('د', ['place' => 99])->assertOk()->assertJsonPath('data.place', 5);
+    expect($titles())->toBe(['لقاء', 'أ', 'ج', 'ب', 'د', 'رحلة'])->and($desk('&q=ج')['data'][0]['place'])->toBe(3);
+
+    // «newest first» on the visitor's page goes on following the dates
+    expect($this->getJson('/api/v1/public/media')->json('data.0.title'))->toBe('لقاء')->and($this->getJson('/api/v1/public/media')->json('data.1.title'))->toBe('رحلة');
+
+    // a new article opens its company; editing keeps the place; pinning or another company starts without one
+    $this->postJson('/api/v1/admin/content/news', ['title_ar' => 'جديد', 'author_name' => 'الزمالات المهنية', 'is_published' => true, 'sort' => 7])->assertCreated();
+    expect(NewsPost::query()->where('title_ar', 'جديد')->value('sort'))->toBe(0);
+    $this->patchJson("/api/v1/admin/content/{$ref['أ']}", ['title_ar' => 'أ', 'summary_ar' => 'ملخص', 'author_name' => 'الزمالات المهنية', 'sort' => 0])->assertOk();
+    expect($public())->toBe(['جديد', 'لقاء', 'أ', 'ج', 'د', 'رحلة']);
+    $this->patchJson("/api/v1/admin/content/{$ref['ج']}", ['is_pinned' => true])->assertOk()->assertJsonPath('data.sort', 0);
+    $this->patchJson("/api/v1/admin/content/{$ref['د']}", ['author_name' => 'الرحلات المهنية'])->assertOk()->assertJsonPath('data.sort', 0);
+    expect($public())->toBe(['ج', 'جديد', 'لقاء', 'أ', 'رحلة', 'د'])->and($desk()['meta']['sections'][0])->toBe(['key' => 'pinned', 'name' => null, 'total' => 1, 'manual' => false]);
+
+    // back to the newest first, in one company
+    $this->deleteJson('/api/v1/admin/content/media/order/professional-fellowships')->assertOk();
+    expect($titles())->toBe(['ج', 'جديد', 'لقاء', 'ب', 'أ', 'رحلة', 'د']);
+
+    $move('أ', ['after' => $ref['رحلة']])->assertUnprocessable()->assertJsonValidationErrors('item');
+    $move('أ', [])->assertUnprocessable();
+    $move('أ', ['after' => $ref['لقاء'], 'place' => 1])->assertUnprocessable();
+    $this->putJson('/api/v1/admin/content/media/order', ['item' => 'news/999999', 'place' => 1])->assertNotFound();
+    $this->putJson('/api/v1/admin/content/media/order', ['item' => 'pages/1', 'place' => 1])->assertUnprocessable();
+    $this->actingAs($this->staff('reviewer'))->putJson('/api/v1/admin/content/media/order', ['item' => $ref['أ'], 'place' => 1])->assertForbidden();
+    $this->deleteJson('/api/v1/admin/content/media/order/professional-trips')->assertForbidden();
 });
 
 it('finds an article by any of its words however they are typed, titles first', function (): void {

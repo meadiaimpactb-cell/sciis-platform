@@ -1399,6 +1399,9 @@ export interface ContentItem {
   // media centre: news and events
   /** The company it belongs to (admin → content → news → «ترتيب الجهات»); `council` for the council's own news. */
   publisher?: string
+  /** The media centre's desk in the visitor's order: the section the article stands in («pinned» or its company) and its place there. */
+  section?: string
+  place?: number
   display?: Partial<import('~/utils/mediaPost').PostDisplay>
   summary?: string | null
   summary_ar?: string | null

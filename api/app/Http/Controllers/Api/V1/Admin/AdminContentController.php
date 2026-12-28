@@ -17,6 +17,7 @@ use App\Models\Page;
 use App\Models\Partner;
 use App\Models\Story;
 use App\Services\AuditLogger;
+use App\Services\MediaOrder;
 use App\Services\MediaPublishers;
 use App\Support\MediaFeed;
 use App\Support\PlatformNames;
@@ -93,17 +94,12 @@ class AdminContentController extends Controller
         ]);
     }
 
-    /** The media centre (`media`: news and events together, or one of them): search, state filter, counts, and the authors and categories already in use (offered by the form). */
+    /** The media centre (`media`: news and events together, or one of them): search, state filter, order, counts, and the authors and categories already in use (offered by the form). */
     private function mediaIndex(Request $request, string $type): JsonResponse
     {
         $publishers = app(MediaPublishers::class);
         $models = $type === 'media' ? [NewsPost::class, Event::class] : [$this->model($type)];
-        $states = [
-            'published' => fn (Builder $q): Builder => $q->where('is_published', true)->where(fn (Builder $w) => $w->whereNull('published_at')->orWhere('published_at', '<=', now())),
-            'scheduled' => fn (Builder $q): Builder => $q->where('is_published', true)->where('published_at', '>', now()),
-            'draft' => fn (Builder $q): Builder => $q->where('is_published', false),
-        ];
-        $state = $request->string('state')->toString();
+        $state = in_array($request->input('state'), NewsPost::STATES, true) ? $request->input('state') : null;
         $words = SearchText::words($request->string('q')->toString());
         $company = collect($publishers->all())->firstWhere('key', $request->string('publisher')->toString())['key'] ?? null;
         // the council's own news is whatever no company signed
@@ -117,11 +113,13 @@ class AdminContentController extends Controller
             ->when($company !== null, fn (Builder $q) => $company === MediaPublishers::COUNCIL
                 ? $q->where(fn (Builder $w) => $w->whereNull('author_name')->orWhereNotIn('author_name', $named))
                 : $q->whereIn('author_name', $named))
-            ->when(isset($states[$state]), fn (Builder $q) => $states[$state]($q));
+            ->inState($state);
+        // in the visitor's order every article comes with its section and its place, to be moved by hand
+        $desk = $type === 'media' && $request->input('sort') === 'grouped' ? app(MediaOrder::class)->desk($only, $state, $this->perPage($request)) : null;
         $paginator = $type === 'media'
-            ? MediaFeed::paginate($only, $this->perPage($request))
+            ? $desk['page'] ?? MediaFeed::paginate($only, $this->perPage($request))
             : $only($models[0]::query())->orderByDesc('is_pinned')->orderByRaw('COALESCE(published_at, created_at) DESC')->orderByDesc('id')->paginate($this->perPage($request));
-        $count = fn (\Closure $state): int => array_sum(array_map(fn (string $m): int => $state($m::query())->count(), $models));
+        $count = fn (?string $in): int => array_sum(array_map(fn (string $m): int => $m::query()->inState($in)->count(), $models));
 
         $authors = collect([NewsPost::class, Event::class])
             ->flatMap(fn (string $m) => $m::query()->whereNotNull('author_name')->where('author_name', '!=', '')->latest('updated_at')->limit(200)->get())
@@ -131,10 +129,10 @@ class AdminContentController extends Controller
             ->sortBy('category_ar')->unique('category_ar')->map(fn (Model $p): array => ['ar' => $p->getAttribute('category_ar'), 'en' => $p->getAttribute('category_en')])->values();
 
         return response()->json([
-            'data' => CmsContentResource::collection($paginator->items())->resolve($request),
-            'meta' => [
+            'data' => array_map(fn (array $item): array => $item + ($desk['places']["{$item['kind']}/{$item['id']}"] ?? []), CmsContentResource::collection($paginator->items())->resolve($request)),
+            'meta' => ($desk !== null ? ['sections' => $desk['sections']] : []) + [
                 'current_page' => $paginator->currentPage(), 'last_page' => $paginator->lastPage(), 'total' => $paginator->total(),
-                'counts' => ['all' => $count(fn (Builder $q): Builder => $q)] + array_map($count, $states),
+                'counts' => ['all' => $count(null)] + array_combine(NewsPost::STATES, array_map($count, NewsPost::STATES)),
                 'authors' => $authors, 'categories' => $categories,
                 'publishers' => array_map(fn (array $p): array => ['key' => $p['key'], 'name' => app()->getLocale() === 'en' ? ($p['name_en'] ?? $p['name']) : $p['name']], $publishers->all()),
             ],
@@ -384,9 +382,8 @@ class AdminContentController extends Controller
         if ($type !== 'faqs') {
             unset($data['category']);
         }
-        if (! in_array($type, self::MEDIA_TYPES, true)) {
-            unset($data['is_pinned']);
-        }
+        // the place of an article is set by dragging it (MediaOrder), never with the form
+        unset($data[in_array($type, self::MEDIA_TYPES, true) ? 'sort' : 'is_pinned']);
         if (! in_array($type, self::MEDIA_TYPES, true)) {
             unset($data['summary_ar'], $data['summary_en'], $data['category_ar'], $data['category_en']);
             if (isset($data['meta']) && is_array($data['meta'])) {
