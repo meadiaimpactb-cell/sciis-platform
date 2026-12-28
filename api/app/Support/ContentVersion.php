@@ -31,6 +31,9 @@ class ContentVersion
         // Only what visitors see: logins (users.updated_at) and draft edits must not invalidate every visitor's page.
         $cms = [Page::class, NewsPost::class, Event::class, Faq::class, Story::class, Partner::class, KnowledgeResource::class, PortfolioProject::class, Setting::class, TaxonomyTerm::class];
         $parts = array_map(fn (string $model): string => $model::query()->max('updated_at').'#'.$model::query()->count(), $cms);
+        // Pages are told apart by what they hold, not only by the time of the newest one: an editor that stores its
+        // parts together (the join window: look, switches, words) saves several pages within one second.
+        $parts[] = 'pages:'.sha1(serialize(Page::query()->toBase()->orderBy('id')->get(['id', 'slug', 'title_ar', 'title_en', 'body_ar', 'body_en', 'is_published', 'published_at', 'sort', 'meta'])->map(fn (object $row): array => (array) $row)->all()));
         // an article or event with a publishing date ahead appears by itself when its time comes
         foreach ([NewsPost::class, Event::class] as $model) {
             $parts[] = 'live:'.$model::query()->published()->count();

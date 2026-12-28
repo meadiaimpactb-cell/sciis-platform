@@ -28,9 +28,11 @@ const route = useRoute()
 const router = useRouter()
 // «الفعاليات» was a section of its own before the media centre became one
 const tabOf = (q: unknown): Kind => (q === 'events' ? 'news' : isContentTab(q) ? q : 'overview')
-const kind = ref<Kind>(tabOf(route.query.tab))
-watch(() => route.query.tab, (q) => { kind.value = tabOf(q) })
-watch(kind, (k) => { if (tabOf(route.query.tab) !== k) void router.replace({ query: { ...route.query, tab: k === 'overview' ? undefined : k, page: undefined } }) })
+// the address changes first and the section follows it, so an editor with unsaved changes can ask before it is left
+const kind = computed<Kind>({
+  get: () => tabOf(route.query.tab),
+  set: (k) => { void router.replace({ query: { ...route.query, tab: k === 'overview' ? undefined : k, page: undefined } }) },
+})
 const isGrowth = computed(() => GROWTH.includes(kind.value))
 const group = computed(() => (kind.value === 'overview' ? null : contentGroupOf(kind.value)))
 /** The tabs of the open section's group only (website: 4, posts: 7, inbox: none). */
@@ -53,7 +55,7 @@ const heroSlug = ref<PhotoPage>(isPhotoPage(querySlug) ? querySlug : 'home')
 const heroPageOptions = PUBLIC_PAGE_SECTIONS.filter((p) => isPhotoPage(p.slug)).map((p) => ({ value: p.slug, label: p.label }))
 
 const load = async () => {
-  if (kind.value === 'overview' || kind.value === 'sections' || kind.value === 'home' || kind.value === 'menus' || kind.value === 'buttons' || kind.value === 'texts' || kind.value === 'filters' || kind.value === 'portfolio' || isMedia.value) return // these editors load their own data
+  if (kind.value === 'overview' || kind.value === 'sections' || kind.value === 'home' || kind.value === 'menus' || kind.value === 'buttons' || kind.value === 'join' || kind.value === 'texts' || kind.value === 'filters' || kind.value === 'portfolio' || isMedia.value) return // these editors load their own data
   loading.value = true
   try {
     if (kind.value === 'messages') messages.value = (await api.get<Paginated<ContactMessage>>('/admin/contact-messages')).data
@@ -274,6 +276,9 @@ const statusTone = (s: ContactMessage['status']) => (s === 'closed' ? 'approved'
 
     <!-- Every button of the public site, shown or hidden (meta.buttons on the `site-buttons` page) -->
     <SiteButtonsEditor v-else-if="kind === 'buttons'" />
+
+    <!-- The window «انضم إلى المجلس» opens: its colours, cards and words (meta.window on the `join-window` page) -->
+    <JoinWindowEditor v-else-if="kind === 'join'" />
 
     <!-- Any text of the platform, Arabic / English (meta.texts on the `ui-texts` page) -->
     <UiTextsEditor v-else-if="kind === 'texts'" />

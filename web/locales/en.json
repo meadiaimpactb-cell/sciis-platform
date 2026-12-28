@@ -3356,7 +3356,8 @@
         "resources": "Guides & resources",
         "filters": "Filters and call requests",
         "portfolio": "Our projects",
-        "buttons": "Buttons"
+        "buttons": "Buttons",
+        "join": "Join window"
       },
       "editThisPage": "Edit this page",
       "hub": {
@@ -3386,7 +3387,8 @@
           "messages": "Messages of the «Contact us» form and their follow-up.",
           "filters": "The quick search and filters of the opportunities and startups pages: what appears and in what order, and the “Request a call” form.",
           "portfolio": "The projects of your companies as visitors see them: logo, description and website, their order, and which are shown or hidden.",
-          "buttons": "Every button on the site: show or hide them one by one, or all those that open a given page."
+          "buttons": "Every button on the site: show or hide them one by one, or all those that open a given page.",
+          "join": "The window that opens from “Join the Council”: the colours of its header, middle, footer and cards, its icons, its texts and what shows in it."
         }
       },
       "growth": {
@@ -3940,7 +3942,8 @@
           "fees": "Membership fees and amounts",
           "contacts": "Contact numbers and emails",
           "fields": "Sectors, regions and impact areas",
-          "questions": "Questions of the call request form"
+          "questions": "Questions of the call request form",
+          "join": "The “Join the Council” window: colours and cards"
         },
         "areas": {
           "main": "Main pages",
@@ -4025,6 +4028,114 @@
           "request_topic": "Meeting topic",
           "request_format": "Meeting format"
         }
+      },
+      "join": {
+        "preview": "The window as visitors see it",
+        "press": "This is the window as visitors see it. Press any part of it to change it.",
+        "light": "Light",
+        "dark": "Dark",
+        "screen": "Screen size",
+        "computer": "Computer",
+        "phone": "Phone",
+        "partsLabel": "Parts of the window",
+        "parts": {
+          "look": "Overall look",
+          "header": "Header",
+          "body": "Middle",
+          "cards": "Choice cards",
+          "footer": "Footer"
+        },
+        "sets": {
+          "title": "Ready-made looks",
+          "own": "Site look",
+          "navyHead": "Navy header",
+          "navy": "All navy",
+          "teal": "Calm teal",
+          "sand": "Warm sand",
+          "help": "Choose a ready-made look, then change the colour of any part from its tab if you like."
+        },
+        "accent": "Colour of icons and links",
+        "accentHelp": "Made slightly darker or lighter when needed, so it stays clear on the background.",
+        "original": "Return the window to its original look",
+        "originalHelp": "Brings back the original colours, icons, order and texts. Nothing changes for visitors until you press Save.",
+        "auto": "The text colour changes by itself so it stays readable.",
+        "color": {
+          "header": "Header background",
+          "body": "Middle background",
+          "card": "Card background",
+          "footer": "Footer background",
+          "own": "A colour for this card only"
+        },
+        "colors": {
+          "own": "Site colour (follows light and dark mode)",
+          "likeCards": "Same as the other cards",
+          "navy": "Council navy",
+          "navyDeep": "Dark navy",
+          "navySoft": "Very light navy",
+          "teal": "Council teal",
+          "tealDeep": "Dark teal",
+          "tealSoft": "Very light teal",
+          "sand": "Sand",
+          "sandSoft": "Light sand",
+          "white": "White",
+          "other": "Another colour",
+          "hex": "Colour number",
+          "wrong": "Write the colour number like this: #24306C"
+        },
+        "showIntro": "Show the sentence under the title",
+        "cards": "Cards",
+        "cardsHelp": "Drag a card by its dots to change the order. Press its name to change its icon, colour and texts.",
+        "allHidden": "All three cards are hidden, so visitors will find nothing to choose when the window opens.",
+        "drag": "Reorder “{name}”: drag, or use the up and down arrow keys",
+        "moved": "“{name}” is now number {n}",
+        "shown": "Shown",
+        "showCard": "Show the card “{name}”",
+        "showMore": "Show the second link on this card",
+        "icon": "Icon beside the title",
+        "noIcon": "No icon",
+        "icons": {
+          "users": "Group of people",
+          "user": "Person",
+          "rocket": "Rocket",
+          "layers": "Layers",
+          "building": "Building",
+          "briefcase": "Briefcase",
+          "home": "House",
+          "bulb": "Idea",
+          "leaf": "Leaf",
+          "heart": "Heart",
+          "star": "Star",
+          "flag": "Flag",
+          "target": "Target",
+          "trend": "Growth",
+          "chart": "Chart",
+          "shield": "Shield",
+          "globe": "Globe",
+          "bolt": "Lightning",
+          "folder": "Folder",
+          "message": "Message"
+        },
+        "words": {
+          "title": "Window title",
+          "intro": "Sentence under the title",
+          "cardTitle": "Card title",
+          "cardText": "Card description",
+          "cardLink": "Main link text",
+          "cardMore": "Second link text",
+          "notSure": "Question before the links",
+          "tools": "Self-assessment link text",
+          "or": "Word between the two links",
+          "call": "Call request link text",
+          "haveAccount": "Question before the sign-in link",
+          "login": "Sign-in link text"
+        },
+        "show": {
+          "tools": "Show the self-assessment tools link",
+          "call": "Show the “Request a call” link",
+          "login": "Show the sign-in link"
+        },
+        "callClosed": "The “Request a call” form is closed under “Filters and call request”, so visitors do not see its link.",
+        "unsaved": "You have unsaved changes"
       }
     }
   },
@@ -4276,12 +4387,6 @@
       "cta": "Choose your seat",
       "alt": "Register as an affiliate now"
     },
-    "entrepreneur": {
-      "title": "A project owner",
-      "text": "A social venture looking for investors, patient capital and mentoring.",
-      "cta": "Register your project",
-      "alt": "Applying as an individual?"
-    },
     "notSure": "Not sure you are ready?",
     "tryTools": "Try the self-assessment tools",
     "haveAccount": "Already have an account?",
@@ -4297,7 +4402,9 @@
       "cta": "Submit your opportunity",
       "alt": "See the requirements first"
     },
-    "or": "or"
+    "or": "or",
+    "call": "request a call",
+    "login": "Sign in"
   },
   "tools": {
     "eyebrow": "Council tools",

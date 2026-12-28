@@ -14,6 +14,8 @@ class CmsContentRequest extends ApiRequest
     /** Site-menu links: an internal path (no protocol-relative //), an https:// address or a mailto: link. */
     private const NAV_LINK = '/^(\/(?!\/)[^\s<>"]*|https:\/\/[^\s<>"]+|mailto:[^\s<>"]+)$/';
 
+    private const HEX_COLOR = 'regex:/^#[0-9A-Fa-f]{6}$/D';
+
     /** @return array<string, mixed> */
     public function rules(): array
     {
@@ -130,6 +132,16 @@ class CmsContentRequest extends ApiRequest
             'meta.buttons' => ['nullable', 'array:hidden'],
             'meta.buttons.hidden' => ['present_with:meta.buttons', 'array', 'max:400'],
             'meta.buttons.hidden.*' => ['string', 'max:80', 'regex:/^[a-z0-9_-]+\.[a-z0-9_]+$/', 'distinct'],
+            // look of the join window on the `join-window` page (web utils/joinWindow.ts); an empty colour follows the site's own
+            'meta.window' => ['nullable', 'array:colors,cards,intro'],
+            'meta.window.colors' => ['nullable', 'array:header,body,card,footer,accent'],
+            'meta.window.colors.*' => ['nullable', 'string', self::HEX_COLOR],
+            'meta.window.cards' => ['nullable', 'array', 'max:3'],
+            'meta.window.cards.*' => ['array:key,icon,color'],
+            'meta.window.cards.*.key' => ['required', 'string', 'in:investor,startup,owner', 'distinct'],
+            'meta.window.cards.*.icon' => ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z][A-Za-z-]*$/'],
+            'meta.window.cards.*.color' => ['nullable', 'string', self::HEX_COLOR],
+            'meta.window.intro' => ['nullable', 'boolean'],
             // text overrides on the `ui-texts` page (web utils/uiTexts.ts): any text of the platform, Arabic and/or English
             'meta.texts' => ['nullable', 'array', 'max:4000'],
             'meta.texts.*.key' => ['required', 'string', 'max:200', 'regex:/^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$/', 'distinct'],
@@ -142,7 +154,7 @@ class CmsContentRequest extends ApiRequest
     /**
      * Laravel rebuilds wildcard-validated lists rule by rule, which moves menu links without a `key` to the end. The
      * site menus are taken from the submitted (already validated) input instead, in their order, with only the known
-     * fields.
+     * fields. The cards of the join window are put back in the order they came in.
      *
      * @param  array-key|null  $key
      */
@@ -152,6 +164,9 @@ class CmsContentRequest extends ApiRequest
         $nav = $this->input('meta.nav');
         if (is_array($nav) && isset($data['meta']) && is_array($data['meta']) && array_key_exists('nav', $data['meta'])) {
             $data['meta']['nav'] = $this->cleanNav($nav);
+        }
+        if (is_array($data['meta']['window']['cards'] ?? null)) {
+            ksort($data['meta']['window']['cards']);
         }
 
         return data_get($data, $key, $default);

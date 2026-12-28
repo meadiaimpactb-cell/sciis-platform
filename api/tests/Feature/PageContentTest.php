@@ -201,3 +201,59 @@ it('stores the buttons the council switched off and hands them to the site', fun
     $patch(['other' => []])->assertUnprocessable();
     $this->actingAs($this->approvedInvestor())->patchJson("/api/v1/admin/content/pages/{$id}", ['meta' => ['buttons' => ['hidden' => []]]])->assertForbidden();
 });
+
+it('keeps the look of the join window, card by card in the order chosen', function (): void {
+    // the page is there from the start and empty, so the site asks for it without an error
+    $page = Page::query()->where('slug', 'join-window')->firstOrFail();
+    $this->getJson('/api/v1/public/pages/join-window')->assertOk()->assertJsonMissingPath('data.meta.window');
+
+    $colors = ['header' => '#24306C', 'body' => null, 'card' => '#ffffff', 'footer' => '#EEF1F8', 'accent' => null];
+    $window = ['colors' => $colors, 'cards' => [
+        ['key' => 'owner', 'icon' => 'building', 'color' => '#E3F1F0'], ['key' => 'investor'], ['key' => 'startup', 'icon' => 'none', 'color' => null],
+    ], 'intro' => false];
+    $patch = fn (array $w) => $this->actingAs($this->admin)->patchJson("/api/v1/admin/content/pages/{$page->id}", ['meta' => ['window' => $w]]);
+    $before = $this->getJson('/api/v1/public/content-version')->json('data.version');
+    $this->travel(5)->seconds();
+    $patch($window)->assertOk();
+
+    $shown = $this->getJson('/api/v1/public/pages/join-window')->assertOk()->json('data.meta.window');
+    expect(array_column($shown['cards'], 'key'))->toBe(['owner', 'investor', 'startup'])
+        ->and($shown['cards'][0])->toEqual($window['cards'][0])
+        ->and($shown['colors'])->toEqual($colors)
+        ->and($shown['intro'])->toBeFalse()
+        ->and($this->getJson('/api/v1/public/content-version')->json('data.version'))->not->toBe($before);
+
+    // only a plain colour number: it ends up in the style of a public page
+    foreach (['red', '#fff', '#24306C;background:url(//x)', 'url(//x)', '24306C'] as $bad) {
+        $patch(['colors' => ['header' => $bad]])->assertUnprocessable()->assertJsonValidationErrors(['meta.window.colors.header']);
+    }
+    $patch(['colors' => ['page' => '#24306C']])->assertUnprocessable();
+    $patch(['cards' => [['key' => 'visitor']]])->assertUnprocessable();
+    $patch(['cards' => [['key' => 'owner'], ['key' => 'owner']]])->assertUnprocessable();
+    $patch(['cards' => [['key' => 'owner', 'icon' => '<svg>']]])->assertUnprocessable();
+    $patch(['script' => 'x'])->assertUnprocessable();
+    $this->actingAs($this->approvedInvestor())->patchJson("/api/v1/admin/content/pages/{$page->id}", ['meta' => ['window' => $window]])->assertForbidden();
+});
+
+it('tells apart every save of a page, also those of one same second', function (): void {
+    // the join window stores its look, its switches and its words together: three pages within one second
+    $this->freezeTime();
+    $version = fn (): string => $this->getJson('/api/v1/public/content-version')->json('data.version');
+    $save = fn (string $slug, array $meta) => $this->actingAs($this->admin)
+        ->patchJson('/api/v1/admin/content/pages/'.Page::query()->where('slug', $slug)->firstOrFail()->id, ['meta' => $meta])->assertOk();
+    Page::query()->firstOrCreate(['slug' => 'ui-texts'], ['title_ar' => 'نصوص المنصة', 'title_en' => 'Platform texts', 'is_published' => true]);
+    $save('join-window', ['window' => ['intro' => true]]);
+
+    $seen = [$version()];
+    $save('join-window', ['window' => ['intro' => false]]);
+    $seen[] = $version();
+    $save('ui-texts', ['texts' => [['key' => 'join.title', 'ar' => 'اختر صفتك', 'en' => null]]]);
+    $seen[] = $version();
+    $save('ui-texts', ['texts' => []]);
+    $seen[] = $version();
+
+    expect(Page::query()->whereIn('slug', ['join-window', 'ui-texts'])->distinct()->pluck('updated_at'))->toHaveCount(1)
+        ->and(array_unique($seen))->toHaveCount(4)
+        // nothing changed, nothing to read again
+        ->and($version())->toBe($seen[3]);
+});

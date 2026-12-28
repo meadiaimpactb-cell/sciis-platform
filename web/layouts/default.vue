@@ -10,6 +10,7 @@ const join = useJoinChooser()
 /** The join chooser is mounted on its first opening (keeps its code out of the initial load). */
 const joinMounted = ref(false)
 watch(join.isOpen, (v) => { if (v) joinMounted.value = true }, { immediate: true })
+const joinWindow = useJoinWindow()
 const { data: resources } = usePublicResources()
 const { data: stories } = usePublicStories()
 const { callRequest } = usePlatformContact()
@@ -46,7 +47,7 @@ onMounted(() => watch(() => route.fullPath, () => { if (!footerReady.value) foot
          on its first opening, and the footer hydrates when it scrolls into view (its HTML is server-rendered). -->
     <LazyCookieConsent hydrate-on-idle />
     <ClientOnly><LazyAdminEditButton v-if="auth.isStaff" :edit="canEdit" /></ClientOnly>
-    <LazyJoinChooserModal v-if="joinMounted" />
+    <LazyJoinChooserModal v-if="joinMounted" :saved="joinWindow" />
     <LazySiteFooter :key="footerKey" hydrate-on-visible :groups="footerShown" :class="isHome ? '' : 'mt-16'" @ready="footerReady = true" />
     <AppTabBar />
   </div>

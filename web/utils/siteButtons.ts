@@ -204,11 +204,14 @@ export const SITE_BUTTONS = [
   {
     key: 'join', title: 'admin.content.buttons.pages.join', buttons: [
       { key: 'join.investor', label: 'join.investor.title', to: '/membership', place: 'card' },
+      { key: 'join.investor_more', label: 'join.investor.alt', to: `${REG}?type=investor_affiliate`, place: 'card' },
       { key: 'join.startup', label: 'join.startup.title', to: `${REG}?type=startup`, place: 'card' },
+      { key: 'join.startup_more', label: 'join.startup.alt', to: '/for-startups', place: 'card' },
       { key: 'join.owner', label: 'join.owner.title', to: `${REG}?type=opportunity_owner`, place: 'card' },
+      { key: 'join.owner_more', label: 'join.owner.alt', to: '/for-opportunity-owners', place: 'card' },
       { key: 'join.tools', label: 'join.tryTools', to: '/tools', place: 'bottom' },
-      { key: 'join.call', label: 'nav.requestCall', to: '/request-call', place: 'bottom' },
-      { key: 'join.login', label: 'nav.login', to: '/auth/login', place: 'bottom' },
+      { key: 'join.call', label: 'join.call', to: '/request-call', place: 'bottom' },
+      { key: 'join.login', label: 'join.login', to: '/auth/login', place: 'bottom' },
     ],
   },
   {

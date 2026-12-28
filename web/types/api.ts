@@ -1350,6 +1350,8 @@ export interface ContentMeta {
   nav?: import('~/utils/siteNavigation').SiteNav
   /** The switched-off buttons on the `site-buttons` page — see utils/siteButtons.ts. */
   buttons?: { hidden?: string[] }
+  /** The look of the join window on the `join-window` page — see utils/joinWindow.ts. */
+  window?: Partial<import('~/utils/joinWindow').JoinWindowLook> | null
   [key: string]: unknown
 }
 
