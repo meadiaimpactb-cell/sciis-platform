@@ -296,15 +296,32 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
 /* pressed with a thumb: a full target */
 .site-header__panel-actions .site-btn { height: 44px; }
 
-/* a desktop bar holds six links and six controls: the links stand closer so each of them keeps its words */
+/* A desktop bar holds six links and six controls. On a narrow one the links stand closer, in small type, so each of
+   them keeps its words; as the screen widens the bar takes more of it than the page's measure, and that room goes to
+   the links: they grow to the size of the text beside them and stand further apart. Each step is sized so that the
+   full menu and every button fit in Arabic and in English (measured; `fit` above is what remains for a longer menu). */
 @media (min-width: 1100px) {
   .site-header__nav { gap: 1px; }
   .site-header__link { padding-inline: 4px; font-size: 13px; }
   .site-header__profile:not(.site-header__profile--icon) svg { display: none; }
 }
+@media (min-width: 1200px) {
+  .site-header__link { font-size: 13.5px; }
+}
 @media (min-width: 1280px) {
-  .site-header__bar { column-gap: 20px; }
+  .site-header__bar { max-width: 1464px; column-gap: 20px; }
+  .site-header__link { font-size: 14px; }
   .site-header__end :deep(.site-btn--outline) { padding-inline: 10px; }
+  /* the opportunities panel keeps the page's measure under the wider bar */
+  .site-header__drop--mega { inset-inline: max(32px, calc((100% - 1200px) / 2)); }
+}
+@media (min-width: 1366px) {
+  .site-header__nav { gap: 2px; }
+  .site-header__link { padding-inline: 7px; font-size: 15px; }
+}
+@media (min-width: 1500px) {
+  .site-header__bar { column-gap: 28px; }
+  .site-header__link { padding-inline: 9px; }
 }
 @media (min-width: 1100px) and (max-width: 1279px) {
   .site-header__bar { column-gap: 14px; }
