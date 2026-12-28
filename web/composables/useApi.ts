@@ -96,6 +96,10 @@ export const useApi = () => {
     }
   })()
 
+  // The static build reads the data of every page over the internet. A connection dropped for a moment is tried again,
+  // so no page is written without its data (infra/hostinger/deploy.sh refuses to publish such a build).
+  const buildRetry = import.meta.server && (useRuntimeConfig() as { prerenderToken?: string }).prerenderToken ? { retry: 5, retryDelay: 2500 } : {}
+
   const ensureCsrf = async () => {
     if (import.meta.server || csrfReady) return
     if (!csrfPromise) {
@@ -160,6 +164,7 @@ export const useApi = () => {
       const options = {
         baseURL,
         credentials: 'include',
+        ...(method === 'GET' ? buildRetry : {}),
         ...opts,
         headers: {
           Accept: 'application/json',

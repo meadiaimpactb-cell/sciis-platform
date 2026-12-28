@@ -22,6 +22,20 @@ trap 'rm -rf "$TMP"' EXIT
 SSH=(ssh -i "$KEY" -o IdentitiesOnly=yes -o BatchMode=yes -p "$PORT" "$HOST")
 SCP=(scp -q -i "$KEY" -o IdentitiesOnly=yes -o BatchMode=yes -P "$PORT")
 
+# Sends a file to the server home. The host drops a connection now and then: the file is sent again, and what arrived
+# is compared with what was sent before anything is done with it.
+upload() {
+  local file="$1" name="$2" sum try
+  sum="$(sha256sum "$file" | cut -d" " -f1)"
+  for try in 1 2 3 4 5; do
+    if "${SCP[@]}" "$file" "$HOST:~/$name" && [ "$("${SSH[@]}" "sha256sum ~/$name | cut -d' ' -f1" 2>/dev/null)" = "$sum" ]; then return 0; fi
+    echo "   upload of $name interrupted, sending it again ($try)"
+    sleep 20
+  done
+  echo "!! could not upload $name: nothing was changed by this step" >&2
+  return 1
+}
+
 deploy_api() {
   echo "==> Packaging API"
   (cd "$ROOT/api" && tar --force-local \
@@ -30,7 +44,7 @@ deploy_api() {
     --exclude='./storage/framework/views/*' --exclude='./storage/framework/testing' --exclude='./storage/app/*' \
     --exclude=./public/storage --exclude=./docker --exclude=./Dockerfile \
     -czf "$TMP/api.tgz" .)
-  "${SCP[@]}" "$TMP/api.tgz" "$HOST:~/sciis-api.tgz"
+  upload "$TMP/api.tgz" sciis-api.tgz
   echo "==> Installing API on the server"
   # The trap brings the site back up even when a step fails (set -e would otherwise leave it in maintenance mode).
   # No view:cache: the API has no resources/views of its own (vendor mail views compile on first use).
@@ -61,9 +75,16 @@ deploy_web() {
     echo "!! build secret found in the generated files — aborting publish" >&2
     exit 1
   fi
+  # A page whose data could not be read while it was built would be published empty («تعذّر تحميل القائمة») and its
+  # articles would vanish from the site and the sitemap: such a build is never published.
+  if grep -rlF --include="*.html" -e "fetch failed" -e "NuxtError" "$ROOT/web/.output/public" > "$TMP/unbuilt.txt"; then
+    echo "!! $(wc -l < "$TMP/unbuilt.txt") page(s) were built without their data (the API did not answer); nothing was published. Run the deploy again:" >&2
+    head -8 "$TMP/unbuilt.txt" >&2
+    exit 1
+  fi
   sed -i 's|^Sitemap: .*|Sitemap: https://sciis.org/sitemap.xml|' "$ROOT/web/.output/public/robots.txt"
   (cd "$ROOT/web/.output/public" && tar --force-local --exclude='*.br' --exclude='*.gz' -czf "$TMP/web.tgz" .)
-  "${SCP[@]}" "$TMP/web.tgz" "$HOST:~/sciis-web.tgz"
+  upload "$TMP/web.tgz" sciis-web.tgz
   echo "==> Publishing static site"
   # site-state.js (App\Support\SiteState) is removed so that Laravel makes it afresh for the first visitor.
   # Keeps laravel.php, .htaccess, the storage symlink and anything else that is not part of the build.
