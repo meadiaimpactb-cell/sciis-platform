@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources;
 
 use App\Http\Controllers\Api\V1\Auth\PreferencesController;
+use App\Models\Page;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -44,6 +45,8 @@ class UserResource extends JsonResource
             'avatar_url' => $this->avatar_path ? Storage::disk('public')->url($this->avatar_path) : null,
             'roles' => $this->when($this->isStaff(), fn () => $this->getRoleNames()->values()->all()),
             'permissions' => $this->when($isSelf && $this->isStaff(), fn () => $this->getAllPermissions()->pluck('name')->values()->all()),
+            // How the council arranged the side menu of the panel (admin → «ترتيب القائمة»); null = the panel's own order.
+            'admin_menu' => $this->when($isSelf && $this->isStaff(), fn () => data_get(Page::query()->where('slug', 'admin-menu')->value('meta'), 'menu')),
             'organization' => $this->whenLoaded('organization', fn () => new OrganizationResource($this->organization)),
             // ACC-08 — organisation colleagues carry the organisation's membership.
             'membership' => $this->when($this->isInvestor(), fn () => ($m = $this->resource->effectiveMembership()) ? [

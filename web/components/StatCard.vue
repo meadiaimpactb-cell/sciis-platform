@@ -5,6 +5,8 @@
  * its value when the card appears and when the value changes (not with reduced motion, not while hydrating).
  */
 type Tone = 'default' | 'blue' | 'teal' | 'warning' | 'success' | 'danger' | 'violet' | 'sand' | 'sky' | 'rose'
+// a component chosen at run time is not found by its name alone: with the bare name the card was drawn as a dead box
+const Link = resolveComponent('NuxtLink')
 const props = withDefaults(defineProps<{ label: string; value: string | number; hint?: string; tone?: Tone; to?: string; icon?: string }>(), { tone: 'default' })
 
 const ALERTS: Partial<Record<Tone, { color: string; icon: string }>> = { warning: { color: 'text-warning', icon: 'clock' }, danger: { color: 'text-danger', icon: 'alert' } }
@@ -32,7 +34,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
 </script>
 
 <template>
-  <component :is="to ? 'NuxtLink' : 'div'" :to="to ? $localePath(to) : undefined" class="card flex flex-col p-5" :class="to && 'card-hover kbd-focus'">
+  <component :is="to ? Link : 'div'" :to="to ? $localePath(to) : undefined" class="card flex flex-col p-5" :class="to && 'card-hover kbd-focus'">
     <span class="flex items-center gap-2.5 font-sans text-[1.625rem] font-semibold leading-[2.5rem] num" :class="alert?.color ?? 'text-ink'">{{ shown }}<UiIcon v-if="alert" :name="alert.icon" class="!h-5 !w-5" /></span>
     <span class="mt-1 block font-medium text-t2">{{ label }}</span>
     <span v-if="hint" class="mt-1 block text-sm text-muted">{{ hint }}</span>

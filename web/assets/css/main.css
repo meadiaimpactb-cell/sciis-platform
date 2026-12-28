@@ -195,6 +195,10 @@
   .table-base tbody tr {
     @apply transition-colors hover:bg-accent/[0.06];
   }
+  /* a row or a line that opens its page when pressed anywhere; the link inside it stays for the keyboard */
+  .row-open {
+    cursor: pointer;
+  }
   .kbd-focus {
     @apply focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2;
   }

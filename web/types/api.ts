@@ -153,6 +153,8 @@ export interface Me {
   created_at?: string
   /** UX-05 / BRD-04 — calendar + portal theme (self only) */
   preferences?: import('./platform').DisplayPreferences
+  /** staff: how the council arranged the side menu of the panel (utils/adminMenu.ts); null = the panel's own order */
+  admin_menu?: import('~/utils/adminMenu').AdminMenuSaved | null
   /** ACC-09 — national identity verified through Nafath */
   national_id_verified_at?: string | null
 }
@@ -1352,6 +1354,8 @@ export interface ContentMeta {
   buttons?: { hidden?: string[] }
   /** The look of the join window on the `join-window` page — see utils/joinWindow.ts. */
   window?: Partial<import('~/utils/joinWindow').JoinWindowLook> | null
+  /** how the council arranged the side menu of the panel, on the `admin-menu` page (utils/adminMenu.ts) */
+  menu?: import('~/utils/adminMenu').AdminMenuSaved | null
   [key: string]: unknown
 }
 

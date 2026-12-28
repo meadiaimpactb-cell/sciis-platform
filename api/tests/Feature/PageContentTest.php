@@ -257,3 +257,42 @@ it('tells apart every save of a page, also those of one same second', function (
         // nothing changed, nothing to read again
         ->and($version())->toBe($seen[3]);
 });
+
+it('keeps how the council arranged the panel menu, for staff only', function (): void {
+    // the page is there from the start, and never a public one
+    $page = Page::query()->where('slug', 'admin-menu')->firstOrFail();
+    $this->getJson('/api/v1/public/pages/admin-menu')->assertNotFound();
+    expect($this->actingAs($this->admin)->getJson('/api/v1/me')->assertOk()->json('data'))->toHaveKey('admin_menu', null);
+
+    $menu = [
+        'groups' => [['key' => 'operations', 'title_ar' => 'العمل اليومي', 'title_en' => null], ['key' => 'content'], ['key' => 'ours', 'title_ar' => 'قسمنا', 'title_en' => 'Ours']],
+        'items' => [
+            ['key' => 'memberships', 'group' => 'operations'],
+            ['key' => 'opportunities', 'group' => 'operations', 'label_ar' => 'ملفات الفرص', 'hidden' => false],
+            ['key' => 'content-news', 'group' => 'ours', 'hidden' => true],
+        ],
+    ];
+    $patch = fn (array $m) => $this->actingAs($this->admin)->patchJson("/api/v1/admin/content/pages/{$page->id}", ['meta' => ['menu' => $m]]);
+    $patch($menu)->assertOk();
+
+    $got = $this->actingAs($this->admin)->getJson('/api/v1/me')->assertOk()->json('data.admin_menu');
+    expect(array_column($got['groups'], 'key'))->toBe(['operations', 'content', 'ours'])
+        ->and($got['groups'][0]['title_ar'])->toBe('العمل اليومي')
+        ->and(array_column($got['items'], 'key'))->toBe(['memberships', 'opportunities', 'content-news'])
+        ->and(array_column($got['items'], 'group'))->toBe(['operations', 'operations', 'ours'])
+        ->and($got['items'][1]['label_ar'])->toBe('ملفات الفرص')
+        ->and($got['items'][2]['hidden'])->toBeTrue()
+        ->and($page->refresh()->is_published)->toBeFalse();
+
+    $patch(['items' => [['key' => 'users', 'group' => 'platform'], ['key' => 'users', 'group' => 'content']]])->assertUnprocessable();
+    $patch(['items' => [['key' => '<b>', 'group' => 'platform']]])->assertUnprocessable();
+    $patch(['items' => [['key' => 'users']]])->assertUnprocessable();
+    $patch(['items' => [['key' => 'users', 'group' => 'platform', 'to' => 'https://example.com']]])->assertUnprocessable();
+    $patch(['groups' => [['key' => 'ours', 'title_ar' => str_repeat('س', 61)]]])->assertUnprocessable();
+    $patch(['links' => []])->assertUnprocessable();
+
+    // members never get it, and cannot save it
+    $member = $this->approvedInvestor();
+    expect($this->actingAs($member)->getJson('/api/v1/me')->assertOk()->json('data'))->not->toHaveKey('admin_menu');
+    $this->actingAs($member)->patchJson("/api/v1/admin/content/pages/{$page->id}", ['meta' => ['menu' => $menu]])->assertForbidden();
+});

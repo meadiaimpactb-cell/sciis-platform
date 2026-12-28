@@ -3,6 +3,7 @@
 import type { DashboardAdmin, QueueItem, Evaluation, Candidate, MatchFlagKey, TermRef } from '~/types/api'
 import type { EvaluationAxis } from '~/types/enums'
 import { confirmDialog, toastApiError, toastInfo, toastSuccess } from '~/utils/notify'
+import { ADMIN_MENU_ITEMS } from '~/utils/adminMenu'
 definePageMeta({ layout: 'portal', middleware: ['role'] })
 const { t } = useI18n()
 useHead({ title: t('admin.dashboard.metaTitle') })
@@ -73,6 +74,25 @@ const exportExcel = async () => {
 }
 const slaClass = (q: QueueItem) => (q.is_overdue ? 'text-danger font-medium' : (q.sla_days_left ?? 99) <= 2 ? 'text-warning font-medium' : 'text-muted')
 const criteria5: MatchFlagKey[] = ['sector', 'stage', 'region', 'type', 'range']
+
+// ---- every block opens its page ----
+const router = useRouter()
+const localePath = useLocalePath()
+/** The address of a block when this person may open that screen (the same rule as the side menu); a figure stays plain otherwise. */
+const open = (to: string) => { const def = ADMIN_MENU_ITEMS.find((d) => d.to === to.split('?')[0]); return !def?.perms?.length || auth.canAny(...def.perms) ? to : undefined }
+/** The work queue as its open tab shows it, on the screen of all opportunities. */
+const queueTo = computed(() => open(`/app/admin/opportunities${queueTab.value === 'all' ? '' : queueTab.value === 'overdue' ? '?overdue=1' : `?status=${queueTab.value}`}`))
+/**
+ * A press anywhere on a row opens it; the link inside the row stays for the keyboard and for a new tab. A press that
+ * ends on a link or a button does its own thing, and marking a text of the row is not a press (a text left marked
+ * elsewhere on the page does not count).
+ */
+const openRow = (e: MouseEvent, to: string) => {
+  const sel = window.getSelection()
+  const marking = !!sel && !sel.isCollapsed && !!sel.toString() && (e.currentTarget as HTMLElement).contains(sel.anchorNode)
+  if (marking || (e.target as HTMLElement).closest('a, button')) return
+  void router.push(localePath(to))
+}
 </script>
 
 <template>
@@ -89,10 +109,10 @@ const criteria5: MatchFlagKey[] = ['sector', 'stage', 'region', 'type', 'range']
       <section>
         <h2 class="card-title mb-3">{{ $t('admin.dashboard.today') }}<i class="sep" aria-hidden="true" /><span class="num">{{ date(new Date().toISOString()) }}</span></h2>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard :label="$t('admin.dashboard.counters.new')" :value="number(data.today?.new ?? 0)" tone="blue" icon="inbox" to="/app/admin/opportunities?status=new" />
-          <StatCard :label="$t('admin.dashboard.counters.overdue')" :value="number(data.today?.overdue ?? 0)" :tone="data.today?.overdue ? 'danger' : 'default'" icon="clock" to="/app/admin/opportunities?overdue=1" />
-          <StatCard :label="$t('admin.dashboard.counters.pending_memberships')" :value="number(data.today?.pending_memberships ?? 0)" tone="warning" icon="users" to="/app/admin/memberships" />
-          <StatCard :label="$t('admin.dashboard.counters.interest_rate')" :value="`${number(data.today?.interest_rate ?? 0)}%`" tone="success" icon="percent" to="/app/admin/reports" />
+          <StatCard :label="$t('admin.dashboard.counters.new')" :value="number(data.today?.new ?? 0)" tone="blue" icon="inbox" :to="open('/app/admin/opportunities?status=new')" />
+          <StatCard :label="$t('admin.dashboard.counters.overdue')" :value="number(data.today?.overdue ?? 0)" :tone="data.today?.overdue ? 'danger' : 'default'" icon="clock" :to="open('/app/admin/opportunities?overdue=1')" />
+          <StatCard :label="$t('admin.dashboard.counters.pending_memberships')" :value="number(data.today?.pending_memberships ?? 0)" tone="warning" icon="users" :to="open('/app/admin/memberships?status=under_review')" />
+          <StatCard :label="$t('admin.dashboard.counters.interest_rate')" :value="`${number(data.today?.interest_rate ?? 0)}%`" tone="success" icon="percent" :to="open('/app/admin/interests') ?? open('/app/admin/reports')" />
         </div>
       </section>
 
@@ -105,9 +125,10 @@ const criteria5: MatchFlagKey[] = ['sector', 'stage', 'region', 'type', 'range']
 
       <div class="grid gap-6">
         <SectionCard :title="$t('admin.dashboard.membershipRequests')" icon="users" flush>
+          <template v-if="open('/app/admin/memberships')" #actions><AppButton variant="ghost" size="sm" to="/app/admin/memberships">{{ $t('common.viewAll') }}</AppButton></template>
           <div class="overflow-x-auto"><table class="table-base"><thead><tr><th>{{ $t('admin.memberships.columns.name') }}</th><th>{{ $t('admin.memberships.columns.type') }}</th><th>{{ $t('common.status') }}</th><th>{{ $t('admin.memberships.columns.completion') }}</th><th></th></tr></thead>
             <tbody>
-              <tr v-for="m in membershipRequests" :key="m.id"><td class="font-medium">{{ m.user?.name }}</td><td class="text-muted">{{ label('userType', m.user?.type) }}</td><td><AppBadge kind="membership" :value="m.status" /></td><td class="num">{{ number(m.profile?.completion_percent ?? 0) }}%</td><td class="text-end"><AppButton size="sm" variant="outline" :to="`/app/admin/memberships/${m.id}`">{{ $t('common.view') }}</AppButton></td></tr>
+              <tr v-for="m in membershipRequests" :key="m.id" class="row-open" @click="openRow($event, `/app/admin/memberships/${m.id}`)"><td class="font-medium">{{ m.user?.name }}</td><td class="text-muted">{{ label('userType', m.user?.type) }}</td><td><AppBadge kind="membership" :value="m.status" /></td><td class="num">{{ number(m.profile?.completion_percent ?? 0) }}%</td><td class="text-end"><AppButton size="sm" variant="outline" :to="`/app/admin/memberships/${m.id}`">{{ $t('common.view') }}</AppButton></td></tr>
               <tr v-if="!membershipRequests.length"><td colspan="5" class="text-center text-muted py-6">{{ $t('common.noData') }}</td></tr>
             </tbody></table></div>
         </SectionCard>
@@ -115,11 +136,12 @@ const criteria5: MatchFlagKey[] = ['sector', 'stage', 'region', 'type', 'range']
 
       <!-- work queue -->
       <SectionCard :title="$t('admin.dashboard.queue')" icon="inbox" flush>
+        <template v-if="queueTo" #actions><AppButton variant="ghost" size="sm" :to="queueTo">{{ $t('common.viewAll') }}</AppButton></template>
         <div class="px-4 pt-2"><Tabs v-model="queueTab" :tabs="queueTabs" /></div>
         <div class="overflow-x-auto"><table class="table-base">
           <thead><tr><th>{{ $t('admin.opportunities.columns.ref') }}</th><th>{{ $t('admin.opportunities.columns.name') }}</th><th>{{ $t('common.status') }}</th><th>{{ $t('admin.dashboard.owner') }}</th><th>{{ $t('admin.dashboard.assignee') }}</th><th>{{ $t('admin.dashboard.sla') }}</th><th>{{ $t('common.updatedAt') }}</th></tr></thead>
           <tbody>
-            <tr v-for="q in queue" :key="q.uuid"><td class="num text-muted">{{ q.reference_no ?? '—' }}</td><td><NuxtLink :to="$localePath(`/app/admin/opportunities/${q.uuid}`)" class="font-medium hover:text-blue">{{ q.name }}</NuxtLink><span v-if="q.sector" class="block text-xs text-muted">{{ sectorName(q.sector) }}</span></td><td><AppBadge kind="opportunity" :value="q.status" /></td><td class="text-muted">{{ ownerName(q) }}</td><td class="text-muted">{{ assigneeName(q) }}</td><td :class="slaClass(q)">{{ q.sla_days_left == null ? '—' : q.is_overdue ? $t('common.overdueBy', { n: Math.abs(q.sla_days_left) }) : $t('common.daysLeft', { n: q.sla_days_left }) }}</td><td class="text-muted whitespace-nowrap">{{ relative(q.updated_at) }}</td></tr>
+            <tr v-for="q in queue" :key="q.uuid" class="row-open" @click="openRow($event, `/app/admin/opportunities/${q.uuid}`)"><td class="num text-muted">{{ q.reference_no ?? '—' }}</td><td><NuxtLink :to="$localePath(`/app/admin/opportunities/${q.uuid}`)" class="font-medium hover:text-blue">{{ q.name }}</NuxtLink><span v-if="q.sector" class="block text-xs text-muted">{{ sectorName(q.sector) }}</span></td><td><AppBadge kind="opportunity" :value="q.status" /></td><td class="text-muted">{{ ownerName(q) }}</td><td class="text-muted">{{ assigneeName(q) }}</td><td :class="slaClass(q)">{{ q.sla_days_left == null ? '—' : q.is_overdue ? $t('common.overdueBy', { n: Math.abs(q.sla_days_left) }) : $t('common.daysLeft', { n: q.sla_days_left }) }}</td><td class="text-muted whitespace-nowrap">{{ relative(q.updated_at) }}</td></tr>
             <tr v-if="!queue.length"><td colspan="7" class="text-center text-muted py-6">{{ $t('common.noData') }}</td></tr>
           </tbody></table></div>
       </SectionCard>
@@ -145,6 +167,7 @@ const criteria5: MatchFlagKey[] = ['sector', 'stage', 'region', 'type', 'range']
 
         <!-- candidates -->
         <SectionCard :title="$t('admin.dashboard.candidates')" :sub="data.candidates_focus ? `${data.candidates_focus.opportunity.name}: ${$t('admin.dashboard.candidatesSub')}` : $t('admin.dashboard.candidatesSub')">
+          <template v-if="data.candidates_focus" #actions><AppButton variant="ghost" size="sm" :to="`/app/admin/opportunities/${data.candidates_focus.opportunity.uuid}?tab=nominations`">{{ $t('common.details') }}</AppButton></template>
           <ul v-if="data.candidates_focus && candidates.length" class="divide-y divide-border">
             <li v-for="c in candidates" :key="c.investor.uuid" class="py-3 flex flex-col sm:flex-row sm:items-center gap-3">
               <div class="flex-1 min-w-0">
@@ -159,7 +182,7 @@ const criteria5: MatchFlagKey[] = ['sector', 'stage', 'region', 'type', 'range']
       </div>
 
       <SectionCard v-if="myTasks.length" :title="$t('admin.dashboard.myTasks')">
-        <ul class="divide-y divide-border"><li v-for="tk in myTasks" :key="tk.id" class="py-2.5 flex items-center justify-between gap-3 text-sm"><NuxtLink :to="$localePath(tk.href)" class="text-ink hover:text-accent-text">{{ tk.title }}</NuxtLink><span class="text-xs text-muted num">{{ tk.due_at ? date(tk.due_at) : '' }}</span></li></ul>
+        <ul class="divide-y divide-border"><li v-for="tk in myTasks" :key="tk.id" class="row-open py-2.5 flex items-center justify-between gap-3 text-sm" @click="openRow($event, tk.href)"><NuxtLink :to="$localePath(tk.href)" class="text-ink hover:text-accent-text">{{ tk.title }}</NuxtLink><span class="text-xs text-muted num">{{ tk.due_at ? date(tk.due_at) : '' }}</span></li></ul>
       </SectionCard>
     </div>
   </div>

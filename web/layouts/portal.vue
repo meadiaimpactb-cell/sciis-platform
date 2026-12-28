@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { CONTENT_ICONS, CONTENT_LABEL_KEYS, contentLink, type ContentTab } from '~/utils/adminContent'
+import { contentLink, type ContentTab } from '~/utils/adminContent'
+import { adminMenu, adminMenuLabel, adminMenuTitle, type AdminMenuSaved } from '~/utils/adminMenu'
 /** Portal layout (design v5) — a navy sidebar per role (investor / entrepreneur / admin) in titled groups, collapsible on mobile. */
 const auth = useAuthStore()
 const localePath = useLocalePath()
 const route = useRoute()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 // the council's short name as set in admin → settings
 const { shortName } = usePlatformContact()
 const open = ref(false)
@@ -31,33 +32,7 @@ onMounted(() => {
 // Staff items are shown by permission (ACC-03), so custom roles see exactly what their permissions allow.
 interface Item { to: string; label: string; icon: string; perms?: string[]; tab?: ContentTab | 'all' }
 interface Group { key: string; label?: string; items: Item[] }
-const icons: Record<string, string> = {
-  dashboard: 'M4 5h7v7H4zM13 5h7v4h-7zM13 11h7v8h-7zM4 14h7v5H4z',
-  opportunities: 'M3 7h18M3 12h18M3 17h12',
-  interests: 'M12 21s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.5-7 10-7 10z',
-  nominations: 'M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8-4.3-4.1 5.9-.9z',
-  info: 'M12 8h.01M11 12h1v4h1M12 21a9 9 0 110-18 9 9 0 010 18z',
-  meetings: 'M4 7h16v13H4zM4 11h16M8 4v3M16 4v3',
-  saved: 'M6 4h12v17l-6-4-6 4V4z',
-  profile: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',
-  projects: 'M4 7a2 2 0 012-2h3l2 2h7a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2V7z',
-  access: 'M5 11h14v10H5zM8 11V7a4 4 0 118 0v4',
-  memberships: 'M16 11a4 4 0 10-8 0 4 4 0 008 0zM3 21a9 9 0 0118 0M19 8l2 2 3-3',
-  users: 'M9 12a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M17 3a4 4 0 010 8M22 21a7 7 0 00-5-6.7',
-  settings: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z',
-  criteria: 'M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11',
-  reports: 'M4 20V10M10 20V4M16 20v-6M22 20H2',
-  impact: 'M3 17l6-6 4 4 8-8M15 7h6v6',
-  audit: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 12h6M9 16h6',
-  content: 'M4 4h16v16H4zM8 8h8M8 12h8M8 16h5',
-  back: 'M10 19l-7-7 7-7M3 12h18',
-  agreements: 'M7 3h7l5 5v13H7V3zM14 3v5h5M10 12h6M10 16h3M15 18.5l1.5 1.5 3-3',
-  messages: 'M4 5h16v11H8l-4 4V5zM8 9h8M8 12h5',
-  calls: UI_ICONS.phone,
-  team: 'M8 11a3 3 0 100-6 3 3 0 000 6zM16 11a3 3 0 100-6 3 3 0 000 6zM2 20a6 6 0 0112 0M12 20a6 6 0 0110 0',
-  events: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 14h2v2H9z',
-  ...Object.fromEntries(Object.entries(CONTENT_ICONS).map(([k, d]) => [`content-${k}`, d])),
-}
+const icons = PORTAL_ICONS
 // MTG-03 — unread record messages (sidebar badge), refreshed on load and at most once a minute while navigating.
 const unreadMessages = useMessageUnread()
 let unreadAt = 0
@@ -67,48 +42,19 @@ watch(() => route.path, refreshUnread)
 // ACC-08 — organisation accounts (representative + colleagues) get the team page.
 const teamItem = computed<Item[]>(() => (auth.me?.organization_access ? [{ to: '/app/team', label: t('portal.nav.team'), icon: 'team' }] : []))
 
-// Staff: the dashboard, then «محتوى الموقع» (every editor of the public site, one click away), «العمليات» and
-// «إدارة المنصة».
-const SIDEBAR_CONTENT_TABS: ContentTab[] = ['news', 'sections', 'home', 'portfolio', 'menus', 'buttons', 'join', 'texts', 'filters']
+// Staff: the dashboard, then the sections of utils/adminMenu.ts in the order the council gave them (admin → «ترتيب
+// القائمة»). While that screen is open, the menu shows what is being arranged there, before it is saved.
+const menuDraft = useState<AdminMenuSaved | null | undefined>('admin-menu-draft', () => undefined)
+const staffMenu = computed(() => adminMenu(menuDraft.value === undefined ? auth.me?.admin_menu : menuDraft.value))
 const groups = computed<Group[]>(() => {
   const allowed = (list: Item[]) => list.filter((i) => !i.perms || auth.canAny(...i.perms))
   if (auth.isStaff) {
     return [
       { key: 'main', items: [{ to: '/app/admin/dashboard', label: t('portal.nav.dashboard'), icon: 'dashboard' }] },
-      {
-        key: 'content', label: t('portal.navGroups.content'),
-        items: allowed([
-          ...SIDEBAR_CONTENT_TABS.map((k) => ({ to: '/app/admin/content', tab: k, label: t(CONTENT_LABEL_KEYS[k]), icon: `content-${k}`, perms: ['settings.manage'] })),
-          { to: '/app/admin/content', tab: 'all', label: t('portal.nav.contentAll'), icon: 'content', perms: ['settings.manage'] },
-        ]),
-      },
-      {
-        key: 'operations', label: t('portal.navGroups.operations'),
-        items: allowed([
-          { to: '/app/admin/opportunities', label: t('portal.nav.opportunities'), icon: 'opportunities', perms: ['opportunities.view'] },
-          { to: '/app/admin/listings', label: t('ladm.nav.listings'), icon: 'projects', perms: ['teasers.approve'] },
-          { to: '/app/admin/listing-requests', label: t('ladm.nav.requests'), icon: 'access', perms: ['nominations.manage'] },
-          { to: '/app/admin/calls', label: t('calls.title'), icon: 'calls', perms: ['calls.manage'] },
-          { to: '/app/admin/memberships', label: t('portal.nav.memberships'), icon: 'memberships', perms: ['memberships.review'] },
-          { to: '/app/admin/interests', label: t('portal.nav.interests'), icon: 'interests', perms: ['nominations.manage'] },
-          { to: '/app/admin/info-requests', label: t('portal.nav.infoRequests'), icon: 'info', perms: ['nominations.manage'] },
-          { to: '/app/admin/meetings', label: t('portal.nav.meetings'), icon: 'meetings', perms: ['meetings.manage'] },
-          { to: '/app/admin/agreements', label: t('agreements.nav'), icon: 'agreements', perms: ['agreements.manage', 'agreements.approve'] },
-          { to: '/app/admin/follow-up', label: t('portal.nav.followUp'), icon: 'impact', perms: ['impact.verify'] },
-          { to: '/app/admin/messages', label: t('portal.nav.messages'), icon: 'messages', perms: ['opportunities.transition', 'nominations.manage'] },
-          { to: '/app/admin/events', label: t('portal.nav.events'), icon: 'events', perms: ['settings.manage', 'meetings.manage'] },
-        ]),
-      },
-      {
-        key: 'platform', label: t('portal.navGroups.platform'),
-        items: allowed([
-          { to: '/app/admin/users', label: t('portal.nav.users'), icon: 'users', perms: ['users.manage'] },
-          { to: '/app/admin/settings', label: t('portal.nav.settings'), icon: 'settings', perms: ['settings.manage'] },
-          { to: '/app/admin/evaluation-criteria', label: t('portal.nav.criteria'), icon: 'criteria', perms: ['settings.manage', 'evaluations.score', 'evaluations.assign'] },
-          { to: '/app/admin/reports', label: t('portal.nav.reports'), icon: 'reports', perms: ['reports.view'] },
-          { to: '/app/admin/audit-logs', label: t('portal.nav.audit'), icon: 'audit', perms: ['audit.view'] },
-        ]),
-      },
+      ...staffMenu.value.map((g) => ({
+        key: g.key, label: adminMenuTitle(g, locale.value, t),
+        items: allowed(g.items.filter((i) => !i.hidden).map((i) => ({ to: i.to, tab: i.tab, label: adminMenuLabel(i, locale.value, t), icon: i.icon, perms: i.perms }))),
+      })),
     ].filter((g) => g.items.length)
   }
   // v5 — the member portals are grouped too, so each part of the journey has its own heading.
@@ -197,7 +143,7 @@ const itemActive = (it: Item) => {
   if (route.path !== localePath(it.to)) return false
   const tab = String(route.query.tab ?? '')
   // «كل المحتوى» stays lit on the hub and on the sections that have no item of their own (stories, partners …)
-  return it.tab === 'all' ? !(SIDEBAR_CONTENT_TABS as string[]).includes(tab) : tab === it.tab
+  return it.tab === 'all' ? !groups.value.some((g) => g.items.some((i) => i.tab === tab)) : tab === it.tab
 }
 // a long menu scrolls: keep the open page's item in view
 const navEl = ref<HTMLElement | null>(null)
@@ -209,6 +155,7 @@ const shield = 'M12 3l8 3v6c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V6l8-3zM9 12l2 2 4-4'
 const sectionIcon = computed(() => {
   if (isActive('/app/account')) return icons.profile
   if (isActive('/app/security')) return shield
+  if (isActive('/app/admin/menu')) return icons.arrange
   const items = groups.value.flatMap((g) => g.items)
   const hit = items.find((it) => it.tab && itemActive(it)) ?? [...items].filter((it) => !it.tab && isActive(it.to)).sort((a, b) => b.to.length - a.to.length)[0]
   return hit ? icons[hit.icon] : icons.dashboard
@@ -253,6 +200,9 @@ const roleLabel = computed(() => (auth.isStaff ? auth.roles.map((r) => enumLabel
         </div>
       </nav>
       <div class="relative px-3 py-3 border-t border-white/10 space-y-1">
+        <NuxtLink v-if="auth.isStaff && auth.canAny('settings.manage')" :to="localePath('/app/admin/menu')" class="group flex items-center gap-3 rounded-xl px-2.5 py-1.5 text-sm transition kbd-focus" :class="isActive('/app/admin/menu') ? 'bg-white/[0.11] text-white font-semibold' : 'text-white/80 hover:bg-white/[0.07] hover:text-white'" :aria-current="isActive('/app/admin/menu') ? 'page' : undefined">
+          <span class="flex h-8 w-7 shrink-0 items-center justify-center" :class="isActive('/app/admin/menu') ? 'text-accent-text' : 'text-white/70'" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path :d="icons.arrange" /></svg></span>{{ $t('portal.nav.menuOrder') }}
+        </NuxtLink>
         <NuxtLink :to="localePath('/app/account')" class="group flex items-center gap-3 rounded-xl px-2.5 py-1.5 text-sm transition kbd-focus" :class="isActive('/app/account') ? 'bg-white/[0.11] text-white font-semibold' : 'text-white/80 hover:bg-white/[0.07] hover:text-white'" :aria-current="isActive('/app/account') ? 'page' : undefined">
           <span class="flex h-8 w-7 shrink-0 items-center justify-center" :class="isActive('/app/account') ? 'text-accent-text' : 'text-white/70'" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path :d="icons.profile" /></svg></span>{{ $t('topbar.profile') }}
         </NuxtLink>

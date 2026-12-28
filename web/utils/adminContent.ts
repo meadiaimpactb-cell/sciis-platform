@@ -58,7 +58,7 @@ export const CONTENT_ICONS: Record<ContentTab, string> = {
 }
 
 /** Pages kept by the editors themselves (menus, texts, page content and photos): not listed under «الصفحات والسياسات». */
-export const EDITOR_PAGE_SLUGS = new Set<string>(['navigation', 'site-buttons', 'join-window', 'ui-texts', 'events', 'governance', ...PUBLIC_PAGE_SECTIONS.filter((p) => p.sections.length || p.slug in PAGE_PHOTOS).map((p) => p.slug)])
+export const EDITOR_PAGE_SLUGS = new Set<string>(['navigation', 'site-buttons', 'join-window', 'admin-menu', 'ui-texts', 'events', 'governance', ...PUBLIC_PAGE_SECTIONS.filter((p) => p.sections.length || p.slug in PAGE_PHOTOS).map((p) => p.slug)])
 
 /** Route of a content section (optionally on one public page: page content / page photos). */
 export const contentLink = (tab?: ContentTab, page?: string) => ({ path: '/app/admin/content', query: { ...(tab ? { tab } : {}), ...(page && page !== 'home' ? { page } : {}) } })

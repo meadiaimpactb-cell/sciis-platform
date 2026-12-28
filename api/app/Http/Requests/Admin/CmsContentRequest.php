@@ -16,6 +16,9 @@ class CmsContentRequest extends ApiRequest
 
     private const HEX_COLOR = 'regex:/^#[0-9A-Fa-f]{6}$/D';
 
+    /** Name of a section or an item of the admin panel's menu: `operations`, `content-news`. */
+    private const MENU_KEY = 'regex:/^[a-z][a-z0-9-]*$/D';
+
     /** @return array<string, mixed> */
     public function rules(): array
     {
@@ -142,6 +145,21 @@ class CmsContentRequest extends ApiRequest
             'meta.window.cards.*.icon' => ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z][A-Za-z-]*$/'],
             'meta.window.cards.*.color' => ['nullable', 'string', self::HEX_COLOR],
             'meta.window.intro' => ['nullable', 'boolean'],
+            // side menu of the admin panel on the `admin-menu` page (web utils/adminMenu.ts): its sections in order, then
+            // its items in order, each with the section it sits in; a name left empty is the panel's own
+            'meta.menu' => ['nullable', 'array:groups,items'],
+            'meta.menu.groups' => ['nullable', 'array', 'max:12'],
+            'meta.menu.groups.*' => ['array:key,title_ar,title_en'],
+            'meta.menu.groups.*.key' => ['required', 'string', 'max:40', self::MENU_KEY, 'distinct'],
+            'meta.menu.groups.*.title_ar' => ['nullable', 'string', 'max:60'],
+            'meta.menu.groups.*.title_en' => ['nullable', 'string', 'max:60'],
+            'meta.menu.items' => ['nullable', 'array', 'max:80'],
+            'meta.menu.items.*' => ['array:key,group,hidden,label_ar,label_en'],
+            'meta.menu.items.*.key' => ['required', 'string', 'max:60', self::MENU_KEY, 'distinct'],
+            'meta.menu.items.*.group' => ['required', 'string', 'max:40', self::MENU_KEY],
+            'meta.menu.items.*.hidden' => ['nullable', 'boolean'],
+            'meta.menu.items.*.label_ar' => ['nullable', 'string', 'max:60'],
+            'meta.menu.items.*.label_en' => ['nullable', 'string', 'max:60'],
             // text overrides on the `ui-texts` page (web utils/uiTexts.ts): any text of the platform, Arabic and/or English
             'meta.texts' => ['nullable', 'array', 'max:4000'],
             'meta.texts.*.key' => ['required', 'string', 'max:200', 'regex:/^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$/', 'distinct'],
@@ -154,7 +172,7 @@ class CmsContentRequest extends ApiRequest
     /**
      * Laravel rebuilds wildcard-validated lists rule by rule, which moves menu links without a `key` to the end. The
      * site menus are taken from the submitted (already validated) input instead, in their order, with only the known
-     * fields. The cards of the join window are put back in the order they came in.
+     * fields. The cards of the join window and the admin panel's menu are put back in the order they came in.
      *
      * @param  array-key|null  $key
      */
@@ -167,6 +185,11 @@ class CmsContentRequest extends ApiRequest
         }
         if (is_array($data['meta']['window']['cards'] ?? null)) {
             ksort($data['meta']['window']['cards']);
+        }
+        foreach (['groups', 'items'] as $list) {
+            if (is_array($data['meta']['menu'][$list] ?? null)) {
+                ksort($data['meta']['menu'][$list]);
+            }
         }
 
         return data_get($data, $key, $default);
