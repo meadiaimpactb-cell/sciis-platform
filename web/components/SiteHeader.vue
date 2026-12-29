@@ -1,11 +1,11 @@
 <script setup lang="ts">
 /**
  * Public header (council specification). The logo leads the bar from the side the language starts on: the right
- * edge in Arabic, the left edge in English. Beside it the navigation — about, investors, impact opportunities (a
+ * edge in Arabic, the left edge in English, and it is the drawing of that language (utils/councilLogo.ts). Beside it the navigation — about, investors, impact opportunities (a
  * panel of categories), startups, media centre, each a short menu — and at the far end search, language, theme,
  * sign-in, «الملف التعريفي» (the council's profile PDF, a download: useProfileFile) and «انضم إلى المجلس» (→ /membership,
  * or sign-up while that page is closed); for a signed-in member the account menu takes the place of the two session
- * buttons, while the council's team sees the site as a visitor does (its way back is AdminEditButton). Below 1100 px:
+ * buttons, while the council's team sees the site as a visitor does (its way back is AdminEditButton). Below 1200 px:
  * the logo, search, and the button of a full-screen menu at the far end. The links come from the layout
  * (useSiteNavigation — editable in admin → content → «القوائم»).
  */
@@ -18,7 +18,9 @@ const localePath = useLocalePath()
 const route = useRoute()
 const { joinPath, moduleOpen, name: councilName } = usePlatformContact()
 const canSearch = computed(() => moduleOpen('/startups') || moduleOpen('/opportunities'))
-const { t } = useI18n()
+const { t, locale } = useI18n()
+// the Arabic drawing on Arabic pages, the English one on English pages; the styles below set how tall it stands
+const logo = computed(() => councilLogo(locale.value, 40))
 const { fileSize } = useFormat()
 const { file: profile, href: profileHref } = useProfileFile()
 const profileTip = computed(() => (profile.value ? t('nav.profileFileTip', { size: fileSize(profile.value.size) }) : ''))
@@ -52,7 +54,9 @@ let words = 0 // the width the words took, known from when they last showed
 const fit = () => {
   const el = nav.value
   const items = el?.children
-  if (!el || !items?.length || !el.clientWidth) return
+  if (!el || !items?.length) return
+  // the links are in the menu (a narrow bar): nothing stands beside the button, it takes its words back
+  if (!el.clientWidth) { tight.value = false; return }
   const a = items[0]!.getBoundingClientRect()
   const z = items[items.length - 1]!.getBoundingClientRect()
   const spare = el.clientWidth - (Math.max(a.right, z.right) - Math.min(a.left, z.left))
@@ -73,8 +77,9 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
     <DemoBanner />
     <div class="site-wrap site-header__bar">
       <NuxtLink :to="localePath('/')" class="site-header__logo kbd-focus" :aria-label="councilName">
-        <img class="on-dark" src="/brand/logo-white.webp" :alt="councilName" width="141" height="48" fetchpriority="high" decoding="async">
-        <img class="on-light" src="/brand/logo.webp" :alt="councilName" width="141" height="48" loading="lazy" decoding="async">
+        <!-- the light palette is the one a visitor starts on: its logo is fetched first, the other only when shown -->
+        <img class="on-light" :src="logo.navy" :alt="councilName" :width="logo.width" :height="logo.height" fetchpriority="high" decoding="async">
+        <img class="on-dark" :src="logo.white" :alt="councilName" :width="logo.width" :height="logo.height" loading="lazy" decoding="async">
       </NuxtLink>
 
       <nav ref="nav" class="site-header__nav" :aria-label="$t('nav.mainNavigation')">
@@ -245,8 +250,9 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
 .site-header__drop-link[aria-current='page'] { background: rgba(var(--fg-rgb), 0.06); color: var(--fg); }
 .drop-enter-active, .drop-leave-active { transition: opacity 0.15s ease, transform 0.15s ease; }
 .drop-enter-from, .drop-leave-to { opacity: 0; transform: translateY(-4px); }
-.site-header__logo { display: inline-flex; align-items: center; justify-self: start; flex: none; border-radius: 6px; }
-.site-header__logo img { height: 48px; width: auto; object-fit: contain; }
+.site-header__logo { display: inline-flex; align-items: center; justify-self: start; flex: none; min-width: 0; max-width: 100%; border-radius: 6px; }
+/* the logo of one language: two lines of words beside the mark, about five times as wide as it is tall */
+.site-header__logo img { height: 40px; width: auto; min-width: 0; max-width: 100%; object-fit: contain; }
 .site-header__end { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
 .site-header__menu { display: none; }
 /* one filled button leads; everything beside it is quiet text or a bare icon */
@@ -261,7 +267,7 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
 .site-header__profile svg { width: 17px; height: 17px; color: var(--accent-text); }
 .site-header__profile + .site-header__join,
 .site-header__profile ~ .site-header__join { margin-inline-start: 6px; }
-/* no room for its words (set by `fit`, and always between 1100 and 1199 px): the icon alone, as the other icon buttons */
+/* no room for its words (set by `fit`, and always between 1200 and 1279 px): the icon alone, as the other icon buttons */
 .site-header__profile--icon { width: 44px; height: 44px; margin-inline-start: 0; padding: 0; border-color: transparent; }
 .site-header__profile--icon span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .site-header__profile--icon svg { width: 19px; height: 19px; color: currentColor; }
@@ -296,56 +302,64 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
 /* pressed with a thumb: a full target */
 .site-header__panel-actions .site-btn { height: 44px; }
 
-/* A desktop bar holds six links and six controls. On a narrow one the links stand closer, in small type, so each of
-   them keeps its words; as the screen widens the bar takes more of it than the page's measure, and that room goes to
-   the links: they grow to the size of the text beside them and stand further apart. Each step is sized so that the
-   full menu and every button fit in Arabic and in English (measured; `fit` above is what remains for a longer menu). */
-@media (min-width: 1100px) {
+/* A desktop bar holds the logo, six links and six controls. On a narrow one the links stand closer, in small type, so
+   each of them keeps its words; as the screen widens the bar takes more of it than the page's measure, and that room
+   goes to the logo and the links: they grow to the size of the text beside them and stand further apart. Each step is
+   sized so that the full menu and every button fit in Arabic and in English (measured; `fit` above is what remains for
+   a longer menu). Under 1200 px the logo and the links do not fit side by side: the links go into the menu. */
+@media (min-width: 1200px) {
   .site-header__nav { gap: 1px; }
   .site-header__link { padding-inline: 4px; font-size: 13px; }
   .site-header__profile:not(.site-header__profile--icon) svg { display: none; }
 }
-@media (min-width: 1200px) {
+@media (min-width: 1240px) {
   .site-header__link { font-size: 13.5px; }
 }
 @media (min-width: 1280px) {
-  .site-header__bar { max-width: 1464px; column-gap: 20px; }
-  .site-header__link { font-size: 14px; }
-  .site-header__end :deep(.site-btn--outline) { padding-inline: 10px; }
+  .site-header__bar { max-width: 1536px; }
   /* the opportunities panel keeps the page's measure under the wider bar */
   .site-header__drop--mega { inset-inline: max(32px, calc((100% - 1200px) / 2)); }
 }
 @media (min-width: 1366px) {
+  .site-header__bar { column-gap: 20px; }
+  .site-header__link { font-size: 14px; }
+  .site-header__end :deep(.site-btn--outline) { padding-inline: 10px; }
+}
+@media (min-width: 1440px) {
   .site-header__nav { gap: 2px; }
   .site-header__link { padding-inline: 7px; font-size: 15px; }
+  .site-header__logo img { height: 42px; }
 }
 @media (min-width: 1500px) {
   .site-header__bar { column-gap: 28px; }
   .site-header__link { padding-inline: 9px; }
+  .site-header__logo img { height: 44px; }
 }
-@media (min-width: 1100px) and (max-width: 1279px) {
+@media (min-width: 1200px) and (max-width: 1365px) {
   .site-header__bar { column-gap: 14px; }
-  .site-header__logo img { height: 40px; }
   .site-header__end .site-btn { padding-inline: 10px; font-size: 13px; }
   .site-header__profile ~ .site-header__join { margin-inline-start: 4px; }
 }
-@media (min-width: 1100px) and (max-width: 1199px) {
-  .site-header__bar { column-gap: 10px; }
-  .site-header__link { padding-inline: 3px; }
+@media (min-width: 1200px) and (max-width: 1279px) {
+  .site-header__logo img { height: 36px; }
   .site-header__profile { width: 44px; height: 44px; margin-inline-start: 0; padding: 0; border-color: transparent; }
   .site-header__profile span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .site-header__profile:not(.site-header__profile--icon) svg,
   .site-header__profile svg { display: block; width: 19px; height: 19px; color: currentColor; }
 }
-@media (max-width: 1099px) {
+@media (min-width: 1200px) and (max-width: 1239px) {
+  .site-header__bar { column-gap: 10px; }
+  .site-header__link { padding-inline: 3px; }
+}
+@media (max-width: 1199px) {
   .site-header__nav,
   .site-header__wide { display: none; }
   /* the menu button closes the bar; its icon lines up with the page edge */
   .site-header__menu { display: inline-flex; border-color: transparent; margin-inline-end: -12px; }
-  .site-header__bar { min-height: 72px; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; }
-  .site-header__logo img { height: 40px; }
+  /* the buttons keep their size and the logo takes what is left: on the narrowest phones it stands a little smaller */
+  .site-header__bar { min-height: 72px; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
 }
-@media (min-width: 1100px) {
+@media (min-width: 1200px) {
   .site-header__panel { display: none !important; }
 }
 @media (max-width: 639px) {

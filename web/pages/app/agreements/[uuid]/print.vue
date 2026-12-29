@@ -61,7 +61,8 @@ const print = () => window.print()
     <div v-else-if="loadError || !doc || !version" class="mx-auto max-w-[210mm] p-6"><EmptyState :title="$t('agreements.detail.loadFailed')" /></div>
     <article v-else class="paper mx-auto my-6 max-w-[210mm] bg-surface shadow-card border border-border rounded-2xl px-6 py-8 sm:px-10 sm:py-12 text-ink">
       <header class="flex items-start justify-between gap-6 border-b border-border pb-5">
-        <BrandLogo size="sm" tone="navy" />
+        <!-- a paper in one language carries that language's logo; in both, the logo of the language the reader works in -->
+        <BrandLogo size="sm" tone="navy" :lang="lang === 'both' ? undefined : lang" />
         <dl class="text-xs text-muted text-end space-y-0.5">
           <div><dt class="inline">{{ $t('agreements.columns.number') }}:</dt> <dd class="inline num font-medium text-ink">{{ doc.number }}</dd></div>
           <div><dt class="inline">{{ $t('common.version') }}:</dt> <dd class="inline num font-medium text-ink">v{{ version.version }}</dd></div>

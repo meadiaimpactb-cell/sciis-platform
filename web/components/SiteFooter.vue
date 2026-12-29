@@ -12,6 +12,8 @@ defineProps<{ groups: ResolvedNavGroup[] }>()
 const emit = defineEmits<{ ready: [] }>()
 onMounted(() => emit('ready'))
 const localePath = useLocalePath()
+const { locale } = useI18n()
+const logo = computed(() => councilLogo(locale.value, 44))
 const contact = usePlatformContact()
 const year = new Date().getFullYear()
 const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
@@ -23,8 +25,8 @@ const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(pref
     <div class="site-wrap site-footer__inner">
       <div class="site-footer__top">
         <div class="site-footer__brand">
-          <img class="on-dark site-footer__logo" src="/brand/logo-white.webp" :alt="contact.name.value" width="165" height="56" loading="lazy" decoding="async">
-          <img class="on-light site-footer__logo" src="/brand/logo.webp" :alt="contact.name.value" width="165" height="56" loading="lazy" decoding="async">
+          <!-- the logo of the page's language, in white: the footer is a navy band in both palettes -->
+          <img class="site-footer__logo" :src="logo.white" :alt="contact.name.value" :width="logo.width" :height="logo.height" loading="lazy" decoding="async">
           <h2 class="site-footer__statement">{{ $t('landing.footer.statement') }}</h2>
           <p class="site-footer__tagline">{{ $t('landing.footer.tagline') }}</p>
           <div class="site-footer__contact">
@@ -92,7 +94,7 @@ const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(pref
   gap: 16px;
   max-width: 440px;
 }
-.site-footer__logo { height: 48px; margin-bottom: 6px; width: auto; }
+.site-footer__logo { height: 44px; margin-bottom: 6px; width: auto; max-width: 100%; object-fit: contain; }
 .site-footer__statement { font: 700 var(--fs-card)/1.7 var(--fd); }
 .site-footer__tagline { margin: 0; font: 400 var(--fs-body)/1.8 var(--fb); color: var(--t2); }
 .site-footer__contact { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
