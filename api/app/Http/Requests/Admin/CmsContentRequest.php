@@ -172,6 +172,9 @@ class CmsContentRequest extends ApiRequest
             'meta.texts.*.ar' => ['nullable', 'string', 'max:5000'],
             'meta.texts.*.en' => ['nullable', 'string', 'max:5000'],
             'meta.texts.*.plural' => ['sometimes', 'boolean'],
+            // the languages in which the council emptied the text: it shows nothing there (an empty string arrives as null)
+            'meta.texts.*.off' => ['sometimes', 'array', 'max:2'],
+            'meta.texts.*.off.*' => ['string', 'in:ar,en', 'distinct'],
         ];
     }
 

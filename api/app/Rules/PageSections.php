@@ -11,6 +11,10 @@ use Illuminate\Contracts\Validation\ValidationRule;
  * CMS — `meta.sections` of a public page: { sectionKey: { ar: value, en: value } } where value is
  * null, a string (≤ 2000 chars), a list of strings, or a list of flat objects (string / bool / number fields).
  * Lists hold at most 20 items; every string is ≤ 2000 chars.
+ *
+ * A null value follows the platform's own wording. A section the council emptied is named in `off`, the languages in
+ * which it shows nothing: { ar: null, en: null, off: ['ar', 'en'] }. An empty string cannot say that: it reaches the
+ * server as null.
  */
 class PageSections implements ValidationRule
 {
@@ -47,11 +51,18 @@ class PageSections implements ValidationRule
 
                 return;
             }
-            if (! is_array($section) || array_diff(array_keys($section), ['ar', 'en']) !== []) {
+            if (! is_array($section) || array_diff(array_keys($section), ['ar', 'en', 'off']) !== []) {
                 $fail(__('validation.array', ['attribute' => $path]));
 
                 return;
             }
+            $off = $section['off'] ?? [];
+            if (! is_array($off) || ! array_is_list($off) || array_diff($off, ['ar', 'en']) !== [] || count($off) !== count(array_unique($off))) {
+                $fail(__('validation.in', ['attribute' => "{$path}.off"]));
+
+                return;
+            }
+            unset($section['off']);
             foreach ($section as $locale => $localized) {
                 $error = $this->checkValue($localized);
                 if ($error !== null) {

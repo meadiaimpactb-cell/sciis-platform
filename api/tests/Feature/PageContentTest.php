@@ -91,6 +91,26 @@ it('validates section shapes and limits', function (): void {
     ])->assertOk()->assertJsonPath('data.meta.sections.goals.ar.19', 'هدف');
 });
 
+it('keeps a section the council emptied as empty, in the languages named', function (): void {
+    $home = Page::query()->where('slug', 'home')->firstOrFail();
+    $patch = fn (array $sections) => $this->actingAs($this->admin)->patchJson("/api/v1/admin/content/pages/{$home->id}", ['meta' => ['sections' => $sections]]);
+
+    // an empty string reaches the server as null, which means "the platform's own wording": the emptied languages are named
+    $patch([
+        'hero_facts' => ['ar' => null, 'en' => null, 'off' => ['ar', 'en']],
+        'headline_lead' => ['ar' => '', 'en' => 'Lead', 'off' => ['ar']],
+    ])->assertOk();
+
+    $public = $this->getJson('/api/v1/public/pages/home')->assertOk();
+    expect($public->json('data.meta.sections.hero_facts'))->toBe(['ar' => null, 'en' => null, 'off' => ['ar', 'en']])
+        ->and($public->json('data.meta.sections.headline_lead'))->toBe(['ar' => null, 'en' => 'Lead', 'off' => ['ar']]);
+
+    $patch(['hero_facts' => ['off' => ['fr']]])->assertUnprocessable()->assertJsonValidationErrors(['meta.sections']);
+    $patch(['hero_facts' => ['off' => ['ar', 'ar']]])->assertUnprocessable()->assertJsonValidationErrors(['meta.sections']);
+    $patch(['hero_facts' => ['off' => 'ar']])->assertUnprocessable()->assertJsonValidationErrors(['meta.sections']);
+    $patch(['hero_facts' => ['off' => ['ar' => true]]])->assertUnprocessable()->assertJsonValidationErrors(['meta.sections']);
+});
+
 it('forbids non-staff users from editing page sections', function (): void {
     $page = Page::query()->where('slug', 'home')->firstOrFail();
     $payload = ['meta' => ['sections' => ['headline' => ['ar' => 'اختراق']]]];
@@ -179,6 +199,13 @@ it('stores platform text overrides and validates their keys', function (): void 
     $patch([['key' => 'nav.login <b>', 'ar' => 'x']])->assertUnprocessable()->assertJsonValidationErrors(['meta.texts.0.key']);
     $patch([['key' => 'nav.login', 'ar' => 'a'], ['key' => 'nav.login', 'ar' => 'b']])->assertUnprocessable()->assertJsonValidationErrors(['meta.texts.0.key']);
     $patch([['key' => 'nav.login', 'ar' => str_repeat('أ', 5001)]])->assertUnprocessable()->assertJsonValidationErrors(['meta.texts.0.ar']);
+
+    // a text the council emptied: no wording of its own, and the languages in which it shows nothing
+    $patch([['key' => 'landing.hero.disclaimer', 'ar' => null, 'en' => null, 'off' => ['ar', 'en']], ['key' => 'nav.login', 'ar' => 'دخول']])->assertOk();
+    expect(collect($this->getJson('/api/v1/public/pages/ui-texts')->json('data.meta.texts'))->firstWhere('key', 'landing.hero.disclaimer')['off'])->toBe(['ar', 'en']);
+    $patch([['key' => 'nav.login', 'off' => ['fr']]])->assertUnprocessable()->assertJsonValidationErrors(['meta.texts.0.off.0']);
+    $patch([['key' => 'nav.login', 'off' => ['ar', 'ar']]])->assertUnprocessable()->assertJsonValidationErrors(['meta.texts.0.off.0']);
+    $patch([['key' => 'nav.login', 'off' => 'ar']])->assertUnprocessable()->assertJsonValidationErrors(['meta.texts.0.off']);
     $this->actingAs($this->approvedInvestor())->patchJson("/api/v1/admin/content/pages/{$page->id}", ['meta' => ['texts' => []]])->assertForbidden();
 });
 

@@ -3506,7 +3506,7 @@
       },
       "texts": {
         "title": "Platform texts",
-        "sub": "Change any text shown on the platform, in Arabic or English: headings, buttons, messages, the footer, the readiness-test questions, the glossary and more. Type the new text under the original; leave a field empty to keep the original.",
+        "sub": "Change any text shown on the platform, in Arabic or English: headings, buttons, messages, the footer, the readiness-test questions, the glossary and more. Type the new text under the original; leave a field empty to keep the original. To take a text off the site, tick “Not shown on the site” under it.",
         "search": "Search for a text",
         "searchPlaceholder": "Type a word from the text you want to change, e.g. Join the Council",
         "area": "Area",
@@ -3529,6 +3529,7 @@
         "newEn": "New text (English)",
         "edited": "Edited",
         "reset": "Restore original",
+        "off": "Not shown on the site",
         "empty": "No matching texts.",
         "placeholderWarn": "The original contains {names}; keep them in your new text so the values (numbers, names) still show.",
         "pluralNote": "This text has forms per count separated by |; write the forms in the same order, separated by |.",
@@ -3983,6 +3984,21 @@
         "none": "No text on this page has these words",
         "noneText": "Try a shorter word, or check that the right page is chosen above.",
         "edited": "Edited",
+        "removed": "Removed from the page",
+        "gone": {
+          "ar": "The Arabic field is empty, so this text does not show on the Arabic page.",
+          "en": "The English field is empty, so this text does not show on the English page.",
+          "both": "Both fields are empty, so this text does not show on the page."
+        },
+        "goneAlso": {
+          "ar": "Remove it from Arabic too",
+          "en": "Remove it from English too"
+        },
+        "comesBack": "The page needs this text, so it cannot be removed. Left empty, it goes back to its original when you save.",
+        "goneTitle": "Remove texts from the page? | Remove a text from the page? | Remove {n} texts from the page?",
+        "goneText": "You left these fields empty: {names}. After saving, visitors of “{page}” will no longer see them. You can bring them back any time with “Restore the original”.",
+        "goneMore": "{names} | {names} and one more text | {names} and {n} more texts",
+        "goneYes": "Remove and save",
         "toOriginal": "Restore the original",
         "elsewhere": "This text also changes on: {pages}",
         "andMore": "{pages} | {pages} and one more page | {pages} and {n} more pages",

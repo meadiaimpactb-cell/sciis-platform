@@ -1,5 +1,5 @@
 import type { ContentItem } from '~/types/api'
-import { fromMessage, type UiTextEntry } from '~/utils/uiTexts'
+import { fromMessage, uiTextOff, uiTextRemovable, type UiTextEntry } from '~/utils/uiTexts'
 
 type Lang = 'ar' | 'en'
 type Messages = Record<string, unknown>
@@ -47,23 +47,28 @@ export function useUiTextsAdmin() {
   }
 
   const original = (key: string): EditableText => ({ ar: fromMessage(originals.ar[key] ?? ''), en: fromMessage(originals.en[key] ?? '') })
-  /** What a visitor reads now: the council's text, or the original. */
+  /** What a visitor reads now: the council's text, or the original; nothing where the council emptied it. */
   const current = (key: string): EditableText => {
     const was = original(key)
     const own = saved.value.get(key)
-    return { ar: own?.ar?.trim() || was.ar, en: own?.en?.trim() || was.en }
+    return { ar: uiTextOff(own, 'ar') ? '' : own?.ar?.trim() || was.ar, en: uiTextOff(own, 'en') ? '' : own?.en?.trim() || was.en }
   }
   /** A text whose wording follows a number: its forms are kept apart by `|`. */
   const isPlural = (key: string) => !!originals.ar[key]?.includes('|') && !!originals.en[key]?.includes('|')
   /** The part of a locale file at `path` (a list, a group). */
   const node = (lang: Lang, path: string): unknown => path.split('.').reduce<unknown>((o, k) => (o && typeof o === 'object' ? (o as Messages)[k] : undefined), messages[lang])
 
-  /** Stores the changed texts beside those already kept, whoever saved them; an entry with neither language goes back to the original. */
+  /**
+   * Stores the changed texts beside those already kept, whoever saved them; an entry with neither language goes back to
+   * the original. `off` names the languages in which the text was emptied and shows nothing.
+   */
   const save = async (changed: UiTextEntry[]) => {
     await loadSaved()
     const all = new Map(saved.value)
     for (const e of changed) {
-      if (e.ar || e.en) all.set(e.key, { key: e.key, ar: e.ar || null, en: e.en || null, ...(isPlural(e.key) ? { plural: true } : {}) })
+      const off = uiTextRemovable(e.key) ? (['ar', 'en'] as const).filter((l) => e.off?.includes(l)) : []
+      const own = { ar: off.includes('ar') ? null : e.ar || null, en: off.includes('en') ? null : e.en || null }
+      if (own.ar || own.en || off.length) all.set(e.key, { key: e.key, ...own, ...(isPlural(e.key) ? { plural: true } : {}), ...(off.length ? { off } : {}) })
       else all.delete(e.key)
     }
     const texts = [...all.values()]

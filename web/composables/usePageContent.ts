@@ -1,13 +1,15 @@
 /**
  * CMS-driven marketing copy for a public page (`GET /public/pages/{slug}` → meta.sections), with the i18n
  * locale texts as the fallback whenever a section is missing or empty (mock mode, API down, new keys).
+ * A section the council emptied in the page editor (`off`) is no fallback case: it gives '' or an empty list, and the
+ * page shows nothing there (the empty tag is taken out of the layout by theme-site.css).
  *
  *   const { text, list, items } = await usePageContent('about')
  *   text('lead', 'about.lead') · list('goals', 'about.goalsList') · items<{ title: string; text: string }>('why', 'forInvestors.why')
  *   photo — the page photo from the CMS (or null)
  */
 import type { ContentImage, PublicPage } from '~/types/api'
-import type { PageSections, SectionItem, SectionValue } from '~/utils/pageSections'
+import { sectionOff, type PageSections, type SectionItem, type SectionValue } from '~/utils/pageSections'
 
 const isFilled = (v: unknown) => typeof v === 'string' ? v.trim() !== '' : Array.isArray(v) ? v.length > 0 : v != null
 
@@ -33,6 +35,9 @@ export async function usePageContent(slug: string) {
     return s && typeof s === 'object' && !Array.isArray(s) ? (s as PageSections) : {}
   })
 
+  /** The council emptied this text in the language being read. */
+  const off = (key: string) => sectionOff(sections.value, key, locale.value === 'en' ? 'en' : 'ar')
+
   /** CMS value for the current locale (null when missing or empty). */
   const cms = (key: string): SectionValue | undefined => {
     const entry = sections.value[key]
@@ -54,11 +59,13 @@ export async function usePageContent(slug: string) {
   const resolve = (v: unknown): unknown => (typeof v === 'boolean' || typeof v === 'number' || v == null ? v : rt(v as Parameters<typeof rt>[0]))
 
   const text = (key: string, i18nKey: string): string => {
+    if (off(key)) return ''
     const v = cms(key)
     return typeof v === 'string' ? v : t(i18nKey)
   }
 
   const list = (key: string, i18nKey: string): string[] => {
+    if (off(key)) return []
     const v = cms(key)
     if (Array.isArray(v)) {
       const strings = v.filter((x): x is string => typeof x === 'string' && x.trim() !== '')
@@ -68,6 +75,7 @@ export async function usePageContent(slug: string) {
   }
 
   const items = <T extends object = SectionItem>(key: string, i18nKey: string): T[] => {
+    if (off(key)) return []
     const v = cms(key)
     if (Array.isArray(v)) {
       const objects = v.filter((x): x is SectionItem => !!x && typeof x === 'object' && !Array.isArray(x))

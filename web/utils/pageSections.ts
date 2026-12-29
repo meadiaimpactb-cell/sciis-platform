@@ -8,6 +8,8 @@
  *  - list            → string[]
  *  - items           → flat objects whose fields are listed in `fields` (same shapes as the i18n fallback).
  * `i18nKey` is the locale key used as the fallback when the CMS value is missing or empty.
+ * A section the council emptied is named in `off`, the languages in which it shows nothing: the page then prints no
+ * text there instead of going back to the platform's wording (`sectionOff`).
  */
 export type PageSectionType = 'text' | 'textarea' | 'list' | 'items'
 
@@ -66,7 +68,20 @@ export type PublicPageSlug =
 export type SectionScalar = string | boolean | number | null
 export type SectionItem = Record<string, SectionScalar>
 export type SectionValue = string | string[] | SectionItem[] | null
-export type PageSections = Record<string, { ar?: SectionValue; en?: SectionValue }>
+export type PageSections = Record<string, { ar?: SectionValue; en?: SectionValue; off?: ('ar' | 'en')[] }>
+
+/** The council emptied this section in this language: it shows nothing, whatever a value beside it says. */
+export const sectionOff = (sections: PageSections, key: string, lang: 'ar' | 'en'): boolean => {
+  const off = sections[key]?.off
+  return Array.isArray(off) && off.includes(lang)
+}
+
+/** Nothing a visitor could read: an empty text, no lines, or items with no word in them. */
+export const sectionBlank = (v: SectionValue | undefined): boolean => {
+  if (typeof v === 'string') return v.trim() === ''
+  if (!Array.isArray(v)) return true
+  return v.every((row) => (typeof row === 'string' ? row.trim() === '' : !Object.values(row ?? {}).some((x) => typeof x === 'string' && x.trim() !== '')))
+}
 
 /** Hard limits mirrored from the API rule (App\Rules\PageSections). */
 export const SECTION_LIMITS = { maxString: 2000, maxItems: 20 } as const

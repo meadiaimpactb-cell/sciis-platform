@@ -18,6 +18,12 @@
   .site-wrap { padding-inline: 16px; }
 }
 .font-display { font-family: var(--fd); }
+/*
+ * A text the council emptied in the page editor (usePageContent, utils/uiTexts.ts) is printed as an empty tag: it takes
+ * no room, and neither does a list left without a line. `data-copy` is on the layouts of the public pages. Written
+ * articles (.prose-basic) keep their own paragraphs, and live regions stay: they are empty until they have something to say.
+ */
+[data-copy] :where(h1, h2, h3, h4, h5, h6, p, li, dt, dd, figcaption, blockquote, summary, ul, ol, dl, .site-btn):empty:not([aria-live], [role='status'], [role='alert'], .prose-basic *) { display: none; }
 .site-surface h1,
 .site-surface h2,
 .site-surface h3 {

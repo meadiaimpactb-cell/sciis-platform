@@ -37,7 +37,7 @@ onMounted(() => watch(() => route.fullPath, () => { if (!footerReady.value) foot
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col bg-bg">
+  <div class="min-h-screen flex flex-col bg-bg" data-copy>
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:start-2 focus:z-50 bg-surface text-ink px-3 py-2 rounded-lg shadow">{{ $t('app.skipToContent') }}</a>
     <SiteHeader :links="nav.header.value" />
     <main id="main" tabindex="-1" class="flex-1 focus:outline-none">

@@ -9,15 +9,19 @@
  * other text (an override of the locale text or of a name the API gives, useUiTextsAdmin) and, for a legal page, its document. Only what differs
  * from the platform's own wording is stored, so the rest keeps following it. Things shown on the page but kept
  * elsewhere (the questions, the news, the fees) are linked at the top.
+ *
+ * A field left empty takes its text off the page: it is stored as `off` in that language, and the page prints nothing
+ * there. The platform's wording comes back only with «إرجاع النص الأصلي». Names of statuses, questions of a test,
+ * labels of form fields, words for screen readers and search engines cannot be taken off: empty, they go back to the original.
  */
 import { z, type ZodType } from 'zod'
 import type { PageTextGroup } from '~/build/pageTexts'
 import type { ContentItem } from '~/types/api'
 import { LEGAL_DOCUMENTS, PAGE_EXTRA_ICONS, buttonsPageOf, pageExtraLink } from '~/utils/adminContent'
 import type { PageTextRow } from '~/utils/pageRows'
-import { PUBLIC_PAGE_AREAS, PUBLIC_PAGE_SECTIONS, SECTION_LIMITS, publicPageDef, type PageSectionDef, type PageSections, type PublicPageSlug, type SectionItem } from '~/utils/pageSections'
+import { PUBLIC_PAGE_AREAS, PUBLIC_PAGE_SECTIONS, SECTION_LIMITS, publicPageDef, sectionOff, type PageSectionDef, type PageSections, type PublicPageSlug, type SectionItem } from '~/utils/pageSections'
 import { SITE_BUTTON_PAGES } from '~/utils/siteButtons'
-import { foldText, fromMessage, type UiTextEntry } from '~/utils/uiTexts'
+import { foldText, fromMessage, uiTextOff, uiTextRemovable, type UiTextEntry } from '~/utils/uiTexts'
 import { vmsg } from '~/utils/validation'
 import { confirmDialog, toastApiError, toastError, toastSuccess } from '~/utils/notify'
 
@@ -96,17 +100,25 @@ const clean = (s: PageSectionDef, v: Value): Value => {
   if (s.type === 'list') return (v as string[]).map((x) => x.trim()).filter(Boolean)
   return (v as SectionItem[]).map((item) => Object.fromEntries(Object.entries(item).map(([k, x]) => [k, typeof x === 'string' ? x.trim() : x])) as SectionItem).filter((item) => Object.values(item).some((x) => typeof x === 'string' && x !== ''))
 }
-/** What is stored: a section only in the languages that say something other than the platform's wording. */
+/** What a field shows for a section the person emptied. */
+const blank = (s: PageSectionDef): Value => (s.type === 'text' || s.type === 'textarea' ? '' : [])
+/**
+ * What is stored: a section only in the languages that say something other than the platform's wording, and in `off`
+ * the languages the person emptied, where the page shows nothing.
+ */
 const sectionsToStore = (): PageSections => {
   const out: PageSections = {}
   for (const s of def.value.sections) {
     const pair = draft.value[s.key]
     if (!pair) continue
+    const off: Loc[] = []
     const own = Object.fromEntries(LOCALES.map((loc) => {
       const v = clean(s, pair[loc])
-      return [loc, !v.length || JSON.stringify(v) === JSON.stringify(clean(s, originals.value[s.key][loc])) ? null : v]
+      const was = clean(s, originals.value[s.key][loc])
+      if (!v.length) { if (was.length) off.push(loc); return [loc, null] }
+      return [loc, JSON.stringify(v) === JSON.stringify(was) ? null : v]
     })) as Record<Loc, Value | null>
-    if (own.ar !== null || own.en !== null) out[s.key] = own
+    if (own.ar !== null || own.en !== null || off.length) out[s.key] = { ...own, ...(off.length ? { off } : {}) }
   }
   return out
 }
@@ -162,7 +174,7 @@ const baseline = ref({ sections: '{}', document: '' })
 const fill = () => {
   const cms = (page.value?.meta?.sections ?? {}) as PageSections
   originals.value = Object.fromEntries(def.value.sections.map((s) => [s.key, { ar: wording(s, 'ar'), en: wording(s, 'en') }]))
-  const sections = Object.fromEntries(def.value.sections.map((s) => [s.key, Object.fromEntries(LOCALES.map((loc) => [loc, written(s, cms[s.key]?.[loc]) ?? structuredClone(originals.value[s.key][loc])])) as Pair]))
+  const sections = Object.fromEntries(def.value.sections.map((s) => [s.key, Object.fromEntries(LOCALES.map((loc) => [loc, sectionOff(cms, s.key, loc) ? blank(s) : written(s, cms[s.key]?.[loc]) ?? structuredClone(originals.value[s.key][loc])])) as Pair]))
   const d = doc.value
   form.reset({ sections, document: d ? { title_ar: d.title_ar ?? d.title ?? '', title_en: d.title_en ?? '', body_ar: d.body_ar ?? d.body ?? '', body_en: d.body_en ?? '' } : blankDocument() } as Model)
   baseline.value = { sections: JSON.stringify(sectionsToStore()), document: JSON.stringify(form.values.document) }
@@ -211,13 +223,28 @@ const load = async (quiet = false) => {
 onMounted(load)
 
 // ---------------------------------------------------------------- what is changed
+/** A text that may be taken off the page; the others go back to their original when left empty. */
+const removable = (r: PageTextRow) => uiTextRemovable(r.key) && !r.plural && ((!r.of && r.kind !== 'field' && r.kind !== 'aria' && r.kind !== 'seo') || !!texts.saved.value.get(r.key)?.off?.length)
+/** The person emptied this text in this language: the page shows nothing there. */
+const gone = (r: PageTextRow, l: Loc) => removable(r) && !r[l].trim() && !!r.was[l].trim()
 const changedTexts = computed<UiTextEntry[]>(() => Object.values(rows).flatMap((r) => {
   const now = texts.current(r.key)
   // spaces at the ends are no change
-  const val = (l: Loc) => [now[l], r.was[l]].find((x) => x.trim() === r[l].trim()) ?? (r[l].trim() || r.was[l])
+  const val = (l: Loc) => (gone(r, l) ? '' : [now[l], r.was[l]].find((x) => x.trim() === r[l].trim()) ?? (r[l].trim() || r.was[l]))
   if (LOCALES.every((l) => val(l) === now[l])) return []
-  return [{ key: r.key, ar: val('ar') === r.was.ar ? null : val('ar'), en: val('en') === r.was.en ? null : val('en') }]
+  const off = LOCALES.filter((l) => gone(r, l))
+  return [{ key: r.key, ar: !val('ar') || val('ar') === r.was.ar ? null : val('ar'), en: !val('en') || val('en') === r.was.en ? null : val('en'), ...(off.length ? { off } : {}) }]
 }))
+/** What this save takes off the page and was on it until now, by the words a person knows it by. */
+const leaving = (): string[] => {
+  const before = JSON.parse(baseline.value.sections) as PageSections
+  const now = sectionsToStore()
+  const short = (s: string) => (s.length > 60 ? `${s.slice(0, 60).trim()}…` : s)
+  return [
+    ...def.value.sections.filter((s) => LOCALES.some((l) => sectionOff(now, s.key, l) && !sectionOff(before, s.key, l))).map((s) => s.label),
+    ...changedTexts.value.filter((e) => e.off?.some((l) => !uiTextOff(texts.saved.value.get(e.key), l))).map((e) => short((rows[e.key].was[lang.value] || rows[e.key].was.ar).split('|')[0].trim())),
+  ]
+}
 const sectionsChanged = computed(() => !loading.value && JSON.stringify(sectionsToStore()) !== baseline.value.sections)
 const documentChanged = computed(() => !!documentSlug.value && !loading.value && JSON.stringify(form.values.document) !== baseline.value.document)
 // while another page loads, what is still here belongs to the page just left
@@ -286,6 +313,13 @@ const go = (id: string) => {
 const saving = ref(false)
 const save = async () => {
   if (changedTexts.value.some((e) => LOCALES.some((l) => (e[l]?.length ?? 0) > UI_TEXT_LIMITS.value))) return void toastError(t('admin.content.texts.tooLong', { n: UI_TEXT_LIMITS.value }))
+  // a text left empty leaves the page: said once, with the names, before visitors stop seeing it
+  const out = leaving()
+  if (out.length) {
+    const names = out.slice(0, 5).map((n) => `«${n}»`).join(t('common.listSep'))
+    const list = out.length > 5 ? t('admin.content.page.goneMore', { names, n: out.length - 5 }, out.length - 5) : names
+    if (!(await confirmDialog(t('admin.content.page.goneTitle', { n: out.length }, out.length), t('admin.content.page.goneText', { page: def.value.label, names: list }), t('admin.content.page.goneYes'), 'warning'))) return
+  }
   saving.value = true
   try {
     if (photos.value?.dirty && !(await photos.value.save())) return
@@ -348,12 +382,12 @@ const save = async () => {
       </nav>
 
       <div class="min-w-0 space-y-4">
-        <section v-if="photoSlug && !q.trim()" class="card pce__part">
+        <section v-if="photoSlug && !q.trim()" class="card pce__part" :inert="saving">
           <h2 class="pce__h">{{ $t('admin.content.page.photo') }}</h2>
           <div class="pce__in pt-4"><PagePhotosEditor ref="photos" :key="photoSlug" :slug="photoSlug" embedded /></div>
         </section>
 
-        <section v-if="documentSlug && !q.trim()" class="card pce__part">
+        <section v-if="documentSlug && !q.trim()" class="card pce__part" :inert="saving">
           <h2 class="pce__h">{{ $t('admin.content.page.document') }}</h2>
           <div class="pce__in grid gap-4 pt-4 lg:grid-cols-2">
             <FormField v-model="form.values.document.title_ar" name="document.title_ar" :label="$t('admin.content.titleAr')" :error="form.errors.value['document.title_ar']" :maxlength="RULES.titleMax" required />
@@ -368,7 +402,7 @@ const save = async () => {
           <AppButton v-if="!q.trim() && parts.length > 1" size="sm" variant="ghost" @click="toggleAll">{{ $t(allOpen ? 'admin.content.page.closeAll' : 'admin.content.page.openAll') }}</AppButton>
         </div>
 
-        <section v-for="p in shown" :id="p.id" :key="`${slug}-${p.id}`" class="card pce__part" :aria-labelledby="`${p.id}-h`">
+        <section v-for="p in shown" :id="p.id" :key="`${slug}-${p.id}`" class="card pce__part" :inert="saving" :aria-labelledby="`${p.id}-h`">
           <h2 :id="`${p.id}-h`" class="pce__h">
             <button type="button" class="kbd-focus" :aria-expanded="isOpen(p.id)" @click="toggle(p.id)">
               <span class="min-w-0 flex-1">{{ p.title }}</span><span class="num text-sm font-normal text-muted">{{ p.items.length }}</span>
@@ -381,7 +415,7 @@ const save = async () => {
             <div class="divide-y divide-border">
               <template v-for="x in p.items" :key="x.type === 'text' ? x.key : `#${x.def.key}`">
                 <PageSectionField v-if="x.type === 'section'" v-model="form.values.sections[x.def.key]" :def="x.def" :original="originals[x.def.key]" :errors="form.errors.value" @clear="form.clearErrors([$event])" />
-                <PageTextField v-else v-model="rows[x.key]" :elsewhere="elsewhere(x.key)" />
+                <PageTextField v-else v-model="rows[x.key]" :removable="removable(rows[x.key])" :elsewhere="elsewhere(x.key)" />
               </template>
             </div>
           </div>
@@ -408,7 +442,9 @@ const save = async () => {
 .pce__also svg { width: 18px; height: 18px; flex: none; color: var(--accent-text); }
 .pce__body { margin-top: 20px; }
 .pce__index { display: none; }
-.pce__part { scroll-margin-top: 90px; }
+.pce__part { scroll-margin-top: 90px; transition: opacity 0.15s; }
+/* while a save is on its way the fields are read again: what is typed in that second would be lost, so they wait */
+.pce__part[inert] { opacity: 0.6; }
 .pce__h { font: 700 1.0625rem/1.6 var(--fd); color: var(--fg); padding: 16px 20px 0; }
 .pce__h:has(button) { padding: 0; }
 .pce__h button { display: flex; width: 100%; min-height: 56px; align-items: center; gap: 14px; border-radius: inherit; padding: 12px 20px; text-align: start; }

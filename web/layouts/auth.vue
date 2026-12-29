@@ -7,7 +7,7 @@ const localePath = useLocalePath()
   with a top bar (logo on phones, language, theme). Below 1024 px only the form side is shown.
 -->
 <template>
-  <div class="min-h-screen grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] bg-bg">
+  <div class="min-h-screen grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] bg-bg" data-copy>
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:start-2 focus:z-50 bg-surface text-ink px-3 py-2 rounded-lg shadow">{{ $t('app.skipToContent') }}</a>
     <AuthStory />
     <div class="flex flex-col min-w-0">

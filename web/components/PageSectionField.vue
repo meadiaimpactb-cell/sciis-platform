@@ -2,8 +2,9 @@
 /**
  * Copy a public page keeps in the CMS (pages.meta.sections), in Arabic and English: a text, a list of lines, or a list
  * of items with their own fields. Rows are added, removed and reordered; the parent validates and saves.
+ * A language left with nothing in it takes the text off that page: the note under the fields says so.
  */
-import { SECTION_LIMITS, type PageSectionDef, type SectionItem } from '~/utils/pageSections'
+import { SECTION_LIMITS, sectionBlank, type PageSectionDef, type SectionItem } from '~/utils/pageSections'
 import { confirmDialog, toastError, toastInfo } from '~/utils/notify'
 
 type Loc = 'ar' | 'en'
@@ -15,7 +16,15 @@ const { t } = useI18n()
 
 const LOCALES: Loc[] = ['ar', 'en']
 const same = (l: Loc) => JSON.stringify(value.value[l]) === JSON.stringify(props.original[l])
-const edited = computed(() => LOCALES.some((l) => !same(l) && value.value[l].length > 0))
+/** Left empty where the platform has words: the page shows nothing there. */
+const emptied = (l: Loc) => sectionBlank(value.value[l]) && !sectionBlank(props.original[l])
+const gone = computed(() => LOCALES.filter(emptied))
+const edited = computed(() => LOCALES.some((l) => !same(l) && (emptied(l) || !sectionBlank(value.value[l]))))
+const other = (l: Loc): Loc => (l === 'ar' ? 'en' : 'ar')
+const empty = (l: Loc) => {
+  value.value[l] = props.def.type === 'text' || props.def.type === 'textarea' ? '' : []
+  emit('clear', path(l))
+}
 const path = (l: Loc, ...rest: (string | number)[]) => ['sections', props.def.key, l, ...rest].join('.')
 const list = (l: Loc) => value.value[l] as string[]
 const items = (l: Loc) => value.value[l] as SectionItem[]
@@ -55,7 +64,7 @@ const rowsOf = (v: Value) => (typeof v === 'string' ? Math.min(8, Math.max(props
   <div class="psf" :data-section="def.key">
     <div class="psf__head">
       <h3 class="psf__label">{{ def.label }}</h3>
-      <span v-if="edited" class="psf__tag">{{ $t('admin.content.page.edited') }}</span>
+      <span v-if="edited" class="psf__tag" :class="gone.length > 0 && 'psf__tag--gone'">{{ $t(gone.length ? 'admin.content.page.removed' : 'admin.content.page.edited') }}</span>
       <AppButton v-if="edited" size="sm" variant="ghost" class="ms-auto" @click="restore">{{ $t('admin.content.page.toOriginal') }}</AppButton>
     </div>
     <div class="psf__pair">
@@ -88,15 +97,21 @@ const rowsOf = (v: Value) => (typeof v === 'string' ? Math.min(8, Math.max(props
         </div>
       </div>
     </div>
+    <p v-if="gone.length" class="psf__gone" role="status">
+      <span>{{ $t(`admin.content.page.gone.${gone.length === 2 ? 'both' : gone[0]}`) }}</span>
+      <AppButton v-if="gone.length === 1 && !sectionBlank(original[other(gone[0])])" size="sm" variant="ghost" @click="empty(other(gone[0]))">{{ $t(`admin.content.page.goneAlso.${other(gone[0])}`) }}</AppButton>
+    </p>
     <p v-if="elsewhere" class="mt-2 text-[0.8125rem] leading-7 text-muted">{{ $t('admin.content.page.elsewhere', { pages: elsewhere }) }}</p>
   </div>
 </template>
 
 <style scoped>
 .psf { padding-block: 16px; }
-.psf__head { display: flex; align-items: center; gap: 10px; min-height: 36px; }
+.psf__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 36px; }
 .psf__label { font: 600 0.875rem/1.6 var(--fb); color: var(--fg); }
-.psf__tag { border-radius: 999px; background: rgba(var(--accent-rgb), 0.14); color: var(--accent-text); padding: 1px 10px; font-size: 0.75rem; font-weight: 600; }
+.psf__tag { border-radius: 999px; background: rgba(var(--accent-rgb), 0.14); color: var(--accent-text); padding: 1px 10px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+.psf__tag--gone { background: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning); }
+.psf__gone { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 8px; font-size: 0.8125rem; line-height: 1.8; color: var(--warning); }
 .psf__pair { display: grid; gap: 16px; margin-top: 4px; }
 @media (min-width: 1024px) { .psf__pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 </style>

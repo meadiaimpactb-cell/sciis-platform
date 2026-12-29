@@ -2,12 +2,15 @@
  * CMS — text overrides: any text of the platform (a locale key such as `nav.about`) can be replaced in Arabic and/or
  * English from admin → content → «النصوص» (UiTextsEditor.vue). They are stored on the `ui-texts` page as meta.texts
  * (a list of { key, ar, en, plural }) and merged over the locale files by plugins/ui-texts.ts, so headings, buttons,
- * messages, quiz questions, glossary terms … change without a deploy. An empty value keeps the original text.
+ * messages, quiz questions, glossary terms … change without a deploy. An empty value keeps the original text; a text
+ * the council emptied on purpose is named in `off`, the languages in which it shows nothing.
  */
 export interface UiTextEntry {
   key: string
   ar?: string | null
   en?: string | null
+  /** the languages in which the council emptied the text: the site prints nothing there */
+  off?: ('ar' | 'en')[]
   /** the original is a plural list ("… | … | …"): the pipes stay meaningful */
   plural?: boolean
 }
@@ -44,8 +47,9 @@ export const placeholdersOf = (text: string) => [...new Set([...text.matchAll(/\
 export function uiTextMessages(entries: UiTextEntry[], lang: 'ar' | 'en', exists: (key: string) => boolean = () => true) {
   const out: Record<string, unknown> = {}
   for (const e of entries) {
-    const value = (lang === 'en' ? e.en : e.ar)?.trim()
-    if (!value || !UI_TEXT_KEY_RE.test(e.key) || !exists(e.key)) continue
+    const gone = uiTextOff(e, lang)
+    const value = gone ? '' : (lang === 'en' ? e.en : e.ar)?.trim()
+    if ((!value && !gone) || !UI_TEXT_KEY_RE.test(e.key) || !exists(e.key)) continue
     const parts = e.key.split('.')
     let node: Record<string, unknown> = out
     let ok = true
@@ -54,10 +58,16 @@ export function uiTextMessages(entries: UiTextEntry[], lang: 'ar' | 'en', exists
       if (typeof next !== 'object') { ok = false; break }
       node = next as Record<string, unknown>
     }
-    if (ok) node[parts[parts.length - 1]] = toMessage(value, !!e.plural)
+    if (ok) node[parts[parts.length - 1]] = toMessage(value ?? '', !!e.plural)
   }
   return out
 }
+
+/** The council emptied this text in this language. Names of statuses and questions of a test are never emptied. */
+export const uiTextOff = (e: UiTextEntry | undefined, lang: 'ar' | 'en'): boolean => !!e && Array.isArray(e.off) && e.off.includes(lang) && uiTextRemovable(e.key)
+
+/** A text that may be taken off the site: not a name the API gives nor a part of a readiness test. */
+export const uiTextRemovable = (key: string): boolean => !/^(names|enums|quiz)\./.test(key)
 
 /** Areas of the editor's filter, by the first part of the key. */
 export const UI_TEXT_AREAS = {
