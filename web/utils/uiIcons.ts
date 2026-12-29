@@ -25,6 +25,7 @@ export const UI_ICONS = {
   plus: 'M12 5v14M5 12h14',
   trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
   message: 'M4 5h16v11H8l-4 4V5zM8 9h8M8 12h5',
+  mail: 'M4 6h16v12H4zM4 7.5l8 6 8-6',
   star: 'M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8-4.3-4.1 5.9-.9z',
   shield: 'M12 3l8 3v6c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V6l8-3zM9 12l2 2 4-4',
   flag: 'M5 21V4M5 4h11l-2 4 2 4H5',

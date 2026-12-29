@@ -22,7 +22,7 @@ const props = withDefaults(
   }>(),
   { modelValue: '', required: false, disabled: false, verified: null },
 )
-const emit = defineEmits<{ (e: 'update:modelValue', v: string): void; (e: 'blur'): void; (e: 'verify'): void }>()
+const emit = defineEmits<{ (e: 'update:modelValue', v: string): void; (e: 'blur'): void; (e: 'verify'): void; (e: 'ready'): void }>()
 const { locale } = useI18n()
 const id = `phone-${props.name.replace(/[^a-z0-9_-]/gi, '-')}-${useId()}`
 const errId = `${id}-err`
@@ -53,6 +53,9 @@ const VueTelInput = shallowRef<Component | null>(null)
 onMounted(async () => {
   const [mod] = await Promise.all([import('vue-tel-input'), import('vue-tel-input/vue-tel-input.css')])
   VueTelInput.value = mod.VueTelInput as Component
+  // the real field is on the page from the next tick: a window that opens on this field can move focus to it
+  await nextTick()
+  emit('ready')
 })
 </script>
 

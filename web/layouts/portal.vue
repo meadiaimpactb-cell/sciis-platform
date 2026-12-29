@@ -36,7 +36,9 @@ const icons = PORTAL_ICONS
 // MTG-03 — unread record messages (sidebar badge), refreshed on load and at most once a minute while navigating.
 const unreadMessages = useMessageUnread()
 let unreadAt = 0
-const refreshUnread = () => { if (Date.now() - unreadAt > 60_000) { unreadAt = Date.now(); void unreadMessages.refresh() } }
+// requests for a meeting about a project nobody answered yet (the badge beside «طلبات اللقاءات التعريفية»)
+const newMeetings = useProjectMeetingsNew()
+const refreshUnread = () => { if (Date.now() - unreadAt > 60_000) { unreadAt = Date.now(); void unreadMessages.refresh(); void newMeetings.refresh() } }
 onMounted(refreshUnread)
 watch(() => route.path, refreshUnread)
 // ACC-08 — organisation accounts (representative + colleagues) get the team page.
@@ -196,6 +198,7 @@ const roleLabel = computed(() => (auth.isStaff ? auth.roles.map((r) => enumLabel
             </span>
             <span class="min-w-0 truncate">{{ it.label }}</span>
             <span v-if="it.icon === 'messages' && unreadMessages.count.value" class="ms-auto min-w-5 h-5 px-1.5 rounded-full bg-sand text-[#2a1c05] text-xs font-bold flex items-center justify-center num" :aria-label="$t('collab.messages.unreadCount', { n: unreadMessages.count.value })">{{ unreadMessages.count.value > 99 ? '99+' : unreadMessages.count.value }}</span>
+            <span v-else-if="it.icon === 'project-meetings' && newMeetings.count.value" class="ms-auto min-w-5 h-5 px-1.5 rounded-full bg-sand text-[#2a1c05] text-xs font-bold flex items-center justify-center num" :aria-label="$t('projectMeetings.newCount', newMeetings.count.value)">{{ newMeetings.count.value > 99 ? '99+' : newMeetings.count.value }}</span>
           </NuxtLink>
         </div>
       </nav>

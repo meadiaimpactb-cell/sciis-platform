@@ -78,6 +78,7 @@ use App\Models\PaymentEvent;
 use App\Models\PeriodicReport;
 use App\Models\PortfolioProject;
 use App\Models\ProgressReport;
+use App\Models\ProjectMeetingRequest;
 use App\Models\SavedFilter;
 use App\Models\SavedOpportunity;
 use App\Models\SavedReport;
@@ -228,6 +229,7 @@ class AppServiceProvider extends ServiceProvider
             'periodic_report' => PeriodicReport::class,
             'portfolio_project' => PortfolioProject::class,
             'progress_report' => ProgressReport::class,
+            'project_meeting_request' => ProjectMeetingRequest::class,
             'saved_filter' => SavedFilter::class,
             'saved_opportunity' => SavedOpportunity::class,
             'saved_report' => SavedReport::class,
@@ -290,6 +292,7 @@ class AppServiceProvider extends ServiceProvider
         // Browsers call the public endpoints directly in the static hosting build (page load + post-hydration refresh).
         RateLimiter::for('public', fn (Request $request) => self::isSiteBuild($request) ? Limit::none() : Limit::perMinute(240)->by($request->ip()));
         RateLimiter::for('call-request', fn (Request $request) => Limit::perHour(10)->by($request->ip()));
+        RateLimiter::for('meeting-request', fn (Request $request) => Limit::perHour(10)->by($request->ip()));
         RateLimiter::for('contact', fn (Request $request) => Limit::perHour(5)->by($request->ip()));
         RateLimiter::for('uploads', fn (Request $request) => Limit::perMinute(20)->by($request->user()?->id ?: $request->ip()));
         RateLimiter::for('downloads', fn (Request $request) => Limit::perMinute(30)->by($request->user()?->id ?: $request->ip()));

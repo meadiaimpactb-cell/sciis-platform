@@ -241,6 +241,7 @@ const preview = computed<PortfolioProject>(() => {
         <NuxtLink v-if="meta.page_open" :to="localePath('/portfolio')" target="_blank" class="link inline-flex min-h-11 items-center">{{ k('view') }}</NuxtLink>
         <NuxtLink :to="contentLink('sections', 'portfolio')" class="link inline-flex min-h-11 items-center">{{ k('editCopy') }}</NuxtLink>
         <NuxtLink :to="contentLink('sections')" class="link inline-flex min-h-11 items-center">{{ k('editHomeCopy') }}</NuxtLink>
+        <NuxtLink :to="localePath('/app/admin/project-meetings')" class="link inline-flex min-h-11 items-center">{{ $t('projectMeetings.title') }}</NuxtLink>
       </div>
     </SectionCard>
 

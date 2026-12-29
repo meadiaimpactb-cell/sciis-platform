@@ -25,6 +25,8 @@ export const PORTAL_ICONS: Record<string, string> = {
   agreements: 'M7 3h7l5 5v13H7V3zM14 3v5h5M10 12h6M10 16h3M15 18.5l1.5 1.5 3-3',
   messages: 'M4 5h16v11H8l-4 4V5zM8 9h8M8 12h5',
   calls: UI_ICONS.phone,
+  // a screen on its stand: a project is presented to somebody
+  'project-meetings': 'M4 5h16v11H4zM12 16v4M8 20h8M9 10.5l2 2 4-4',
   team: 'M8 11a3 3 0 100-6 3 3 0 000 6zM16 11a3 3 0 100-6 3 3 0 000 6zM2 20a6 6 0 0112 0M12 20a6 6 0 0110 0',
   events: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 14h2v2H9z',
   ...Object.fromEntries(Object.entries(CONTENT_ICONS).map(([k, d]) => [`content-${k}`, d])),

@@ -146,6 +146,7 @@ export const SITE_BUTTONS = [
   {
     key: 'portfolio', title: 'nav.portfolio', path: '/portfolio', buttons: [
       { key: 'portfolio.visit', label: 'portfolio.visit', place: 'card' },
+      { key: 'portfolio.meeting', label: 'portfolio.meet.button', place: 'card' },
       { key: 'portfolio.join', label: 'landing.cta.join', place: 'bottom' },
     ],
   },

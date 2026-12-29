@@ -2,9 +2,10 @@
 /**
  * Pages of a list: previous, the numbers, next, in one bar. There are always seven places in it, so «next» stays under
  * the finger while the numbers change. Where the bar has no room (phones, narrow panels) the numbers become a list to
- * jump from. `perPage`, when known, says which results are on this page.
+ * jump from. `perPage`, when known, says which results are on this page. `quiet` leaves out the line that says how many
+ * results there are (a list whose size is not to be shown); a screen reader still hears which page opened.
  */
-const props = defineProps<{ page: number; lastPage: number; total: number; perPage?: number }>()
+const props = defineProps<{ page: number; lastPage: number; total: number; perPage?: number; quiet?: boolean }>()
 const emit = defineEmits<{ 'update:page': [page: number] }>()
 const { number } = useFormat()
 
@@ -35,7 +36,8 @@ const go = (p: number) => { if (p >= 1 && p <= props.lastPage && p !== props.pag
       </label>
       <button type="button" class="pgn__step kbd-focus" :disabled="page >= lastPage" @click="go(page + 1)"><span>{{ $t('common.next') }}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></button>
     </div>
-    <p class="pgn__sum num" aria-live="polite">{{ perPage ? $t('common.rangeOf', { from: number(from), to: number(to), total: number(total) }) : $t('common.resultCount', { n: number(total) }) }}</p>
+    <p v-if="quiet" class="sr-only" aria-live="polite">{{ $t('common.pageOf', { page: number(page), total: number(lastPage) }) }}</p>
+    <p v-else class="pgn__sum num" aria-live="polite">{{ perPage ? $t('common.rangeOf', { from: number(from), to: number(to), total: number(total) }) : $t('common.resultCount', { n: number(total) }) }}</p>
   </nav>
 </template>
 

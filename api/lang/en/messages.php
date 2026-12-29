@@ -214,6 +214,9 @@ return [
     'privacy' => ['request_received' => 'Your request was received and will be processed.', 'anonymized_user' => 'Deleted user'],
     'contact' => ['received' => 'Your message was received. We will get back to you soon.'],
 
+    // “Request an intro meeting” — our projects
+    'project_meeting' => ['received' => 'We received your request. The council’s team will contact you to set a time for the meeting.'],
+
     // FRM-01 — additional questions builder
     'forms' => [
         'extra_answers' => 'Additional questions',

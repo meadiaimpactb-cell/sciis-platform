@@ -1299,6 +1299,25 @@ export interface PortfolioProject {
   is_soon: boolean
 }
 export interface PortfolioMeta { home_limit: number; home_open: boolean }
+/** A visitor's request for a meeting about one project (admin → «طلبات اللقاءات التعريفية»). */
+export type ProjectMeetingStatus = 'new' | 'contacted' | 'met' | 'closed'
+export interface ProjectMeetingRequest {
+  id: number
+  /** the project as it is now; null once it was deleted (`project_name` keeps the name it had) */
+  project: { id: number; slug: string; name: string; logo: ContentImage | null; is_visible: boolean } | null
+  project_name: string
+  phone: string
+  email: string
+  /** the language the visitor was reading */
+  locale: string
+  status: ProjectMeetingStatus
+  note: string | null
+  /** how many times the same number asked about this project before anybody answered */
+  times: number
+  requested_at: string | null
+  handled_by: string | null
+  handled_at: string | null
+}
 /** The same project in the admin's editor: both languages, the stored address and the switches. */
 export interface PortfolioProjectEdit extends PortfolioProject {
   name_ar: string

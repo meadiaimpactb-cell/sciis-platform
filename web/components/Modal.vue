@@ -5,8 +5,8 @@ const stack: symbol[] = []
 
 <script setup lang="ts">
 /**
- * Accessible modal dialog: focus trap (basic), Escape to close, aria-modal; focus returns to the opener on close
- * (UX-04). `drawer` shows it as a full-height panel at the end edge (a sheet from the bottom on phones). `parts` are
+ * Accessible modal dialog: focus moves in on opening, focus trap (basic), Escape to close, aria-modal; focus returns
+ * to the opener on close (UX-04). `drawer` shows it as a full-height panel at the end edge (a sheet from the bottom on phones). `parts` are
  * attributes for the header, the body and the footer (a background of their own: JoinChooserModal.vue).
  */
 const props = withDefaults(defineProps<{ open: boolean; title?: string; size?: 'sm' | 'md' | 'lg'; drawer?: boolean; parts?: Partial<Record<'header' | 'body' | 'footer', object>> }>(), { size: 'md', title: undefined, drawer: false, parts: undefined })
@@ -44,15 +44,26 @@ watch(
       stack.push(me)
       document.addEventListener('keydown', onKey)
       document.body.style.overflow = 'hidden'
-      nextTick(() => (panel.value?.querySelector<HTMLElement>('[data-autofocus],input,textarea,select') ?? panel.value?.querySelector<HTMLElement>('button'))?.focus())
     } else {
       leave()
-      if (opener?.isConnected) nextTick(() => opener?.focus())
+      const back = opener
       opener = null
+      if (back?.isConnected) nextTick(() => back.focus())
     }
   },
   { immediate: true },
 )
+// Focus moves in when the panel is on the page, not a tick after `open` turns true: a window loaded on demand mounts
+// later than that. It goes to the element marked `data-autofocus` (to the field inside it when the mark sits on a
+// field's wrapper), else the first field a person can use (a field still loading is disabled and cannot take it),
+// else the first button.
+const FIELD = 'input:not([disabled]):not([type="hidden"]):not([tabindex="-1"]),textarea:not([disabled]),select:not([disabled])'
+watch(panel, (el) => {
+  if (!el || !props.open) return
+  const mark = el.querySelector<HTMLElement>('[data-autofocus]')
+  const marked = mark?.matches(`${FIELD},button:not([disabled]),a[href],[tabindex]`) ? mark : mark?.querySelector<HTMLElement>(FIELD)
+  ;(marked ?? el.querySelector<HTMLElement>(FIELD) ?? el.querySelector<HTMLElement>('button'))?.focus()
+}, { flush: 'post' })
 onBeforeUnmount(() => {
   if (!import.meta.client) return
   leave()

@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\V1\Admin\AdminOpportunityController;
 use App\Http\Controllers\Api\V1\Admin\AdminPeriodicReportController;
 use App\Http\Controllers\Api\V1\Admin\AdminPortfolioController;
 use App\Http\Controllers\Api\V1\Admin\AdminProfileFileController;
+use App\Http\Controllers\Api\V1\Admin\AdminProjectMeetingController;
 use App\Http\Controllers\Api\V1\Admin\AdminReportBuilderController;
 use App\Http\Controllers\Api\V1\Admin\AdminReportController;
 use App\Http\Controllers\Api\V1\Admin\AdminRoleController;
@@ -58,6 +59,7 @@ use App\Http\Controllers\Api\V1\Payments\PaymentController;
 use App\Http\Controllers\Api\V1\Public\CallRequestController;
 use App\Http\Controllers\Api\V1\Public\FormSchemaController;
 use App\Http\Controllers\Api\V1\Public\ProfileFileController;
+use App\Http\Controllers\Api\V1\Public\ProjectMeetingController;
 use App\Http\Controllers\Api\V1\Public\PublicContentController;
 use App\Http\Controllers\Api\V1\Public\PublicPeriodicReportController;
 use App\Http\Controllers\Api\V1\Public\TaxonomyController;
@@ -113,6 +115,8 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::post('contact', [PublicContentController::class, 'contact'])->middleware('throttle:contact')->name('contact');
         Route::get('call-request', [CallRequestController::class, 'show'])->name('call-request.show');
         Route::post('call-request', [CallRequestController::class, 'store'])->middleware('throttle:call-request')->name('call-request.store');
+        // «اطلب لقاءً تعريفيًا» — the button on every project of «مشاريعنا»
+        Route::post('portfolio/{slug}/meeting-requests', [ProjectMeetingController::class, 'store'])->where('slug', '[A-Za-z0-9_-]+')->middleware('throttle:meeting-request')->name('portfolio.meeting-requests.store');
     });
 
     // MTG-04 — on-platform event registration (live status is never cached; honeypot + throttle like CMS-05).
@@ -525,6 +529,11 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::put('portfolio/order', [AdminPortfolioController::class, 'reorder'])->name('portfolio.reorder');
         Route::patch('portfolio/{project}', [AdminPortfolioController::class, 'update'])->whereNumber('project')->name('portfolio.update');
         Route::delete('portfolio/{project}', [AdminPortfolioController::class, 'destroy'])->whereNumber('project')->name('portfolio.destroy');
+        // «طلبات اللقاءات التعريفية» — visitors who asked for a meeting about one of the projects
+        Route::get('project-meetings', [AdminProjectMeetingController::class, 'index'])->name('project-meetings.index');
+        Route::get('project-meetings/count', [AdminProjectMeetingController::class, 'count'])->name('project-meetings.count');
+        Route::patch('project-meetings/{meeting}', [AdminProjectMeetingController::class, 'update'])->whereNumber('meeting')->name('project-meetings.update');
+        Route::delete('project-meetings/{meeting}', [AdminProjectMeetingController::class, 'destroy'])->whereNumber('meeting')->name('project-meetings.destroy');
         Route::get('contact-messages', [AdminContentController::class, 'contactMessages'])->name('contact-messages.index');
         Route::patch('contact-messages/{contactMessage}', [AdminContentController::class, 'updateContactMessage'])->name('contact-messages.update');
 

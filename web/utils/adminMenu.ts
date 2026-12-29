@@ -34,6 +34,7 @@ export const ADMIN_MENU_ITEMS: AdminMenuItemDef[] = [
   { key: 'listings', group: 'operations', to: '/app/admin/listings', label: 'ladm.nav.listings', icon: 'projects', perms: ['teasers.approve'] },
   { key: 'listing-requests', group: 'operations', to: '/app/admin/listing-requests', label: 'ladm.nav.requests', icon: 'access', perms: ['nominations.manage'] },
   { key: 'calls', group: 'operations', to: '/app/admin/calls', label: 'calls.title', icon: 'calls', perms: ['calls.manage'] },
+  { key: 'project-meetings', group: 'operations', to: '/app/admin/project-meetings', label: 'projectMeetings.title', icon: 'project-meetings', perms: ['settings.manage', 'calls.manage'] },
   { key: 'memberships', group: 'operations', to: '/app/admin/memberships', label: 'portal.nav.memberships', icon: 'memberships', perms: ['memberships.review'] },
   { key: 'interests', group: 'operations', to: '/app/admin/interests', label: 'portal.nav.interests', icon: 'interests', perms: ['nominations.manage'] },
   { key: 'info-requests', group: 'operations', to: '/app/admin/info-requests', label: 'portal.nav.infoRequests', icon: 'info', perms: ['nominations.manage'] },

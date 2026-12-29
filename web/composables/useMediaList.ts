@@ -1,13 +1,14 @@
 /**
- * The media centre's list: search, company, topic, order and page number live in the address, so what a visitor found
- * can be shared, reloaded and returned to. By default the articles go company by company in the order the council chose
- * (admin → content → news → «ترتيب الجهات»).
+ * The media centre's list: the company a visitor opened and the page number live in the address, so the view can be
+ * shared, reloaded and returned to. The articles go company by company in the order the council chose (admin → content
+ * → news → «ترتيب الجهات»). The page has no search, topic or order of its own (removed at the council's request,
+ * 2026-12-29): such words in an old address are left alone and change nothing.
  */
 import type { ContentImage, ContentItem } from '~/types/api'
 
 export interface MediaChoice { key: string; name: string | null; count: number; logo?: ContentImage | null }
 export interface MediaListMeta { current_page: number; last_page: number; per_page: number; total: number; sort: 'grouped' | 'newest'; publishers: MediaChoice[]; topics: MediaChoice[] }
-const PARAMS = ['q', 'publisher', 'topic', 'sort', 'page'] as const
+const PARAMS = ['publisher', 'page'] as const
 export type MediaAsk = Partial<Record<(typeof PARAMS)[number], string>>
 
 export async function useMediaList(perPage = 18) {
@@ -36,7 +37,7 @@ export async function useMediaList(perPage = 18) {
   onMounted(() => onNuxtReady(syncRoute))
   watch(() => route.query, syncRoute)
 
-  const params = computed(() => ({ ...ask.value, sort: ask.value.sort === 'newest' ? undefined : 'grouped', per_page: perPage }))
+  const params = computed(() => ({ ...ask.value, sort: 'grouped', per_page: perPage }))
   const { data, pending, error, refresh } = await useAsyncData(
     `news-list-${locale.value}`,
     () => api.get<{ data: ContentItem[]; meta: MediaListMeta }>('/public/media', params.value),
@@ -50,14 +51,14 @@ export async function useMediaList(perPage = 18) {
     const others = Object.fromEntries(Object.entries(route.query).filter(([k]) => !(PARAMS as readonly string[]).includes(k)))
     return router[opts.replace ? 'replace' : 'push']({ path: route.path, query: { ...others, ...next } })
   }
-  const clear = () => set({ q: '', publisher: '', topic: '' })
+  const clear = () => set({ publisher: '' })
 
   return {
     ask,
     items: computed(() => data.value?.data ?? []),
     meta: computed(() => data.value?.meta ?? null),
-    /** Something is searched or chosen, so an empty list means «nothing matches», not «nothing is published». */
-    narrowed: computed(() => !!(ask.value.q || ask.value.publisher || ask.value.topic)),
+    /** One company is open, so an empty list means «nothing from it», not «nothing is published». */
+    narrowed: computed(() => !!ask.value.publisher),
     pending,
     error,
     refresh,

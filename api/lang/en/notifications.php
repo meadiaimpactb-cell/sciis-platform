@@ -237,6 +237,12 @@ return [
         'line' => '“:name” is asking the council for a call. Request number: :ref.',
     ],
 
+    // Intro meeting requests — our projects
+    'project_meeting_requested' => [
+        'title' => 'New intro meeting request',
+        'line' => 'A visitor asks for an intro meeting about “:name”.',
+    ],
+
     'contact_received' => [
         'subject' => 'We received your message (reference :ref)',
         'line' => 'Thank you for contacting the Saudi Council for Impact Investors. Your message was received and the relevant team will get back to you within business days.',
