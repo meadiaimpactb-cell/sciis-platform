@@ -1108,7 +1108,18 @@
       "You see the council’s evaluation in the opportunity’s file before you decide.",
       "You receive the opportunities closest to the fields and regions you choose in your profile.",
       "Your documents and contact details are shared only with your consent."
-    ]
+    ],
+    "signedIn": {
+      "teamTitle": "You are signed in with a council team account",
+      "teamText": "This page shows as a visitor sees it, and you can fill it in. When you send it, you are signed out of the team account first, then the new account is created.",
+      "memberTitle": "You are signed in as {name}",
+      "memberText": "This form creates a new account with a different email address. When you send it, you are signed out of your current account first.",
+      "toPanel": "Back to the control panel",
+      "toAccount": "Back to my account",
+      "confirmTitle": "Sign out, then create the account",
+      "confirmText": "To create the new account, the account you signed in with on this browser is signed out. Continue?",
+      "confirm": "Sign out and create the account"
+    }
   },
   "validation": {
     "required": "This field is required",

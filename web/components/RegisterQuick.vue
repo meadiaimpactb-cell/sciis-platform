@@ -7,7 +7,7 @@
  */
 import { z } from 'zod'
 import { emailField, normalizePhone, passwordConfirmField, passwordField, phoneField, acceptField, optionalText, RULES, staffNameField, vmsg } from '~/utils/validation'
-import { toastApiError, toastSuccess } from '~/utils/notify'
+import { confirmDialog, toastApiError, toastError, toastSuccess } from '~/utils/notify'
 
 import type { AccountKind, RegisterKind } from '~/utils/registerKinds'
 
@@ -56,8 +56,12 @@ const categories = computed(() => (options.value?.categories ?? []).map((c) => (
 
 const submit = async () => {
   if (busy.value || !(await form.validate())) return
+  // opened by someone signed in (the council's team, or a member asking for another kind of account): a new account
+  // cannot be made inside theirs, so they agree to leave it first
+  if (auth.isAuthenticated && !(await confirmDialog(t('auth.signedIn.confirmTitle'), t('auth.signedIn.confirmText'), t('auth.signedIn.confirm'), 'warning'))) return
   busy.value = true
   try {
+    if (auth.isAuthenticated && !(await auth.logout())) { toastError(t('notify.logoutFailed')); return }
     await auth.register({
       type: props.kind,
       name: v.name.trim(),

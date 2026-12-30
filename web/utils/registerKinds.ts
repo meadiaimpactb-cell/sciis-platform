@@ -21,3 +21,15 @@ export function kindFromQuery(raw: unknown): { kind: RegisterKind, accountKind?:
   if (REGISTER_KINDS.some((k) => k.kind === q)) return { kind: q as RegisterKind }
   return LEGACY[q] ?? null
 }
+
+/**
+ * Someone already signed in opens a sign-up form (`?type=`): does the form stay open for them? Yes for the council's
+ * team, who see the site as a visitor does, and for a member asking for the other kind of account (an investor opening
+ * «قدّم فرصتك»). The page tells them so, and sending the form signs them out first. A member asking for the kind they
+ * already hold goes to their own workspace instead.
+ */
+export function signUpOpenFor(who: { isStaff: boolean, isInvestor: boolean }, rawType: unknown): boolean {
+  if (who.isStaff) return true
+  const asked = kindFromQuery(rawType)
+  return !!asked && asked.kind.startsWith('investor') !== who.isInvestor
+}

@@ -12,6 +12,7 @@ definePageMeta({ layout: 'auth', middleware: 'guest' })
 const { t } = useI18n()
 useHead({ title: () => t('auth.register.metaTitle') })
 const tax = useTaxonomyStore()
+const auth = useAuthStore()
 await tax.load().catch(() => {})
 const route = useRoute()
 const localePath = useLocalePath()
@@ -24,6 +25,11 @@ const to = (k: RegisterKind) => localePath({ path: '/auth/register', query: { ty
 
 <template>
   <div class="card p-6 sm:p-8">
+    <!-- the council's team, or a member asking for another kind of account: the form is theirs to fill, and it says what sending it does -->
+    <InlineAlert v-if="auth.isAuthenticated" class="mx-auto mb-6 max-w-xl" :title="auth.isStaff ? $t('auth.signedIn.teamTitle') : $t('auth.signedIn.memberTitle', { name: auth.me?.name ?? '' })">
+      {{ $t(auth.isStaff ? 'auth.signedIn.teamText' : 'auth.signedIn.memberText') }}
+      <NuxtLink :to="localePath(auth.homePath)" class="link whitespace-nowrap">{{ $t(auth.isStaff ? 'auth.signedIn.toPanel' : 'auth.signedIn.toAccount') }}</NuxtLink>
+    </InlineAlert>
     <RegisterQuick v-if="picked" :key="picked.kind" :kind="picked.kind" :account-kind="picked.accountKind" />
     <div v-else class="mx-auto w-full max-w-xl">
       <p class="text-sm font-semibold text-accent-text">{{ $t('auth.quick.stepOf', { n: 1, m: 3 }) }}</p>
