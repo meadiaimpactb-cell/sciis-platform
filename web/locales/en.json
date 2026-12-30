@@ -278,6 +278,7 @@
     "media": "Media centre",
     "joinCouncil": "Join the Council",
     "profileFile": "Our profile",
+    "submitOpportunity": "Submit opportunity",
     "profileFileTip": "Download our profile (PDF, {size})",
     "investors": "Investors",
     "membership": "Membership",
@@ -3960,7 +3961,8 @@
           "resultLearn": "Learn more after a test result",
           "registerFromLogin": "Create an account, on the sign-in page",
           "deck": "Request the pitch deck or information memo",
-          "pitch": "Request a pitch or a meeting"
+          "pitch": "Request a pitch or a meeting",
+          "menuOwner": "Submit your opportunity (inside the opportunities menu)"
         },
         "warn": {
           "login": "Members and the council team will not find the sign-in button. The sign-in page stays available at /auth/login."
