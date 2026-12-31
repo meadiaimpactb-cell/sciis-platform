@@ -10,9 +10,13 @@
  * and the button of a full-screen menu at the far end. The links come from the layout
  * (useSiteNavigation — editable in admin → content → «القوائم»).
  *
- * The three actions that close the bar each have a look of their own, drawn from the council's mark (a fine frame,
- * a gap, the sign inside): the profile is a sheet of paper, «قدّم فرصتك» stands inside a frame a light goes round,
- * «انضم إلى المجلس» is the solid teal. How much of that shows follows the room the menu leaves (the styles below).
+ * The three actions that close the bar are one capsule in the council's navy. A teal pill rests under «انضم إلى
+ * المجلس», the main one, and glides to whichever of the three the pointer or the keyboard is on; how much of the
+ * capsule shows follows the room the menu leaves (the styles below).
+ *
+ * On the home page the bar floats over the stage that opens the page (pages/index.vue): clear, in the night palette
+ * and set inside the stage's frame while the page is at its top, the solid bar of every other page once the visitor
+ * scrolls.
  */
 import type { ResolvedNavLink } from '~/composables/useSiteNavigation'
 import { NAV_MEGA_KEY } from '~/utils/siteNavigation'
@@ -33,6 +37,11 @@ const submitTo = computed(() => localePath('/auth/register?type=opportunity_owne
 const profileTip = computed(() => (profile.value ? t('nav.profileFileTip', { size: fileSize(profile.value.size) }) : ''))
 const open = ref(false)
 const searching = ref(false)
+// the home page: the bar lies over the stage until the page moves (or the phone menu opens under it)
+const isHome = computed(() => route.path === localePath('/'))
+const scrolled = ref(false)
+const over = computed(() => isHome.value && !scrolled.value && !open.value)
+const onScroll = () => { scrolled.value = window.scrollY > 24 }
 const menu = ref<string | null>(null)
 const nav = ref<HTMLElement | null>(null)
 let hoverTimer: ReturnType<typeof setTimeout> | undefined
@@ -65,19 +74,63 @@ const fit = () => {
   const parts = [...el.children].map((x) => x.getBoundingClientRect()).filter((r) => r.width >= 1)
   if (!parts.length) return
   const over = Math.max(...parts.map((r) => r.right)) - Math.min(...parts.map((r) => r.left)) + 8 - el.clientWidth
-  // under 555 px the far end is already at its most compact: nothing more to give
-  if (over > 0 && el.clientWidth - squeeze.value >= 555) squeeze.value += Math.ceil(over)
+  // under 516 px the far end is already at its most compact: nothing more to give
+  if (over > 0 && el.clientWidth - squeeze.value >= 516) squeeze.value += Math.ceil(over)
 }
 const refit = () => { squeeze.value = 0; void nextTick(fit) }
 useResizeObserver(end, fit)
 onMounted(() => { void (document.fonts?.ready ?? Promise.resolve()).then(() => { lettersIn = true; refit() }) })
-watch([locale, () => auth.isMember, profile, () => [t('nav.login'), t('nav.profileFile'), t('nav.submitOpportunity'), t('nav.joinCouncil')].join()], refit)
+
+// The capsule's pill. It is laid under a part by that part's own place and width, so it fits whatever words the
+// council wrote; before the page is alive the main part simply carries the teal itself (`is-live` hands it over).
+type Part = 'profile' | 'submit' | 'join'
+const cap = ref<HTMLElement | null>(null)
+const capLive = ref(false)
+const lead = ref<Part | ''>('join')
+let tour: ReturnType<typeof setTimeout>[] = []
+const place = (part?: Part) => {
+  const el = cap.value
+  if (!el) return
+  const find = (k: string) => { const x = el.querySelector<HTMLElement>(`[data-seg="${k}"]`); return x?.offsetWidth ? x : null }
+  const to = (part && find(part)) || find('join')
+  lead.value = (to?.dataset.seg as Part | undefined) ?? ''
+  if (!to) return
+  el.style.setProperty('--px', `${to.offsetLeft}px`)
+  el.style.setProperty('--pw', `${to.offsetWidth}px`)
+}
+const stopTour = () => { tour.forEach(clearTimeout); tour = [] }
+const glide = (part: Part) => { stopTour(); place(part) }
+const rest = () => { if (!tour.length) place() }
+// once a visit, on a wide screen, the pill walks the three parts and comes home: they are one control, and it moves
+const startTour = () => {
+  try {
+    if (sessionStorage.getItem('scii-cap') || !window.matchMedia('(min-width: 1280px) and (hover: hover) and (pointer: fine)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    sessionStorage.setItem('scii-cap', '1')
+  } catch { return }
+  const t0 = document.documentElement.classList.contains('intro') ? 3900 : 2600
+  tour = [
+    setTimeout(() => place('profile'), t0),
+    setTimeout(() => place('submit'), t0 + 640),
+    setTimeout(() => { tour = []; place() }, t0 + 1280),
+  ]
+}
+useResizeObserver(cap, () => { if (!tour.length) place() })
+onMounted(async () => {
+  onScroll()
+  window.addEventListener('scroll', onScroll, { passive: true })
+  // the session's own buttons take the place of the stand-ins one tick after the page comes alive
+  await nextTick()
+  place()
+  requestAnimationFrame(() => { capLive.value = true; startTour() })
+})
+onBeforeUnmount(() => { stopTour(); window.removeEventListener('scroll', onScroll) })
+watch([locale, () => auth.isMember, profile, () => [t('nav.login'), t('nav.profileFile'), t('nav.submitOpportunity'), t('nav.joinCouncil')].join()], () => { refit(); void nextTick(() => place()) })
 watch(() => route.fullPath, () => { open.value = false; menu.value = null })
 watch(open, (v) => { if (import.meta.client) document.documentElement.classList.toggle('menu-open', v) })
 </script>
 
 <template>
-  <header class="site-header site-surface" :class="`site-header--${locale}`" @keydown.esc="open = false; closeMenu('esc')">
+  <header class="site-header site-surface" :class="[`site-header--${locale}`, isHome && 'site-header--home', over && 'site-header--over']" :data-theme="over ? 'dark' : undefined" @keydown.esc="open = false; closeMenu('esc')">
     <DemoBanner />
     <div class="site-wrap site-header__bar">
       <NuxtLink :to="localePath('/')" class="site-header__logo kbd-focus" :aria-label="councilName">
@@ -123,21 +176,25 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
         </ClientOnly>
         <!-- a fine line parts what a visitor sets (search, language, palette, sign-in) from what they came to do -->
         <i v-if="(profile && $btn('header.profile')) || $btn('header.submit') || $btn('header.join')" class="site-header__sep" aria-hidden="true" />
-        <!-- The council's profile, a PDF: the same for everyone, so it is part of the page as built. No file, no button. -->
-        <a v-if="profile && $btn('header.profile')" :href="profileHref" class="site-btn site-header__act site-header__profile" :title="profileTip" download rel="nofollow">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="site-header__arrow" d="M12 4v12M7 11l5 5 5-5" /><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" /></svg><span>{{ $t('nav.profileFile') }}</span>
-        </a>
-        <ClientOnly>
-          <AccountMenu v-if="auth.isMember" />
-          <template v-else>
-            <NuxtLink v-if="$btn('header.submit')" :to="submitTo" class="site-btn site-header__act site-header__submit"><i class="site-header__lit" aria-hidden="true" /><UiIcon name="plus" /><span>{{ $t('nav.submitOpportunity') }}</span></NuxtLink>
-            <NuxtLink v-if="$btn('header.join')" :to="localePath(joinPath)" class="site-btn site-header__act site-header__join"><UiIcon name="users" /><span>{{ $t('nav.joinCouncil') }}</span></NuxtLink>
-          </template>
-          <template #fallback>
-            <NuxtLink v-if="$btn('header.submit')" :to="submitTo" class="site-btn site-header__act site-header__submit"><i class="site-header__lit" aria-hidden="true" /><UiIcon name="plus" /><span>{{ $t('nav.submitOpportunity') }}</span></NuxtLink>
-            <NuxtLink v-if="$btn('header.join')" :to="localePath(joinPath)" class="site-btn site-header__act site-header__join"><UiIcon name="users" /><span>{{ $t('nav.joinCouncil') }}</span></NuxtLink>
-          </template>
-        </ClientOnly>
+        <!-- the capsule: the council's profile (a PDF, the same for everyone: no file, no part), then the two a
+             visitor signs up through. A member has the account menu instead of those two. -->
+        <div v-if="(profile && $btn('header.profile')) || $btn('header.submit') || $btn('header.join')" ref="cap" class="site-header__cap" :class="capLive && 'is-live'" :data-lead="lead" @pointerleave="rest" @focusout="rest">
+          <i class="site-header__pill" aria-hidden="true" />
+          <a v-if="profile && $btn('header.profile')" :href="profileHref" data-seg="profile" class="site-header__seg site-header__profile" :class="lead === 'profile' && 'is-on'" :title="profileTip" download rel="nofollow" @pointerenter="glide('profile')" @focus="glide('profile')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="site-header__arrow" d="M12 4v12M7 11l5 5 5-5" /><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" /></svg><span>{{ $t('nav.profileFile') }}</span>
+          </a>
+          <ClientOnly>
+            <template v-if="!auth.isMember">
+              <NuxtLink v-if="$btn('header.submit')" :to="submitTo" data-seg="submit" class="site-header__seg site-header__submit" :class="lead === 'submit' && 'is-on'" @pointerenter="glide('submit')" @focus="glide('submit')"><UiIcon name="plus" /><span>{{ $t('nav.submitOpportunity') }}</span></NuxtLink>
+              <NuxtLink v-if="$btn('header.join')" :to="localePath(joinPath)" data-seg="join" class="site-header__seg site-header__join" :class="lead === 'join' && 'is-on'" @pointerenter="glide('join')" @focus="glide('join')"><UiIcon name="users" /><span>{{ $t('nav.joinCouncil') }}</span></NuxtLink>
+            </template>
+            <template #fallback>
+              <NuxtLink v-if="$btn('header.submit')" :to="submitTo" data-seg="submit" class="site-header__seg site-header__submit"><UiIcon name="plus" /><span>{{ $t('nav.submitOpportunity') }}</span></NuxtLink>
+              <NuxtLink v-if="$btn('header.join')" :to="localePath(joinPath)" data-seg="join" class="site-header__seg site-header__join is-on"><UiIcon name="users" /><span>{{ $t('nav.joinCouncil') }}</span></NuxtLink>
+            </template>
+          </ClientOnly>
+        </div>
+        <ClientOnly><AccountMenu v-if="auth.isMember" /></ClientOnly>
         <button
           type="button"
           class="site-icon-btn site-header__menu kbd-focus"
@@ -174,12 +231,12 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
           <ClientOnly>
             <NuxtLink v-if="auth.isMember" :to="localePath(auth.homePath)" class="site-btn site-btn--primary site-header__panel-main">{{ $t('nav.account.home') }}</NuxtLink>
             <template v-else>
-              <NuxtLink v-if="$btn('header.submit')" :to="submitTo" class="site-btn site-header__act site-header__submit site-header__panel-main"><i class="site-header__lit" aria-hidden="true" /><UiIcon name="plus" /><span>{{ $t('nav.submitOpportunity') }}</span></NuxtLink>
-              <NuxtLink v-if="$btn('header.join')" :to="localePath(joinPath)" class="site-btn site-header__act site-header__join site-header__panel-main"><UiIcon name="users" /><span>{{ $t('nav.joinCouncil') }}</span></NuxtLink>
+              <NuxtLink v-if="$btn('header.join')" :to="localePath(joinPath)" class="site-btn site-btn--primary site-header__panel-main site-header__join"><UiIcon name="users" /><span>{{ $t('nav.joinCouncil') }}</span></NuxtLink>
+              <NuxtLink v-if="$btn('header.submit')" :to="submitTo" class="site-btn site-btn--secondary site-header__panel-main site-header__submit"><UiIcon name="plus" /><span>{{ $t('nav.submitOpportunity') }}</span></NuxtLink>
             </template>
           </ClientOnly>
-          <a v-if="profile && $btn('header.profile')" :href="profileHref" class="site-btn site-header__act site-header__profile" :title="profileTip" download rel="nofollow">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="site-header__arrow" d="M12 4v12M7 11l5 5 5-5" /><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" /></svg><span>{{ $t('nav.profileFile') }}</span>
+          <a v-if="profile && $btn('header.profile')" :href="profileHref" class="site-btn site-btn--outline site-header__panel-file site-header__profile" :title="profileTip" download rel="nofollow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5" /><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" /></svg><span>{{ $t('nav.profileFile') }}</span>
           </a>
           <ClientOnly>
             <NuxtLink v-if="!auth.isMember && $btn('header.login')" :to="localePath('/auth/login')" class="site-btn site-btn--outline">{{ $t('nav.login') }}</NuxtLink>
@@ -200,6 +257,20 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
   top: 0;
   z-index: 40;
   border-bottom: 1px solid rgba(var(--fg-rgb), 0.08);
+  transition: border-color 0.3s ease;
+}
+/* The home page. The bar is laid over the stage, so it is out of the page's flow there at every moment (nothing jumps
+   when it changes). At the top of the page it is clear, wears the night palette (`data-theme` on the element) and
+   stands inside the stage's frame: `--fi` is the frame's margin, the same number as in pages/index.vue. */
+.site-header--home { position: fixed; inset: 0 0 auto; }
+.site-header--over { --fi: 16px; background: transparent; border-bottom-color: transparent; }
+.site-header--over::before { opacity: 0; }
+.site-header--over .site-header__bar { margin-top: var(--fi); }
+.site-header--over .site-header__link { color: rgba(var(--fg-rgb), 0.92); }
+.site-header--over .site-header__link:hover,
+.site-header--over .site-header__link[aria-expanded='true'] { background: rgba(var(--fg-rgb), 0.13); }
+@media (max-width: 1023px) {
+  .site-header--over { --fi: 10px; }
 }
 /* The frosted surface is a layer behind the bar, not the header itself: a backdrop filter on the header would make
    it the frame of everything fixed inside it, and the phone menu would open no taller than the bar. */
@@ -212,6 +283,7 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
   background: rgba(var(--bg0-rgb), 0.94);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
+  transition: opacity 0.3s ease;
 }
 .site-header__bar {
   position: relative;
@@ -223,6 +295,7 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   column-gap: clamp(16px, 2.2vw, 32px);
+  transition: margin-top 0.4s cubic-bezier(0.23, 1, 0.32, 1);
 }
 .site-header__nav { display: flex; align-items: center; gap: 2px; min-width: 0; }
 .site-header__item { position: relative; }
@@ -276,107 +349,73 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
 .site-header__end :deep(.site-btn--outline),
 .site-header__end :deep(.site-icon-btn) { border-color: transparent; font-size: 14px; }
 .site-header__end :deep(.site-btn--outline) { padding-inline: 12px; }
-.site-header__sep { flex: none; width: 1px; height: 24px; margin-inline: 10px 2px; background: rgba(var(--fg-rgb), 0.16); }
+.site-header__sep { flex: none; width: 1px; height: 24px; margin-inline: 8px 10px; background: rgba(var(--fg-rgb), 0.16); }
 
-/* The three actions (on the bar and at the head of the phone menu). Each has a look of its own, taken from the
-   council's mark: a fine frame, a gap, the sign inside. Each answers the pointer with one small move. Their words
-   are set in the face of the headings, a weight above the menu beside them. */
-.site-header__act {
+/* The three actions are one capsule: the council's navy on the light bar, clear night glass with a fine line over
+   the stage and in the night palette. Their words are set in the face of the headings, a weight above the menu
+   beside them. The pill is the identity's teal, lit from above; the part it lies under reads in dark ink. */
+.site-header__cap {
+  --cap-bg: #24306c;
+  --cap-line: rgba(255, 255, 255, 0);
   position: relative;
   isolation: isolate;
   flex: none;
-  height: 44px;
-  gap: 8px;
-  padding-inline: 16px 18px;
-  border: 0;
-  font: 700 14px var(--fd);
-  outline-offset: 3px;
-}
-.site-header__act:focus-visible { outline: 2px solid var(--accent-text); }
-.site-header__act svg { flex: none; width: 17px; height: 17px; overflow: visible; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
-.site-header__end .site-header__act { margin-inline-start: 8px; }
-
-/* «الملف التعريفي»: a sheet of paper lying on the bar; under the pointer the arrow drops into its tray */
-.site-header__profile {
-  --edge: 0.14;
-  background: var(--bg1);
-  color: var(--fg);
-  box-shadow: inset 0 0 0 1px rgba(var(--fg-rgb), var(--edge)), 0 1px 2px rgba(var(--shadow-rgb), 0.06), 0 10px 18px -14px rgba(var(--shadow-rgb), 0.5);
-}
-.site-header__profile:hover { --edge: 0.36; background: var(--bg1); color: var(--fg); }
-.site-header__profile svg { color: var(--accent-text); }
-.site-header__arrow { transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
-.site-header__profile:hover .site-header__arrow,
-.site-header__profile:focus-visible .site-header__arrow { transform: translateY(3px); }
-
-/* «قدّم فرصتك»: the council's navy inside a fine frame, as the sign stands inside the frame of the mark. A light
-   rests on the frame's first corner and goes round it now and then; under the pointer the frame closes in the
-   mark's own colours and the plus turns. */
-.site-header__submit {
+  display: flex;
+  align-items: center;
+  height: 46px;
   padding: 4px;
-  background: var(--btn2-bg) content-box;
-  color: var(--btn2-fg);
+  border-radius: 999px;
+  background: var(--cap-bg);
+  box-shadow: inset 0 0 0 1px var(--cap-line), 0 12px 22px -16px rgba(var(--shadow-rgb), 0.7);
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
 }
-.site-header__submit:hover { background: var(--btn2-hover) content-box; color: var(--btn2-fg); }
-.site-header__submit > svg { margin-inline-start: 12px; }
-.site-header__submit > span { margin-inline-end: 15px; }
-.site-header__submit:hover > svg,
-.site-header__submit:focus-visible > svg { transform: rotate(90deg); }
-/* the frame: one ring cut out of this layer, so the resting line, the light and the closed frame are one width
-   (also on screens set to 125% or 150%) */
-.site-header__lit {
+.site-header__cap:not(:has(.site-header__seg)) { display: none; }
+[data-theme='dark'] .site-header__cap { --cap-bg: rgba(255, 255, 255, 0.07); --cap-line: rgba(255, 255, 255, 0.2); }
+.site-header--over .site-header__cap { --cap-bg: rgba(var(--bg0-rgb), 0.46); --cap-line: rgba(255, 255, 255, 0.3); }
+.site-header__pill {
   position: absolute;
-  inset: 0;
   z-index: -1;
-  padding: 1.5px;
-  border-radius: inherit;
-  overflow: hidden;
-  pointer-events: none;
-  background: rgba(var(--fg-rgb), 0.2);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
-/* the light begins on the corner a line starts from: drawn for English, mirrored in Arabic */
-[dir='rtl'] .site-header__lit { transform: scaleX(-1); }
-.site-header__lit::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 150%;
-  aspect-ratio: 1;
-  margin: -75% 0 0 -75%;
-  background: conic-gradient(from 0deg, transparent 0 56%, var(--pf-a) 73%, var(--sand) 86%, transparent 97%);
-  /* a turn is a loop, not an arrival: it eases in and out instead of taking the site's arrival curve */
-  animation: site-header-lap 8s cubic-bezier(0.65, 0, 0.35, 1) 1.2s infinite;
-}
-.site-header__lit::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, var(--pf-a), var(--pf-m) 55%, var(--pf-z));
-  opacity: 0;
-  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.site-header__submit:hover .site-header__lit::after,
-.site-header__submit:focus-visible .site-header__lit::after { opacity: 1; }
-@keyframes site-header-lap {
-  0% { transform: rotate(0deg); }
-  34%, 100% { transform: rotate(360deg); }
-}
-
-/* «انضم إلى المجلس»: the main action, the identity's teal with the weight of a key: lit from above, standing on
-   a short shadow; it rises a little under the pointer */
-.site-header__join {
+  inset-block: 4px;
+  left: 0;
+  width: var(--pw, 0);
+  border-radius: 999px;
+  transform: translateX(var(--px, 0));
   background: linear-gradient(180deg, #67c1b5, #4dab9e);
-  color: var(--scii-teal-ink);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 -1px 0 rgba(7, 16, 42, 0.12), 0 1px 2px rgba(var(--shadow-rgb), 0.14), 0 12px 20px -14px rgba(var(--shadow-rgb), 0.62);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 -1px 0 rgba(7, 16, 42, 0.12);
+  opacity: 0;
+  pointer-events: none;
 }
-.site-header__join::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: rgba(255, 255, 255, 0.18); opacity: 0; transition: opacity 0.2s ease; }
-.site-header__join:hover { color: var(--scii-teal-ink); transform: translateY(-1px); }
-.site-header__join:hover::before { opacity: 1; }
-.site-header__join:active { transform: translateY(1px); }
+.site-header__cap.is-live .site-header__pill { opacity: 1; transition: transform 0.34s cubic-bezier(0.23, 1, 0.32, 1), width 0.34s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.2s ease; }
+.site-header__cap.is-live[data-lead=''] .site-header__pill { opacity: 0; }
+.site-header__seg {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding-inline: 12px 15px;
+  border-radius: 999px;
+  font: 700 14px var(--fd);
+  color: #fff;
+  white-space: nowrap;
+  outline-offset: -4px;
+  transition: color 0.2s ease, transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);
+}
+/* a part is pressed over the capsule's whole height, not only over its own */
+.site-header__seg::after { content: ''; position: absolute; inset: -4px 0; }
+.site-header__seg:focus-visible { outline: 2px solid currentColor; }
+.site-header__seg:active { transform: scale(0.97); }
+.site-header__seg.is-on { color: var(--scii-teal-ink); }
+.site-header__cap:not(.is-live) .site-header__seg.is-on { background: linear-gradient(180deg, #67c1b5, #4dab9e); }
+.site-header__seg svg { flex: none; width: 16px; height: 16px; overflow: visible; transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1); }
+/* each part answers the pointer with one small move of its sign: the arrow drops into its tray, the plus turns */
+.site-header__arrow { transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1); }
+.site-header__seg.site-header__profile:focus-visible .site-header__arrow { transform: translateY(3px); }
+.site-header__seg.site-header__submit:focus-visible svg { transform: rotate(90deg); }
+@media (hover: hover) and (pointer: fine) {
+  .site-header__seg.site-header__profile:hover .site-header__arrow { transform: translateY(3px); }
+  .site-header__seg.site-header__submit:hover svg { transform: rotate(90deg); }
+}
 
 .site-header__panel {
   position: fixed;
@@ -408,17 +447,11 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
 /* pressed with a thumb: a full target, also for the one that ends up alone on its row */
 .site-header__panel-actions > * { min-height: 44px; }
 .site-header__panel-actions .site-btn { height: 44px; }
-.site-header__panel-actions .site-header__panel-main { height: 48px; }
-/* on a phone the bar has no room for the two main buttons: here they share the first row, each as wide as its half;
-   where the two do not fit side by side (English runs longer) each takes a row */
+.site-header__panel-actions .site-header__panel-main { height: 48px; font: 700 15px var(--fd); }
+.site-header__panel-main svg, .site-header__panel-file svg { flex: none; width: 17px; height: 17px; }
+/* on a phone the bar has no room for the two main buttons: here each takes a row of its own, the main one first */
 @media (max-width: 659px) {
-  .site-header__panel-main { flex: 1 1 calc(50% - 5px); }
-}
-@media (max-width: 379px) {
-  .site-header__panel-main { flex-basis: 100%; }
-}
-@media (max-width: 439px) {
-  .site-header--en .site-header__panel-main { flex-basis: 100%; }
+  .site-header__panel-main { flex: 1 1 100%; }
 }
 
 /* A desktop bar: the logo, the menu, and the far end takes whatever is left. That last part is a size container,
@@ -436,32 +469,26 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
   .site-header__end :deep(.site-btn--outline) { padding-inline: 8px; }
 }
 /* As the room shrinks the quietest thing gives way first: the palette switch (the footer keeps one), then the line
-   and the icons of the two filled buttons, then the words of «الملف التعريفي», which stays as its icon, and last
-   the type steps down a size. The numbers are the measured widths of each state, with air to spare. */
-@container hend (width < 764px) {
+   and the signs of the three parts, then the words of «الملف التعريفي», which stays as its sign, and last the type
+   steps down a size. The numbers are the measured widths of each state, with air to spare. */
+@container hend (width < 720px) {
   .site-header__theme { display: none; }
 }
-@container hend (width < 718px) {
+@container hend (width < 674px) {
   .site-header__sep,
-  .site-header__submit > svg,
-  .site-header__join > svg { display: none; }
-  .site-header__submit > span { margin-inline: 14px; }
-  .site-header__join { padding-inline: 18px; }
+  .site-header__seg svg { display: none; }
+  .site-header__seg { padding-inline: 15px; }
 }
-@container hend (width < 656px) {
-  .site-header__profile { width: 44px; margin-inline-start: 0; padding: 0; background: transparent; box-shadow: none; }
-  .site-header__profile:hover { background: rgba(var(--fg-rgb), 0.1); }
-  .site-header__profile span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .site-header__profile svg { width: 19px; height: 19px; color: currentColor; }
+@container hend (width < 594px) {
+  .site-header__seg.site-header__profile { padding-inline: 11px; }
+  .site-header__seg.site-header__profile svg { display: block; }
+  .site-header__seg.site-header__profile span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
-@container hend (width < 555px) {
-  .site-header__act { height: 40px; font-size: 13px; }
-  .site-header__profile { height: 44px; }
-  .site-header__end .site-header__act { margin-inline-start: 4px; }
-  .site-header__end .site-header__profile { margin-inline-start: 0; }
-  .site-header__submit { padding: 3px; }
-  .site-header__submit > span { margin-inline: 8px; }
-  .site-header__join { padding-inline: 11px; }
+@container hend (width < 516px) {
+  .site-header__cap { height: 42px; padding: 3px; }
+  .site-header__pill { inset-block: 3px; }
+  .site-header__seg { height: 36px; padding-inline: 11px; font-size: 13px; }
+  .site-header__seg.site-header__profile { padding-inline: 10px; }
   .site-header__end :deep(.site-btn--outline) { padding-inline: 6px; font-size: 13px; }
 }
 /* a browser too old to measure the far end gets the compact bar at every desktop width */
@@ -469,15 +496,13 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
   @media (min-width: 1280px) {
     .site-header__theme,
     .site-header__sep,
-    .site-header__submit > svg,
-    .site-header__join > svg { display: none; }
-    .site-header__end .site-header__act { height: 40px; margin-inline-start: 4px; font-size: 13px; }
-    .site-header__end .site-header__submit { padding: 3px; }
-    .site-header__end .site-header__submit > span { margin-inline: 8px; }
-    .site-header__end .site-header__join { padding-inline: 11px; }
-    .site-header__end .site-header__profile { width: 44px; height: 44px; margin-inline-start: 0; padding: 0; background: transparent; box-shadow: none; }
-    .site-header__end .site-header__profile span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .site-header__end .site-header__profile svg { width: 19px; height: 19px; color: currentColor; }
+    .site-header__seg svg { display: none; }
+    .site-header__cap { height: 42px; padding: 3px; }
+    .site-header__pill { inset-block: 3px; }
+    .site-header__seg { height: 36px; padding-inline: 11px; font-size: 13px; }
+    .site-header__seg.site-header__profile { padding-inline: 10px; }
+    .site-header__seg.site-header__profile svg { display: block; }
+    .site-header__seg.site-header__profile span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .site-header__end :deep(.site-btn--outline) { padding-inline: 6px; font-size: 13px; }
   }
 }
@@ -489,9 +514,12 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
   .site-header__link { font-size: 14px; }
 }
 @media (min-width: 1440px) {
-  .site-header__nav { gap: 2px; }
-  .site-header__link { padding-inline: 5px; font-size: 15px; }
+  .site-header__link { font-size: 15px; }
   .site-header__logo img { height: 42px; }
+}
+@media (min-width: 1500px) {
+  .site-header__nav { gap: 2px; }
+  .site-header__link { padding-inline: 5px; }
 }
 /* the bar stops growing here (its measure is 1680 px) */
 @media (min-width: 1680px) {
@@ -524,43 +552,54 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
   /* the buttons keep their size and the logo takes what is left: on the narrowest phones it stands a little smaller */
   .site-header__bar { min-height: 72px; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
 }
-/* A narrow bar keeps the logo at its size and lets the buttons go into the menu one by one: «الملف التعريفي» becomes
-   its icon and then goes, the two filled buttons lose their icons, then «قدّم فرصتك» goes, and on a phone the
-   main button too. */
+/* A narrow bar keeps the logo at its size and lets the capsule's parts go into the menu one by one: «الملف
+   التعريفي» becomes its sign and then goes, the other two lose their signs, then «قدّم فرصتك» goes, and on a phone
+   the capsule itself (the menu opens on the three). */
+@media (max-width: 1279px) {
+  .site-header__cap { margin-inline-end: 4px; }
+}
 @media (max-width: 899px) {
-  .site-header__end .site-header__profile { width: 44px; margin-inline-start: 0; padding: 0; background: transparent; box-shadow: none; }
-  .site-header__end .site-header__profile:hover { background: rgba(var(--fg-rgb), 0.1); }
-  .site-header__end .site-header__profile span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .site-header__end .site-header__profile svg { width: 19px; height: 19px; color: currentColor; }
+  .site-header__seg.site-header__profile { padding-inline: 11px; }
+  .site-header__seg.site-header__profile span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (max-width: 819px) {
-  .site-header__end .site-header__submit > svg,
-  .site-header__end .site-header__join > svg { display: none; }
-  .site-header__end .site-header__submit > span { margin-inline: 14px; }
-  .site-header__end .site-header__join { padding-inline: 18px; }
+  .site-header__seg.site-header__submit svg,
+  .site-header__seg.site-header__join svg { display: none; }
+  .site-header__seg.site-header__submit,
+  .site-header__seg.site-header__join { padding-inline: 15px; }
 }
 @media (max-width: 739px) {
-  .site-header__end .site-header__profile { display: none; }
+  .site-header__seg.site-header__profile { display: none; }
 }
 @media (max-width: 659px) {
-  .site-header__end .site-header__submit { display: none; }
+  .site-header__seg.site-header__submit { display: none; }
 }
 @media (max-width: 699px) {
-  .site-header--en .site-header__end .site-header__submit { display: none; }
+  .site-header--en .site-header__seg.site-header__submit { display: none; }
 }
 @media (max-width: 480px) {
-  .site-header__end .site-header__join { display: none; }
+  .site-header__cap { display: none; }
   /* signed in: the avatar alone, so the logo keeps its room */
   .site-header__bar { column-gap: 8px; }
   .site-header__end { gap: 6px; }
   .site-header__end :deep(.acct) { width: 44px; padding: 0; justify-content: center; }
   .site-header__end :deep(.acct svg) { display: none; }
 }
+/* a member's capsule holds the profile alone: when that part is gone, so is the capsule */
+@media (max-width: 739px) {
+  .site-header__cap:not(:has(.site-header__submit, .site-header__join)) { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .drop-enter-active, .drop-leave-active, .site-header__caret { transition: none; }
-  /* the light stays on its corner, the answers to the pointer happen at once */
-  .site-header__lit::before { animation: none; }
-  .site-header__act, .site-header__act svg, .site-header__arrow, .site-header__lit::after, .site-header__join::before { transition: none; }
-  .site-header__join:hover, .site-header__join:active { transform: none; }
+  /* the pill is under the part at once, the signs answer at once, the bar changes without a glide */
+  .site-header, .site-header::before, .site-header__bar, .site-header__cap, .site-header__cap.is-live .site-header__pill, .site-header__seg, .site-header__seg svg, .site-header__arrow { transition: none; }
+  .site-header__seg:active { transform: none; }
 }
+</style>
+
+<style>
+/* The home page's opening (pages/index.vue): the stage first shows the council's mark alone; the bar comes in once
+   the frame has opened. `intro` is on <html> only for that one opening and leaves by itself. */
+html.intro .site-header--over { animation: site-header-in 700ms cubic-bezier(0.23, 1, 0.32, 1) 1350ms both; }
+@keyframes site-header-in { from { opacity: 0; } }
 </style>

@@ -90,6 +90,13 @@ export default defineNuxtConfig({
           innerHTML: "try{var t=localStorage.getItem('scii-theme');if(t==='system')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}",
           tagPosition: 'head',
         },
+        // The home page's opening (pages/index.vue): once a visit, only when the home page is the one landed on, never
+        // for a device set to reduced motion. Decided before the first paint so the stage never shows first and
+        // then hides; the class leaves by itself when the opening is over (it would replay the bar's arrival).
+        {
+          innerHTML: "try{if(/^\\/(en\\/?)?$/.test(location.pathname)&&!sessionStorage.getItem('scii-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sessionStorage.setItem('scii-intro','1');var h=document.documentElement;h.classList.add('intro');addEventListener('load',function(){setTimeout(function(){h.classList.remove('intro')},5200)})}}catch(e){}",
+          tagPosition: 'head',
+        },
         // Static build: buttons switched off and page photos replaced since the build, known before the first paint.
         ...(isStatic ? [{ src: `/site-state.js`, tagPosition: 'head' as const }, { innerHTML: SITE_STATE_BOOT, tagPosition: 'head' as const }] : []),
       ],
