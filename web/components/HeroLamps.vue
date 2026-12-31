@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * The lit openings of the Najdi façade in the home photograph (najdi-evening), drawn over it so they can be put out
+ * The lit openings of the Najdi façade in the home photograph (najdi-night), drawn over it so they can be put out
  * and lit again. The photograph itself shows every lamp burning: this layer covers each opening with a shadow
  * (multiplied into the picture, so the wall's grain stays) and lifts the shadows one after another when the page
  * opens, along the way someone walking through the house would light them. Afterwards a lamp wavers now and then
@@ -18,7 +18,7 @@ import { SITE_PHOTOS } from '~/utils/sitePhotos'
 
 const props = defineProps<{ live: boolean }>()
 
-const PHOTO = SITE_PHOTOS['najdi-evening']
+const PHOTO = SITE_PHOTOS['najdi-night']
 // apex, lower corner, lower corner of each opening, then the moment it lights (ms after the first one)
 const LAMPS: [string, number][] = [
   // the three on the low wall beside the entrance, from the ground up

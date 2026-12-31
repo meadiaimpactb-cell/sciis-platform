@@ -87,7 +87,7 @@ const facts = computed(() => list('hero_facts', 'landing.hero.facts'))
         <div class="stage__media">
           <div v-for="(s, i) in slides" :key="s.key" class="stage__slide" :class="[i === slide && 'stage__slide--on', s.name && 'stage__slide--own']" :aria-hidden="i === slide ? undefined : 'true'">
             <SitePhoto :name="s.name" :image="s.image" :priority="i === 0" sizes="100vw" />
-            <HeroLamps v-if="s.name === 'najdi-evening'" :live="!away && i === slide" />
+            <HeroLamps v-if="s.name === PAGE_PHOTOS.home" :live="!away && i === slide" />
           </div>
         </div>
         <i class="stage__dusk" aria-hidden="true" />
@@ -135,6 +135,10 @@ const facts = computed(() => list('hero_facts', 'landing.hero.facts'))
   --mw: 108px; --mh: 147px; --o0: 620ms; --od: 1100ms;
   /* without the opening: the words come up at once and the first lamp lights soon after */
   --c0: 260ms; --lamps-t0: 340ms; --dusk0: 160ms;
+  /* The stage's own night: deeper and quieter than the navy of the bands further down. A bright blue filling the whole
+     screen tires the eye, so the photograph's cobalt sky is calmed (najdi-night, utils/sitePhotos.ts) and the navy the
+     stage is built from (frame, veils, the ground under the words on a phone) follows it; the lit walls keep their warmth. */
+  --bg0: #121b38; --bg0-rgb: 18, 27, 56;
   position: relative; isolation: isolate; overflow: hidden; background: var(--bg0); color: var(--fg);
 }
 /* its own navy under the picture: the dusk darkens that too, never an empty layer, while a photo is still on its way */
