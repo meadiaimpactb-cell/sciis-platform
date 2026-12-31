@@ -26,6 +26,9 @@ const steps = computed(() => props.content.items<{ title?: string; text?: string
 const rail = ref<HTMLElement | null>(null)
 const reached = ref(Number.POSITIVE_INFINITY)
 useViewProgress(rail, { from: 0.78, to: 0.22, onUpdate: (p) => { reached.value = Math.ceil(p * steps.value.length) } })
+// the stage that closes the page: its frame waits a little closed below the screen and opens as it arrives
+const joinStage = ref<HTMLElement | null>(null)
+const joinEnter = useEnter(joinStage, { margin: '0px 0px -14% 0px' })
 const newsDate = computed(() => {
   const at = props.news?.published_at
   // both parts go through the visitor's calendar (Gregorian or Hijri), so the day and the month always agree
@@ -61,10 +64,10 @@ const newsDate = computed(() => {
     <!-- How the platform works -->
     <section class="how site-deferred" aria-labelledby="home-how">
       <div class="site-wrap how__inner">
-        <div v-reveal class="how__head">
-          <h2 id="home-how" class="section-title">{{ text('how_heading', 'landing.how.title') }}</h2>
-          <p class="how__note">{{ text('how_note', 'landing.how.note') }}</p>
-          <div class="how__photo pframe"><SitePhoto name="heritage-terrace" sizes="(min-width: 900px) 380px, 100vw" /></div>
+        <div class="how__head">
+          <RiseTitle id="home-how" class="section-title" :text="text('how_heading', 'landing.how.title')" />
+          <p v-reveal class="how__note">{{ text('how_note', 'landing.how.note') }}</p>
+          <div v-reveal class="how__photo pframe"><SitePhoto name="heritage-terrace" sizes="(min-width: 900px) 380px, 100vw" /></div>
         </div>
         <ol ref="rail" class="how__steps">
           <li v-for="(s, i) in steps" :key="i" class="how__step" :class="i < reached && 'is-reached'">
@@ -88,14 +91,16 @@ const newsDate = computed(() => {
       </div>
     </section>
 
-    <!-- Membership: the call to join, the benefits, the two seats — a night band in both themes -->
-    <section id="join" data-theme="dark" class="join site-deferred" aria-labelledby="home-join">
-      <div class="join__photo" aria-hidden="true"><SitePhoto name="riyadh-night" alt="" sizes="100vw" /></div>
+    <!-- Membership: the call to join, the benefits, the two seats — the stage that closes the page, night in both
+         themes and in the council's frame like the one that opens it -->
+    <section id="join" ref="joinStage" data-theme="dark" class="join site-deferred" :class="joinEnter === 'armed' ? 'join--armed' : undefined" aria-labelledby="home-join">
+      <div class="join__film" aria-hidden="true"><div class="join__photo"><SitePhoto name="riyadh-night" alt="" sizes="100vw" /></div></div>
+      <i class="join__frame" aria-hidden="true" />
       <div class="site-wrap join__inner">
-        <div v-reveal class="join__cta">
-          <h2 id="home-join" class="join__title">{{ text('join_title', 'landing.cta.title') }}</h2>
-          <p class="join__text">{{ text('join_text', 'landing.cta.text') }}</p>
-          <div class="join__actions">
+        <div class="join__cta">
+          <RiseTitle id="home-join" class="join__title" :text="text('join_title', 'landing.cta.title')" />
+          <p v-reveal class="join__text">{{ text('join_text', 'landing.cta.text') }}</p>
+          <div v-reveal class="join__actions">
             <button v-if="$btn('home.join')" type="button" class="site-btn site-btn--primary site-btn--xl kbd-focus" aria-haspopup="dialog" @click="join.open($event)">{{ $t('landing.cta.join') }}</button>
             <NuxtLink v-if="$btn('home.login')" :to="localePath('/auth/login')" class="site-link kbd-focus">{{ $t('landing.cta.login') }}</NuxtLink>
           </div>
@@ -158,10 +163,15 @@ const newsDate = computed(() => {
 .news__title:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; text-decoration-color: var(--scii-teal); }
 
 /* -------------------------------------------------------------------------------------------------- join */
-.join { position: relative; overflow: hidden; background: var(--bg0); color: var(--fg); }
-.join__photo { position: absolute; inset: 0 0 auto; height: 600px; mask-image: linear-gradient(to bottom, #000 25%, transparent); pointer-events: none; }
+/* a stage, like the first screen: its own quiet night (tokens.css `--stage`) and the council's frame, set in by `--fi` */
+.join { --fi: 16px; --bg0: var(--stage); --bg0-rgb: var(--stage-rgb); position: relative; isolation: isolate; overflow: hidden; background: var(--bg0); color: var(--fg); }
+.join__film { position: absolute; inset: 0; z-index: -1; clip-path: inset(var(--fi)); pointer-events: none; transition: clip-path 1100ms cubic-bezier(0.23, 1, 0.32, 1); }
+.join__photo { position: absolute; inset: 0 0 auto; height: 600px; mask-image: linear-gradient(to bottom, #000 25%, transparent); }
 .join__photo::after { content: ''; position: absolute; inset: 0; background: rgba(var(--bg0-rgb), 0.62); }
-.join__inner { position: relative; padding-block: 120px 96px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px 96px; }
+.join__frame { position: absolute; inset: var(--fi); pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24); transition: inset 1100ms cubic-bezier(0.23, 1, 0.32, 1), opacity 700ms cubic-bezier(0.23, 1, 0.32, 1); }
+.join--armed .join__film { clip-path: inset(calc(var(--fi) + 18px) calc(var(--fi) + 28px)); transition: none; }
+.join--armed .join__frame { inset: calc(var(--fi) + 18px) calc(var(--fi) + 28px); opacity: 0; transition: none; }
+.join__inner { position: relative; padding-block: calc(var(--fi) + 104px) calc(var(--fi) + 80px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px 96px; }
 .join__title { font: 700 clamp(24px, 2.9vw, 36px)/1.45 var(--fd); }
 .join__text { margin: 14px 0 0; font: 400 var(--fs-lead)/1.8 var(--fb); color: var(--t2); }
 .join__actions { margin-top: 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
@@ -171,11 +181,15 @@ const newsDate = computed(() => {
 .impact__criteria li svg { flex: none; width: 18px; height: 18px; color: var(--accent-text); }
 .join__benefits li { display: flex; align-items: baseline; gap: 14px; padding-block: 13px; border-bottom: 1px solid rgba(var(--fg-rgb), 0.2); font: 400 var(--fs-body)/1.7 var(--fb); color: var(--fg); }
 .join__benefits li::before { content: ''; flex: none; width: 10px; height: 9px; background: var(--sand); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+/* each line's lamp lights a moment after the line has arrived (`rv` / `rv-in`: plugins/reveal.ts) */
+.join__benefits li.rv::before { opacity: 0.22; }
+.join__benefits li.rv.rv-in::before { opacity: 1; transition: opacity 620ms cubic-bezier(0.23, 1, 0.32, 1); transition-delay: calc(var(--ri, 0) * 75ms + 420ms); }
 .join__tiers { grid-column: 1 / -1; }
 
 @media (prefers-reduced-motion: reduce) {
-  .impact__statement span, .how__num, .how__step::before { transition: none; }
+  .impact__statement span, .how__num, .how__step::before, .join__film, .join__frame { transition: none; }
 }
+@media (max-width: 1023px) { .join { --fi: 10px; } }
 @media (max-width: 900px) {
   .how__head { position: static; }
   .impact__inner, .join__inner, .how__inner { grid-template-columns: minmax(0, 1fr); }
@@ -190,6 +204,7 @@ const newsDate = computed(() => {
   .how__num { font-size: 24px; }
   .news__date { padding-inline-end: 22px; }
   .how__meta { grid-column: 2; }
-  .join__inner { padding-block: 72px 56px; }
+  .join__inner { padding-block: calc(var(--fi) + 62px) calc(var(--fi) + 46px); }
 }
+@media (max-width: 640px) { .join__inner { padding-inline: 24px; } }
 </style>

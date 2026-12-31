@@ -30,7 +30,7 @@ const sides = computed(() => [
 <template>
   <section id="paths" class="meet" aria-labelledby="home-start">
     <div class="site-wrap">
-      <h2 id="home-start" v-reveal class="section-title">{{ text('start_heading', 'landing.start.title') }}</h2>
+      <RiseTitle id="home-start" class="section-title" :text="text('start_heading', 'landing.start.title')" />
       <div ref="stage" class="meet__stage">
         <template v-for="s in sides" :key="s.key">
           <div class="meet__photo pframe" :class="`meet__photo--${s.key}`"><SitePhoto :name="s.photo" alt="" sizes="(min-width: 1024px) 700px, 100vw" /></div>

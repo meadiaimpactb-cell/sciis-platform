@@ -2,7 +2,7 @@
 /** «أدلة ومراجع» — curated guides (CMS `resources`) with an audience filter; noindex while empty. */
 import type { ContentItem } from '~/types/api'
 
-definePageMeta({ layout: 'default' })
+definePageMeta({ layout: 'default', stage: true })
 const { t } = useI18n()
 // CMS — the page header (label, title, lead) is editable in admin → content (utils/pageSections.ts).
 const header = await usePageContent('resources')

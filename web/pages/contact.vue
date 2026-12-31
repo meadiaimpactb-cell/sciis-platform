@@ -3,7 +3,7 @@
 import { z } from 'zod'
 import { emailField, messageField, optionalPhoneField, requiredChoice, requiredString, RULES } from '~/utils/validation'
 import { toastSuccess } from '~/utils/notify'
-definePageMeta({ layout: 'default' })
+definePageMeta({ layout: 'default', stage: true })
 const { t } = useI18n()
 // CMS — the page header (label, title, lead) is editable in admin → content (utils/pageSections.ts).
 const header = await usePageContent('contact')

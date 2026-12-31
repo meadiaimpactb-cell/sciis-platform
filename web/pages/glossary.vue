@@ -6,7 +6,7 @@
  */
 import { GLOSSARY_GROUPS, type GlossaryGroup, type GlossaryKey } from '~/utils/glossary'
 
-definePageMeta({ layout: 'default' })
+definePageMeta({ layout: 'default', stage: true })
 const { t } = useI18n()
 const header = await usePageContent('glossary')
 const siteUrl = useSiteUrl()

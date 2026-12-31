@@ -27,9 +27,9 @@ watch(locale, () => { if (data.value) load() })
 <template>
   <section v-if="shows.opportunities || shows.startups" class="hdir" aria-labelledby="home-dir">
     <div class="site-wrap">
-      <div v-reveal class="hdir__head">
-        <h2 id="home-dir" class="section-title">{{ $t('homeDir.title') }}</h2>
-        <p>{{ $t('homeDir.lead') }}</p>
+      <div class="hdir__head">
+        <RiseTitle id="home-dir" class="section-title" :text="$t('homeDir.title')" />
+        <p v-reveal>{{ $t('homeDir.lead') }}</p>
       </div>
 
       <ListingSpotlight v-if="lead" v-reveal :item="lead" class="mt-10" />

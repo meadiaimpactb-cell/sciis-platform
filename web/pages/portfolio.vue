@@ -8,7 +8,7 @@
  */
 import type { PortfolioProject } from '~/types/api'
 
-definePageMeta({ layout: 'default' })
+definePageMeta({ layout: 'default', stage: true })
 const { t } = useI18n()
 // CMS — title and lead are editable in admin → content (utils/pageSections.ts).
 const header = await usePageContent('portfolio')

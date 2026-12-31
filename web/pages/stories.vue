@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** «قصص أثر» — published impact stories (CMS `stories`), ItemList JSON-LD; noindex while empty. */
-definePageMeta({ layout: 'default' })
+definePageMeta({ layout: 'default', stage: true })
 const { t } = useI18n()
 // CMS — the page header (label, title, lead) is editable in admin → content (utils/pageSections.ts).
 const header = await usePageContent('stories')

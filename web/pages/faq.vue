@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { PublicFaq } from '~/types/api'
-definePageMeta({ layout: 'default' })
+definePageMeta({ layout: 'default', stage: true })
 const { t } = useI18n()
 // CMS — the page header (label, title, lead) is editable in admin → content (utils/pageSections.ts).
 const header = await usePageContent('faq')

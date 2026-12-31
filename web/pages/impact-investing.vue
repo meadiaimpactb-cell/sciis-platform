@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ layout: 'default' })
+definePageMeta({ layout: 'default', stage: true })
 const { t } = useI18n()
 const { moduleOpen } = usePlatformContact()
 // CMS copy (`impact-investing` page → meta.sections) with the i18n texts as fallback.

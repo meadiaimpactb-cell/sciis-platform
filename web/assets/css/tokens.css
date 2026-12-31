@@ -126,6 +126,11 @@
   --shadow-pop: 0 26px 52px -18px rgba(16, 26, 69, 0.32);
   --shadow-lift: 0 22px 44px -20px rgba(36, 48, 108, 0.38);
 
+  /* the night of a stage (home first screen, PageHero, SiteClosing): deeper and quieter than the navy of the night
+     theme, so a photograph that fills the screen never turns it into one bright blue field */
+  --stage: #121b38;
+  --stage-rgb: 18, 27, 56;
+
   /* warm sand accent: highlights, step numbers (text 7.4:1 on white) */
   --sand: #e2a84b;
   --sand-rgb: 226, 168, 75;

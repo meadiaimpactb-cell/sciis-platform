@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** /for-entrepreneurs: two paths — a startup, or an owner of an opportunity (association, waqf, company). */
-definePageMeta({ layout: 'default' })
+definePageMeta({ layout: 'default', stage: true })
 const { t } = useI18n()
 const { text, items, photo } = await usePageContent('for-entrepreneurs')
 const lead = computed(() => text('lead', 'forEntrepreneurs.lead'))

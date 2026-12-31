@@ -138,7 +138,7 @@ const facts = computed(() => list('hero_facts', 'landing.hero.facts'))
   /* The stage's own night: deeper and quieter than the navy of the bands further down. A bright blue filling the whole
      screen tires the eye, so the photograph's cobalt sky is calmed (najdi-night, utils/sitePhotos.ts) and the navy the
      stage is built from (frame, veils, the ground under the words on a phone) follows it; the lit walls keep their warmth. */
-  --bg0: #121b38; --bg0-rgb: 18, 27, 56;
+  --bg0: var(--stage); --bg0-rgb: var(--stage-rgb);
   position: relative; isolation: isolate; overflow: hidden; background: var(--bg0); color: var(--fg);
 }
 /* its own navy under the picture: the dusk darkens that too, never an empty layer, while a photo is still on its way */

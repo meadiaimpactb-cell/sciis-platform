@@ -6,7 +6,7 @@
  */
 import type { PublicFaq } from '~/types/api'
 
-definePageMeta({ layout: 'default' })
+definePageMeta({ layout: 'default', stage: true })
 const { t } = useI18n()
 const { joinPath } = usePlatformContact()
 const api = useApi()

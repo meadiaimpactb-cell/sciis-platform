@@ -5,7 +5,7 @@
  * shares. Amounts and the founding seats come from the API settings; the benefits stay marked «proposed» until the
  * council approves them (setting membership.benefits_approved).
  */
-definePageMeta({ layout: 'default' })
+definePageMeta({ layout: 'default', stage: true })
 const { t } = useI18n()
 const { data: options } = await useDirectoryOptions()
 const { moneyText } = useMoney()

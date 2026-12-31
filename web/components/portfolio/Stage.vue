@@ -47,12 +47,12 @@ const label = (p: PortfolioProject) => t('portfolio.visitOf', { name: p.name })
 <template>
   <section ref="root" data-theme="dark" class="show" :aria-labelledby="`${id}-title`">
     <div class="site-wrap">
-      <header v-reveal class="show__head">
+      <header class="show__head">
         <div>
-          <h2 :id="`${id}-title`" class="show__title">{{ title }}</h2>
-          <p class="show__lead">{{ lead }}</p>
+          <RiseTitle :id="`${id}-title`" class="show__title" :text="title" />
+          <p v-reveal class="show__lead">{{ lead }}</p>
         </div>
-        <NuxtLink v-if="$btn('home.all_projects')" :to="localePath('/portfolio')" class="site-btn site-btn--outline site-btn--lg kbd-focus show__all">{{ cta }}</NuxtLink>
+        <div v-if="$btn('home.all_projects')" v-reveal><NuxtLink :to="localePath('/portfolio')" class="site-btn site-btn--outline site-btn--lg kbd-focus show__all">{{ cta }}</NuxtLink></div>
       </header>
 
       <div class="show__stage">

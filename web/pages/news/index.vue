@@ -3,7 +3,7 @@
  * «المركز الإعلامي» (CMS-02) — GET /public/media: everything the council publishes, company by company. The page has no
  * search and says nowhere how many articles a company has: the council's administration asked for both to go (2026-12-29).
  */
-definePageMeta({ layout: 'default' })
+definePageMeta({ layout: 'default', stage: true })
 const { t } = useI18n()
 // CMS — the page header (label, title, lead) is editable in admin → content (utils/pageSections.ts).
 const header = await usePageContent('news')

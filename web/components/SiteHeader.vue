@@ -14,9 +14,9 @@
  * المجلس», the main one, and glides to whichever of the three the pointer or the keyboard is on; how much of the
  * capsule shows follows the room the menu leaves (the styles below).
  *
- * On the home page the bar floats over the stage that opens the page (pages/index.vue): clear, in the night palette
- * and set inside the stage's frame while the page is at its top, the solid bar of every other page once the visitor
- * scrolls.
+ * On a page that opens on a stage (the home page: pages/index.vue; inner pages: PageHero, marked with
+ * `definePageMeta({ stage: true })`) the bar floats over it: clear, in the night palette and set inside the stage's
+ * frame while the page is at its top, the solid bar of every other page once the visitor scrolls.
  */
 import type { ResolvedNavLink } from '~/composables/useSiteNavigation'
 import { NAV_MEGA_KEY } from '~/utils/siteNavigation'
@@ -37,10 +37,15 @@ const submitTo = computed(() => localePath('/auth/register?type=opportunity_owne
 const profileTip = computed(() => (profile.value ? t('nav.profileFileTip', { size: fileSize(profile.value.size) }) : ''))
 const open = ref(false)
 const searching = ref(false)
-// the home page: the bar lies over the stage until the page moves (or the phone menu opens under it)
-const isHome = computed(() => route.path === localePath('/'))
+// a page that opens on a stage (the home page, and every page marked `definePageMeta({ stage: true })`: PageHero):
+// the bar lies over the stage until the page moves (or the phone menu opens under it). The answer follows the page
+// that is on the screen, not the address: while the next page is still loading the bar keeps the look of this one.
+const nuxtApp = useNuxtApp()
+const stagedNow = () => route.path === localePath('/') || route.meta.stage === true
+const staged = ref(stagedNow())
+const offPage = nuxtApp.hook('page:finish', () => { staged.value = stagedNow() })
 const scrolled = ref(false)
-const over = computed(() => isHome.value && !scrolled.value && !open.value)
+const over = computed(() => staged.value && !scrolled.value && !open.value)
 const onScroll = () => { scrolled.value = window.scrollY > 24 }
 const menu = ref<string | null>(null)
 const nav = ref<HTMLElement | null>(null)
@@ -123,14 +128,14 @@ onMounted(async () => {
   place()
   requestAnimationFrame(() => { capLive.value = true; startTour() })
 })
-onBeforeUnmount(() => { stopTour(); window.removeEventListener('scroll', onScroll) })
+onBeforeUnmount(() => { stopTour(); offPage(); window.removeEventListener('scroll', onScroll) })
 watch([locale, () => auth.isMember, profile, () => [t('nav.login'), t('nav.profileFile'), t('nav.submitOpportunity'), t('nav.joinCouncil')].join()], () => { refit(); void nextTick(() => place()) })
 watch(() => route.fullPath, () => { open.value = false; menu.value = null })
 watch(open, (v) => { if (import.meta.client) document.documentElement.classList.toggle('menu-open', v) })
 </script>
 
 <template>
-  <header class="site-header site-surface" :class="[`site-header--${locale}`, isHome && 'site-header--home', over && 'site-header--over']" :data-theme="over ? 'dark' : undefined" @keydown.esc="open = false; closeMenu('esc')">
+  <header class="site-header site-surface" :class="[`site-header--${locale}`, staged && 'site-header--home', over && 'site-header--over']" :data-theme="over ? 'dark' : undefined" @keydown.esc="open = false; closeMenu('esc')">
     <DemoBanner />
     <div class="site-wrap site-header__bar">
       <NuxtLink :to="localePath('/')" class="site-header__logo kbd-focus" :aria-label="councilName">
@@ -259,9 +264,10 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
   border-bottom: 1px solid rgba(var(--fg-rgb), 0.08);
   transition: border-color 0.3s ease;
 }
-/* The home page. The bar is laid over the stage, so it is out of the page's flow there at every moment (nothing jumps
-   when it changes). At the top of the page it is clear, wears the night palette (`data-theme` on the element) and
-   stands inside the stage's frame: `--fi` is the frame's margin, the same number as in pages/index.vue. */
+/* A page that opens on a stage. The bar is laid over the stage, so it is out of the page's flow there at every moment
+   (nothing jumps when it changes). At the top of the page it is clear, wears the night palette (`data-theme` on the
+   element) and stands inside the stage's frame: `--fi` is the frame's margin, the same number as in pages/index.vue
+   and components/PageHero.vue. */
 .site-header--home { position: fixed; inset: 0 0 auto; }
 .site-header--over { --fi: 16px; background: transparent; border-bottom-color: transparent; }
 .site-header--over::before { opacity: 0; }
@@ -371,7 +377,8 @@ watch(open, (v) => { if (import.meta.client) document.documentElement.classList.
 }
 .site-header__cap:not(:has(.site-header__seg)) { display: none; }
 [data-theme='dark'] .site-header__cap { --cap-bg: rgba(255, 255, 255, 0.07); --cap-line: rgba(255, 255, 255, 0.2); }
-.site-header--over .site-header__cap { --cap-bg: rgba(var(--bg0-rgb), 0.46); --cap-line: rgba(255, 255, 255, 0.3); }
+/* over a stage the capsule is cut from the stage's own quiet night (tokens.css `--stage`), not the brighter navy of the night theme */
+.site-header--over .site-header__cap { --cap-bg: rgba(var(--stage-rgb), 0.5); --cap-line: rgba(255, 255, 255, 0.3); }
 .site-header__pill {
   position: absolute;
   z-index: -1;

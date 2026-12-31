@@ -61,7 +61,9 @@ export default defineNuxtPlugin((nuxtApp) => {
     const still = () => !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const free = (el: HTMLElement) => !el.classList.contains('rv') && !el.closest('[data-still]')
     nuxtApp.hook('page:start', () => { trackers.forEach((stop) => stop()); trackers = [] })
-    // the page that arrives after a move to another path comes up as it appears (motion.css `.page-enter`)
+    // the page that arrives after a move to another path comes up as it appears (motion.css `.page-enter`). A page that
+    // opens on a stage (the home page, PageHero) has its own arrival, the window opening to its frame: fading the whole
+    // page in would leave the clear bar of the site over the light ground for a moment
     let moved = false
     useRouter().afterEach((to, from) => { if (to.path !== from.path && from.matched.length) moved = true })
     nuxtApp.hook('page:finish', () => {
@@ -69,8 +71,8 @@ export default defineNuxtPlugin((nuxtApp) => {
       if (moved) {
         moved = false
         const page = document.getElementById('main')
-        if (page) {
-          page.classList.remove('page-enter')
+        if (page) page.classList.remove('page-enter')
+        if (page && !page.querySelector('.stage, .pstage')) {
           void page.offsetWidth
           page.classList.add('page-enter')
           page.addEventListener('animationend', (e) => { if (e.target === page) page.classList.remove('page-enter') }, { once: true })

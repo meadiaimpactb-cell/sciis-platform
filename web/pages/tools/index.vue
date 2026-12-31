@@ -2,7 +2,7 @@
 /** Tools hub — the two self-assessment tools (+ knowledge resources when published). */
 import { investorReadiness, projectReadiness } from '~/utils/assessments'
 
-definePageMeta({ layout: 'default' })
+definePageMeta({ layout: 'default', stage: true })
 const { t } = useI18n()
 // CMS — the page header (label, title, lead) is editable in admin → content (utils/pageSections.ts).
 const header = await usePageContent('tools')

@@ -2,7 +2,7 @@
 /** One category of opportunities: its definition, its figures, filters, grid or rows, and a notice when it is empty. */
 import type { OpportunitySummary } from '~/types/directory'
 
-definePageMeta({ layout: 'default', validate: (r) => ['real-estate', 'waqf', 'heritage-tourism', 'professional'].includes(String(r.params.category)) })
+definePageMeta({ layout: 'default', validate: (r) => ['real-estate', 'waqf', 'heritage-tourism', 'professional'].includes(String(r.params.category)), stage: true })
 const { t, locale } = useI18n()
 const api = useApi()
 const slug = String(useRoute().params.category)
